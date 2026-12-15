@@ -41,11 +41,10 @@ class RedisSession implements SessionInterface
      * @inheritDoc
      */
     public function close(): void {
-        if ($this->sessionId === null) {
-            $this->status = PHP_SESSION_NONE;
-            return;
+        if ($this->sessionId !== null) {
+            $this->saveSessionData();
         }
-        $this->saveSessionData();
+        // A long-running worker reuses this object: nothing may survive into the next request.
         $this->sessionId = null;
         $this->data = null;
         $this->status = PHP_SESSION_NONE;
@@ -172,6 +171,9 @@ class RedisSession implements SessionInterface
         if ( ! $this->isInitialized()) {
             $this->init();
         }
+        if ($this->data === null) {
+            $this->loadSessionData();
+        }
         if (
             ! isset($this->data[self::SESSION_FLASH_MESSAGE_KEY])
             || ! is_array($this->data[self::SESSION_FLASH_MESSAGE_KEY])
@@ -193,6 +195,9 @@ class RedisSession implements SessionInterface
      * @inheritDoc
      */
     public function init(): void {
+        // Data read before init (for example without a session id) must not replace the stored session on close().
+        $this->data = null;
+
         // Get session cookie from request
         $request = App::getInstance()->getRequest();
         $cookies = $request->getCookieParams();
@@ -262,7 +267,13 @@ class RedisSession implements SessionInterface
     }
 
     private function loadSessionData(): void {
-        assert($this->sessionId !== null);
+        if ($this->sessionId === null) {
+            // Not initialized: start empty instead of reading a shared "session_" key.
+            $this->data = [
+                self::SESSION_FLASH_KEY => [],
+            ];
+            return;
+        }
         $data = $this->redis->get(self::SESSION_KEY_PREFIX . $this->sessionId);
         if ($data !== false) {
             $parsed = igbinary_unserialize($data);

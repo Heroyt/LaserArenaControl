@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit;
 
 use App\Core\App;
+use App\Core\PreviousRequestState;
 use App\Core\RedisSession;
 use Lsr\Interfaces\RequestFactoryInterface;
 use Lsr\Interfaces\RequestInterface;
@@ -130,28 +131,55 @@ class RedisSessionTest extends TestCase
         self::assertCount(1, $stored['session_flash_notice']);
     }
 
+    public function test_redirect_state_reaches_only_the_next_request(): void {
+        $session = new RedisSession($this->redis);
+
+        // Request A saves settings, fails validation and redirects: App::redirect($to, $request) flashes it.
+        $saving = $this->startRequest($session, ['SESSID' => self::STORED_ID]);
+        $saving->addPassError('Validation failed');
+        $saving->addPassNotice('Music saved');
+        $session->flash(PreviousRequestState::FLASH_KEY, serialize($saving));
+        $session->close();
+
+        // Request B renders the redirect target and shows them.
+        $target = $this->startRequest($session, ['SESSID' => self::STORED_ID]);
+        PreviousRequestState::restoreFromSession($session, $target);
+        self::assertSame(['Validation failed'], $target->getErrors());
+        self::assertSame(['Music saved'], $target->getNotices());
+        $session->close();
+
+        // Request C (a reload) does not show them again.
+        $reload = $this->startRequest($session, ['SESSID' => self::STORED_ID]);
+        PreviousRequestState::restoreFromSession($session, $reload);
+        self::assertSame([], $reload->getErrors());
+        self::assertSame([], $reload->getNotices());
+        $session->close();
+    }
+
     /**
      * The worker's per-request session handling.
      *
      * @param array<string, string> $cookies
      */
-    private function startRequest(RedisSession $session, array $cookies): void {
-        $this->setRequest($cookies);
+    private function startRequest(RedisSession $session, array $cookies): RequestInterface {
+        $request = $this->setRequest($cookies);
         if ( ! $session->isInitialized()) {
             $session->init();
         }
+        return $request;
     }
 
     /**
      * @param array<string, string> $cookies
      */
-    private function setRequest(array $cookies): void {
+    private function setRequest(array $cookies): RequestInterface {
         $factory = App::getContainer()->getByType(RequestFactoryInterface::class);
         $request = $factory->fromPsrRequest(
             new Psr17Factory()->createServerRequest('GET', '/')->withCookieParams($cookies),
         );
         self::assertInstanceOf(RequestInterface::class, $request);
         App::getInstance()->setRequest($request);
+        return $request;
     }
 
     /**

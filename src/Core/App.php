@@ -6,20 +6,9 @@ namespace App\Core;
 
 use Lsr\Caching\Cache;
 use Lsr\Core\Menu\MenuBuilder;
-use Override;
-use Psr\Http\Message\ResponseInterface;
 
 class App extends \Lsr\Core\App
 {
-    /**
-     * Restores what a redirect passed on (errors and notices) before the request is routed.
-     */
-    #[Override]
-    public function run(): ResponseInterface {
-        PreviousRequestState::restoreFromSession($this->session, $this->getRequest());
-        return parent::run();
-    }
-
     public static function getMenu(string $type = 'menu'): array {
         /** @var Cache $cache */
         $cache = self::getService('cache');

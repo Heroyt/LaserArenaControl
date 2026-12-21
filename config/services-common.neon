@@ -76,7 +76,7 @@ services:
 	redis:
 		create: \Redis
 		setup:
-			- connect(%redis.host%)
+			- connect(%redis.host%, 6379, 2.0)
 
 #	cache.journal: Lsr\Caching\Redis\RedisJournal(@redis)
 	cache.storage: Lsr\Caching\Redis\RedisStorage(@redis, '', @cache.journal)
@@ -153,6 +153,18 @@ services:
 		create: App\DataObjects\Theme::get()
 
 	fairteams: App\Services\FairTeams(%fairTeams%)
+
+	# Health checks (/health endpoint, app:smoke-test command)
+	health.probe.database:
+		create: App\Services\Health\DatabaseProbe
+		autowired: self
+	health.probe.redis:
+		create: App\Services\Health\RedisProbe
+		autowired: self
+	health.probe.pageRender:
+		create: App\Services\Health\PageRenderProbe
+		autowired: App\Services\Health\SmokeProbe
+	health: App\Services\HealthCheck([@health.probe.database, @health.probe.redis])
 
 cache:
 	cacheDir: %constants.tempDir%

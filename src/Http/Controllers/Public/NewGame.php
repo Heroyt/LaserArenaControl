@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Public;
 
 use App\Exceptions\GameModeNotFoundException;
+use App\Exceptions\NoActiveSystemsException;
 use App\GameModels\Factory\GameFactory;
 use App\GameModels\Factory\GameModeFactory;
 use App\Http\Controllers\NewGameTrait;
@@ -41,7 +42,12 @@ class NewGame extends Controller
      * @throws Throwable
      */
     public function show(Request $request): ResponseInterface {
-        $this->initNewGameParams($request);
+        try {
+            $this->initNewGameParams($request);
+        } catch (NoActiveSystemsException) {
+            // Nothing is set up yet (empty database): show the empty state instead of the form.
+            return $this->view('pages/public/noGames');
+        }
         $this->params->gameModes = $this->params->system !== null ?
           GameModeFactory::getAll(['system' => $this->params->system, 'public' => true])
           : [];

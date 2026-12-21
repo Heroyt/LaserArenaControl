@@ -69,7 +69,6 @@ class PrintSettings extends Controller
 
                 // Delete all styles
                 DB::delete(PrintStyle::TABLE, ['1=1']);
-                DB::resetAutoIncrement(PrintStyle::TABLE);
 
                 $printDir = 'upload/print/';
                 if (
@@ -108,7 +107,9 @@ class PrintSettings extends Controller
                         );
                     }
                     $style->default = $style->id === (int) ($request->getPost('default-style', 0));
-                    $style->insert();
+                    // Keep the submitted id: dates, saved links and the default style refer to it. Model::insert() skips
+                    // models with an id, so insert the row directly (an error rolls the whole save back).
+                    DB::insert(PrintStyle::TABLE, [PrintStyle::getPrimaryKey() => $style->id] + $style->getQueryData(false));
                 }
 
                 /** @var array<int, array{style:int,dates:string}> $post */

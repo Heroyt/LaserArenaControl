@@ -243,6 +243,38 @@ console's default colour names remains.
 | `evo6-0602022-pisek-0865-08-barvicky.game` | lapTs (Písek) `lmx6/results/0865.game` | 0602022 | Barvičky (team) | 11/1 | short game (166 s of 900 s); GROUP metadata; warnings: null property read |
 | `evo6-0602022-pisek-0867-04-t-survival-bm.game` | lapTs (Písek) `lmx6/results/0867.game` | 0602022 | Team survival (team) | 11/2 | short game (665 s of 900 s); GROUP metadata; recalculation changes scores; warnings: null property read |
 
+#### EVO-6 score differences between recalculation and the console file are intended
+
+Several EVO-6 fixtures have a `recalculated` score that differs from the `parsed` (console file) score. The owner
+decided (21 Dec 2026) that these differences are intended: "These custom modes have additional score bonuses that
+live only in LAC and are intentional (bonus for surviving, etc.)". LAC's recalculation (`Game::recalculateScores()`)
+is therefore the reference for these modes; a difference to the console file is not a defect, and the golden files
+pin it as it is. Do not "fix" the recalculation to match the file score.
+
+Difference = recalculated score minus file score, over the players / teams whose score changes (changed / all):
+
+| Fixture | Mode | Players | Teams |
+|---|---|---|---|
+| `evo6-0602022-fs-0115-04-t-survival-bm` | Team survival | 7/8, -1000 to 0 | none |
+| `evo6-0602022-fs-0303-05-zakladny-mz` | Základny | 10/10, -150 to -75 | 2/2, -750 to -375 |
+| `evo6-0602022-fs-0309-01-t-tma-13-bm` | TMA | 8/11, -300 to 0 | 5/5, -525 to -75 |
+| `evo6-0602022-fs-0408-01-t-dm-bm-h3s` | Team deathmatch `H3S` | 8/9, -1125 to 0 | 3/3, -3525 to -75 |
+| `evo6-0602022-pisek-0111-05-zakladny-mz` | Základny | 8/8, -150 to -75 | 2/2, -600 to -525 |
+| `evo6-0602022-pisek-0165-01-t-dm-bm-h3s` | Team deathmatch `H3S` | 7/7, -1200 to -75 | 2/2, -1950 to -1575 |
+| `evo6-0602022-pisek-0170-01-t-tma-13-bm` | TMA | 3/8, -300 to 0 | 1/2, -450 to 0 |
+| `evo6-0602022-pisek-0427-04-s-survival-bm` | Survival (solo) | 3/5, -1000 to 0 | none |
+| `evo6-0602022-pisek-0867-04-t-survival-bm` | Team survival | 3/11, -1000 to 0 | none |
+
+The earlier EVO-6 fixtures `evo6-0602022-zakladny-05-zakladny-mz`, `evo6-0602022-0010-new-team-play` and the three
+`Solo Action` games (`evo6-0602016-0003-…`, `evo6-0602016-0021_archive-…`, `evo6-0602018-0251-…`) differ the same way.
+
+#### Clock-2000 fixture
+
+`evo6-0602022-pisek-0554-01-t-dm-bm.game` has `20000101000000` in every GAME and TIMING date (the console never set
+its clock for this game, and it was never played). The importer does not import such EVO-6 files: it skips them with
+the `clock-2000` event (see `ImportResultFileCommandHandler`). A game that is only loaded has its load date set and is
+not affected. The EVO-5 sample `evo5-0504013-pardubice-0178-2-dm.game` has the same dates and is not skipped.
+
 ### Not included
 
 * `lmx/results/simulated.game` (EVO-6, written by the game simulator, metadata refers to a tournament): parsing it

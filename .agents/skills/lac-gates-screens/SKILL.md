@@ -9,7 +9,7 @@ start/stop controls, and related Latte, TypeScript, SCSS, routes, services, and 
 
 ## Read First
 
-- Gate routes: `routes/web.php`, `routes/api.php`, `routes/settings.php`.
+- Gate routes: `routes/20-web.php`, `routes/40-api.php`, `routes/30-settings.php`.
 - Gate service and state selection: `src/Gate/Gate.php`, `src/Gate/Logic/ScreenTriggerType.php`.
 - Gate HTTP controllers: `src/Http/Controllers/Gate/GateController.php`, `src/Http/Controllers/Settings/Gate.php`,
   `src/Http/Controllers/Api/Gates.php`.

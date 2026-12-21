@@ -20,7 +20,8 @@ printing, and LaserLiga integration.
 
 Before changing behavior, inspect the relevant nearby files and config:
 
-- Routes: `routes/web.php`, `routes/api.php`, `routes/public.php`, `routes/settings.php`.
+- Routes: `routes/00-health.php`, `routes/10-public.php`, `routes/20-web.php`, `routes/30-settings.php`, `routes/40-api.php`.
+  Route files load in file-name order; the optional areas add theirs in `config/tables.neon` and `config/competition.neon`.
 - Services and DI: `config/services*.neon`, `config/services.php`, `config/symfony.*`, `config/cqrs.neon`.
 - Console commands: `src/Cli/Commands/` and `bin/console`.
 - Async/background work: `src/Cron/`, `src/Tasks/`, `src/CQRS/`.

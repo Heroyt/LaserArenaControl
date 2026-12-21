@@ -23,7 +23,8 @@ final class InProcessClient
      * @param string $method HTTP method
      * @param string $path Path with the query string, e.g. `/prepared?all=1`
      * @param string|null $jsonBody Raw request body, sent as `application/json`
-     * @param array<string,string> $headers Added to the headers of the FUNSPACE backend's HTTP client
+     * @param array<string,string|null> $headers Added to the headers of the FUNSPACE backend's HTTP client; `null`
+     *                                           removes a header, e.g. `X-Requested-With` to ask for a full page
      */
     public static function send(
         string  $method,
@@ -42,7 +43,7 @@ final class InProcessClient
                 ->withBody($factory->createStream($jsonBody));
         }
         foreach ($headers as $name => $value) {
-            $request = $request->withHeader($name, $value);
+            $request = $value === null ? $request->withoutHeader($name) : $request->withHeader($name, $value);
         }
 
         $requestFactory = App::getServiceByType(RequestFactory::class);

@@ -52,7 +52,7 @@ Before changing behavior, inspect the relevant nearby files and config:
 
 Run the smallest useful check for the change, then broaden if the touched area is shared.
 
-- Tests: `vendor/bin/phpunit`, or a specific test file such as `vendor/bin/phpunit tests/Unit/FairTeamsTest.php`.
+- Tests: `composer test` (unit suite, no database needed), or a specific test file such as `vendor/bin/phpunit tests/Unit/FairTeamsTest.php`. Database-backed tests live in `tests/Integration`: `composer test:integration`. Coverage: `composer test:coverage`.
 - Static analysis: `composer phpstan`.
 - Coding standard: `composer cs`; automatic PHP fixes: `composer cbf`.
 - Frontend build: `pnpm run build`.

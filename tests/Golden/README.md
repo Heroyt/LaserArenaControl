@@ -246,7 +246,7 @@ console's default colour names remains.
 ### Not included
 
 * `lmx/results/simulated.game` (EVO-6, written by the game simulator, metadata refers to a tournament): parsing it
-  loads the tournament from the database (`LAC\Modules\Tournament` result parser extension). Any file whose
+  loads the tournament from the database (`App\Competition` result parser extension). Any file whose
   metadata names a tournament needs the database and cannot be a fixture of this suite.
 * The ~340 other EVO-5 files are variations of the same modes and console versions.
 * The existing `results-test/*_archive.game` + `.out.json` pairs stay as they are (`ResultParserTest`).

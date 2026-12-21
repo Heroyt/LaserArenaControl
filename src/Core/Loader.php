@@ -20,7 +20,6 @@ namespace App\Core;
 
 use Dibi\DriverException;
 use Dibi\Exception;
-use LAC\Modules\Core\Module;
 use Lsr\Db\Connection;
 use Lsr\Db\DB;
 use Lsr\Helpers\Tools\Timer;
@@ -60,10 +59,6 @@ class Loader
         Timer::start('core.init.db');
         self::initDB();
         Timer::stop('core.init.db');
-
-        Timer::start('core.init.modules');
-        self::loadModules();
-        Timer::stop('core.init.modules');
     }
 
     /**
@@ -95,16 +90,6 @@ class Loader
                 $e->getCode(),
                 $e,
             );
-        }
-    }
-
-    public static function loadModules(): void {
-        /** @var string[] $modules */
-        $modules = App::getContainer()->findByType(Module::class);
-        foreach ($modules as $moduleName) {
-            /** @var Module $module */
-            $module = App::getService($moduleName);
-            $module->init();
         }
     }
 }

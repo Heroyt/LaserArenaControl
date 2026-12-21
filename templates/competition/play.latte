@@ -1,0 +1,30 @@
+{layout '../@layout.latte'}
+{templateType App\Competition\Templates\TournamentPlayTemplate}
+
+{import '../components/control/scoreDownload.latte'}
+
+{block content}
+	<p>
+        <a href="{link 'tournament', (string) $tournament->id}" class="btn btn-warning">
+            {faSolid 'caret-left'} {_'Zpět'}
+		</a>
+        <a href="{link 'tournament', (string) $tournament->id, 'play', 'list'}" class="btn btn-info">
+            {faSolid 'list'} {_'Všechny hry'}
+		</a>
+	</p>
+	<h2>{_'Turnaj', domain: 'tournament'} - {$tournament->name}</h2>
+
+    <h3>{_'Hra'}: {ifset $game->start}{$game->start->format('H:i')}{/ifset} {$game->group?->name}</h3>
+
+    <form action="{link 'tournament', (string) $tournament->id, 'play', (string) $game->id}" method="post"
+          id="tournament-play-form"
+          data-results="{link 'tournament', (string) $tournament->id, 'play', (string) $game->id, 'results'}">
+		{include './components/play.latte'}
+	</form>
+	{include scoreDownloadModal}
+    {include '../pages/new-game/helpers/musicModesDisplay.latte', $musicGroups}
+	<script>
+		const vests = {$vests};
+		const system = {$system};
+	</script>
+{/block}

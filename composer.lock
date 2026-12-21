@@ -4,7 +4,7 @@
     "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
     "This file is @generated automatically"
   ],
-  "content-hash": "2401ef6b120afd5e1370230b85fdbe29",
+  "content-hash": "6f36f6abedc3c3e489efccb35a45bd4b",
   "packages": [
     {
       "name": "ayesh/php-timer",
@@ -1245,104 +1245,6 @@
         "source": "https://github.com/laravel/serializable-closure"
       },
       "time": "2026-04-16T14:03:50+00:00"
-    },
-    {
-      "name": "laser-arena-control/tables_module",
-      "version": "0.1",
-      "dist": {
-        "type": "path",
-        "url": "./modules/Tables",
-        "reference": "1afa9e50084d3abe6d859d6e98a80f7f5d494b06"
-      },
-      "require": {
-        "laser_arena_control/core_module": "*",
-        "lsr/core": "^0.3",
-        "lsr/helpers": "^0.3"
-      },
-      "type": "module",
-      "autoload": {
-        "psr-4": {
-          "LAC\\Modules\\Tables\\": "src/"
-        }
-      },
-      "license": [
-        "proprietary"
-      ],
-      "authors": [
-        {
-          "name": "Tomáš Vojík",
-          "email": "vojik@wboy.cz"
-        }
-      ],
-      "description": "Module for the Laser arena control system adding tables.",
-      "transport-options": {
-        "relative": true
-      }
-    },
-    {
-      "name": "laser-arena-control/tournament_module",
-      "version": "0.1",
-      "dist": {
-        "type": "path",
-        "url": "./modules/Tournament",
-        "reference": "8336a390a16b76d295a8e23c4c8ccc34dde1e6fd"
-      },
-      "require": {
-        "heroyt/tournament-generator": "^0.6.0-alpha",
-        "laser_arena_control/core_module": "*",
-        "lsr/core": "^0.3",
-        "lsr/helpers": "^0.3"
-      },
-      "require-dev": {
-        "roave/security-advisories": "dev-latest"
-      },
-      "type": "module",
-      "autoload": {
-        "psr-4": {
-          "LAC\\Modules\\Tournament\\": "src/"
-        }
-      },
-      "license": [
-        "proprietary"
-      ],
-      "authors": [
-        {
-          "name": "Tomáš Vojík",
-          "email": "vojik@wboy.cz"
-        }
-      ],
-      "description": "Module for the Laser arena control system adding tournaments.",
-      "transport-options": {
-        "relative": true
-      }
-    },
-    {
-      "name": "laser_arena_control/core_module",
-      "version": "0.1",
-      "dist": {
-        "type": "path",
-        "url": "./modules/Core",
-        "reference": "2fecc085b80460004721bfa62e155452b83ea7e1"
-      },
-      "type": "library",
-      "autoload": {
-        "psr-4": {
-          "LAC\\Modules\\Core\\": "src/"
-        }
-      },
-      "license": [
-        "proprietary"
-      ],
-      "authors": [
-        {
-          "name": "Tomáš Vojík",
-          "email": "vojik@wboy.cz"
-        }
-      ],
-      "description": "Core for every Laser arena control system module.",
-      "transport-options": {
-        "relative": true
-      }
     },
     {
       "name": "latte/latte",
@@ -12350,8 +12252,6 @@
   "aliases": [],
   "minimum-stability": "dev",
   "stability-flags": {
-    "laser-arena-control/tables_module": 20,
-    "laser-arena-control/tournament_module": 20,
     "lsr/lg-result-parsing": 20,
     "roave/security-advisories": 20
   },

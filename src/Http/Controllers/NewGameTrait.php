@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Core\App;
+use App\Core\Extensions\ControllerDecoratorInterface;
 use App\DataObjects\NewGame\HookedTemplates;
 use App\GameModels\Vest;
 use App\Gate\Models\MusicGroupDto;
@@ -13,7 +14,6 @@ use App\Models\Playlist;
 use App\Models\PriceGroup;
 use App\Models\System;
 use App\Services\FeatureConfig;
-use LAC\Modules\Core\ControllerDecoratorInterface;
 use Lsr\Core\Requests\Request;
 use Lsr\Interfaces\RequestInterface;
 use Lsr\Interfaces\SessionInterface;

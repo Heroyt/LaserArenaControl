@@ -1,0 +1,33 @@
+{layout '../@layout.latte'}
+
+{varType App\Competition\Models\Tournament[] $tournaments}
+
+{block content}
+	<h2>{_'Plánované turnaje', domain: 'tournament'}</h2>
+    <nav class="nav nav-pills">
+        <div class="nav-item">
+            <a href="{link 'tournament', 'sync'}" class="nav-link mx-1 text-bg-primary">
+                {faSolid 'rotate'}
+                {_'Synchronizovat', domain: 'tournament'}
+            </a>
+        </div>
+        <div class="nav-item">
+            <a href="{link 'tournament', 'create'}" class="nav-link mx-1 text-bg-success">
+                {faSolid 'plus'}
+                {_'Nový turnaj', domain: 'tournament'}
+            </a>
+        </div>
+        <div class="nav-item">
+            <a href="{link 'tournament', 'old'}" class="nav-link mx-1 text-bg-info">
+                {faSolid 'box-archive'}
+                {_'Odehrané turnaje', domain: 'tournament'}
+            </a>
+        </div>
+    </nav>
+    <div class="list-group mt-4">
+        <a n:foreach="$tournaments as $tournament" href="{link 'tournament', (string) $tournament->id}"
+                                                   class="list-group-item list-group-item-action">
+            {$tournament->start->format('d.m.Y H:i')}: {$tournament->name}
+        </a>
+    </div>
+{/block}

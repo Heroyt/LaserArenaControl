@@ -1,0 +1,1333 @@
+parameters:
+	ignoreErrors:
+		-
+			rawMessage: Dead catch - Lsr\ObjectValidation\Exceptions\ValidationException is never thrown in the try block.
+			identifier: catch.neverThrown
+			count: 1
+			path: src/Arena/Tables/Controllers/SettingsController.php
+
+		-
+			rawMessage: Access to an undefined property App\GameModels\Game\Game|App\GameModels\Game\Player|App\GameModels\Game\Team::$table.
+			identifier: property.notFound
+			count: 1
+			path: src/Arena/Tables/Services/GameDataExtension.php
+
+		-
+			rawMessage: Dead catch - Lsr\ObjectValidation\Exceptions\ValidationException is never thrown in the try block.
+			identifier: catch.neverThrown
+			count: 1
+			path: src/Arena/Tables/Services/GameDataExtension.php
+
+		-
+			rawMessage: 'Method App\Arena\Tables\Services\GameDataExtension::addJsonData() has parameter $game with generic class App\GameModels\Game\Game but does not specify its types: T, P'
+			identifier: missingType.generics
+			count: 1
+			path: src/Arena/Tables/Services/GameDataExtension.php
+
+		-
+			rawMessage: 'Method App\Arena\Tables\Services\GameDataExtension::addJsonData() has parameter $game with generic class App\GameModels\Game\Player but does not specify its types: G, T'
+			identifier: missingType.generics
+			count: 1
+			path: src/Arena/Tables/Services/GameDataExtension.php
+
+		-
+			rawMessage: 'Method App\Arena\Tables\Services\GameDataExtension::addJsonData() has parameter $game with generic class App\GameModels\Game\Team but does not specify its types: P, G'
+			identifier: missingType.generics
+			count: 1
+			path: src/Arena/Tables/Services/GameDataExtension.php
+
+		-
+			rawMessage: 'Method App\Arena\Tables\Services\GameDataExtension::addQueryData() has parameter $game with generic class App\GameModels\Game\Game but does not specify its types: T, P'
+			identifier: missingType.generics
+			count: 1
+			path: src/Arena/Tables/Services/GameDataExtension.php
+
+		-
+			rawMessage: 'Method App\Arena\Tables\Services\GameDataExtension::addQueryData() has parameter $game with generic class App\GameModels\Game\Player but does not specify its types: G, T'
+			identifier: missingType.generics
+			count: 1
+			path: src/Arena/Tables/Services/GameDataExtension.php
+
+		-
+			rawMessage: 'Method App\Arena\Tables\Services\GameDataExtension::addQueryData() has parameter $game with generic class App\GameModels\Game\Team but does not specify its types: P, G'
+			identifier: missingType.generics
+			count: 1
+			path: src/Arena/Tables/Services/GameDataExtension.php
+
+		-
+			rawMessage: 'Method App\Arena\Tables\Services\GameDataExtension::init() has parameter $game with generic class App\GameModels\Game\Game but does not specify its types: T, P'
+			identifier: missingType.generics
+			count: 1
+			path: src/Arena/Tables/Services/GameDataExtension.php
+
+		-
+			rawMessage: 'Method App\Arena\Tables\Services\GameDataExtension::init() has parameter $game with generic class App\GameModels\Game\Player but does not specify its types: G, T'
+			identifier: missingType.generics
+			count: 1
+			path: src/Arena/Tables/Services/GameDataExtension.php
+
+		-
+			rawMessage: 'Method App\Arena\Tables\Services\GameDataExtension::init() has parameter $game with generic class App\GameModels\Game\Team but does not specify its types: P, G'
+			identifier: missingType.generics
+			count: 1
+			path: src/Arena/Tables/Services/GameDataExtension.php
+
+		-
+			rawMessage: 'Method App\Arena\Tables\Services\GameDataExtension::parseRow() has parameter $game with generic class App\GameModels\Game\Game but does not specify its types: T, P'
+			identifier: missingType.generics
+			count: 1
+			path: src/Arena/Tables/Services/GameDataExtension.php
+
+		-
+			rawMessage: 'Method App\Arena\Tables\Services\GameDataExtension::parseRow() has parameter $game with generic class App\GameModels\Game\Player but does not specify its types: G, T'
+			identifier: missingType.generics
+			count: 1
+			path: src/Arena/Tables/Services/GameDataExtension.php
+
+		-
+			rawMessage: 'Method App\Arena\Tables\Services\GameDataExtension::parseRow() has parameter $game with generic class App\GameModels\Game\Team but does not specify its types: P, G'
+			identifier: missingType.generics
+			count: 1
+			path: src/Arena/Tables/Services/GameDataExtension.php
+
+		-
+			rawMessage: 'Method App\Arena\Tables\Services\GameDataExtension::save() has parameter $game with generic class App\GameModels\Game\Game but does not specify its types: T, P'
+			identifier: missingType.generics
+			count: 1
+			path: src/Arena/Tables/Services/GameDataExtension.php
+
+		-
+			rawMessage: 'Method App\Arena\Tables\Services\GameDataExtension::save() has parameter $game with generic class App\GameModels\Game\Player but does not specify its types: G, T'
+			identifier: missingType.generics
+			count: 1
+			path: src/Arena/Tables/Services/GameDataExtension.php
+
+		-
+			rawMessage: 'Method App\Arena\Tables\Services\GameDataExtension::save() has parameter $game with generic class App\GameModels\Game\Team but does not specify its types: P, G'
+			identifier: missingType.generics
+			count: 1
+			path: src/Arena/Tables/Services/GameDataExtension.php
+
+		-
+			rawMessage: Access to an undefined property App\Http\Templates\NewGame\NewGameParams::$tables.
+			identifier: property.notFound
+			count: 1
+			path: src/Arena/Tables/Services/NewGameDecorator.php
+
+		-
+			rawMessage: Access to an undefined property App\Http\Templates\NewGame\NewGameParams::$tablesCols.
+			identifier: property.notFound
+			count: 1
+			path: src/Arena/Tables/Services/NewGameDecorator.php
+
+		-
+			rawMessage: Access to an undefined property App\Http\Templates\NewGame\NewGameParams::$tablesRows.
+			identifier: property.notFound
+			count: 1
+			path: src/Arena/Tables/Services/NewGameDecorator.php
+
+		-
+			rawMessage: 'Property App\Arena\Tables\Services\NewGameDecorator::$controller (App\Http\Controllers\NewGame) does not accept Lsr\Interfaces\ControllerInterface.'
+			identifier: assign.propertyType
+			count: 1
+			path: src/Arena/Tables/Services/NewGameDecorator.php
+
+		-
+			rawMessage: Access to an undefined property Game of Lsr\Lg\Results\Interface\Models\GameInterface::$table.
+			identifier: property.notFound
+			count: 1
+			path: src/Arena/Tables/Services/ResultParserExtension.php
+
+		-
+			rawMessage: 'Call to an undefined method Game of Lsr\Lg\Results\Interface\Models\GameInterface::getGroup().'
+			identifier: method.notFound
+			count: 3
+			path: src/Arena/Tables/Services/ResultParserExtension.php
+
+		-
+			rawMessage: 'Cannot cast array<string, float|int|string>|string|null to string.'
+			identifier: cast.string
+			count: 1
+			path: src/Competition/Controllers/SettingsController.php
+
+		-
+			rawMessage: PHPDoc tag @return with type void is incompatible with native type Psr\Http\Message\ResponseInterface.
+			identifier: return.phpDocType
+			count: 1
+			path: src/Competition/Controllers/SettingsController.php
+
+		-
+			rawMessage: 'Argument of an invalid type TournamentGenerator\Progression supplied for foreach, only iterables are supported.'
+			identifier: foreach.nonIterable
+			count: 1
+			path: src/Competition/Controllers/TournamentController.php
+
+		-
+			rawMessage: 'Call to an undefined method App\Competition\Models\MultiProgression|TournamentGenerator\MultiProgression::getFilters().'
+			identifier: method.notFound
+			count: 1
+			path: src/Competition/Controllers/TournamentController.php
+
+		-
+			rawMessage: 'Call to an undefined method App\Competition\Models\MultiProgression|TournamentGenerator\MultiProgression::getFrom().'
+			identifier: method.notFound
+			count: 1
+			path: src/Competition/Controllers/TournamentController.php
+
+		-
+			rawMessage: 'Call to an undefined method App\Competition\Models\MultiProgression|TournamentGenerator\MultiProgression::getLen().'
+			identifier: method.notFound
+			count: 1
+			path: src/Competition/Controllers/TournamentController.php
+
+		-
+			rawMessage: 'Call to an undefined method App\Competition\Models\MultiProgression|TournamentGenerator\MultiProgression::getPoints().'
+			identifier: method.notFound
+			count: 1
+			path: src/Competition/Controllers/TournamentController.php
+
+		-
+			rawMessage: 'Call to an undefined method App\Competition\Models\MultiProgression|TournamentGenerator\MultiProgression::getStart().'
+			identifier: method.notFound
+			count: 1
+			path: src/Competition/Controllers/TournamentController.php
+
+		-
+			rawMessage: 'Call to an undefined method App\Competition\Models\MultiProgression|TournamentGenerator\MultiProgression::getTo().'
+			identifier: method.notFound
+			count: 1
+			path: src/Competition/Controllers/TournamentController.php
+
+		-
+			rawMessage: 'Call to an undefined method App\Competition\Models\MultiProgression|TournamentGenerator\MultiProgression::getTotalCount().'
+			identifier: method.notFound
+			count: 1
+			path: src/Competition/Controllers/TournamentController.php
+
+		-
+			rawMessage: 'Call to an undefined method App\Competition\Models\MultiProgression|TournamentGenerator\MultiProgression::getTotalStart().'
+			identifier: method.notFound
+			count: 1
+			path: src/Competition/Controllers/TournamentController.php
+
+		-
+			rawMessage: Cannot access an offset on TournamentGenerator\Progression.
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: src/Competition/Controllers/TournamentController.php
+
+		-
+			rawMessage: Cannot access offset 'name' on float|int|string.
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: src/Competition/Controllers/TournamentController.php
+
+		-
+			rawMessage: Cannot access offset 'nickname' on float|int|string.
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: src/Competition/Controllers/TournamentController.php
+
+		-
+			rawMessage: Cannot access offset 'players' on float|int|string.
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: src/Competition/Controllers/TournamentController.php
+
+		-
+			rawMessage: Cannot access offset 'surname' on float|int|string.
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: src/Competition/Controllers/TournamentController.php
+
+		-
+			rawMessage: Cannot access property $players on App\Competition\Models\Team|null.
+			identifier: property.nonObject
+			count: 1
+			path: src/Competition/Controllers/TournamentController.php
+
+		-
+			rawMessage: Cannot access property $points on App\Competition\Models\Team|null.
+			identifier: property.nonObject
+			count: 1
+			path: src/Competition/Controllers/TournamentController.php
+
+		-
+			rawMessage: Cannot assign new offset to Lsr\Orm\ModelCollection<*NEVER*>.
+			identifier: offsetAssign.dimType
+			count: 1
+			path: src/Competition/Controllers/TournamentController.php
+
+		-
+			rawMessage: 'Cannot call method getGroup() on TournamentGenerator\Game|null.'
+			identifier: method.nonObject
+			count: 1
+			path: src/Competition/Controllers/TournamentController.php
+
+		-
+			rawMessage: 'Cannot call method getTeams() on TournamentGenerator\Game|null.'
+			identifier: method.nonObject
+			count: 1
+			path: src/Competition/Controllers/TournamentController.php
+
+		-
+			rawMessage: 'Cannot call method save() on App\Competition\Models\Team|null.'
+			identifier: method.nonObject
+			count: 1
+			path: src/Competition/Controllers/TournamentController.php
+
+		-
+			rawMessage: 'Cannot cast array<string, float|int|string>|string to string.'
+			identifier: cast.string
+			count: 1
+			path: src/Competition/Controllers/TournamentController.php
+
+		-
+			rawMessage: 'Cannot cast array<string, float|int|string>|string|null to string.'
+			identifier: cast.string
+			count: 5
+			path: src/Competition/Controllers/TournamentController.php
+
+		-
+			rawMessage: Constructor of class App\Competition\Controllers\TournamentController has an unused parameter $latte.
+			identifier: constructor.unusedParameter
+			count: 1
+			path: src/Competition/Controllers/TournamentController.php
+
+		-
+			rawMessage: Lsr\Orm\ModelCollection<*NEVER*> does not accept App\Competition\Models\Group.
+			identifier: offsetAssign.valueType
+			count: 1
+			path: src/Competition/Controllers/TournamentController.php
+
+		-
+			rawMessage: 'Method App\Competition\Controllers\TournamentController::getSavedRozlosValues() should return array{tournament-type?: string, game-repeat?: int, game-length?: int, game-pause?: int, tournament-start?: int, args?: array{base_game_count?: int, max_barrage_rounds?: int}, teams_active?: array<int>} but returns array<mixed>.'
+			identifier: return.type
+			count: 1
+			path: src/Competition/Controllers/TournamentController.php
+
+		-
+			rawMessage: 'PHPDoc tag @var for variable $player contains generic class App\GameModels\Game\Player but does not specify its types: G, T'
+			identifier: missingType.generics
+			count: 1
+			path: src/Competition/Controllers/TournamentController.php
+
+		-
+			rawMessage: 'PHPDoc tag @var for variable $team contains generic class App\GameModels\Game\Team but does not specify its types: P, G'
+			identifier: missingType.generics
+			count: 2
+			path: src/Competition/Controllers/TournamentController.php
+
+		-
+			rawMessage: 'PHPDoc tag @var with type TournamentGenerator\Progression is not subtype of native type array{}.'
+			identifier: varTag.nativeType
+			count: 1
+			path: src/Competition/Controllers/TournamentController.php
+
+		-
+			rawMessage: 'Parameter #1 $id of method TournamentGenerator\Base::setId() expects int|string, int|null given.'
+			identifier: argument.type
+			count: 1
+			path: src/Competition/Controllers/TournamentController.php
+
+		-
+			rawMessage: 'Parameter #1 $keys of method App\Competition\Models\MultiProgression::setKeys() expects array<int>, list<int<0, max>|null> given.'
+			identifier: argument.type
+			count: 1
+			path: src/Competition/Controllers/TournamentController.php
+
+		-
+			rawMessage: 'Parameter #1 $keys of method App\Competition\Models\Progression::setKeys() expects array<int>, list<int<0, max>|null> given.'
+			identifier: argument.type
+			count: 1
+			path: src/Competition/Controllers/TournamentController.php
+
+		-
+			rawMessage: 'Parameter #1 $to of method Lsr\Core\App::redirect() expects array<string>|Lsr\Interfaces\RouteInterface|Psr\Http\Message\UriInterface|string, array<int, int|string> given.'
+			identifier: argument.type
+			count: 1
+			path: src/Competition/Controllers/TournamentController.php
+
+		-
+			rawMessage: 'Parameter #1 $to of method Lsr\Core\App::redirect() expects array<string>|Lsr\Interfaces\RouteInterface|Psr\Http\Message\UriInterface|string, array<int, int|string|null> given.'
+			identifier: argument.type
+			count: 7
+			path: src/Competition/Controllers/TournamentController.php
+
+		-
+			rawMessage: 'Parameter #1 $value of static method App\Competition\Models\TournamentPresetType::tryFrom() expects string, array<string, float|int|string>|string|null given.'
+			identifier: argument.type
+			count: 1
+			path: src/Competition/Controllers/TournamentController.php
+
+		-
+			rawMessage: 'Parameter #2 $id of method App\Competition\Controllers\TournamentController::buildProgressionControl() expects int, int|null given.'
+			identifier: argument.type
+			count: 1
+			path: src/Competition/Controllers/TournamentController.php
+
+		-
+			rawMessage: 'Parameter #4 $teamMap of method App\Competition\Services\TournamentProvider::pairImportedGame() expects array<int|string, int|string>, array<string, float|int|string> given.'
+			identifier: argument.type
+			count: 1
+			path: src/Competition/Controllers/TournamentController.php
+
+		-
+			rawMessage: 'Parameter #5 $scores of method App\Competition\Services\TournamentProvider::pairImportedGame() expects array<int|string, int|string>, array<string, float|int|string> given.'
+			identifier: argument.type
+			count: 1
+			path: src/Competition/Controllers/TournamentController.php
+
+		-
+			rawMessage: 'Parameter #6 $positions of method App\Competition\Services\TournamentProvider::pairImportedGame() expects array<int|string, int|string>, array<string, float|int|string> given.'
+			identifier: argument.type
+			count: 1
+			path: src/Competition/Controllers/TournamentController.php
+
+		-
+			rawMessage: 'Parameter #7 $playerMap of method App\Competition\Services\TournamentProvider::pairImportedGame() expects array<int|string, int|string>, array<string, float|int|string> given.'
+			identifier: argument.type
+			count: 1
+			path: src/Competition/Controllers/TournamentController.php
+
+		-
+			rawMessage: 'Property App\Competition\Templates\TournamentPlayTemplate::$gateActions (array<string, string>) does not accept array<string, string|null>.'
+			identifier: assign.propertyType
+			count: 1
+			path: src/Competition/Controllers/TournamentController.php
+
+		-
+			rawMessage: 'Property App\Competition\Templates\TournamentPlayTemplate::$system (App\Models\System) does not accept App\Models\System|null.'
+			identifier: assign.propertyType
+			count: 4
+			path: src/Competition/Controllers/TournamentController.php
+
+		-
+			rawMessage: 'Strict comparison using === between App\Models\System and null will always evaluate to false.'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: src/Competition/Controllers/TournamentController.php
+
+		-
+			rawMessage: Using nullsafe property access "?->name" on left side of ?? is unnecessary. Use -> instead.
+			identifier: nullsafe.neverNull
+			count: 1
+			path: src/Competition/Controllers/TournamentController.php
+
+		-
+			rawMessage: 'Variable $team in isset() always exists and is not nullable.'
+			identifier: isset.variable
+			count: 1
+			path: src/Competition/Controllers/TournamentController.php
+
+		-
+			rawMessage: Dead catch - Lsr\ObjectValidation\Exceptions\ValidationException is never thrown in the try block.
+			identifier: catch.neverThrown
+			count: 1
+			path: src/Competition/Controllers/TournamentResults.php
+
+		-
+			rawMessage: 'Parameter #2 $system of method App\Gate\Gate::getCurrentScreen() expects string, array<string, float|int|string>|string given.'
+			identifier: argument.type
+			count: 1
+			path: src/Competition/Controllers/TournamentResults.php
+
+		-
+			rawMessage: Using nullsafe property access "?->value" on left side of ?? is unnecessary. Use -> instead.
+			identifier: nullsafe.neverNull
+			count: 1
+			path: src/Competition/Controllers/TournamentResults.php
+
+		-
+			rawMessage: 'Parameter #2 $offset of function array_splice expects int, int|string given.'
+			identifier: argument.type
+			count: 1
+			path: src/Competition/Dto/FairTeamTeam.php
+
+		-
+			rawMessage: 'Parameter #1 ...$tags of method Lsr\Db\Dibi\Fluent::cacheTags() expects non-empty-string, string given.'
+			identifier: argument.type
+			count: 3
+			path: src/Competition/Gate/Screens/AbstractTournamentScreen.php
+
+		-
+			rawMessage: Cannot access property $id on App\Competition\Models\Team|null.
+			identifier: property.nonObject
+			count: 1
+			path: src/Competition/Gate/Screens/TournamentStandingsScreen.php
+
+		-
+			rawMessage: 'Method App\Competition\Gate\Screens\TournamentStandingsScreen::getTeamStats() should return array<int, array{played: int, wins: int, seconds: int, thirds: int, draws: int, losses: int}> but returns array<''''|int, array{played: int, wins: int, seconds: int, thirds: int, draws: int, losses: int}>.'
+			identifier: return.type
+			count: 1
+			path: src/Competition/Gate/Screens/TournamentStandingsScreen.php
+
+		-
+			rawMessage: 'Offset ''draws'' might not exist on array{played: int, wins?: int, seconds?: int, thirds?: int, draws?: int, losses?: int}.'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: src/Competition/Gate/Screens/TournamentStandingsScreen.php
+
+		-
+			rawMessage: 'Offset ''losses'' might not exist on array{played: int, wins?: int, seconds?: int, thirds?: int, draws?: int, losses?: int}.'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: src/Competition/Gate/Screens/TournamentStandingsScreen.php
+
+		-
+			rawMessage: 'Offset ''seconds'' might not exist on array{played: int, wins?: int, seconds?: int, thirds?: int, draws?: int, losses?: int}.'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: src/Competition/Gate/Screens/TournamentStandingsScreen.php
+
+		-
+			rawMessage: 'Offset ''thirds'' might not exist on array{played: int, wins?: int, seconds?: int, thirds?: int, draws?: int, losses?: int}.'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: src/Competition/Gate/Screens/TournamentStandingsScreen.php
+
+		-
+			rawMessage: 'Offset ''wins'' might not exist on array{played: int, wins?: int, seconds?: int, thirds?: int, draws?: int, losses?: int}.'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: src/Competition/Gate/Screens/TournamentStandingsScreen.php
+
+		-
+			rawMessage: 'Parameter #1 $array (list<App\Competition\Models\Game>) of array_values is already a list, call has no effect.'
+			identifier: arrayValues.list
+			count: 1
+			path: src/Competition/Gate/Screens/TournamentStandingsScreen.php
+
+		-
+			rawMessage: 'Parameter #2 $stats of method App\Competition\Gate\Screens\TournamentStandingsScreen::addGameStats() expects array<int, array{played: int, wins: int, seconds: int, thirds: int, draws: int, losses: int}>, array<''''|int, array{played: int, wins: int, seconds: int, thirds: int, draws: int, losses: int}> given.'
+			identifier: argument.type
+			count: 1
+			path: src/Competition/Gate/Screens/TournamentStandingsScreen.php
+
+		-
+			rawMessage: 'Parameter &$stats by-ref type of method App\Competition\Gate\Screens\TournamentStandingsScreen::addGameStats() expects array<int, array{played: int, wins: int, seconds: int, thirds: int, draws: int, losses: int}>, non-empty-array<''''|int, array{played: int, wins: int, seconds?: int, thirds?: int, draws?: int, losses?: int}> given.'
+			identifier: parameterByRef.type
+			count: 1
+			path: src/Competition/Gate/Screens/TournamentStandingsScreen.php
+
+		-
+			rawMessage: 'Parameter &$stats by-ref type of method App\Competition\Gate\Screens\TournamentStandingsScreen::addGameStats() expects array<int, array{played: int, wins: int, seconds: int, thirds: int, draws: int, losses: int}>, non-empty-array<''''|int, array{played: int, wins?: int, seconds: int, thirds?: int, draws?: int, losses?: int}> given.'
+			identifier: parameterByRef.type
+			count: 1
+			path: src/Competition/Gate/Screens/TournamentStandingsScreen.php
+
+		-
+			rawMessage: 'Parameter &$stats by-ref type of method App\Competition\Gate\Screens\TournamentStandingsScreen::addGameStats() expects array<int, array{played: int, wins: int, seconds: int, thirds: int, draws: int, losses: int}>, non-empty-array<''''|int, array{played: int, wins?: int, seconds?: int, thirds: int, draws?: int, losses?: int}> given.'
+			identifier: parameterByRef.type
+			count: 1
+			path: src/Competition/Gate/Screens/TournamentStandingsScreen.php
+
+		-
+			rawMessage: 'Parameter &$stats by-ref type of method App\Competition\Gate\Screens\TournamentStandingsScreen::addGameStats() expects array<int, array{played: int, wins: int, seconds: int, thirds: int, draws: int, losses: int}>, non-empty-array<''''|int, array{played: int, wins?: int, seconds?: int, thirds?: int, draws: int, losses?: int}> given.'
+			identifier: parameterByRef.type
+			count: 1
+			path: src/Competition/Gate/Screens/TournamentStandingsScreen.php
+
+		-
+			rawMessage: 'Parameter &$stats by-ref type of method App\Competition\Gate\Screens\TournamentStandingsScreen::addGameStats() expects array<int, array{played: int, wins: int, seconds: int, thirds: int, draws: int, losses: int}>, non-empty-array<''''|int, array{played: int, wins?: int, seconds?: int, thirds?: int, draws?: int, losses: int}> given.'
+			identifier: parameterByRef.type
+			count: 1
+			path: src/Competition/Gate/Screens/TournamentStandingsScreen.php
+
+		-
+			rawMessage: 'Parameter &$stats by-ref type of method App\Competition\Gate\Screens\TournamentStandingsScreen::addGameStats() expects array<int, array{played: int, wins: int, seconds: int, thirds: int, draws: int, losses: int}>, non-empty-array<''''|int, array{played: int, wins?: int, seconds?: int, thirds?: int, draws?: int, losses?: int}> given.'
+			identifier: parameterByRef.type
+			count: 1
+			path: src/Competition/Gate/Screens/TournamentStandingsScreen.php
+
+		-
+			rawMessage: Instanceof between App\Competition\Models\GameTeam and App\Competition\Models\GameTeam will always evaluate to true.
+			identifier: instanceof.alwaysTrue
+			count: 1
+			path: src/Competition/Models/Game.php
+
+		-
+			rawMessage: 'Property App\Competition\Models\Game::$game with generic class App\GameModels\Game\Game does not specify its types: T, P'
+			identifier: missingType.generics
+			count: 1
+			path: src/Competition/Models/Game.php
+
+		-
+			rawMessage: 'Static property App\Competition\Models\Game::$publicIdMap (array<int, static(App\Competition\Models\Game)>) does not accept array<int, static(App\Competition\Models\Game)|null>.'
+			identifier: assign.propertyType
+			count: 1
+			path: src/Competition/Models/Game.php
+
+		-
+			rawMessage: 'Parameter #2 $array of function array_map expects array, Lsr\Orm\ModelCollection<App\Competition\Models\Group> given.'
+			identifier: argument.type
+			count: 1
+			path: src/Competition/Models/GameTeam.php
+
+		-
+			rawMessage: 'Static property App\Competition\Models\Group::$publicIdMap (array<int, static(App\Competition\Models\Group)>) does not accept array<int, static(App\Competition\Models\Group)|null>.'
+			identifier: assign.propertyType
+			count: 1
+			path: src/Competition/Models/Group.php
+
+		-
+			rawMessage: 'Static property App\Competition\Models\League::$publicIdMap (array<int, static(App\Competition\Models\League)>) does not accept array<int, static(App\Competition\Models\League)|null>.'
+			identifier: assign.propertyType
+			count: 1
+			path: src/Competition/Models/League.php
+
+		-
+			rawMessage: 'Static property App\Competition\Models\MultiProgression::$publicIdMap (array<int, static(App\Competition\Models\MultiProgression)>) does not accept array<int, static(App\Competition\Models\MultiProgression)|null>.'
+			identifier: assign.propertyType
+			count: 1
+			path: src/Competition/Models/MultiProgression.php
+
+		-
+			rawMessage: 'Static property App\Competition\Models\Player::$publicIdMap (array<int, static(App\Competition\Models\Player)>) does not accept array<int, static(App\Competition\Models\Player)|null>.'
+			identifier: assign.propertyType
+			count: 1
+			path: src/Competition/Models/Player.php
+
+		-
+			rawMessage: 'Static property App\Competition\Models\Progression::$publicIdMap (array<int, static(App\Competition\Models\Progression)>) does not accept array<int, static(App\Competition\Models\Progression)|null>.'
+			identifier: assign.propertyType
+			count: 1
+			path: src/Competition/Models/Progression.php
+
+		-
+			rawMessage: 'Property App\Competition\Models\Team::$groupKeys (array<int, int>) does not accept array<int|string, mixed>.'
+			identifier: assign.propertyType
+			count: 1
+			path: src/Competition/Models/Team.php
+
+		-
+			rawMessage: 'Static property App\Competition\Models\Team::$publicIdMap (array<int, static(App\Competition\Models\Team)>) does not accept array<int, static(App\Competition\Models\Team)|null>.'
+			identifier: assign.propertyType
+			count: 1
+			path: src/Competition/Models/Team.php
+
+		-
+			rawMessage: 'Method App\Competition\Models\Tournament::getMultiProgressions() return type has no value type specified in iterable type array.'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Competition/Models/Tournament.php
+
+		-
+			rawMessage: 'Static property App\Competition\Models\Tournament::$publicIdMap (array<int, static(App\Competition\Models\Tournament)>) does not accept array<int, static(App\Competition\Models\Tournament)|null>.'
+			identifier: assign.propertyType
+			count: 1
+			path: src/Competition/Models/Tournament.php
+
+		-
+			rawMessage: 'Unsafe usage of new static().'
+			identifier: new.static
+			count: 1
+			path: src/Competition/Models/TournamentPoints.php
+
+		-
+			rawMessage: Access to an undefined property App\GameModels\Game\Game|App\GameModels\Game\Player|App\GameModels\Game\Team::$code.
+			identifier: property.notFound
+			count: 2
+			path: src/Competition/Services/GameDataExtension.php
+
+		-
+			rawMessage: Access to an undefined property App\GameModels\Game\Game|App\GameModels\Game\Player|App\GameModels\Game\Team::$tournamentGame.
+			identifier: property.notFound
+			count: 1
+			path: src/Competition/Services/GameDataExtension.php
+
+		-
+			rawMessage: Cannot access property $id on App\Competition\Models\Team|null.
+			identifier: property.nonObject
+			count: 2
+			path: src/Competition/Services/GameDataExtension.php
+
+		-
+			rawMessage: Cannot access property $points on App\Competition\Models\Team|null.
+			identifier: property.nonObject
+			count: 2
+			path: src/Competition/Services/GameDataExtension.php
+
+		-
+			rawMessage: Cannot access property $tournament on App\Competition\Models\Team|null.
+			identifier: property.nonObject
+			count: 3
+			path: src/Competition/Services/GameDataExtension.php
+
+		-
+			rawMessage: 'Cannot call method cleanTournamentCache() on App\Competition\Services\TournamentProvider|null.'
+			identifier: method.nonObject
+			count: 1
+			path: src/Competition/Services/GameDataExtension.php
+
+		-
+			rawMessage: 'Cannot call method recalcTeamPoints() on App\Competition\Services\TournamentProvider|null.'
+			identifier: method.nonObject
+			count: 1
+			path: src/Competition/Services/GameDataExtension.php
+
+		-
+			rawMessage: 'Method App\Competition\Services\GameDataExtension::addJsonData() has parameter $game with generic class App\GameModels\Game\Game but does not specify its types: T, P'
+			identifier: missingType.generics
+			count: 1
+			path: src/Competition/Services/GameDataExtension.php
+
+		-
+			rawMessage: 'Method App\Competition\Services\GameDataExtension::addJsonData() has parameter $game with generic class App\GameModels\Game\Player but does not specify its types: G, T'
+			identifier: missingType.generics
+			count: 1
+			path: src/Competition/Services/GameDataExtension.php
+
+		-
+			rawMessage: 'Method App\Competition\Services\GameDataExtension::addJsonData() has parameter $game with generic class App\GameModels\Game\Team but does not specify its types: P, G'
+			identifier: missingType.generics
+			count: 1
+			path: src/Competition/Services/GameDataExtension.php
+
+		-
+			rawMessage: 'Method App\Competition\Services\GameDataExtension::addQueryData() has parameter $game with generic class App\GameModels\Game\Game but does not specify its types: T, P'
+			identifier: missingType.generics
+			count: 1
+			path: src/Competition/Services/GameDataExtension.php
+
+		-
+			rawMessage: 'Method App\Competition\Services\GameDataExtension::addQueryData() has parameter $game with generic class App\GameModels\Game\Player but does not specify its types: G, T'
+			identifier: missingType.generics
+			count: 1
+			path: src/Competition/Services/GameDataExtension.php
+
+		-
+			rawMessage: 'Method App\Competition\Services\GameDataExtension::addQueryData() has parameter $game with generic class App\GameModels\Game\Team but does not specify its types: P, G'
+			identifier: missingType.generics
+			count: 1
+			path: src/Competition/Services/GameDataExtension.php
+
+		-
+			rawMessage: 'Method App\Competition\Services\GameDataExtension::init() has parameter $game with generic class App\GameModels\Game\Game but does not specify its types: T, P'
+			identifier: missingType.generics
+			count: 1
+			path: src/Competition/Services/GameDataExtension.php
+
+		-
+			rawMessage: 'Method App\Competition\Services\GameDataExtension::init() has parameter $game with generic class App\GameModels\Game\Player but does not specify its types: G, T'
+			identifier: missingType.generics
+			count: 1
+			path: src/Competition/Services/GameDataExtension.php
+
+		-
+			rawMessage: 'Method App\Competition\Services\GameDataExtension::init() has parameter $game with generic class App\GameModels\Game\Team but does not specify its types: P, G'
+			identifier: missingType.generics
+			count: 1
+			path: src/Competition/Services/GameDataExtension.php
+
+		-
+			rawMessage: 'Method App\Competition\Services\GameDataExtension::parseRow() has parameter $game with generic class App\GameModels\Game\Game but does not specify its types: T, P'
+			identifier: missingType.generics
+			count: 1
+			path: src/Competition/Services/GameDataExtension.php
+
+		-
+			rawMessage: 'Method App\Competition\Services\GameDataExtension::parseRow() has parameter $game with generic class App\GameModels\Game\Player but does not specify its types: G, T'
+			identifier: missingType.generics
+			count: 1
+			path: src/Competition/Services/GameDataExtension.php
+
+		-
+			rawMessage: 'Method App\Competition\Services\GameDataExtension::parseRow() has parameter $game with generic class App\GameModels\Game\Team but does not specify its types: P, G'
+			identifier: missingType.generics
+			count: 1
+			path: src/Competition/Services/GameDataExtension.php
+
+		-
+			rawMessage: 'Method App\Competition\Services\GameDataExtension::reorder() has parameter $game with generic class App\GameModels\Game\Game but does not specify its types: T, P'
+			identifier: missingType.generics
+			count: 1
+			path: src/Competition/Services/GameDataExtension.php
+
+		-
+			rawMessage: 'Method App\Competition\Services\GameDataExtension::save() has parameter $game with generic class App\GameModels\Game\Game but does not specify its types: T, P'
+			identifier: missingType.generics
+			count: 1
+			path: src/Competition/Services/GameDataExtension.php
+
+		-
+			rawMessage: 'Method App\Competition\Services\GameDataExtension::save() has parameter $game with generic class App\GameModels\Game\Player but does not specify its types: G, T'
+			identifier: missingType.generics
+			count: 1
+			path: src/Competition/Services/GameDataExtension.php
+
+		-
+			rawMessage: 'Method App\Competition\Services\GameDataExtension::save() has parameter $game with generic class App\GameModels\Game\Team but does not specify its types: P, G'
+			identifier: missingType.generics
+			count: 1
+			path: src/Competition/Services/GameDataExtension.php
+
+		-
+			rawMessage: 'PHPDoc tag @var for variable $team contains generic class App\GameModels\Game\Team but does not specify its types: P, G'
+			identifier: missingType.generics
+			count: 1
+			path: src/Competition/Services/GameDataExtension.php
+
+		-
+			rawMessage: 'Parameter #2 $callable of method App\GameModels\Game\Game<App\GameModels\Game\Team,App\GameModels\Game\Player>::hook() expects callable(Lsr\Orm\Model, mixed ...): void, array{$this(App\Competition\Services\GameDataExtension), ''reorder''} given.'
+			identifier: argument.type
+			count: 1
+			path: src/Competition/Services/GameDataExtension.php
+
+		-
+			rawMessage: 'Method App\Competition\Services\LigaApiExtension::afterGameSync() has parameter $games with generic class App\GameModels\Game\Game but does not specify its types: T, P'
+			identifier: missingType.generics
+			count: 1
+			path: src/Competition/Services/LigaApiExtension.php
+
+		-
+			rawMessage: 'Method App\Competition\Services\LigaApiExtension::beforeGameSync() has parameter $games with generic class App\GameModels\Game\Game but does not specify its types: T, P'
+			identifier: missingType.generics
+			count: 1
+			path: src/Competition/Services/LigaApiExtension.php
+
+		-
+			rawMessage: 'Method App\Competition\Services\LigaApiExtension::processGameBeforeSync() has parameter $game with generic class App\GameModels\Game\Game but does not specify its types: T, P'
+			identifier: missingType.generics
+			count: 1
+			path: src/Competition/Services/LigaApiExtension.php
+
+		-
+			rawMessage: Property App\Competition\Services\LigaApiExtension::$tournaments type has no value type specified in iterable type array.
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Competition/Services/LigaApiExtension.php
+
+		-
+			rawMessage: Access to an undefined property App\GameModels\Game\Game|App\GameModels\Game\Player|App\GameModels\Game\Team::$tournamentPlayer.
+			identifier: property.notFound
+			count: 1
+			path: src/Competition/Services/PlayerDataExtension.php
+
+		-
+			rawMessage: 'Method App\Competition\Services\PlayerDataExtension::addJsonData() has parameter $game with generic class App\GameModels\Game\Game but does not specify its types: T, P'
+			identifier: missingType.generics
+			count: 1
+			path: src/Competition/Services/PlayerDataExtension.php
+
+		-
+			rawMessage: 'Method App\Competition\Services\PlayerDataExtension::addJsonData() has parameter $game with generic class App\GameModels\Game\Player but does not specify its types: G, T'
+			identifier: missingType.generics
+			count: 1
+			path: src/Competition/Services/PlayerDataExtension.php
+
+		-
+			rawMessage: 'Method App\Competition\Services\PlayerDataExtension::addJsonData() has parameter $game with generic class App\GameModels\Game\Team but does not specify its types: P, G'
+			identifier: missingType.generics
+			count: 1
+			path: src/Competition/Services/PlayerDataExtension.php
+
+		-
+			rawMessage: 'Method App\Competition\Services\PlayerDataExtension::addQueryData() has parameter $game with generic class App\GameModels\Game\Game but does not specify its types: T, P'
+			identifier: missingType.generics
+			count: 1
+			path: src/Competition/Services/PlayerDataExtension.php
+
+		-
+			rawMessage: 'Method App\Competition\Services\PlayerDataExtension::addQueryData() has parameter $game with generic class App\GameModels\Game\Player but does not specify its types: G, T'
+			identifier: missingType.generics
+			count: 1
+			path: src/Competition/Services/PlayerDataExtension.php
+
+		-
+			rawMessage: 'Method App\Competition\Services\PlayerDataExtension::addQueryData() has parameter $game with generic class App\GameModels\Game\Team but does not specify its types: P, G'
+			identifier: missingType.generics
+			count: 1
+			path: src/Competition/Services/PlayerDataExtension.php
+
+		-
+			rawMessage: 'Method App\Competition\Services\PlayerDataExtension::init() has parameter $game with generic class App\GameModels\Game\Game but does not specify its types: T, P'
+			identifier: missingType.generics
+			count: 1
+			path: src/Competition/Services/PlayerDataExtension.php
+
+		-
+			rawMessage: 'Method App\Competition\Services\PlayerDataExtension::init() has parameter $game with generic class App\GameModels\Game\Player but does not specify its types: G, T'
+			identifier: missingType.generics
+			count: 1
+			path: src/Competition/Services/PlayerDataExtension.php
+
+		-
+			rawMessage: 'Method App\Competition\Services\PlayerDataExtension::init() has parameter $game with generic class App\GameModels\Game\Team but does not specify its types: P, G'
+			identifier: missingType.generics
+			count: 1
+			path: src/Competition/Services/PlayerDataExtension.php
+
+		-
+			rawMessage: 'Method App\Competition\Services\PlayerDataExtension::parseRow() has parameter $game with generic class App\GameModels\Game\Game but does not specify its types: T, P'
+			identifier: missingType.generics
+			count: 1
+			path: src/Competition/Services/PlayerDataExtension.php
+
+		-
+			rawMessage: 'Method App\Competition\Services\PlayerDataExtension::parseRow() has parameter $game with generic class App\GameModels\Game\Player but does not specify its types: G, T'
+			identifier: missingType.generics
+			count: 1
+			path: src/Competition/Services/PlayerDataExtension.php
+
+		-
+			rawMessage: 'Method App\Competition\Services\PlayerDataExtension::parseRow() has parameter $game with generic class App\GameModels\Game\Team but does not specify its types: P, G'
+			identifier: missingType.generics
+			count: 1
+			path: src/Competition/Services/PlayerDataExtension.php
+
+		-
+			rawMessage: 'Method App\Competition\Services\PlayerDataExtension::save() has parameter $game with generic class App\GameModels\Game\Game but does not specify its types: T, P'
+			identifier: missingType.generics
+			count: 1
+			path: src/Competition/Services/PlayerDataExtension.php
+
+		-
+			rawMessage: 'Method App\Competition\Services\PlayerDataExtension::save() has parameter $game with generic class App\GameModels\Game\Player but does not specify its types: G, T'
+			identifier: missingType.generics
+			count: 1
+			path: src/Competition/Services/PlayerDataExtension.php
+
+		-
+			rawMessage: 'Method App\Competition\Services\PlayerDataExtension::save() has parameter $game with generic class App\GameModels\Game\Team but does not specify its types: P, G'
+			identifier: missingType.generics
+			count: 1
+			path: src/Competition/Services/PlayerDataExtension.php
+
+		-
+			rawMessage: 'Parameter #1 $input of function array_rand expects non-empty-array, array<string> given.'
+			identifier: argument.type
+			count: 1
+			path: src/Competition/Services/RandomTeamNames.php
+
+		-
+			rawMessage: 'Parameter #2 $string of function explode expects string, bool|string given.'
+			identifier: argument.type
+			count: 1
+			path: src/Competition/Services/RandomTeamNames.php
+
+		-
+			rawMessage: Access to an undefined property Game of Lsr\Lg\Results\Interface\Models\GameInterface::$tournamentGame.
+			identifier: property.notFound
+			count: 1
+			path: src/Competition/Services/ResultParserExtension.php
+
+		-
+			rawMessage: Access to an undefined property Lsr\Lg\Results\Interface\Models\PlayerInterface&Lsr\Orm\Model::$tournamentPlayer.
+			identifier: property.notFound
+			count: 1
+			path: src/Competition/Services/ResultParserExtension.php
+
+		-
+			rawMessage: Access to an undefined property Lsr\Lg\Results\Interface\Models\TeamInterface&Lsr\Orm\Model::$tournamentTeam.
+			identifier: property.notFound
+			count: 1
+			path: src/Competition/Services/ResultParserExtension.php
+
+		-
+			rawMessage: Access to property $color on an unknown class App\Competition\Services\Team.
+			identifier: class.notFound
+			count: 1
+			path: src/Competition/Services/ResultParserExtension.php
+
+		-
+			rawMessage: 'Call to an undefined method Lsr\Lg\Results\Interface\Models\GameModeInterface::getWin().'
+			identifier: method.notFound
+			count: 1
+			path: src/Competition/Services/ResultParserExtension.php
+
+		-
+			rawMessage: PHPDoc tag @var for variable $win contains unknown class App\Competition\Services\Team.
+			identifier: class.notFound
+			count: 1
+			path: src/Competition/Services/ResultParserExtension.php
+
+		-
+			rawMessage: 'Variable $win in isset() always exists and is not nullable.'
+			identifier: isset.variable
+			count: 1
+			path: src/Competition/Services/ResultParserExtension.php
+
+		-
+			rawMessage: Access to an undefined property App\GameModels\Game\Game|App\GameModels\Game\Player|App\GameModels\Game\Team::$tournamentTeam.
+			identifier: property.notFound
+			count: 1
+			path: src/Competition/Services/TeamDataExtension.php
+
+		-
+			rawMessage: Cannot access property $id on App\Competition\Models\Team|null.
+			identifier: property.nonObject
+			count: 1
+			path: src/Competition/Services/TeamDataExtension.php
+
+		-
+			rawMessage: 'Method App\Competition\Services\TeamDataExtension::addJsonData() has parameter $game with generic class App\GameModels\Game\Game but does not specify its types: T, P'
+			identifier: missingType.generics
+			count: 1
+			path: src/Competition/Services/TeamDataExtension.php
+
+		-
+			rawMessage: 'Method App\Competition\Services\TeamDataExtension::addJsonData() has parameter $game with generic class App\GameModels\Game\Player but does not specify its types: G, T'
+			identifier: missingType.generics
+			count: 1
+			path: src/Competition/Services/TeamDataExtension.php
+
+		-
+			rawMessage: 'Method App\Competition\Services\TeamDataExtension::addJsonData() has parameter $game with generic class App\GameModels\Game\Team but does not specify its types: P, G'
+			identifier: missingType.generics
+			count: 1
+			path: src/Competition/Services/TeamDataExtension.php
+
+		-
+			rawMessage: 'Method App\Competition\Services\TeamDataExtension::addQueryData() has parameter $game with generic class App\GameModels\Game\Game but does not specify its types: T, P'
+			identifier: missingType.generics
+			count: 1
+			path: src/Competition/Services/TeamDataExtension.php
+
+		-
+			rawMessage: 'Method App\Competition\Services\TeamDataExtension::addQueryData() has parameter $game with generic class App\GameModels\Game\Player but does not specify its types: G, T'
+			identifier: missingType.generics
+			count: 1
+			path: src/Competition/Services/TeamDataExtension.php
+
+		-
+			rawMessage: 'Method App\Competition\Services\TeamDataExtension::addQueryData() has parameter $game with generic class App\GameModels\Game\Team but does not specify its types: P, G'
+			identifier: missingType.generics
+			count: 1
+			path: src/Competition/Services/TeamDataExtension.php
+
+		-
+			rawMessage: 'Method App\Competition\Services\TeamDataExtension::init() has parameter $game with generic class App\GameModels\Game\Game but does not specify its types: T, P'
+			identifier: missingType.generics
+			count: 1
+			path: src/Competition/Services/TeamDataExtension.php
+
+		-
+			rawMessage: 'Method App\Competition\Services\TeamDataExtension::init() has parameter $game with generic class App\GameModels\Game\Player but does not specify its types: G, T'
+			identifier: missingType.generics
+			count: 1
+			path: src/Competition/Services/TeamDataExtension.php
+
+		-
+			rawMessage: 'Method App\Competition\Services\TeamDataExtension::init() has parameter $game with generic class App\GameModels\Game\Team but does not specify its types: P, G'
+			identifier: missingType.generics
+			count: 1
+			path: src/Competition/Services/TeamDataExtension.php
+
+		-
+			rawMessage: 'Method App\Competition\Services\TeamDataExtension::parseRow() has parameter $game with generic class App\GameModels\Game\Game but does not specify its types: T, P'
+			identifier: missingType.generics
+			count: 1
+			path: src/Competition/Services/TeamDataExtension.php
+
+		-
+			rawMessage: 'Method App\Competition\Services\TeamDataExtension::parseRow() has parameter $game with generic class App\GameModels\Game\Player but does not specify its types: G, T'
+			identifier: missingType.generics
+			count: 1
+			path: src/Competition/Services/TeamDataExtension.php
+
+		-
+			rawMessage: 'Method App\Competition\Services\TeamDataExtension::parseRow() has parameter $game with generic class App\GameModels\Game\Team but does not specify its types: P, G'
+			identifier: missingType.generics
+			count: 1
+			path: src/Competition/Services/TeamDataExtension.php
+
+		-
+			rawMessage: 'Method App\Competition\Services\TeamDataExtension::save() has parameter $game with generic class App\GameModels\Game\Game but does not specify its types: T, P'
+			identifier: missingType.generics
+			count: 1
+			path: src/Competition/Services/TeamDataExtension.php
+
+		-
+			rawMessage: 'Method App\Competition\Services\TeamDataExtension::save() has parameter $game with generic class App\GameModels\Game\Player but does not specify its types: G, T'
+			identifier: missingType.generics
+			count: 1
+			path: src/Competition/Services/TeamDataExtension.php
+
+		-
+			rawMessage: 'Method App\Competition\Services\TeamDataExtension::save() has parameter $game with generic class App\GameModels\Game\Team but does not specify its types: P, G'
+			identifier: missingType.generics
+			count: 1
+			path: src/Competition/Services/TeamDataExtension.php
+
+		-
+			rawMessage: 'Method App\Competition\Services\TeamDataExtension::setBonus() has parameter $team with generic class App\GameModels\Game\Team but does not specify its types: P, G'
+			identifier: missingType.generics
+			count: 1
+			path: src/Competition/Services/TeamDataExtension.php
+
+		-
+			rawMessage: 'Parameter #2 $callable of method App\GameModels\Game\Game<App\GameModels\Game\Team,App\GameModels\Game\Player>::hook() expects callable(Lsr\Orm\Model, mixed ...): void, array{$this(App\Competition\Services\TeamDataExtension), ''setBonus''} given.'
+			identifier: argument.type
+			count: 1
+			path: src/Competition/Services/TeamDataExtension.php
+
+		-
+			rawMessage: 'Using nullsafe property access "?->tournamentGame" in isset() is unnecessary. Use -> instead.'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: src/Competition/Services/TeamDataExtension.php
+
+		-
+			rawMessage: Access to an undefined property object::$id.
+			identifier: property.notFound
+			count: 1
+			path: src/Competition/Services/TournamentProvider.php
+
+		-
+			rawMessage: Access to an undefined property object::$key.
+			identifier: property.notFound
+			count: 1
+			path: src/Competition/Services/TournamentProvider.php
+
+		-
+			rawMessage: Access to an undefined property object::$length.
+			identifier: property.notFound
+			count: 1
+			path: src/Competition/Services/TournamentProvider.php
+
+		-
+			rawMessage: Access to an undefined property object::$points.
+			identifier: property.notFound
+			count: 1
+			path: src/Competition/Services/TournamentProvider.php
+
+		-
+			rawMessage: Access to an undefined property object::$progression.
+			identifier: property.notFound
+			count: 1
+			path: src/Competition/Services/TournamentProvider.php
+
+		-
+			rawMessage: Access to an undefined property object::$start.
+			identifier: property.notFound
+			count: 1
+			path: src/Competition/Services/TournamentProvider.php
+
+		-
+			rawMessage: Access to an undefined property object::$to.
+			identifier: property.notFound
+			count: 3
+			path: src/Competition/Services/TournamentProvider.php
+
+		-
+			rawMessage: Access to an undefined property object::$totalLength.
+			identifier: property.notFound
+			count: 1
+			path: src/Competition/Services/TournamentProvider.php
+
+		-
+			rawMessage: Access to an undefined property object::$totalStart.
+			identifier: property.notFound
+			count: 1
+			path: src/Competition/Services/TournamentProvider.php
+
+		-
+			rawMessage: 'Call to an undefined method object::getKeys().'
+			identifier: method.notFound
+			count: 1
+			path: src/Competition/Services/TournamentProvider.php
+
+		-
+			rawMessage: 'Method App\Competition\Services\TournamentProvider::generateBarrageRounds() has parameter $firstRoundSlotFactory with no value type specified in iterable type array.'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Competition/Services/TournamentProvider.php
+
+		-
+			rawMessage: 'Method App\Competition\Services\TournamentProvider::generateBarrageRounds() has parameter $nextRoundSlotFactory with no value type specified in iterable type array.'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Competition/Services/TournamentProvider.php
+
+		-
+			rawMessage: 'Method App\Competition\Services\TournamentProvider::getResultGameByCode() return type with generic class App\GameModels\Game\Game does not specify its types: T, P'
+			identifier: missingType.generics
+			count: 1
+			path: src/Competition/Services/TournamentProvider.php
+
+		-
+			rawMessage: 'Method App\Competition\Services\TournamentProvider::getUnpairedResultGames() return type with generic class App\GameModels\Game\Game does not specify its types: T, P'
+			identifier: missingType.generics
+			count: 1
+			path: src/Competition/Services/TournamentProvider.php
+
+		-
+			rawMessage: 'Method App\Competition\Services\TournamentProvider::pairImportedGame() should return array{teams: int, players: int, game: int} but returns array{teams: int<0, max>, players: int<0, max>, game: int|null}.'
+			identifier: return.type
+			count: 1
+			path: src/Competition/Services/TournamentProvider.php
+
+		-
+			rawMessage: 'PHPDoc tag @var for variable $sourcePlayer contains generic class App\GameModels\Game\Player but does not specify its types: G, T'
+			identifier: missingType.generics
+			count: 1
+			path: src/Competition/Services/TournamentProvider.php
+
+		-
+			rawMessage: 'PHPDoc tag @var for variable $sourceTeam contains generic class App\GameModels\Game\Team but does not specify its types: P, G'
+			identifier: missingType.generics
+			count: 1
+			path: src/Competition/Services/TournamentProvider.php
+
+		-
+			rawMessage: 'Parameter #1 $id of method TournamentGenerator\Game::setId() expects int|string, int|null given.'
+			identifier: argument.type
+			count: 1
+			path: src/Competition/Services/TournamentProvider.php
+
+		-
+			rawMessage: 'Parameter #1 $id of static method Lsr\Orm\Model::get() expects int, int|string given.'
+			identifier: argument.type
+			count: 2
+			path: src/Competition/Services/TournamentProvider.php
+
+		-
+			rawMessage: 'Parameter #1 $json of function json_decode expects string, Psr\Http\Message\StreamInterface given.'
+			identifier: argument.type
+			count: 1
+			path: src/Competition/Services/TournamentProvider.php
+
+		-
+			rawMessage: 'Parameter #1 $name of method TournamentGenerator\Tournament::round() expects string, string|null given.'
+			identifier: argument.type
+			count: 1
+			path: src/Competition/Services/TournamentProvider.php
+
+		-
+			rawMessage: 'Parameter #2 $offset of method TournamentGenerator\Group::progression() expects int, int|null given.'
+			identifier: argument.type
+			count: 1
+			path: src/Competition/Services/TournamentProvider.php
+
+		-
+			rawMessage: 'Parameter #2 $slots of method App\Competition\Services\TournamentProvider::addBarrageSlotsToGroup() expects list<array{from: TournamentGenerator\Group, progression: TournamentGenerator\Interfaces\ProgressionInterface, team: TournamentGenerator\Team}>, array given.'
+			identifier: argument.type
+			count: 1
+			path: src/Competition/Services/TournamentProvider.php
+
+		-
+			rawMessage: 'Parameter #4 $progression of class TournamentGenerator\BlankTeam constructor expects TournamentGenerator\Progression, TournamentGenerator\Interfaces\ProgressionInterface given.'
+			identifier: argument.type
+			count: 1
+			path: src/Competition/Services/TournamentProvider.php
+
+		-
+			rawMessage: 'Variable $group in isset() always exists and is not nullable.'
+			identifier: isset.variable
+			count: 1
+			path: src/Competition/Services/TournamentProvider.php
+
+		-
+			rawMessage: 'Variable $team in isset() always exists and is not nullable.'
+			identifier: isset.variable
+			count: 1
+			path: src/Competition/Services/TournamentProvider.php
+
+		-
+			rawMessage: 'Method App\Core\Extensions\GameDataExtensionInterface::addJsonData() has parameter $game with generic class App\GameModels\Game\Game but does not specify its types: T, P'
+			identifier: missingType.generics
+			count: 1
+			path: src/Core/Extensions/GameDataExtensionInterface.php
+
+		-
+			rawMessage: 'Method App\Core\Extensions\GameDataExtensionInterface::addJsonData() has parameter $game with generic class App\GameModels\Game\Player but does not specify its types: G, T'
+			identifier: missingType.generics
+			count: 1
+			path: src/Core/Extensions/GameDataExtensionInterface.php
+
+		-
+			rawMessage: 'Method App\Core\Extensions\GameDataExtensionInterface::addJsonData() has parameter $game with generic class App\GameModels\Game\Team but does not specify its types: P, G'
+			identifier: missingType.generics
+			count: 1
+			path: src/Core/Extensions/GameDataExtensionInterface.php
+
+		-
+			rawMessage: 'Method App\Core\Extensions\GameDataExtensionInterface::addQueryData() has parameter $game with generic class App\GameModels\Game\Game but does not specify its types: T, P'
+			identifier: missingType.generics
+			count: 1
+			path: src/Core/Extensions/GameDataExtensionInterface.php
+
+		-
+			rawMessage: 'Method App\Core\Extensions\GameDataExtensionInterface::addQueryData() has parameter $game with generic class App\GameModels\Game\Player but does not specify its types: G, T'
+			identifier: missingType.generics
+			count: 1
+			path: src/Core/Extensions/GameDataExtensionInterface.php
+
+		-
+			rawMessage: 'Method App\Core\Extensions\GameDataExtensionInterface::addQueryData() has parameter $game with generic class App\GameModels\Game\Team but does not specify its types: P, G'
+			identifier: missingType.generics
+			count: 1
+			path: src/Core/Extensions/GameDataExtensionInterface.php
+
+		-
+			rawMessage: 'Method App\Core\Extensions\GameDataExtensionInterface::init() has parameter $game with generic class App\GameModels\Game\Game but does not specify its types: T, P'
+			identifier: missingType.generics
+			count: 1
+			path: src/Core/Extensions/GameDataExtensionInterface.php
+
+		-
+			rawMessage: 'Method App\Core\Extensions\GameDataExtensionInterface::init() has parameter $game with generic class App\GameModels\Game\Player but does not specify its types: G, T'
+			identifier: missingType.generics
+			count: 1
+			path: src/Core/Extensions/GameDataExtensionInterface.php
+
+		-
+			rawMessage: 'Method App\Core\Extensions\GameDataExtensionInterface::init() has parameter $game with generic class App\GameModels\Game\Team but does not specify its types: P, G'
+			identifier: missingType.generics
+			count: 1
+			path: src/Core/Extensions/GameDataExtensionInterface.php
+
+		-
+			rawMessage: 'Method App\Core\Extensions\GameDataExtensionInterface::parseRow() has parameter $game with generic class App\GameModels\Game\Game but does not specify its types: T, P'
+			identifier: missingType.generics
+			count: 1
+			path: src/Core/Extensions/GameDataExtensionInterface.php
+
+		-
+			rawMessage: 'Method App\Core\Extensions\GameDataExtensionInterface::parseRow() has parameter $game with generic class App\GameModels\Game\Player but does not specify its types: G, T'
+			identifier: missingType.generics
+			count: 1
+			path: src/Core/Extensions/GameDataExtensionInterface.php
+
+		-
+			rawMessage: 'Method App\Core\Extensions\GameDataExtensionInterface::parseRow() has parameter $game with generic class App\GameModels\Game\Team but does not specify its types: P, G'
+			identifier: missingType.generics
+			count: 1
+			path: src/Core/Extensions/GameDataExtensionInterface.php
+
+		-
+			rawMessage: 'Method App\Core\Extensions\GameDataExtensionInterface::save() has parameter $game with generic class App\GameModels\Game\Game but does not specify its types: T, P'
+			identifier: missingType.generics
+			count: 1
+			path: src/Core/Extensions/GameDataExtensionInterface.php
+
+		-
+			rawMessage: 'Method App\Core\Extensions\GameDataExtensionInterface::save() has parameter $game with generic class App\GameModels\Game\Player but does not specify its types: G, T'
+			identifier: missingType.generics
+			count: 1
+			path: src/Core/Extensions/GameDataExtensionInterface.php
+
+		-
+			rawMessage: 'Method App\Core\Extensions\GameDataExtensionInterface::save() has parameter $game with generic class App\GameModels\Game\Team but does not specify its types: P, G'
+			identifier: missingType.generics
+			count: 1
+			path: src/Core/Extensions/GameDataExtensionInterface.php
+
+		-
+			rawMessage: 'Method App\Core\Extensions\LigaApiExtensionInterface::afterGameSync() has parameter $games with generic class App\GameModels\Game\Game but does not specify its types: T, P'
+			identifier: missingType.generics
+			count: 1
+			path: src/Core/Extensions/LigaApiExtensionInterface.php
+
+		-
+			rawMessage: 'Method App\Core\Extensions\LigaApiExtensionInterface::beforeGameSync() has parameter $games with generic class App\GameModels\Game\Game but does not specify its types: T, P'
+			identifier: missingType.generics
+			count: 1
+			path: src/Core/Extensions/LigaApiExtensionInterface.php
+
+		-
+			rawMessage: 'Method App\Core\Extensions\LigaApiExtensionInterface::processGameBeforeSync() has parameter $game with generic class App\GameModels\Game\Game but does not specify its types: T, P'
+			identifier: missingType.generics
+			count: 1
+			path: src/Core/Extensions/LigaApiExtensionInterface.php

@@ -1,5 +1,7 @@
 includes:
 	- phar://phpstan.phar/conf/bleedingEdge.neon
+	# Findings of the code moved from the modules (src/Arena, src/Competition, src/Core/Extensions); shrink it when S7 rewrites that code.
+	- phpstan-baseline.neon
 parameters:
 	editorUrl: 'phpstorm://open?file=%%file%%&line=%%line%%'
 	level: 8
@@ -9,6 +11,8 @@ parameters:
 		- routes
 		- config
 	tmpDir: temp
+	bootstrapFiles:
+		- tests/Support/phpstanGameModelsAliases.php
 	universalObjectCratesClasses:
 		- Dibi\Row
 	ignoreErrors:

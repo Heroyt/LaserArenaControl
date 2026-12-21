@@ -21,7 +21,7 @@ commands, console commands, modules, Docker/RoadRunner runtime, validation, and 
 - CQRS: `src/CQRS/Commands/`, `src/CQRS/CommandHandlers/`, `src/CQRS/Queries/`.
 - Console: `src/Cli/Commands/`, entrypoint `bin/console`.
 - Scheduled/background: `src/Cron/`, `src/Tasks/`, `config/jobs.neon`.
-- Modules: `modules/Tables/`, `modules/Tournament/`, `modules/Core/`.
+- Feature areas: `src/Arena/Tables/`, `src/Competition/` (tournaments), extension contracts `src/Core/Extensions/`.
 - Runtime: `.rr.yaml`, `config/roadrunner.neon`, `docker-compose-dev.yml`, `start.sh`.
 
 ## Implementation Rules

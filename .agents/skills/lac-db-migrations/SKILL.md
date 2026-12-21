@@ -11,7 +11,7 @@ validation.
 
 - Root migration include file: `config/migrations.neon`.
 - Domain migrations: `config/migrations/*.neon`, plus nested files such as `config/migrations/games/evo5.neon`.
-- Module migrations: `modules/*/config/migrations.neon`.
+- Tables and competition (tournament) migrations: `config/migrations/tables.neon`, `config/migrations/competition.neon`. Applied versions are stored per table name (`Info` key `db_version`); `DbInstall::RENAMED_MIGRATION_KEYS` maps class names an installation may still have stored to their current classes.
 - Installer: `src/Install/DbInstall.php`, called through `src/Install/Install.php` and `bin/console install`.
 - Migration DTO/loader reference: `vendor/lsr/core/src/Migrations/MigrationLoader.php`, `Migration.php`, `Index.php`,
   `ForeignKey.php`.

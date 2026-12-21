@@ -9,7 +9,7 @@ LaserArenaControl is a PHP 8.4 application for LaserGame arena control, result i
 printing, and LaserLiga integration.
 
 - Main app namespace: `App\`, mapped to `src/`.
-- Local module namespaces live under `modules/`, especially `LAC\Modules\Tables\` and `LAC\Modules\Tournament\`.
+- Optional feature areas live in `src/Arena/Tables` (`App\Arena\Tables\`) and `src/Competition` (`App\Competition\`); extension contracts are in `src/Core/Extensions`. There is no module loader: their services are in `config/tables.neon` and `config/competition.neon`, routes in `routes/arena` and `routes/competition`, templates in `templates/arena` and `templates/competition`, assets in `assets/*/tables` and `assets/*/tournament`.
 - Runtime stack: RoadRunner, Nginx, MariaDB, Redis/KeyDB, Gotenberg, Prometheus/Grafana in Docker.
 - Backend framework pieces: LSR packages, Nette DI, LSR routing, Dibi ORM/database access, Latte templates, Symfony
   Console/Serializer/Lock, Orisai scheduler.

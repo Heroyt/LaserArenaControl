@@ -1,0 +1,13 @@
+{
+    "fixture": "evo5-0504011-0094_error-1-team-deathmach13bm.game",
+    "console": {
+        "site": 53874,
+        "version": "0504011",
+        "name": "EVO-5"
+    },
+    "system": "evo5",
+    "error": {
+        "class": "Lsr\\Lg\\Results\\Exception\\ResultsParseException",
+        "message": "Invalid results system type. - SITE: [\"53874\",\"0504011\",\"EVO-5\"]"
+    }
+}

@@ -1,0 +1,13 @@
+{
+    "fixture": "evo5-0504011-1741_error-3-team-chra-vip.game",
+    "console": {
+        "site": 53874,
+        "version": "0504011",
+        "name": "EVO-5 MAXX"
+    },
+    "system": "evo5",
+    "error": {
+        "class": "Lsr\\Lg\\Results\\Exception\\ResultsParseException",
+        "message": "Invalid argument count in HITS"
+    }
+}

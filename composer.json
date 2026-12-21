@@ -19,6 +19,8 @@
     "test": "phpunit",
     "test:coverage": "env XDEBUG_MODE=coverage phpunit --coverage-html build/coverage --coverage-text",
     "test:integration": "env LAC_TEST_DB=1 phpunit tests/Integration",
+    "golden:update": "@php bin/golden-update.php",
+    "golden:add": "@php bin/golden-sanitise.php",
     "docs": "doxygen",
     "build-production": "composer update --no-dev && composer dump-autoload --no-dev && npm install && npm run buildDev",
     "build": "composer update && composer dump-autoload && npm install && npm run build",

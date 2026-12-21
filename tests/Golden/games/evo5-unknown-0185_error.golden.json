@@ -1,0 +1,9 @@
+{
+    "fixture": "evo5-unknown-0185_error.game",
+    "console": null,
+    "system": "evo5",
+    "error": {
+        "class": "Lsr\\Lg\\Results\\Exception\\ResultsParseException",
+        "message": "The results file cannot be parsed: evo5-unknown-0185_error.game"
+    }
+}

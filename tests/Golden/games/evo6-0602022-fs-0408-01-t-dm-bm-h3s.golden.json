@@ -676,7 +676,7 @@
         "players": [
             {
                 "position": 7,
-                "score": 1350,
+                "score": 1725,
                 "skill": 472,
                 "skillParts": {
                     "accuracy": 40.0,
@@ -690,7 +690,7 @@
             },
             {
                 "position": 8,
-                "score": -1050,
+                "score": -975,
                 "skill": 201,
                 "skillParts": {
                     "accuracy": 25.0,
@@ -704,7 +704,7 @@
             },
             {
                 "position": 5,
-                "score": 2300,
+                "score": 2975,
                 "skill": 528,
                 "skillParts": {
                     "accuracy": 40.0,
@@ -732,7 +732,7 @@
             },
             {
                 "position": 1,
-                "score": 5225,
+                "score": 6350,
                 "skill": 684,
                 "skillParts": {
                     "accuracy": 85.0,
@@ -746,7 +746,7 @@
             },
             {
                 "position": 4,
-                "score": 2475,
+                "score": 3225,
                 "skill": 564,
                 "skillParts": {
                     "accuracy": 65.0,
@@ -760,7 +760,7 @@
             },
             {
                 "position": 2,
-                "score": 4950,
+                "score": 6075,
                 "skill": 695,
                 "skillParts": {
                     "accuracy": 65.0,
@@ -774,7 +774,7 @@
             },
             {
                 "position": 6,
-                "score": 1450,
+                "score": 1975,
                 "skill": 517,
                 "skillParts": {
                     "accuracy": 75.0,
@@ -788,7 +788,7 @@
             },
             {
                 "position": 3,
-                "score": 3800,
+                "score": 3875,
                 "skill": 593,
                 "skillParts": {
                     "accuracy": 60.0,
@@ -805,17 +805,17 @@
             {
                 "color": 3,
                 "position": 3,
-                "score": 975
+                "score": 2100
             },
             {
                 "color": 4,
                 "position": 2,
-                "score": 3800
+                "score": 3875
             },
             {
                 "color": 5,
                 "position": 1,
-                "score": 14100
+                "score": 17625
             }
         ]
     },
@@ -2130,11 +2130,5 @@
             }
         ],
         "system": "evo6"
-    },
-    "warnings": [
-        "Attempt to read property \"agent\" on null",
-        "Attempt to read property \"shield\" on null",
-        "Attempt to read property \"invisibility\" on null",
-        "Attempt to read property \"machineGun\" on null"
-    ]
+    }
 }

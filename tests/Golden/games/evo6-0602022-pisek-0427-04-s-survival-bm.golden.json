@@ -325,7 +325,7 @@
                     17
                 ],
                 "position": 0,
-                "score": 5400
+                "score": 8400
             }
         ],
         "timing": {
@@ -417,7 +417,7 @@
         "players": [
             {
                 "position": 2,
-                "score": 1100,
+                "score": 2100,
                 "skill": 618,
                 "skillParts": {
                     "accuracy": 75.0,
@@ -431,7 +431,7 @@
             },
             {
                 "position": 4,
-                "score": 800,
+                "score": 1800,
                 "skill": 382,
                 "skillParts": {
                     "accuracy": 70.0,
@@ -473,7 +473,7 @@
             },
             {
                 "position": 1,
-                "score": 2100,
+                "score": 3100,
                 "skill": 545,
                 "skillParts": {
                     "accuracy": 115.0,
@@ -490,7 +490,7 @@
             {
                 "color": 2,
                 "position": 0,
-                "score": 5400
+                "score": 8400
             }
         ]
     },
@@ -690,7 +690,7 @@
                             "playerClass": "App\\GameModels\\Game\\Lasermaxx\\Evo6\\Player",
                             "playerCount": 5,
                             "position": 0,
-                            "score": 5400
+                            "score": 8400
                         },
                         "teamNum": 2,
                         "user": null,
@@ -784,7 +784,7 @@
                             "playerClass": "App\\GameModels\\Game\\Lasermaxx\\Evo6\\Player",
                             "playerCount": 5,
                             "position": 0,
-                            "score": 5400
+                            "score": 8400
                         },
                         "teamNum": 2,
                         "user": null,
@@ -878,7 +878,7 @@
                             "playerClass": "App\\GameModels\\Game\\Lasermaxx\\Evo6\\Player",
                             "playerCount": 5,
                             "position": 0,
-                            "score": 5400
+                            "score": 8400
                         },
                         "teamNum": 2,
                         "user": null,
@@ -972,7 +972,7 @@
                             "playerClass": "App\\GameModels\\Game\\Lasermaxx\\Evo6\\Player",
                             "playerCount": 5,
                             "position": 0,
-                            "score": 5400
+                            "score": 8400
                         },
                         "teamNum": 2,
                         "user": null,
@@ -1066,7 +1066,7 @@
                             "playerClass": "App\\GameModels\\Game\\Lasermaxx\\Evo6\\Player",
                             "playerCount": 5,
                             "position": 0,
-                            "score": 5400
+                            "score": 8400
                         },
                         "teamNum": 2,
                         "user": null,
@@ -1120,7 +1120,7 @@
                         "playerClass": "App\\GameModels\\Game\\Lasermaxx\\Evo6\\Player",
                         "playerCount": 5,
                         "position": 0,
-                        "score": 5400
+                        "score": 8400
                     }
                 },
                 "timing": {
@@ -1153,11 +1153,5 @@
             }
         ],
         "system": "evo6"
-    },
-    "warnings": [
-        "Attempt to read property \"agent\" on null",
-        "Attempt to read property \"shield\" on null",
-        "Attempt to read property \"invisibility\" on null",
-        "Attempt to read property \"machineGun\" on null"
-    ]
+    }
 }

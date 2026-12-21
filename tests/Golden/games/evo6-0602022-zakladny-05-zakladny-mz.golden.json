@@ -928,7 +928,7 @@
             },
             {
                 "position": 3,
-                "score": 150,
+                "score": 225,
                 "skill": 483,
                 "skillParts": {
                     "accuracy": 10.0,
@@ -956,7 +956,7 @@
             },
             {
                 "position": 2,
-                "score": 200,
+                "score": 275,
                 "skill": 537,
                 "skillParts": {
                     "accuracy": 85.0,
@@ -984,7 +984,7 @@
             },
             {
                 "position": 7,
-                "score": 0,
+                "score": 75,
                 "skill": 221,
                 "skillParts": {
                     "accuracy": 0.0,
@@ -1026,7 +1026,7 @@
             },
             {
                 "position": 4,
-                "score": 100,
+                "score": 175,
                 "skill": 373,
                 "skillParts": {
                     "accuracy": 20.0,
@@ -1040,7 +1040,7 @@
             },
             {
                 "position": 1,
-                "score": 350,
+                "score": 425,
                 "skill": 730,
                 "skillParts": {
                     "accuracy": 110.0,
@@ -1090,7 +1090,7 @@
             {
                 "color": 2,
                 "position": 1,
-                "score": 950
+                "score": 1325
             }
         ]
     },
@@ -3296,11 +3296,5 @@
             }
         ],
         "system": "evo6"
-    },
-    "warnings": [
-        "Attempt to read property \"agent\" on null",
-        "Attempt to read property \"shield\" on null",
-        "Attempt to read property \"invisibility\" on null",
-        "Attempt to read property \"machineGun\" on null"
-    ]
+    }
 }

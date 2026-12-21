@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Unit;
 
 use App\GameModels\Game\PlayerCalculatedProperties;
-use Codeception\Test\Unit;
+use PHPUnit\Framework\TestCase;
 
-class PlayerCalculatedPropertiesTest extends Unit
+class PlayerCalculatedPropertiesTest extends TestCase
 {
     public function test_relative_hits_returns_null_for_zero_expected_hits(): void {
         $player = new class {

@@ -7,17 +7,13 @@ namespace Tests\Unit;
 use App\DataObjects\FairTeamDto;
 use App\DataObjects\PlayerSkillDto;
 use App\Services\FairTeams;
-use Codeception\Attribute\DataProvider;
-use Codeception\Attribute\Depends;
-use Codeception\Test\Unit;
 use Generator;
-use Tests\Support\UnitTester;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
 
-class FairTeamsTest extends Unit
+class FairTeamsTest extends TestCase
 {
-    protected UnitTester $tester;
-
-    public function provideTeamDeltas(): Generator {
+    public static function provideTeamDeltas(): Generator {
         yield [
             'teams' => [],
             'expectedDeltas' => [],
@@ -83,7 +79,7 @@ class FairTeamsTest extends Unit
         ];
     }
 
-    public function provideTeamMaxDelta(): Generator {
+    public static function provideTeamMaxDelta(): Generator {
         yield [
             [],
             0,
@@ -133,7 +129,7 @@ class FairTeamsTest extends Unit
             50,
         ];
     }
-    public function provideTeamAvgDelta(): Generator {
+    public static function provideTeamAvgDelta(): Generator {
         yield [
             [],
             0.0,
@@ -184,7 +180,7 @@ class FairTeamsTest extends Unit
         ];
     }
 
-    public function provideSplitPlayers(): Generator {
+    public static function provideSplitPlayers(): Generator {
         $iterations = 10;
         $teamSizes = [5,4,3,2];
         $iterationValues = [2000, 1000, 500, 100, 50, 0];
@@ -291,7 +287,6 @@ class FairTeamsTest extends Unit
         self::assertEquals($expectedDeltas, $deltas);
     }
 
-    #[Depends('testCalculateDeltas')]
     #[DataProvider('provideTeamMaxDelta')]
     public function test_max_delta(array $teams, int $expectedMax): void {
         $fairTeams = new FairTeams();
@@ -299,7 +294,6 @@ class FairTeamsTest extends Unit
         self::assertSame($expectedMax, $fairTeams->getMaxSkillDelta($teams));
     }
 
-    #[Depends('testCalculateDeltas')]
     #[DataProvider('provideTeamAvgDelta')]
     public function test_avg_delta(array $teams, float $expectedAvg): void {
         $fairTeams = new FairTeams();
@@ -307,7 +301,6 @@ class FairTeamsTest extends Unit
         self::assertSame($expectedAvg, $fairTeams->getAvgSkillDelta($teams));
     }
 
-    #[Depends('testCalculateDeltas', 'testMaxDelta')]
     #[DataProvider('provideSplitPlayers')]
     public function test_split_players(int $iteration, array $players, int $teamCount, int $iterations, int $maxIterationsWithoutImprovement): void {
         $fairTeams = new FairTeams($iterations, $maxIterationsWithoutImprovement);
@@ -321,25 +314,5 @@ class FairTeamsTest extends Unit
             self::assertLessThanOrEqual($maxTeamCount, $playerCount);
             self::assertGreaterThanOrEqual($maxTeamCount - 1, $playerCount);
         }
-
-        // Save stats
-        $deltas = $fairTeams->calculateDeltas($teams);
-        $out = number_format($iteration, 0, '.', '') . ',';
-        $out .= number_format(count($players), 0, '.', '') . ',';
-        $out .= number_format($teamCount, 0, '.', '') . ',';
-        $out .= number_format($iterations, 0, '.', '') . ',';
-        $out .= number_format($maxIterationsWithoutImprovement, 0, '.', '') . ',';
-        $out .= number_format($fairTeams->getMinSkillDelta($teams, $deltas), 0, '.', '') . ',';
-        $out .= number_format($fairTeams->getMaxSkillDelta($teams, $deltas), 0, '.', '') . ',';
-        $out .= number_format($fairTeams->getMeanSkillDelta($teams, $deltas), 3) . ',';
-        $out .= number_format($fairTeams->getAvgSkillDelta($teams, $deltas), 3, '.', '') . ',';
-        $out .= number_format($fairTeams->getSkillDeltaStdDev($teams, $deltas), 4) . ',';
-        $out .= number_format($fairTeams->getTotalSkillDelta($teams, $deltas), 0, '.', '') . PHP_EOL;
-        file_put_contents('test.out.csv', $out, FILE_APPEND);
-    }
-
-    public function __construct(string $name) {
-        file_put_contents('test.out.csv', 'Iteration,Player count,Team count,Iterations,MaxIterationsWI,Delta Min,Delta Max,Delta mean,Delta average,Delta stdDev,Delta total' . PHP_EOL);
-        parent::__construct($name);
     }
 }

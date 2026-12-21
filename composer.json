@@ -16,7 +16,9 @@
     }
   ],
   "scripts": {
-    "test": "env XDEBUG_MODE=coverage php vendor/bin/phpunit run --coverage --coverage-xml --coverage-html",
+    "test": "phpunit",
+    "test:coverage": "env XDEBUG_MODE=coverage phpunit --coverage-html build/coverage --coverage-text",
+    "test:integration": "env LAC_TEST_DB=1 phpunit tests/Integration",
     "docs": "doxygen",
     "build-production": "composer update --no-dev && composer dump-autoload --no-dev && npm install && npm run buildDev",
     "build": "composer update && composer dump-autoload && npm install && npm run build",

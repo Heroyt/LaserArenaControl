@@ -4,15 +4,16 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
-use Codeception\Test\Unit;
 use Lsr\Helpers\Tools\Strings;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
 
-class StringsTest extends Unit
+class StringsTest extends TestCase
 {
     /**
      * @return string[][]
      */
-    public function camelCaseStrings(): array {
+    public static function camelCaseStrings(): array {
         return [
             ['file_number', 'fileNumber'],
             ['test string', 'testString'],
@@ -27,7 +28,7 @@ class StringsTest extends Unit
     /**
      * @return string[][]
      */
-    public function pascalCaseStrings(): array {
+    public static function pascalCaseStrings(): array {
         return [
             ['file_number', 'FileNumber'],
             ['test string', 'TestString'],
@@ -42,7 +43,7 @@ class StringsTest extends Unit
     /**
      * @return string[][]
      */
-    public function snakeCaseStrings(): array {
+    public static function snakeCaseStrings(): array {
         return [
             ['file_number', 'file_number'],
             ['test string', 'test_string'],
@@ -54,32 +55,17 @@ class StringsTest extends Unit
         ];
     }
 
-    /**
-     * @param string $original
-     * @param string $expected
-     *
-     * @dataProvider camelCaseStrings
-     */
+    #[DataProvider('camelCaseStrings')]
     public function test_to_camel_case(string $original, string $expected): void {
         $this::assertSame($expected, Strings::toCamelCase($original));
     }
 
-    /**
-     * @param string $original
-     * @param string $expected
-     *
-     * @dataProvider pascalCaseStrings
-     */
+    #[DataProvider('pascalCaseStrings')]
     public function test_to_pascal_case(string $original, string $expected): void {
         $this::assertSame($expected, Strings::toPascalCase($original));
     }
 
-    /**
-     * @param string $original
-     * @param string $expected
-     *
-     * @dataProvider snakeCaseStrings
-     */
+    #[DataProvider('snakeCaseStrings')]
     public function test_to_snake_case(string $original, string $expected): void {
         $this::assertSame($expected, Strings::toSnakeCase($original));
     }

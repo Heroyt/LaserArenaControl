@@ -6,14 +6,11 @@ namespace Tests\Unit;
 
 use App\Helpers\Gender;
 use App\Services\GenderService;
-use Codeception\Attribute\DataProvider;
-use Codeception\Test\Unit;
-use Tests\Support\UnitTester;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
 
-class GenderServiceTest extends Unit
+class GenderServiceTest extends TestCase
 {
-    protected UnitTester $tester;
-
     #[DataProvider('wordProvider')]
     public function test_ranking(string $value, Gender $expected): void {
         $this->assertEquals(
@@ -26,7 +23,7 @@ class GenderServiceTest extends Unit
     /**
      * @return array{value:string,expected:Gender}[]
      */
-    protected function wordProvider(): array {
+    public static function wordProvider(): array {
         return [
             ['value' => 'Heroyt', 'expected' => Gender::MALE],
             ['value' => 'Tomáš', 'expected' => Gender::MALE],

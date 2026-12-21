@@ -5,10 +5,27 @@ declare(strict_types=1);
 namespace App\Core;
 
 use Lsr\Caching\Cache;
+use Lsr\Core\DataObjects\PageInfoDto;
 use Lsr\Core\Menu\MenuBuilder;
+use Lsr\Core\Routing\Exceptions\MethodNotAllowedException;
+use Override;
 
 class App extends \Lsr\Core\App
 {
+    /**
+     * The layout puts the page info into every page, including the 405 error page, where resolving the route throws
+     * the very exception the page reports.
+     */
+    #[Override]
+    public function getPageInfo(): PageInfoDto {
+        try {
+            return parent::getPageInfo();
+        } catch (MethodNotAllowedException) {
+            $request = $this->getRequest();
+            return new PageInfoDto($request->getType(), null, $request->getPath(), $request->getAttributes());
+        }
+    }
+
     public static function getMenu(string $type = 'menu'): array {
         /** @var Cache $cache */
         $cache = self::getService('cache');

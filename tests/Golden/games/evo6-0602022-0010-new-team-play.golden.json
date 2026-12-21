@@ -244,7 +244,7 @@
             },
             {
                 "position": 1,
-                "score": -52,
+                "score": -177,
                 "skill": 113,
                 "skillParts": {
                     "accuracy": 0.0,
@@ -261,7 +261,7 @@
             {
                 "color": 2,
                 "position": 1,
-                "score": -52
+                "score": -177
             }
         ]
     },
@@ -551,11 +551,5 @@
             }
         ],
         "system": "evo6"
-    },
-    "warnings": [
-        "Attempt to read property \"agent\" on null",
-        "Attempt to read property \"shield\" on null",
-        "Attempt to read property \"invisibility\" on null",
-        "Attempt to read property \"machineGun\" on null"
-    ]
+    }
 }

@@ -111,15 +111,14 @@ The first 40 files come from ~420 local candidates, chosen so that everything li
 * **short and stopped games** (23 s to 6 min of a 10 or 15 min game), unfinished games (loaded but not played, no results);
 * **edge cases**: games with 0 hits, the largest EVO-5 games (11 players) and the largest EVO-6 game (14 players), the
   smallest ones (2 players), a game without teams, VIP games, games with bonuses and pod hits, the oldest console;
-* **recalculation**: 12 files whose scores change when recalculated from hits/deaths/shots;
+* **recalculation**: EVO-5 files whose scores change when recalculated from hits/deaths/shots (EVO-6 files recalculate to the file values);
 * **decoded `GROUP` metadata** with player names, user codes and team names (the sanitiser is exercised on it);
 * **parse errors** (`error` section): one file each for "Cannot find Team", "Cannot find Player", wrong system header,
   wrong argument count in `PACKX`, in `HITS`, and an empty file;
 * the corrupted EVO-6 file of `results-test` (`0021_archive`, see `Docs/lasermaxx/parts/game-and-results.md`).
 
 Several files record real parser/model behaviour that is probably a bug and is therefore *intentionally pinned*:
-`recalculateScores()` on EVO-6 games reads bonus counts of a `null` player bonus (the `null property read` warnings),
-old metadata that cannot be inflated (`gzinflate(): data error`), `PACK` records with 4 arguments
+old metadata that cannot be inflated (`gzinflate(): data error`) and `PACK` records with 4 arguments
 (`Undefined array key 4`). Fixing them will change the golden files, which is the point.
 
 ### Fixtures
@@ -162,13 +161,13 @@ are the parsed counts.
 | `evo5-0504014-0836_archive-9-t-dmbm.game` | `lmx/results/0836_archive.game` | 0504014 | Team deathmatch (team) | 10/2 | GROUP metadata |
 | `evo5-0504014-0856_archive-9-s-dm7.game` | `lmx/results/0856_archive.game` | 0504014 | Deathmatch (solo) | 7/1 | short game (67 s of 900 s) |
 | `evo5-unknown-0185_error.game` | `lmx/results/0185_error.game` | - | - | - | error: The results file cannot be parsed: evo5-unknown-01 |
-| `evo6-0602016-0003-1-solo-action.game` | `lmx/results/evo6/0003.game` | 0602016 | Deathmatch (solo) | 9/1 | recalculation changes scores; warnings: gzinflate(): data error, null property read |
-| `evo6-0602016-0021_archive-1-solo-action.game` | `results-test/0021_archive.game` | 0602016 | Deathmatch (solo) | 9/1 | recalculation changes scores; warnings: gzinflate(): data error, null property read |
-| `evo6-0602018-0251-1-solo-action.game` | `lmx/results/evo6/0251.game` | 0602018 | Deathmatch (solo) | 6/1 | pod hits; recalculation changes scores; warnings: gzinflate(): data error, null property read |
-| `evo6-0602022-0009-new-team-play.game` | `lmx/results/evo6/0009.game` | 0602022 | Team deathmatch (team) | 4/3 | short game (326 s of 900 s); warnings: null property read |
-| `evo6-0602022-0010-new-team-play.game` | `lmx/results/evo6/0010.game` | 0602022 | Team deathmatch (team) | 2/1 | short game (349 s of 900 s); 0 hits; recalculation changes scores; warnings: null property read |
-| `evo6-0602022-0064-06-csgo.game` | `lmx/resultsTest/0064.game` | 0602022 | CSGO (team) | 8/2 | short game (203 s of 900 s); GROUP metadata; warnings: null property read |
-| `evo6-0602022-zakladny-05-zakladny-mz.game` | `lmx/zakladny.game` | 0602022 | Základny (team) | 14/2 | short game (70 s of 600 s); GROUP metadata; recalculation changes scores; warnings: null property read |
+| `evo6-0602016-0003-1-solo-action.game` | `lmx/results/evo6/0003.game` | 0602016 | Deathmatch (solo) | 9/1 | warnings: gzinflate(): data error |
+| `evo6-0602016-0021_archive-1-solo-action.game` | `results-test/0021_archive.game` | 0602016 | Deathmatch (solo) | 9/1 | warnings: gzinflate(): data error |
+| `evo6-0602018-0251-1-solo-action.game` | `lmx/results/evo6/0251.game` | 0602018 | Deathmatch (solo) | 6/1 | pod hits; warnings: gzinflate(): data error |
+| `evo6-0602022-0009-new-team-play.game` | `lmx/results/evo6/0009.game` | 0602022 | Team deathmatch (team) | 4/3 | short game (326 s of 900 s) |
+| `evo6-0602022-0010-new-team-play.game` | `lmx/results/evo6/0010.game` | 0602022 | Team deathmatch (team) | 2/1 | short game (349 s of 900 s); 0 hits |
+| `evo6-0602022-0064-06-csgo.game` | `lmx/resultsTest/0064.game` | 0602022 | CSGO (team) | 8/2 | short game (203 s of 900 s); GROUP metadata |
+| `evo6-0602022-zakladny-05-zakladny-mz.game` | `lmx/zakladny.game` | 0602022 | Základny (team) | 14/2 | short game (70 s of 600 s); GROUP metadata |
 
 ### Arena samples
 
@@ -189,12 +188,12 @@ deathmatch profiles, each of which is represented):
   1, 2 up to 6 teams;
 * **length**: games stopped early (4 s to 665 s of a 600 to 900 s game) and unfinished games (loaded, not played);
 * **metadata**: `GROUP` metadata of LAC (player and team names, a LaserLiga game group id and name), games without it;
-* **recalculation**: 9 games whose scores change when recalculated (Základny, TMA, `H3S` and Survival games, mostly
-  with bonuses), the others recalculate to the file values.
+* **recalculation**: EVO-6 games recalculate to the file values (see
+  [EVO-6 recalculated scores](#evo-6-recalculated-scores-equal-the-console-scores-owners-decision-21-dec-2026));
+  the EVO-5 games with bonuses do not;
 
 No arena file broke the parser or the sanitiser: all 2284 files of the three folders were run through the sanitiser and
-the golden snapshot, none has a parse error and none has personal data left after sanitising. The EVO-6 samples
-carry the same intentionally pinned `null property read` warnings as the earlier EVO-6 fixtures. The fixtures were
+the golden snapshot, none has a parse error and none has personal data left after sanitising. The fixtures were
 also compared with every player and custom team name of all three arenas: nothing but the fake values and the
 console's default colour names remains.
 
@@ -213,65 +212,57 @@ console's default colour names remains.
 | `evo5-0504013-pardubice-0222-1-dm10.game` | pardubice `lmx/results/0222.game` | 0504013 | Team deathmatch (team) | 10/5 |  |
 | `evo5-0504013-pardubice-0256-3-tma-bm.game` | pardubice `lmx/results/0256.game` | 0504013 | TMA (team) | 6/2 |  |
 | `evo5-0504013-pardubice-0271-3-s-tma-bm.game` | pardubice `lmx/results/0271.game` | 0504013 | TMA solo (solo) | 7/1 | GROUP metadata |
-| `evo6-0602022-fs-0045-09-knp-10-bm.game` | fsTs (FUNSPACE) `lmx6/results/0045.game` | 0602022 | Team deathmatch (team) | 7/3 | short game (435 s of 600 s); GROUP metadata; warnings: null property read |
-| `evo6-0602022-fs-0115-04-t-survival-bm.game` | fsTs (FUNSPACE) `lmx6/results/0115.game` | 0602022 | Team survival (team) | 8/4 | short game (301 s of 900 s); GROUP metadata; recalculation changes scores; warnings: null property read |
-| `evo6-0602022-fs-0126-01-t-dm-13-bm.game` | fsTs (FUNSPACE) `lmx6/results/0126.game` | 0602022 | Team deathmatch (team) | 2/2 | short game (15 s of 780 s); GROUP metadata; warnings: null property read |
-| `evo6-0602022-fs-0174-02-s-dm-bm.game` | fsTs (FUNSPACE) `lmx6/results/0174.game` | 0602022 | Deathmatch (solo) | 5/1 | GROUP metadata; warnings: null property read |
-| `evo6-0602022-fs-0303-05-zakladny-mz.game` | fsTs (FUNSPACE) `lmx6/results/0303.game` | 0602022 | Základny (team) | 10/2 | short game (44 s of 600 s); bonuses; GROUP metadata; recalculation changes scores; warnings: null property read |
-| `evo6-0602022-fs-0309-01-t-tma-13-bm.game` | fsTs (FUNSPACE) `lmx6/results/0309.game` | 0602022 | TMA (team) | 11/5 | bonuses; GROUP metadata; recalculation changes scores; warnings: null property read |
-| `evo6-0602022-fs-0329-01-t-dm-bm.game` | fsTs (FUNSPACE) `lmx6/results/0329.game` | 0602022 | Team deathmatch (team) | 15/3 | GROUP metadata; warnings: null property read |
+| `evo6-0602022-fs-0045-09-knp-10-bm.game` | fsTs (FUNSPACE) `lmx6/results/0045.game` | 0602022 | Team deathmatch (team) | 7/3 | short game (435 s of 600 s); GROUP metadata |
+| `evo6-0602022-fs-0115-04-t-survival-bm.game` | fsTs (FUNSPACE) `lmx6/results/0115.game` | 0602022 | Team survival (team) | 8/4 | short game (301 s of 900 s); GROUP metadata |
+| `evo6-0602022-fs-0126-01-t-dm-13-bm.game` | fsTs (FUNSPACE) `lmx6/results/0126.game` | 0602022 | Team deathmatch (team) | 2/2 | short game (15 s of 780 s); GROUP metadata |
+| `evo6-0602022-fs-0174-02-s-dm-bm.game` | fsTs (FUNSPACE) `lmx6/results/0174.game` | 0602022 | Deathmatch (solo) | 5/1 | GROUP metadata |
+| `evo6-0602022-fs-0303-05-zakladny-mz.game` | fsTs (FUNSPACE) `lmx6/results/0303.game` | 0602022 | Základny (team) | 10/2 | short game (44 s of 600 s); bonuses; GROUP metadata |
+| `evo6-0602022-fs-0309-01-t-tma-13-bm.game` | fsTs (FUNSPACE) `lmx6/results/0309.game` | 0602022 | TMA (team) | 11/5 | bonuses; GROUP metadata |
+| `evo6-0602022-fs-0329-01-t-dm-bm.game` | fsTs (FUNSPACE) `lmx6/results/0329.game` | 0602022 | Team deathmatch (team) | 15/3 | GROUP metadata |
 | `evo6-0602022-fs-0335-01-t-tma-10.game` | fsTs (FUNSPACE) `lmx6/results/0335.game` | 0602022 | TMA (team) | 5/2 | unfinished (no results); GROUP metadata |
-| `evo6-0602022-fs-0408-01-t-dm-bm-h3s.game` | fsTs (FUNSPACE) `lmx6/results/0408.game` | 0602022 | Team deathmatch (team) | 9/3 | bonuses; GROUP metadata; recalculation changes scores; warnings: null property read |
-| `evo6-0602022-fs-0423-01-t-dm-13-bm.game` | fsTs (FUNSPACE) `lmx6/results/0423.game` | 0602022 | Team deathmatch (team) | 6/6 | GROUP metadata; warnings: null property read |
-| `evo6-0602022-fs-0510-12-gladiator-10-bm.game` | fsTs (FUNSPACE) `lmx6/results/0510.game` | 0602022 | Deathmatch (solo) | 8/1 | GROUP metadata; warnings: null property read |
-| `evo6-0602022-fs-0589-01-t-dm-13-bm.game` | fsTs (FUNSPACE) `lmx6/results/0589.game` | 0602022 | Team deathmatch (team) | 8/2 | GROUP metadata; warnings: null property read |
-| `evo6-0602022-fs-0664-10-t-revolver-10-bm.game` | fsTs (FUNSPACE) `lmx6/results/0664.game` | 0602022 | Team deathmatch (team) | 8/2 | GROUP metadata; warnings: null property read |
-| `evo6-0602022-fs-0755-08-barvicky.game` | fsTs (FUNSPACE) `lmx6/results/0755.game` | 0602022 | Barvičky (team) | 8/1 | short game (107 s of 900 s); GROUP metadata; warnings: null property read |
-| `evo6-0602022-fs-0892-06-csgo.game` | fsTs (FUNSPACE) `lmx6/results/0892.game` | 0602022 | CSGO (team) | 12/2 | short game (131 s of 900 s); GROUP metadata; warnings: null property read |
-| `evo6-0602022-pisek-0008-01-t-dm-bm.game` | lapTs (Písek) `lmx6/results/0008.game` | 0602022 | Team deathmatch (team) | 9/3 | GROUP metadata; warnings: null property read |
-| `evo6-0602022-pisek-0052-02-s-dm-bm.game` | lapTs (Písek) `lmx6/results/0052.game` | 0602022 | Deathmatch (solo) | 2/1 | GROUP metadata; warnings: null property read |
-| `evo6-0602022-pisek-0111-05-zakladny-mz.game` | lapTs (Písek) `lmx6/results/0111.game` | 0602022 | Základny (team) | 8/2 | bonuses; GROUP metadata; recalculation changes scores; warnings: null property read |
-| `evo6-0602022-pisek-0165-01-t-dm-bm-h3s.game` | lapTs (Písek) `lmx6/results/0165.game` | 0602022 | Team deathmatch (team) | 7/2 | bonuses; GROUP metadata; recalculation changes scores; warnings: null property read |
-| `evo6-0602022-pisek-0170-01-t-tma-13-bm.game` | lapTs (Písek) `lmx6/results/0170.game` | 0602022 | TMA (team) | 8/2 | bonuses; GROUP metadata; recalculation changes scores; warnings: null property read |
-| `evo6-0602022-pisek-0223-01-t-dm-10-bm.game` | lapTs (Písek) `lmx6/results/0223.game` | 0602022 | Team deathmatch (team) | 8/4 | short game (309 s of 600 s); GROUP metadata; warnings: null property read |
-| `evo6-0602022-pisek-0331-06-csgo.game` | lapTs (Písek) `lmx6/results/0331.game` | 0602022 | CSGO (team) | 9/2 | short game (121 s of 900 s); GROUP metadata; warnings: null property read |
-| `evo6-0602022-pisek-0427-04-s-survival-bm.game` | lapTs (Písek) `lmx6/results/0427.game` | 0602022 | Survival (solo) | 5/1 | GROUP metadata; recalculation changes scores; warnings: null property read |
+| `evo6-0602022-fs-0408-01-t-dm-bm-h3s.game` | fsTs (FUNSPACE) `lmx6/results/0408.game` | 0602022 | Team deathmatch (team) | 9/3 | bonuses; GROUP metadata |
+| `evo6-0602022-fs-0423-01-t-dm-13-bm.game` | fsTs (FUNSPACE) `lmx6/results/0423.game` | 0602022 | Team deathmatch (team) | 6/6 | GROUP metadata |
+| `evo6-0602022-fs-0510-12-gladiator-10-bm.game` | fsTs (FUNSPACE) `lmx6/results/0510.game` | 0602022 | Deathmatch (solo) | 8/1 | GROUP metadata |
+| `evo6-0602022-fs-0589-01-t-dm-13-bm.game` | fsTs (FUNSPACE) `lmx6/results/0589.game` | 0602022 | Team deathmatch (team) | 8/2 | GROUP metadata |
+| `evo6-0602022-fs-0664-10-t-revolver-10-bm.game` | fsTs (FUNSPACE) `lmx6/results/0664.game` | 0602022 | Team deathmatch (team) | 8/2 | GROUP metadata |
+| `evo6-0602022-fs-0755-08-barvicky.game` | fsTs (FUNSPACE) `lmx6/results/0755.game` | 0602022 | Barvičky (team) | 8/1 | short game (107 s of 900 s); GROUP metadata |
+| `evo6-0602022-fs-0892-06-csgo.game` | fsTs (FUNSPACE) `lmx6/results/0892.game` | 0602022 | CSGO (team) | 12/2 | short game (131 s of 900 s); GROUP metadata |
+| `evo6-0602022-pisek-0008-01-t-dm-bm.game` | lapTs (Písek) `lmx6/results/0008.game` | 0602022 | Team deathmatch (team) | 9/3 | GROUP metadata |
+| `evo6-0602022-pisek-0052-02-s-dm-bm.game` | lapTs (Písek) `lmx6/results/0052.game` | 0602022 | Deathmatch (solo) | 2/1 | GROUP metadata |
+| `evo6-0602022-pisek-0111-05-zakladny-mz.game` | lapTs (Písek) `lmx6/results/0111.game` | 0602022 | Základny (team) | 8/2 | bonuses; GROUP metadata |
+| `evo6-0602022-pisek-0165-01-t-dm-bm-h3s.game` | lapTs (Písek) `lmx6/results/0165.game` | 0602022 | Team deathmatch (team) | 7/2 | bonuses; GROUP metadata |
+| `evo6-0602022-pisek-0170-01-t-tma-13-bm.game` | lapTs (Písek) `lmx6/results/0170.game` | 0602022 | TMA (team) | 8/2 | bonuses; GROUP metadata |
+| `evo6-0602022-pisek-0223-01-t-dm-10-bm.game` | lapTs (Písek) `lmx6/results/0223.game` | 0602022 | Team deathmatch (team) | 8/4 | short game (309 s of 600 s); GROUP metadata |
+| `evo6-0602022-pisek-0331-06-csgo.game` | lapTs (Písek) `lmx6/results/0331.game` | 0602022 | CSGO (team) | 9/2 | short game (121 s of 900 s); GROUP metadata |
+| `evo6-0602022-pisek-0427-04-s-survival-bm.game` | lapTs (Písek) `lmx6/results/0427.game` | 0602022 | Survival (solo) | 5/1 | GROUP metadata |
 | `evo6-0602022-pisek-0554-01-t-dm-bm.game` | lapTs (Písek) `lmx6/results/0554.game` | 0602022 | Team deathmatch (team) | 10/2 | unfinished (no results) |
-| `evo6-0602022-pisek-0640-07-apokalypsa.game` | lapTs (Písek) `lmx6/results/0640.game` | 0602022 | Apokalypsa (team) | 8/1 | short game (374 s of 900 s); GROUP metadata; warnings: null property read |
-| `evo6-0602022-pisek-0653-01-t-dm-13-bm.game` | lapTs (Písek) `lmx6/results/0653.game` | 0602022 | Team deathmatch (team) | 8/2 | GROUP metadata; warnings: null property read |
-| `evo6-0602022-pisek-0692-01-t-dm-13-bm.game` | lapTs (Písek) `lmx6/results/0692.game` | 0602022 | Team deathmatch (team) | 18/3 | GROUP metadata; warnings: null property read |
-| `evo6-0602022-pisek-0865-08-barvicky.game` | lapTs (Písek) `lmx6/results/0865.game` | 0602022 | Barvičky (team) | 11/1 | short game (166 s of 900 s); GROUP metadata; warnings: null property read |
-| `evo6-0602022-pisek-0867-04-t-survival-bm.game` | lapTs (Písek) `lmx6/results/0867.game` | 0602022 | Team survival (team) | 11/2 | short game (665 s of 900 s); GROUP metadata; recalculation changes scores; warnings: null property read |
+| `evo6-0602022-pisek-0640-07-apokalypsa.game` | lapTs (Písek) `lmx6/results/0640.game` | 0602022 | Apokalypsa (team) | 8/1 | short game (374 s of 900 s); GROUP metadata |
+| `evo6-0602022-pisek-0653-01-t-dm-13-bm.game` | lapTs (Písek) `lmx6/results/0653.game` | 0602022 | Team deathmatch (team) | 8/2 | GROUP metadata |
+| `evo6-0602022-pisek-0692-01-t-dm-13-bm.game` | lapTs (Písek) `lmx6/results/0692.game` | 0602022 | Team deathmatch (team) | 18/3 | GROUP metadata |
+| `evo6-0602022-pisek-0865-08-barvicky.game` | lapTs (Písek) `lmx6/results/0865.game` | 0602022 | Barvičky (team) | 11/1 | short game (166 s of 900 s); GROUP metadata |
+| `evo6-0602022-pisek-0867-04-t-survival-bm.game` | lapTs (Písek) `lmx6/results/0867.game` | 0602022 | Team survival (team) | 11/2 | short game (665 s of 900 s); GROUP metadata |
 
-#### EVO-6 score differences between recalculation and the console file
+#### EVO-6 recalculated scores equal the console scores (owner's decision, 21 Dec 2026)
 
-Several EVO-6 fixtures have a `recalculated` score that differs from the `parsed` (console file) score. The cause is
-under investigation (owner, 21 Dec 2026); the owner's first explanation was "These custom modes have additional score
-bonuses that live only in LAC and are intentional (bonus for surviving, etc.)", but in nearly all of these fixtures the
-recalculated score is the lower one. The golden files pin the differences as they are.
+For EVO-6 games `Game::recalculateScores()` gives the score the console wrote to the file, plus the bonus of the game
+mode. The `recalculated` section of an EVO-6 golden file therefore equals its `parsed` section (player and team scores).
 
-Difference = recalculated score minus file score, over the players / teams whose score changes (changed / all):
+* The score is the sum of every component the console computes (`PACKY`): hits and deaths, shots, pod deaths, **power
+  points** (bonus pickups × `SCORING[16]`), **penalty points** (penalty count × `SCORING[17]`), and the downloaded
+  accuracy, VIP, activity, encouragement, knockout and reality scores. Powers and penalties are read from the EVO-6
+  player (`bonuses`, `penaltyCount`), not from the EVO-5 `bonus` object.
+* **Survival, Team survival and Sensor Tag** award +1000 to the surviving players (`ModifyScoresMode::modifyResults()`).
+  The bonus is part of the imported score (and of the team score), is stored in the player's `scoreBonus` and is kept by
+  a recalculation. A player that has it is not given it again. A mode without such a bonus resets it.
+* A team's score is the sum of its players' scores, after the import and after a recalculation.
 
-| Fixture | Mode | Players | Teams |
-|---|---|---|---|
-| `evo6-0602022-fs-0115-04-t-survival-bm` | Team survival | 7/8, -1000 to 0 | none |
-| `evo6-0602022-fs-0303-05-zakladny-mz` | Základny | 10/10, -150 to -75 | 2/2, -750 to -375 |
-| `evo6-0602022-fs-0309-01-t-tma-13-bm` | TMA | 8/11, -300 to 0 | 5/5, -525 to -75 |
-| `evo6-0602022-fs-0408-01-t-dm-bm-h3s` | Team deathmatch `H3S` | 8/9, -1125 to 0 | 3/3, -3525 to -75 |
-| `evo6-0602022-pisek-0111-05-zakladny-mz` | Základny | 8/8, -150 to -75 | 2/2, -600 to -525 |
-| `evo6-0602022-pisek-0165-01-t-dm-bm-h3s` | Team deathmatch `H3S` | 7/7, -1200 to -75 | 2/2, -1950 to -1575 |
-| `evo6-0602022-pisek-0170-01-t-tma-13-bm` | TMA | 3/8, -300 to 0 | 1/2, -450 to 0 |
-| `evo6-0602022-pisek-0427-04-s-survival-bm` | Survival (solo) | 3/5, -1000 to 0 | none |
-| `evo6-0602022-pisek-0867-04-t-survival-bm` | Team survival | 3/11, -1000 to 0 | none |
+Two fixtures differ on purpose: `evo6-0602016-0003-1-solo-action` and `evo6-0602016-0021_archive-1-solo-action` (a
+corrupted download): vest 1 has no `PACKY` record and the parsed score is 25 above the console's `PACKX` score; the
+recalculated score is the console's.
 
-The earlier EVO-6 fixtures differ too:
-
-| Fixture | Mode | Players | Teams |
-|---|---|---|---|
-| `evo6-0602022-zakladny-05-zakladny-mz` | Základny | 5/14, -75 to 0 | 1/2, -375 to 0 |
-| `evo6-0602022-0010-new-team-play` | New Team Play | 1/2, 0 to +125 | 1/1, +125 |
-| `evo6-0602016-0003-1-solo-action`, `evo6-0602016-0021_archive-1-solo-action` | Solo Action | 4/9, -225 to +25 | 1/1, -350 |
-| `evo6-0602018-0251-1-solo-action` | Solo Action | 4/6, -525 to 0 | 1/1, -1125 |
+EVO-5 is not changed: its recalculation still reads the `bonus` object, drops the Survival bonus and leaves team
+scores as the console reports them (`evo5-0504013-0954_archive-3-solo-survival`,
+`evo5-0504014-0022_archive-3-solo-survivalbm` recalculate to 1000 less for the survivors).
 
 #### Clock-2000 fixtures
 

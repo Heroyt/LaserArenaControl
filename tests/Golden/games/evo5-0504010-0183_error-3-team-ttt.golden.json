@@ -1,0 +1,13 @@
+{
+    "fixture": "evo5-0504010-0183_error-3-team-ttt.game",
+    "console": {
+        "site": 53874,
+        "version": "0504010",
+        "name": "EVO-5 MAXX"
+    },
+    "system": "evo5",
+    "error": {
+        "class": "Lsr\\Lg\\Results\\Exception\\ResultsParseException",
+        "message": "Cannot find Player - \"7\""
+    }
+}

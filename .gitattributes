@@ -1,0 +1,3 @@
+# Golden-file fixtures are byte-exact result files of the LaserMaxx console (CRLF line ends, ANSI bytes): never convert them
+tests/Golden/games/*.game -text
+tests/Golden/games/*.golden.json text eol=lf

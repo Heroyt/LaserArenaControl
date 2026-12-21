@@ -53,6 +53,10 @@ Before changing behavior, inspect the relevant nearby files and config:
 Run the smallest useful check for the change, then broaden if the touched area is shared.
 
 - Tests: `composer test` (unit suite, no database needed), or a specific test file such as `vendor/bin/phpunit tests/Unit/FairTeamsTest.php`. Database-backed tests live in `tests/Integration`: `composer test:integration`. Coverage: `composer test:coverage`.
+- Golden files (`tests/Golden/`): the parsed result, recalculated scores, skill, trophies and the LaserLiga payload of sanitised
+  result files are compared with `*.golden.json`. If a change of results is intended, run `composer golden:update` and
+  review the diff in the PR; add result files with `composer golden:add -- <file.game>` (never copy raw files). See
+  `tests/Golden/README.md`.
 - Static analysis: `composer phpstan`.
 - Coding standard: `composer cs`; automatic PHP fixes: `composer cbf`.
 - Frontend build: `pnpm run build`.

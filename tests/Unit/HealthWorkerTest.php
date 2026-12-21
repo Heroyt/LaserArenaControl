@@ -66,6 +66,7 @@ final class HealthWorkerTest extends TestCase
             $handler,
             $handler,
             $handler,
+            $handler,
             $this->createStub(FontAwesomeManager::class),
             new HealthCheck(array_values($probes)),
         );

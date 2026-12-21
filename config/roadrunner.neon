@@ -16,7 +16,7 @@ services:
 	roadrunner.tasks.serializer: Lsr\Roadrunner\Tasks\Serializers\IgBinaryTaskSerializer
 
 	# Workers
-	roadrunner.worker.http: App\Core\Workers\HttpWorker(@roadrunner.httpErrorHandler.500, @roadrunner.httpErrorHandler.404, @roadrunner.httpErrorHandler.403)
+	roadrunner.worker.http: App\Core\Workers\HttpWorker(@roadrunner.httpErrorHandler.500, @roadrunner.httpErrorHandler.403, @roadrunner.httpErrorHandler.404, @roadrunner.httpErrorHandler.405)
 	roadrunner.worker.file_watch: App\Core\Workers\FileWatchWorker
 
 	# HTTP error handlers

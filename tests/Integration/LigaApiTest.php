@@ -2,27 +2,26 @@
 
 declare(strict_types=1);
 
-namespace Tests\Unit;
+namespace Tests\Integration;
 
 use App\Core\App;
 use App\GameModels\Game\Enums\VestStatus;
 use App\GameModels\Vest;
 use App\Services\LaserLiga\LigaApi;
-use Codeception\Stub;
-use Codeception\Test\Unit;
 use Lsr\Db\DB;
+use PHPUnit\Framework\TestCase;
 use Spiral\RoadRunner\Metrics\Metrics;
 use Symfony\Component\Serializer\Serializer;
 use Tests\Mocks\ClientMock;
 use Tests\Mocks\GuzzleFactoryMock;
-use Tests\Support\UnitTester;
 
-class LigaApiTest extends Unit
+/**
+ * Needs a database seeded with the Evo5 vests 1-3 (run with `composer test:integration`).
+ */
+class LigaApiTest extends TestCase
 {
-    protected UnitTester $tester;
-
     public function test_sync_vest(): void {
-        $metrics = Stub::makeEmpty(Metrics::class);
+        $metrics = $this->createStub(Metrics::class);
         /** @var Serializer $serializer */
         $serializer = App::getService('symfony.serializer');
         $client = new ClientMock();

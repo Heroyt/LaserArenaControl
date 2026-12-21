@@ -15,6 +15,7 @@ use App\Services\ResultFileImporter;
 use App\Services\ResultFileImportFinalizer;
 use App\Services\ResultFileImportStateRepository;
 use App\Services\ResultFileVersionFactory;
+use App\Tools\ResultParsing\Evo6\ResultsParser as Evo6ResultsParser;
 use DateTimeImmutable;
 use Lsr\Core\Config;
 use Lsr\CQRS\CommandHandlerInterface;
@@ -31,6 +32,7 @@ readonly class ImportResultFileCommandHandler implements CommandHandlerInterface
 {
     private const int IMPORT_LOCK_TTL_SECONDS = 60;
     private const int IMPORT_LOCK_TTL_MARGIN_SECONDS = 30;
+    private const string EVENT_CLOCK_UNSET = 'clock-2000';
     private int $gameLoadedTime;
     private int $gameStartedTime;
 
@@ -138,6 +140,24 @@ readonly class ImportResultFileCommandHandler implements CommandHandlerInterface
                 );
             }
 
+            if ($this->hasUnsetConsoleClock($command)) {
+                $this->stateRepository->markSkipped($version, new DateTimeImmutable(), self::EVENT_CLOCK_UNSET);
+                $logger->warning(
+                    'Skipping EVO-6 result file: the console clock was not set (every GAME and TIMING date is 2000-01-01).',
+                    ['file' => $command->path, 'system' => $command->system, 'event' => self::EVENT_CLOCK_UNSET],
+                );
+                return $this->recordMetrics(
+                    $command,
+                    new ImportResultFileCommandResult(
+                        $command->path,
+                        $command->version,
+                        ResultFileImportStatus::SKIPPED,
+                        event: self::EVENT_CLOCK_UNSET,
+                    ),
+                    $startedAt,
+                );
+            }
+
             $this->guardTimeout($startedAt, $command->timeoutSeconds);
             $parseStartedAt = microtime(true);
             $game = $command->content === null
@@ -207,6 +227,18 @@ readonly class ImportResultFileCommandHandler implements CommandHandlerInterface
         } finally {
             $lock->release();
         }
+    }
+
+    /**
+     * An EVO-6 console with an unset clock writes `20000101000000` into every GAME and TIMING date (load, download,
+     * play start, play end, real end); a game that is merely loaded or started has at least the load date set.
+     */
+    private function hasUnsetConsoleClock(ImportResultFileCommand $command): bool {
+        if ($command->system !== Evo6ResultsParser::SYSTEM) {
+            return false;
+        }
+
+        return Evo6ResultsParser::readStatus($command->path, $command->content)->hasUnsetClock();
     }
 
     private function stale(

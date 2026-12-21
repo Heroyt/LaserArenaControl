@@ -74,6 +74,58 @@ class ResultGameStatusReaderTest extends TestCase
         $this->assertNull($status->realEndedAt);
     }
 
+    public function test_evo6_file_with_every_date_empty_has_unset_clock(): void {
+        $status = Evo6ResultsParser::readStatus(
+            '0554.game',
+            $this->content(
+                'EVO-6 MAXX',
+                'GAME{554,,20000101000000,20000101000000,0}#',
+                'TIMING{20, 15, 10, 20000101000000,20000101000000,20000101000000}#',
+            ),
+        );
+
+        $this->assertTrue($status->hasUnsetClock());
+    }
+
+    public function test_evo6_file_without_timing_and_empty_dates_has_unset_clock(): void {
+        $status = Evo6ResultsParser::readStatus(
+            '0554.game',
+            $this->content('EVO-6 MAXX', 'GAME{554,,20000101000000,20000101000000,0}#'),
+        );
+
+        $this->assertTrue($status->hasUnsetClock());
+    }
+
+    public function test_evo6_loaded_game_does_not_have_unset_clock(): void {
+        $status = Evo6ResultsParser::readStatus(
+            '0012.game',
+            $this->content(
+                'EVO-6 MAXX',
+                'GAME{12,,20250208214146,20000101000000,3}#',
+                'TIMING{10, 15, 5, 20000101000000,20000101000000,20000101000000}#',
+            ),
+        );
+
+        $this->assertFalse($status->hasUnsetClock());
+    }
+
+    public function test_evo6_file_with_only_the_load_date_empty_does_not_have_unset_clock(): void {
+        $status = Evo6ResultsParser::readStatus(
+            '0012.game',
+            $this->content(
+                'EVO-6 MAXX',
+                'GAME{12,,20000101000000,20250208214447,3}#',
+                'TIMING{10, 15, 5, 20250208214156,20250208214442,20250208214447}#',
+            ),
+        );
+
+        $this->assertFalse($status->hasUnsetClock());
+    }
+
+    public function test_unparsable_file_does_not_have_unset_clock(): void {
+        $this->assertFalse(Evo6ResultsParser::readStatus('0012.game', 'garbage')->hasUnsetClock());
+    }
+
     public function test_evo5_status_extraction(): void {
         $status = Evo5ResultsParser::readStatus(
             '0012.game',

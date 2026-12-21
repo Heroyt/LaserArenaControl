@@ -15,6 +15,9 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Services\Health\CheckResult;
+use App\Services\Health\HealthReport;
+use App\Services\HealthCheck;
 use Lsr\Core\Controllers\Controller;
 use Lsr\Core\Requests\Dto\ErrorResponse;
 use Lsr\Core\Requests\Enums\ErrorType;
@@ -45,7 +48,13 @@ class E500 extends Controller implements HttpErrorHandler
      */
     protected string $description = 'Page not found';
 
+    public function __construct(private readonly HealthCheck $healthCheck) {
+    }
+
     public function showError(Request $request, ?Throwable $error = null): ResponseInterface {
+        if ($request->getUri()->getPath() === Health::PATH) {
+            return $this->healthUnavailable($error);
+        }
         $this->init($request);
         if (str_contains($request->getHeaderLine('Accept'), 'application/json')) {
             return $this->respond(
@@ -69,5 +78,21 @@ class E500 extends Controller implements HttpErrorHandler
             500,
             ['Content-Type' => 'text/plain'],
         );
+    }
+
+    /**
+     * The health check must never answer 500 (or open the session, which may be the failing part): any failure while
+     * serving it is reported as an unavailable application, with the checked parts named.
+     */
+    private function healthUnavailable(?Throwable $error): ResponseInterface {
+        $report = $this->healthCheck->run();
+        if ($report->isHealthy()) {
+            // The dependencies answer, so the failure happened elsewhere while serving the request.
+            $report = new HealthReport([
+                ...$report->results,
+                new CheckResult('app', false, 0.0, $error === null ? 'unknown error' : $error::class),
+            ]);
+        }
+        return Health::toResponse($report);
     }
 }

@@ -7,6 +7,7 @@ namespace Tests\Unit;
 use App\DataObjects\Import\ResultGameStatusState;
 use App\Tools\ResultParsing\Evo5\ResultsParser as Evo5ResultsParser;
 use App\Tools\ResultParsing\Evo6\ResultsParser as Evo6ResultsParser;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 class ResultGameStatusReaderTest extends TestCase
@@ -120,6 +121,58 @@ class ResultGameStatusReaderTest extends TestCase
         );
 
         $this->assertFalse($status->hasUnsetClock());
+    }
+
+    /**
+     * @return iterable<string, array{class-string<Evo5ResultsParser|Evo6ResultsParser>, string, string, bool}>
+     */
+    public static function clockCases(): iterable {
+        foreach ([Evo5ResultsParser::class => 'EVO-5 MAXX', Evo6ResultsParser::class => 'EVO-6 MAXX'] as $parser => $site) {
+            $system = $parser === Evo5ResultsParser::class ? 'evo5' : 'evo6';
+            yield $system . ' time of 2000-01-01 in every date' => [
+                $parser,
+                $site,
+                "GAME{554,,20000101003015,20000101004500,4}#\r\nTIMING{20, 15, 10, 20000101003045,20000101004459,20000101004500}#",
+                true,
+            ];
+            yield $system . ' load date a time of 2000-01-01, the rest empty' => [
+                $parser,
+                $site,
+                "GAME{554,,20000101003015,20000101000000,4}#\r\nTIMING{20, 15, 10, 20000101000000,20000101000000,20000101000000}#",
+                true,
+            ];
+            yield $system . ' loaded game with a real load date' => [
+                $parser,
+                $site,
+                "GAME{554,,20261221101500,20000101000000,4}#\r\nTIMING{20, 15, 10, 20000101000000,20000101000000,20000101000000}#",
+                false,
+            ];
+            yield $system . ' one real date among times of 2000-01-01' => [
+                $parser,
+                $site,
+                "GAME{554,,20000101003015,20000101004500,4}#\r\nTIMING{20, 15, 10, 20261221101545,20000101000000,20000101000000}#",
+                false,
+            ];
+            yield $system . ' the day after 2000-01-01 is a real date' => [
+                $parser,
+                $site,
+                "GAME{554,,20000102000000,20000101000000,4}#",
+                false,
+            ];
+        }
+    }
+
+    /**
+     * @param class-string<Evo5ResultsParser|Evo6ResultsParser> $parser
+     */
+    #[DataProvider('clockCases')]
+    public function test_unset_clock_is_every_date_empty_or_on_2000_01_01(
+        string $parser,
+        string $site,
+        string $tags,
+        bool $expected,
+    ): void {
+        $this->assertSame($expected, $parser::readStatus('0554.game', $this->content($site, $tags))->hasUnsetClock());
     }
 
     public function test_unparsable_file_does_not_have_unset_clock(): void {

@@ -50,15 +50,20 @@ readonly class ResultGameStatus
     }
 
     /**
-     * The file has a GAME record but none of its dates (load, download, play start, play end, real end) is set,
-     * i.e. the console wrote its `20000101000000` empty date everywhere. A game that is only loaded has its load date.
+     * The file has a GAME record and every one of its dates (GAME load and download, TIMING play start, play end and
+     * real end) is either empty or on 2000-01-01 (any time of that day), i.e. the console clock was never set. A game
+     * with at least one real date, such as a merely loaded game with a real load date, is not affected.
      */
     public function hasUnsetClock(): bool {
         return $this->fileNumber !== null
-            && $this->loadedAt === null
-            && $this->importedAt === null
-            && $this->playStartedAt === null
-            && $this->playEndedAt === null
-            && $this->realEndedAt === null;
+            && self::isUnsetDate($this->loadedAt)
+            && self::isUnsetDate($this->importedAt)
+            && self::isUnsetDate($this->playStartedAt)
+            && self::isUnsetDate($this->playEndedAt)
+            && self::isUnsetDate($this->realEndedAt);
+    }
+
+    private static function isUnsetDate(?DateTimeInterface $date): bool {
+        return $date === null || $date->format('Ymd') === '20000101';
     }
 }

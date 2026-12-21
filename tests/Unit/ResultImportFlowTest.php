@@ -31,6 +31,7 @@ use Lsr\Lg\Results\PlayerCollection;
 use Lsr\Lg\Results\TeamCollection;
 use Lsr\Logging\Logger;
 use Nette\DI\Container;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
@@ -181,11 +182,42 @@ class ResultImportFlowTest extends TestCase
         }
     }
 
-    public function test_evo6_file_with_unset_console_clock_is_skipped_and_logged_without_parsing(): void {
-        $file = $this->createTempResultFile(
-            "GAME{554,,20000101000000,20000101000000,0}#\r\n"
-            . "TIMING{20, 15, 10, 20000101000000,20000101000000,20000101000000}#\r\n",
-        );
+    /**
+     * @return iterable<string, array{string, string, string}>
+     */
+    public static function unsetClockFiles(): iterable {
+        $timing = 'TIMING{20, 15, 10, %s,%s,%s}#';
+        $empty = '20000101000000';
+        $ticking = ['20000101003015', '20000101003045', '20000101004500'];
+
+        foreach (['evo5' => 'EVO-5 MAXX', 'evo6' => 'EVO-6 MAXX'] as $system => $site) {
+            yield $system . ' every date is the empty date' => [
+                $system,
+                $site,
+                "GAME{554,,{$empty},{$empty},0}#\r\n" . sprintf($timing, $empty, $empty, $empty) . "\r\n",
+            ];
+            yield $system . ' no TIMING record' => [$system, $site, "GAME{554,,{$empty},{$empty},0}#\r\n"];
+            yield $system . ' every date a time of 2000-01-01' => [
+                $system,
+                $site,
+                "GAME{554,,{$ticking[0]},{$ticking[2]},4}#\r\n" . sprintf($timing, ...$ticking) . "\r\n",
+            ];
+            yield $system . ' only the load date a time of 2000-01-01' => [
+                $system,
+                $site,
+                "GAME{554,,{$ticking[0]},{$empty},4}#\r\n" . sprintf($timing, $empty, $empty, $empty) . "\r\n",
+            ];
+        }
+    }
+
+    #[DataProvider('unsetClockFiles')]
+    public function test_file_with_unset_console_clock_is_skipped_and_logged_without_parsing(
+        string $system,
+        string $site,
+        string $gameAndTimingTags,
+    ): void {
+        $this->useSystem($system);
+        $file = $this->createTempResultFile($gameAndTimingTags, $site);
         $state = null;
 
         try {
@@ -214,6 +246,56 @@ class ResultImportFlowTest extends TestCase
         } finally {
             $this->removeTempResultFile($file);
         }
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function loadedWithRealLoadDate(): iterable {
+        yield 'evo5' => ['evo5', 'EVO-5 MAXX'];
+        yield 'evo6' => ['evo6', 'EVO-6 MAXX'];
+    }
+
+    #[DataProvider('loadedWithRealLoadDate')]
+    public function test_loaded_file_with_real_load_date_is_still_imported(string $system, string $site): void {
+        $this->useSystem($system);
+        $empty = '20000101000000';
+        $file = $this->createTempResultFile(
+            "GAME{12,,20250208214146,{$empty},3}#\r\nTIMING{10, 15, 5, {$empty},{$empty},{$empty}}#\r\n",
+            $site,
+        );
+        $state = null;
+
+        try {
+            $stateRepository = $this->createFlowStateRepository($state);
+            $scanResult = $this->createScanner($stateRepository)->scanFile($file, includeContent: true);
+
+            $game = $this->createGame('FLOW-LOADED');
+            $importer = $this->createMock(ResultFileImporter::class);
+            $importer->expects($this->once())->method('parseContent')->willReturn($game);
+            $importer
+                ->expects($this->once())
+                ->method('importParsed')
+                ->willReturn(ResultFileImportResult::unfinished($game, 'game-loaded'));
+            $stateRepository
+                ->expects($this->once())
+                ->method('markLoaded')
+                ->willReturn(true);
+
+            $finalizer = $this->createMock(ResultFileImportFinalizer::class);
+            $finalizer->expects($this->once())->method('triggerUnfinished');
+
+            $result = $this->createHandler($stateRepository, $importer, $finalizer)
+                ->handle(ImportResultFileCommand::fromQueuedFile($scanResult->queuedFiles[0]));
+
+            $this->assertSame(ResultFileImportStatus::LOADED, $result->status);
+        } finally {
+            $this->removeTempResultFile($file);
+        }
+    }
+
+    private function useSystem(string $system): void {
+        new ReflectionProperty(GameFactory::class, 'supportedSystems')->setValue(null, [$system]);
     }
 
     /**
@@ -363,6 +445,7 @@ class ResultImportFlowTest extends TestCase
         return new class ($this->createParser()) extends Container {
             public function __construct(ResultImportFlowParser $parser) {
                 parent::__construct();
+                $this->addService('result.parser.evo5', $parser);
                 $this->addService('result.parser.evo6', $parser);
             }
         };
@@ -443,14 +526,14 @@ class ResultImportFlowTest extends TestCase
     /**
      * @return non-empty-string
      */
-    private function createTempResultFile(?string $gameAndTimingTags = null): string {
+    private function createTempResultFile(?string $gameAndTimingTags = null, string $site = 'EVO-6 MAXX'): string {
         $dir = sys_get_temp_dir() . '/lac-result-flow-' . uniqid('', true);
         if ( ! mkdir($dir)) {
             throw new RuntimeException('Failed to create result flow fixture directory.');
         }
         $file = $dir . '/0012.game';
         $content = $gameAndTimingTags ?? "GAME{12,,20250208214146,20250208214447,3}#\r\n";
-        if (file_put_contents($file, "SITE{57690,0602022,EVO-6 MAXX}#\r\n" . $content) === false) {
+        if (file_put_contents($file, 'SITE{57690,0602022,' . $site . "}#\r\n" . $content) === false) {
             throw new RuntimeException('Failed to write result flow fixture.');
         }
 
@@ -489,7 +572,7 @@ final class ResultImportFlowParser extends AbstractResultsParser
             $contents = (string) file_get_contents($fileName);
         }
 
-        return str_contains($contents, 'EVO-6 MAXX');
+        return str_contains($contents, 'MAXX}#');
     }
 
     /**

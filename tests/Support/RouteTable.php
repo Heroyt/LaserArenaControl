@@ -27,7 +27,7 @@ final class RouteTable
         $router->loadRoutes();
 
         $routes = [];
-        self::collect(Router::$availableRoutes, $routes);
+        self::collect($router->getAvailableRoutes(), $routes);
 
         $lines = [];
         foreach ($routes as $route) {
@@ -66,7 +66,7 @@ final class RouteTable
 
         $middleware = [];
         if ($route instanceof Route) {
-            foreach ($route->middleware as $item) {
+            foreach ($route->getMiddleware() as $item) {
                 $middleware[] = $item::class;
             }
         }

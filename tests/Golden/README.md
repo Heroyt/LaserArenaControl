@@ -243,13 +243,12 @@ console's default colour names remains.
 | `evo6-0602022-pisek-0865-08-barvicky.game` | lapTs (Písek) `lmx6/results/0865.game` | 0602022 | Barvičky (team) | 11/1 | short game (166 s of 900 s); GROUP metadata; warnings: null property read |
 | `evo6-0602022-pisek-0867-04-t-survival-bm.game` | lapTs (Písek) `lmx6/results/0867.game` | 0602022 | Team survival (team) | 11/2 | short game (665 s of 900 s); GROUP metadata; recalculation changes scores; warnings: null property read |
 
-#### EVO-6 score differences between recalculation and the console file are intended
+#### EVO-6 score differences between recalculation and the console file
 
-Several EVO-6 fixtures have a `recalculated` score that differs from the `parsed` (console file) score. The owner
-decided (21 Dec 2026) that these differences are intended: "These custom modes have additional score bonuses that
-live only in LAC and are intentional (bonus for surviving, etc.)". LAC's recalculation (`Game::recalculateScores()`)
-is therefore the reference for these modes; a difference to the console file is not a defect, and the golden files
-pin it as it is. Do not "fix" the recalculation to match the file score.
+Several EVO-6 fixtures have a `recalculated` score that differs from the `parsed` (console file) score. The cause is
+under investigation (owner, 21 Dec 2026); the owner's first explanation was "These custom modes have additional score
+bonuses that live only in LAC and are intentional (bonus for surviving, etc.)", but in nearly all of these fixtures the
+recalculated score is the lower one. The golden files pin the differences as they are.
 
 Difference = recalculated score minus file score, over the players / teams whose score changes (changed / all):
 
@@ -265,15 +264,24 @@ Difference = recalculated score minus file score, over the players / teams whose
 | `evo6-0602022-pisek-0427-04-s-survival-bm` | Survival (solo) | 3/5, -1000 to 0 | none |
 | `evo6-0602022-pisek-0867-04-t-survival-bm` | Team survival | 3/11, -1000 to 0 | none |
 
-The earlier EVO-6 fixtures `evo6-0602022-zakladny-05-zakladny-mz`, `evo6-0602022-0010-new-team-play` and the three
-`Solo Action` games (`evo6-0602016-0003-…`, `evo6-0602016-0021_archive-…`, `evo6-0602018-0251-…`) differ the same way.
+The earlier EVO-6 fixtures differ too:
 
-#### Clock-2000 fixture
+| Fixture | Mode | Players | Teams |
+|---|---|---|---|
+| `evo6-0602022-zakladny-05-zakladny-mz` | Základny | 5/14, -75 to 0 | 1/2, -375 to 0 |
+| `evo6-0602022-0010-new-team-play` | New Team Play | 1/2, 0 to +125 | 1/1, +125 |
+| `evo6-0602016-0003-1-solo-action`, `evo6-0602016-0021_archive-1-solo-action` | Solo Action | 4/9, -225 to +25 | 1/1, -350 |
+| `evo6-0602018-0251-1-solo-action` | Solo Action | 4/6, -525 to 0 | 1/1, -1125 |
 
-`evo6-0602022-pisek-0554-01-t-dm-bm.game` has `20000101000000` in every GAME and TIMING date (the console never set
-its clock for this game, and it was never played). The importer does not import such EVO-6 files: it skips them with
-the `clock-2000` event (see `ImportResultFileCommandHandler`). A game that is only loaded has its load date set and is
-not affected. The EVO-5 sample `evo5-0504013-pardubice-0178-2-dm.game` has the same dates and is not skipped.
+#### Clock-2000 fixtures
+
+`evo6-0602022-pisek-0554-01-t-dm-bm.game` and `evo5-0504013-pardubice-0178-2-dm.game` have `20000101000000` in every
+GAME and TIMING date: the console never set its clock for these games and they were never played. The importer does
+not import such files, for EVO-5 and EVO-6: it skips a file when it has a GAME record and every date (GAME load and
+download, TIMING play start, play end and real end) is empty or on 2000-01-01 at any time of the day (a console whose
+clock runs from 2000-01-01 writes e.g. `20000101003015`). The skip has the `clock-2000` event and is logged (see
+`ImportResultFileCommandHandler`). A game with at least one real date, such as a game that is only loaded and has its
+real load date, is imported as before.
 
 ### Not included
 

@@ -1,0 +1,23 @@
+{
+  "playerCount": 2,
+  "mode": {
+    "id": 5
+  },
+  "players": {
+    "1": {
+      "name": "Jana",
+      "vest": 1,
+      "teamNum": 2,
+      "color": 2,
+      "vip": false
+    },
+    "2": {
+      "name": "Pavel",
+      "vest": 2,
+      "teamNum": 2,
+      "color": 2,
+      "vip": false
+    }
+  },
+  "system": 1
+}

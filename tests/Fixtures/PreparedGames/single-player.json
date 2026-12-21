@@ -1,0 +1,17 @@
+{
+  "playerCount": 1,
+  "mode": {
+    "id": 5,
+    "name": "Team deathmatch"
+  },
+  "players": {
+    "1": {
+      "name": "Jana",
+      "vest": 1,
+      "teamNum": 2,
+      "color": 2,
+      "vip": false
+    }
+  },
+  "system": 1
+}

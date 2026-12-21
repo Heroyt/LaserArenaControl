@@ -1,0 +1,31 @@
+{
+  "playerCount": 3,
+  "mode": {
+    "id": 5,
+    "name": "Team deathmatch"
+  },
+  "players": {
+    "1": {
+      "name": "Jana",
+      "vest": 1,
+      "teamNum": 2,
+      "color": 2,
+      "vip": false
+    },
+    "7": {
+      "name": "Pavel",
+      "vest": 7,
+      "teamNum": 2,
+      "color": 2,
+      "vip": false
+    },
+    "12": {
+      "name": "Kuba",
+      "vest": 12,
+      "teamNum": 2,
+      "color": 2,
+      "vip": false
+    }
+  },
+  "system": 1
+}

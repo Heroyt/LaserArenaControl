@@ -1,0 +1,35 @@
+{
+  "playerCount": 3,
+  "mode": {
+    "id": 5,
+    "name": "Team deathmatch"
+  },
+  "players": {
+    "3": {
+      "name": "Příliš Žluťoučký Kůň",
+      "vest": 3,
+      "teamNum": 2,
+      "color": 2,
+      "vip": false
+    },
+    "4": {
+      "name": "Ďábelské Ódy Úžasné",
+      "vest": 4,
+      "teamNum": 2,
+      "color": 2,
+      "vip": false
+    },
+    "5": {
+      "name": "Zoë Ångström-Łukasz",
+      "vest": 5,
+      "teamNum": 2,
+      "color": 2,
+      "vip": false
+    }
+  },
+  "system": 1,
+  "group": {
+    "id": -1,
+    "name": "Škola Řevnice-Čeňkov"
+  }
+}

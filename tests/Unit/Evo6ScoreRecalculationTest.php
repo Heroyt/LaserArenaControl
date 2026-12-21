@@ -128,6 +128,40 @@ final class Evo6ScoreRecalculationTest extends TestCase
         $this->assertTeamsScoreTheirPlayers($game, 'the change of the mode');
     }
 
+    public function test_recalculating_a_survival_game_keeps_the_imported_ammo(): void {
+        $game = $this->import(self::SURVIVAL);
+        $ammo = [];
+        foreach ($game->players->getAll() as $player) {
+            $player->ammoRest = 7 + $player->vest; // what the database holds
+            $ammo[$player->vest] = $player->ammoRest;
+        }
+
+        $game->recalculateScores();
+
+        $restAfter = [];
+        foreach ($game->players->getAll() as $player) {
+            $restAfter[$player->vest] = $player->ammoRest;
+        }
+        $this->assertSame($ammo, $restAfter);
+    }
+
+    public function test_recalculation_after_a_change_to_survival_keeps_the_console_ammo(): void {
+        $game = $this->import('evo6-0602022-fs-0174-02-s-dm-bm.game');
+        $ammo = [];
+        foreach ($game->players->getAll() as $player) {
+            $ammo[$player->vest] = $player->ammoRest;
+        }
+
+        $game->mode = new GoldenGameModes()->find('04-S-SURVIVAL-BM', GameModeType::SOLO, 'evo6');
+        $game->recalculateScores();
+
+        $restAfter = [];
+        foreach ($game->players->getAll() as $player) {
+            $restAfter[$player->vest] = $player->ammoRest;
+        }
+        $this->assertSame($ammo, $restAfter);
+    }
+
     private function assertTeamsScoreTheirPlayers(Game $game, string $when): void {
         foreach ($game->teams->getAll() as $team) {
             $sum = 0;

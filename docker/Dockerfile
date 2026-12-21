@@ -94,7 +94,7 @@ WORKDIR /var/www/
 
 # Initialize git and download project
 RUN git init \
-    && git remote add origin https://github.com/Heroyt/LaserArenaControl.git
+    && git remote add origin https://github.com/eSoul-cz/LaserArenaControl.git
 RUN git fetch --all --tags \
     && git config pull.ff only --autostash
 #    && git checkout -t origin/stable \

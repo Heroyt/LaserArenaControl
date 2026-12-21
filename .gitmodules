@@ -1,8 +1,8 @@
 [submodule "src/GameModels"]
 	path = src/GameModels
-	url = https://github.com/Heroyt/LACModels
+	url = https://github.com/eSoul-cz/LACModels
 	branch = master
 [submodule "languages"]
 	path = languages
-	url = https://github.com/Heroyt/LACTranslations
+	url = https://github.com/eSoul-cz/LACTranslations
 	branch = master

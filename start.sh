@@ -38,16 +38,16 @@ if [ "$LAC_VERSION" != "dev" ]; then
     eval "$(ssh-agent -s)" >/dev/null 2>&1
     if ssh-add "$SSH_KEY"; then
       echo "Setting SSH remote URL for GitHub..."
-      git remote set-url origin git@github.com:Heroyt/LaserArenaControl.git
+      git remote set-url origin git@github.com:eSoul-cz/LaserArenaControl.git
       mkdir -p /etc/ssh/ssh_config.d
       echo -e "Host github.com\n    User git\n    Hostname github.com\n    IdentityFile $SSH_KEY\n" > /etc/ssh/ssh_config.d/github.conf
     else
       echo "Failed to add SSH key. Falling back to HTTPS."
-      git remote set-url origin https://github.com/Heroyt/LaserArenaControl.git
+      git remote set-url origin https://github.com/eSoul-cz/LaserArenaControl.git
     fi
   else
     echo "No SSH key provided or file does not exist. Using HTTPS remote URL for GitHub."
-    git remote set-url origin https://github.com/Heroyt/LaserArenaControl.git
+    git remote set-url origin https://github.com/eSoul-cz/LaserArenaControl.git
   fi
 fi
 

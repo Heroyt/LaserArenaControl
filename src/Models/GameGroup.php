@@ -64,7 +64,8 @@ class GameGroup extends BaseModel implements GameGroupInterface
                         $dependencies,
                     );
                 } catch (Throwable $e) {
-                    $this->getLogger()->exception($e);
+                    $this->getLogger()->error('Thrown Exception (' . $e->getCode() . '): ' . $e->getMessage());
+                    $this->getLogger()->debug($e->getTraceAsString());
                     $this->games = $this->loadGames();
                     $cache->save('group/' . $this->id . '/games', $this->games, $dependencies);
                 }
@@ -100,7 +101,8 @@ class GameGroup extends BaseModel implements GameGroupInterface
                     $dependencies,
                 );
             } catch (Throwable $e) {
-                $this->getLogger()->exception($e);
+                $this->getLogger()->error('Thrown Exception (' . $e->getCode() . '): ' . $e->getMessage());
+                $this->getLogger()->debug($e->getTraceAsString());
                 $teamsAndPlayers = $this->loadPlayersAndTeams($games);
                 $cache->save('group/' . $this->id . '/players', $teamsAndPlayers, $dependencies);
                 [$this->players, $this->teams] = $teamsAndPlayers;

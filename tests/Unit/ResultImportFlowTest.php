@@ -181,11 +181,49 @@ class ResultImportFlowTest extends TestCase
         }
     }
 
+    public function test_evo6_file_with_unset_console_clock_is_skipped_and_logged_without_parsing(): void {
+        $file = $this->createTempResultFile(
+            "GAME{554,,20000101000000,20000101000000,0}#\r\n"
+            . "TIMING{20, 15, 10, 20000101000000,20000101000000,20000101000000}#\r\n",
+        );
+        $state = null;
+
+        try {
+            $stateRepository = $this->createFlowStateRepository($state, allowSkipped: true);
+            $scanResult = $this->createScanner($stateRepository)->scanFile($file, includeContent: true);
+            $this->assertSame(1, $scanResult->queued);
+
+            $importer = $this->createMock(ResultFileImporter::class);
+            $importer->expects($this->never())->method('parseContent');
+            $importer->expects($this->never())->method('importParsed');
+            $stateRepository
+                ->expects($this->once())
+                ->method('markSkipped')
+                ->with($this->isInstanceOf(ResultFileVersion::class), $this->isInstanceOf(DateTimeInterface::class), 'clock-2000')
+                ->willReturn(true);
+
+            $finalizer = $this->createMock(ResultFileImportFinalizer::class);
+            $finalizer->expects($this->never())->method('triggerImported');
+            $finalizer->expects($this->never())->method('triggerUnfinished');
+
+            $result = $this->createHandler($stateRepository, $importer, $finalizer)
+                ->handle(ImportResultFileCommand::fromQueuedFile($scanResult->queuedFiles[0]));
+
+            $this->assertSame(ResultFileImportStatus::SKIPPED, $result->status);
+            $this->assertSame('clock-2000', $result->event);
+        } finally {
+            $this->removeTempResultFile($file);
+        }
+    }
+
     /**
      * @param ResultFileImportState|null $state
      * @return ResultFileImportStateRepository&MockObject
      */
-    private function createFlowStateRepository(?ResultFileImportState &$state): ResultFileImportStateRepository {
+    private function createFlowStateRepository(
+        ?ResultFileImportState &$state,
+        bool $allowSkipped = false,
+    ): ResultFileImportStateRepository {
         $stateRepository = $this
             ->getMockBuilder(ResultFileImportStateRepository::class)
             ->onlyMethods([
@@ -264,7 +302,9 @@ class ResultImportFlowTest extends TestCase
                     return true;
                 },
             );
-        $stateRepository->expects($this->never())->method('markSkipped');
+        if ( ! $allowSkipped) {
+            $stateRepository->expects($this->never())->method('markSkipped');
+        }
         $stateRepository->expects($this->never())->method('markFailed');
         $stateRepository->expects($this->never())->method('markStale');
 
@@ -403,13 +443,14 @@ class ResultImportFlowTest extends TestCase
     /**
      * @return non-empty-string
      */
-    private function createTempResultFile(): string {
+    private function createTempResultFile(?string $gameAndTimingTags = null): string {
         $dir = sys_get_temp_dir() . '/lac-result-flow-' . uniqid('', true);
         if ( ! mkdir($dir)) {
             throw new RuntimeException('Failed to create result flow fixture directory.');
         }
         $file = $dir . '/0012.game';
-        if (file_put_contents($file, "SITE{57690,0602022,EVO-6 MAXX}#\r\nGAME{12,,20250208214146,20250208214447,3}#\r\n") === false) {
+        $content = $gameAndTimingTags ?? "GAME{12,,20250208214146,20250208214447,3}#\r\n";
+        if (file_put_contents($file, "SITE{57690,0602022,EVO-6 MAXX}#\r\n" . $content) === false) {
             throw new RuntimeException('Failed to write result flow fixture.');
         }
 

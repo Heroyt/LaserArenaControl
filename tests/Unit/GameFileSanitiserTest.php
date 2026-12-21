@@ -39,15 +39,16 @@ final class GameFileSanitiserTest extends TestCase
 
     public function test_replaces_names_stably_and_keeps_everything_else(): void {
         $meta = $this->encodeMeta([
-            'music'    => 10,
-            'mode'     => '1-TEAM-DEATHMACH10',
-            'loadTime' => 1590500000,
-            'p1n'      => 'Žaneta',
-            'p1u'      => '1-ABCDE',
-            'p2n'      => 'Bob',
-            't1n'      => 'Naši',
-            't2n'      => 'Modrý tým',
-            'hash'     => md5('1-team-deathmach10;1-Alice;2-Bob;3-Alice'),
+            'music'     => 10,
+            'mode'      => '1-TEAM-DEATHMACH10',
+            'loadTime'  => 1590500000,
+            'groupName' => 'Třída 5B',
+            'p1n'       => 'Žaneta',
+            'p1u'       => '1-ABCDE',
+            'p2n'       => 'Bob',
+            't1n'       => 'Naši',
+            't2n'       => 'Modrý tým',
+            'hash'      => md5('1-team-deathmach10;1-Alice;2-Bob;3-Alice'),
         ]);
         $original = "SITE{1,0504011,EVO-5 MAXX}#\r\n"
             . "GAME{1,Our birthday party,20200526134715,20200526135737,3}#\r\n"
@@ -95,6 +96,7 @@ final class GameFileSanitiserTest extends TestCase
             'The metadata hash must keep matching the (fake) player names, or the parser would drop the metadata.',
         );
         $this->assertSame(10, $decoded['music']);
+        $this->assertSame('Fake group', $decoded['groupName']);
         $this->assertSame(1590500000, $decoded['loadTime']);
 
         $this->assertSame([], new GameFileSanitiser()->findPersonalData($clean));

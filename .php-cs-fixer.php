@@ -8,7 +8,6 @@ $finder = PhpCsFixer\Finder::create()
         __DIR__ . '/src',
         __DIR__ . '/tests',
         __DIR__ . '/include',
-        __DIR__ . '/modules',
         __DIR__ . '/config',
         __DIR__ . '/routes',
     ])

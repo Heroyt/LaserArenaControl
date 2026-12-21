@@ -15,11 +15,11 @@ $services = [
     ROOT . 'config/constants.php',
 ];
 $services[] = PRODUCTION ? ROOT . 'config/services.neon' : ROOT . 'config/servicesDebug.neon';
-
-$modules = glob(ROOT . 'modules/*/config/services.neon');
+$services[] = ROOT . 'config/tables.neon';
+$services[] = ROOT . 'config/competition.neon';
 
 if (file_exists(ROOT . 'private/config.neon')) {
     $services[] = ROOT . 'private/config.neon';
 }
 
-return $modules === false ? $services : array_merge($services, $modules);
+return $services;

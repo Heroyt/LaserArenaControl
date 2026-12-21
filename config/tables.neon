@@ -1,0 +1,29 @@
+routing:
+	routeFiles:
+		- %constants.appDir%routes/arena/tables.php
+services:
+	tables.newGame:
+		type: App\Arena\Tables\Services\NewGameDecorator
+		tags:
+			- newGameDecorator
+	tables.resultParser:
+		type: App\Arena\Tables\Services\ResultParserExtension
+		tags:
+			- resultParserExtension
+	tables.gameData:
+		type: App\Arena\Tables\Services\GameDataExtension
+		tags:
+			- gameDataExtension
+	tables.menu:
+		type: App\Arena\Tables\Services\MenuExtension
+		tags:
+			- menuExtension
+search:
+	tables.controllers:
+		in: %constants.appDir%src/Arena/Tables/Controllers
+		extends:
+			- Lsr\Core\Controllers\Controller
+			- Lsr\Core\Controllers\ApiController
+			- Lsr\Core\Controllers\CliController
+		tags:
+			- controllers

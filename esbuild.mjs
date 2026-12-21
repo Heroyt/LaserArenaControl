@@ -26,48 +26,19 @@ console.timeEnd('Fontawesome');
 
 console.time('Prepare');
 /**
- * @type {{in:string,out:string}[][]}
+ * Entry points for every top-level `.ts`/`.js` (or `.scss`/`.css`) file of a directory, emitted as `<outDir>/<name>`.
+ *
+ * @param {string} dir
+ * @param {string[]} extensions
+ * @param {string} outDir
+ * @returns {{in:string,out:string}[]}
  */
-const moduleFiles = fs.readdirSync('./modules/')
-        .map(module => {
-            const assetPath = './modules/' + module + '/assets';
-            console.log('path', assetPath);
-            const moduleAssets = [];
-            let count = 0;
-            if (!fs.existsSync(assetPath)) return [];
-            const assets = fs.readdirSync(assetPath);
-            console.log('assets', assets);
-
-            if (assets.includes('js')) {
-                fs.readdirSync(assetPath + "/js")
-                        .forEach(file => {
-                            if ((file.endsWith('.js') || file.endsWith('.ts')) && !file.startsWith('_')) {
-                                const name = file.replace('.js', '').replace('.ts', '');
-                                moduleAssets.push({
-                                    in: `./modules/${module}/assets/js/${file}`,
-                                    out: `modules/${module.toLowerCase()}/${name}`,
-                                });
-                                count++;
-                            }
-                        });
-            }
-            if (assets.includes('css')) {
-                fs.readdirSync(assetPath + "/css")
-                        .forEach(file => {
-                            if ((file.endsWith('.css') || file.endsWith('.scss')) && !file.startsWith('_')) {
-                                const name = file.replace('.css', '').replace('.scss', '');
-                                moduleAssets.push({
-                                    in: `./modules/${module}/assets/css/${file}`,
-                                    out: `modules/${module.toLowerCase()}/${name}`,
-                                });
-                                count++;
-                            }
-                        });
-            }
-            return moduleAssets;
-        })
-        .filter(assets => assets.length > 0)
-        .flat();
+const directoryEntries = (dir, extensions, outDir) => fs.readdirSync(dir)
+        .filter(file => extensions.includes(path.extname(file)) && !file.startsWith('_'))
+        .map(file => ({
+            out: outDir + '/' + path.basename(file, path.extname(file)),
+            in: './' + dir + '/' + file,
+        }));
 
 const entryPoints = [{out: 'main', in: 'assets/js/main.ts'}, {
     out: 'main', in: 'assets/scss/main.scss'
@@ -100,7 +71,10 @@ const entryPoints = [{out: 'main', in: 'assets/js/main.ts'}, {
         return {
             out: 'results/' + file.replace('.scss', ''), in: './assets/scss/results/templates/' + file
         }
-    }), ...moduleFiles,];
+    }), ...directoryEntries('assets/js/tables', ['.ts', '.js'], 'modules/tables'),
+    ...directoryEntries('assets/scss/tables', ['.scss', '.css'], 'modules/tables'),
+    ...directoryEntries('assets/js/tournament', ['.ts', '.js'], 'modules/tournament'),
+    ...directoryEntries('assets/scss/tournament', ['.scss', '.css'], 'modules/tournament'),];
 
 console.log('Entrypoints:', entryPoints);
 

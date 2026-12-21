@@ -47,22 +47,6 @@ class DbInstall implements InstallInterface
         $loader = new MigrationLoader(ROOT . 'config/migrations.neon');
         try {
             $loader->load();
-            $modules = glob(ROOT . 'modules/*/config/migrations.neon');
-            if ($modules !== false) {
-                foreach ($modules as $module) {
-                    self::printInfo(
-                        'Loading migrations for module - ' . str_replace(
-                            [ROOT . 'modules/', '/config/migrations.neon'],
-                            '',
-                            $module,
-                        ),
-                        $output,
-                    );
-                    ['tables' => $tables, 'views' => $views] = $loader->loadFile($module);
-                    $loader->migrations = $loader::merge($loader->migrations, $tables);
-                    $loader->views = array_merge($loader->views, $views);
-                }
-            }
         } catch (CyclicDependencyException | FileException | \Nette\Neon\Exception | AssertionException $e) {
             self::printException($e, $output);
             return false;

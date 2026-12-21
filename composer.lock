@@ -4,7 +4,7 @@
     "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
     "This file is @generated automatically"
   ],
-  "content-hash": "3d979272fb8f0b08af860938faa5d80c",
+  "content-hash": "f230fb3f3dc6239079334d23dde0f222",
   "packages": [
     {
       "name": "ayesh/php-timer",
@@ -1343,16 +1343,16 @@
     },
     {
       "name": "lsr/caching",
-      "version": "0.3.7",
+      "version": "0.3.8",
       "source": {
         "type": "git",
         "url": "https://github.com/Heroyt/lsr-cache.git",
-        "reference": "4424637fd4723ba39f72a999d510211f523d812e"
+        "reference": "a3c9d650840f47288a6e090c3a10836673d027fc"
       },
       "dist": {
         "type": "zip",
-        "url": "https://api.github.com/repos/Heroyt/lsr-cache/zipball/4424637fd4723ba39f72a999d510211f523d812e",
-        "reference": "4424637fd4723ba39f72a999d510211f523d812e",
+        "url": "https://api.github.com/repos/Heroyt/lsr-cache/zipball/a3c9d650840f47288a6e090c3a10836673d027fc",
+        "reference": "a3c9d650840f47288a6e090c3a10836673d027fc",
         "shasum": ""
       },
       "require": {
@@ -1424,10 +1424,10 @@
       ],
       "description": "Laser framework core - Cache",
       "support": {
-        "source": "https://github.com/Heroyt/lsr-cache/tree/v0.3.7",
+        "source": "https://github.com/Heroyt/lsr-cache/tree/v0.3.8",
         "issues": "https://github.com/Heroyt/lsr-cache/issues"
       },
-      "time": "2026-12-10T10:04:37+00:00"
+      "time": "2026-12-21T23:12:46+00:00"
     },
     {
       "name": "lsr/core",
@@ -1615,16 +1615,16 @@
     },
     {
       "name": "lsr/db",
-      "version": "0.3.19",
+      "version": "0.3.20",
       "source": {
         "type": "git",
         "url": "https://github.com/Heroyt/lsr-db.git",
-        "reference": "a80ebc4e4ea686bc79128ef847e6f8b8cc228de6"
+        "reference": "153c7228d1f82016ff2ccdbb2e4ff9f0eeff7bb5"
       },
       "dist": {
         "type": "zip",
-        "url": "https://api.github.com/repos/Heroyt/lsr-db/zipball/a80ebc4e4ea686bc79128ef847e6f8b8cc228de6",
-        "reference": "a80ebc4e4ea686bc79128ef847e6f8b8cc228de6",
+        "url": "https://api.github.com/repos/Heroyt/lsr-db/zipball/153c7228d1f82016ff2ccdbb2e4ff9f0eeff7bb5",
+        "reference": "153c7228d1f82016ff2ccdbb2e4ff9f0eeff7bb5",
         "shasum": ""
       },
       "require": {
@@ -1694,10 +1694,10 @@
       ],
       "description": "Laser framework core - DB",
       "support": {
-        "source": "https://github.com/Heroyt/lsr-db/tree/v0.3.19",
+        "source": "https://github.com/Heroyt/lsr-db/tree/v0.3.20",
         "issues": "https://github.com/Heroyt/lsr-db/issues"
       },
-      "time": "2026-12-11T14:58:08+00:00"
+      "time": "2026-12-21T23:12:50+00:00"
     },
     {
       "name": "lsr/helpers",

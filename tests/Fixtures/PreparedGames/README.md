@@ -16,7 +16,10 @@ Request bodies for `POST /prepared` exactly as the FUNSPACE venue backend builds
 | `new-group-by-name.json` | same | vests 1, 2, 7 in two groups | `group: {id: -1, name}` with the names joined by `, ` |
 | `no-system.json` | `""`, `5`, `Team deathmatch` | vests 1, 2 | no `system` key |
 | `empty-mode.json` | `1`, `""`, `""` | vests 1, 2 | `mode: {}`, which must stay an object |
+| `mode-name-only.json` | `1`, `""`, `Team deathmatch` | vests 1, 2 | `mode: {name}` without an id |
+| `mode-id-only.json` | `1`, `5`, `""` | vests 1, 2 | `mode: {id}` without a name |
 | `diacritics-long-names.json` | `1`, `5`, `Team deathmatch` | vests 3, 4, 5, names of 19-20 characters | diacritics and names over the console's 12 characters |
+| `group-name-truncated-to-100.json` | `1`, `5`, `Team deathmatch` | vests 1-4 in four groups with diacritics | the group names joined by `, ` (134 characters) cut by `build_game()` to exactly 100 |
 
 When `build_game()` changes in `funspace-nfc`, regenerate the fixtures, update the commit above and let the contract
 test show what the device API has to keep.

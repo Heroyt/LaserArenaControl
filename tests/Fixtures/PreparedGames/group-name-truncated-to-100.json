@@ -1,0 +1,42 @@
+{
+  "playerCount": 4,
+  "mode": {
+    "id": 5,
+    "name": "Team deathmatch"
+  },
+  "players": {
+    "1": {
+      "name": "Hráč 1",
+      "vest": 1,
+      "teamNum": 2,
+      "color": 2,
+      "vip": false
+    },
+    "2": {
+      "name": "Hráč 2",
+      "vest": 2,
+      "teamNum": 2,
+      "color": 2,
+      "vip": false
+    },
+    "3": {
+      "name": "Hráč 3",
+      "vest": 3,
+      "teamNum": 2,
+      "color": 2,
+      "vip": false
+    },
+    "4": {
+      "name": "Hráč 4",
+      "vest": 4,
+      "teamNum": 2,
+      "color": 2,
+      "vip": false
+    }
+  },
+  "system": 1,
+  "group": {
+    "id": -1,
+    "name": "Základní škola Řevnice, třída 7.A, Gymnázium Čeňkov, kroužek robotiky, Oslava narozenin Žluťoučkého "
+  }
+}

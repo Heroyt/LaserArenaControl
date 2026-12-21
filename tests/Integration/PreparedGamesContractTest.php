@@ -152,12 +152,49 @@ final class PreparedGamesContractTest extends TestCase
     }
 
     #[Test]
+    public function a_mode_sent_by_name_only_is_listed_with_that_name_and_no_id(): void {
+        $response = self::post(self::fixture('mode-name-only.json'));
+
+        self::assertSame(200, $response->getStatusCode());
+        $mode = $this->newGames()[0]['data']['mode'];
+        // "Nahrát" then picks the mode by an exact name match; without one it keeps LAC's first mode.
+        self::assertSame(0, $mode['id']);
+        self::assertSame('Team deathmatch', $mode['name']);
+    }
+
+    #[Test]
+    public function a_mode_sent_by_id_only_is_listed_with_that_id_and_an_empty_name(): void {
+        $response = self::post(self::fixture('mode-id-only.json'));
+
+        self::assertSame(200, $response->getStatusCode());
+        $mode = $this->newGames()[0]['data']['mode'];
+        self::assertSame(5, $mode['id']);
+        self::assertSame('', $mode['name']);
+    }
+
+    #[Test]
     public function a_new_group_is_sent_by_name_with_the_id_minus_one(): void {
         self::post(self::fixture('new-group-by-name.json'));
 
         $game = $this->newGames()[0];
 
         self::assertSame(['id' => -1, 'name' => 'Sobota 17:00, Narozeniny Novákovi'], $game['data']['group']);
+    }
+
+    #[Test]
+    public function a_group_name_the_backend_cut_to_100_characters_is_kept_whole(): void {
+        $body = self::fixture('group-name-truncated-to-100.json');
+        $sentName = self::decode($body)['group']['name'];
+        // Several group names joined by ", " (134 characters) that `build_game()` cut to 100.
+        self::assertSame(100, mb_strlen($sentName));
+
+        $response = self::post($body);
+
+        self::assertSame(200, $response->getStatusCode());
+        $group = $this->newGames()[0]['data']['group'];
+        self::assertSame(-1, $group['id']);
+        self::assertSame($sentName, $group['name']);
+        self::assertSame(100, mb_strlen($group['name']));
     }
 
     #[Test]

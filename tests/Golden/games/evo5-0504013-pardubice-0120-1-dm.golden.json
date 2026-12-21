@@ -1,0 +1,1443 @@
+{
+    "fixture": "evo5-0504013-pardubice-0120-1-dm.game",
+    "console": {
+        "site": 20617,
+        "version": "0504013",
+        "name": "EVO-5 MAXX"
+    },
+    "system": "evo5",
+    "parsed": {
+        "allowFriendlyFire": true,
+        "ammo": 9999,
+        "antiStalking": true,
+        "blastShots": false,
+        "end": "2026-12-13 13:09:22",
+        "fileNumber": 120,
+        "fileTime": "2023-11-14 23:13:20",
+        "gameType": "TEAM",
+        "group": null,
+        "importTime": "2026-12-13 13:09:46",
+        "linkedPlayerClass": "App\\GameModels\\Game\\Lasermaxx\\Evo5\\LinkedPlayer",
+        "lives": 999,
+        "meta": {
+            "hash": "9940df3015b0e36342388d9eb6b89255",
+            "loadTime": 1797162701,
+            "mode": "1-dm",
+            "music": "14",
+            "p5n": "Player 02",
+            "p10n": "Player 05",
+            "resultsHidden": false,
+            "t0n": "Červený tým",
+            "t1n": "Zelený tým",
+            "t2n": "Modrý tým",
+            "t3n": "Růžový tým",
+            "t4n": "Žlutý tým",
+            "t5n": "Oceánový tým",
+            "variations": {
+                "1": "",
+                "2": ""
+            }
+        },
+        "mode": {
+            "class": "App\\GameModels\\Game\\Lasermaxx\\Evo5\\GameModes\\TeamDeathmatch",
+            "name": "Team deathmatch",
+            "type": "TEAM"
+        },
+        "modeName": "1-DM",
+        "music": null,
+        "originalValues": [],
+        "playEnd": "2026-12-13 13:09:22",
+        "playerClass": "App\\GameModels\\Game\\Lasermaxx\\Evo5\\Player",
+        "players": [
+            {
+                "accuracy": 15,
+                "ammoRest": 9500,
+                "bonus": {
+                    "agent": 0,
+                    "invisibility": 0,
+                    "machineGun": 0,
+                    "shield": 0
+                },
+                "deaths": 47,
+                "deathsOther": 47,
+                "deathsOwn": 0,
+                "hitPlayers": {
+                    "5": 14,
+                    "6": 14,
+                    "8": 14,
+                    "10": 14,
+                    "11": 20
+                },
+                "hits": 76,
+                "hitsOther": 76,
+                "hitsOwn": 0,
+                "livesRest": 952,
+                "minesHits": 0,
+                "myLasermaxx": "",
+                "name": "Player 01",
+                "originalValues": [],
+                "position": 1,
+                "score": 5250,
+                "scoreAccuracy": 0,
+                "scoreBonus": 0,
+                "scoreMines": 0,
+                "scorePowers": 0,
+                "scoreVip": 0,
+                "shotPoints": 0,
+                "shots": 499,
+                "team": 0,
+                "user": null,
+                "vest": 2,
+                "vip": false
+            },
+            {
+                "accuracy": 7,
+                "ammoRest": 9445,
+                "bonus": {
+                    "agent": 0,
+                    "invisibility": 0,
+                    "machineGun": 0,
+                    "shield": 0
+                },
+                "deaths": 50,
+                "deathsOther": 50,
+                "deathsOwn": 0,
+                "hitPlayers": {
+                    "2": 12,
+                    "6": 3,
+                    "8": 14,
+                    "10": 3,
+                    "11": 7
+                },
+                "hits": 39,
+                "hitsOther": 39,
+                "hitsOwn": 0,
+                "livesRest": 949,
+                "minesHits": 0,
+                "myLasermaxx": "",
+                "name": "Player 02",
+                "originalValues": [],
+                "position": 5,
+                "score": 1400,
+                "scoreAccuracy": 0,
+                "scoreBonus": 0,
+                "scoreMines": 0,
+                "scorePowers": 0,
+                "scoreVip": 0,
+                "shotPoints": 0,
+                "shots": 554,
+                "team": 4,
+                "user": null,
+                "vest": 5,
+                "vip": false
+            },
+            {
+                "accuracy": 16,
+                "ammoRest": 9684,
+                "bonus": {
+                    "agent": 0,
+                    "invisibility": 0,
+                    "machineGun": 0,
+                    "shield": 0
+                },
+                "deaths": 54,
+                "deathsOther": 54,
+                "deathsOwn": 0,
+                "hitPlayers": {
+                    "2": 8,
+                    "5": 13,
+                    "8": 19,
+                    "10": 3,
+                    "11": 7
+                },
+                "hits": 50,
+                "hitsOther": 50,
+                "hitsOwn": 0,
+                "livesRest": 944,
+                "minesHits": 1,
+                "myLasermaxx": "",
+                "name": "Player 03",
+                "originalValues": [],
+                "position": 4,
+                "score": 2250,
+                "scoreAccuracy": 0,
+                "scoreBonus": 0,
+                "scoreMines": -50,
+                "scorePowers": 0,
+                "scoreVip": 0,
+                "shotPoints": 0,
+                "shots": 315,
+                "team": 3,
+                "user": null,
+                "vest": 6,
+                "vip": false
+            },
+            {
+                "accuracy": 13,
+                "ammoRest": 9499,
+                "bonus": {
+                    "agent": 0,
+                    "invisibility": 0,
+                    "machineGun": 0,
+                    "shield": 0
+                },
+                "deaths": 68,
+                "deathsOther": 68,
+                "deathsOwn": 0,
+                "hitPlayers": {
+                    "2": 14,
+                    "5": 10,
+                    "6": 18,
+                    "10": 8,
+                    "11": 17
+                },
+                "hits": 67,
+                "hitsOther": 67,
+                "hitsOwn": 0,
+                "livesRest": 931,
+                "minesHits": 0,
+                "myLasermaxx": "",
+                "name": "Player 04",
+                "originalValues": [],
+                "position": 2,
+                "score": 3300,
+                "scoreAccuracy": 0,
+                "scoreBonus": 0,
+                "scoreMines": 0,
+                "scorePowers": 0,
+                "scoreVip": 0,
+                "shotPoints": 0,
+                "shots": 500,
+                "team": 1,
+                "user": null,
+                "vest": 8,
+                "vip": false
+            },
+            {
+                "accuracy": 8,
+                "ammoRest": 9416,
+                "bonus": {
+                    "agent": 1,
+                    "invisibility": 1,
+                    "machineGun": 0,
+                    "shield": 1
+                },
+                "deaths": 36,
+                "deathsOther": 36,
+                "deathsOwn": 0,
+                "hitPlayers": {
+                    "2": 11,
+                    "5": 5,
+                    "6": 9,
+                    "8": 8,
+                    "11": 12
+                },
+                "hits": 45,
+                "hitsOther": 45,
+                "hitsOwn": 0,
+                "livesRest": 963,
+                "minesHits": 0,
+                "myLasermaxx": "",
+                "name": "Player 05",
+                "originalValues": [],
+                "position": 3,
+                "score": 2925,
+                "scoreAccuracy": 0,
+                "scoreBonus": 0,
+                "scoreMines": 0,
+                "scorePowers": 225,
+                "scoreVip": 0,
+                "shotPoints": 0,
+                "shots": 583,
+                "team": 2,
+                "user": null,
+                "vest": 10,
+                "vip": false
+            },
+            {
+                "accuracy": 9,
+                "ammoRest": 9550,
+                "bonus": {
+                    "agent": 0,
+                    "invisibility": 0,
+                    "machineGun": 0,
+                    "shield": 0
+                },
+                "deaths": 63,
+                "deathsOther": 63,
+                "deathsOwn": 0,
+                "hitPlayers": {
+                    "2": 2,
+                    "5": 8,
+                    "6": 10,
+                    "8": 13,
+                    "10": 8
+                },
+                "hits": 41,
+                "hitsOther": 41,
+                "hitsOwn": 0,
+                "livesRest": 936,
+                "minesHits": 0,
+                "myLasermaxx": "",
+                "name": "Player 06",
+                "originalValues": [],
+                "position": 6,
+                "score": 950,
+                "scoreAccuracy": 0,
+                "scoreBonus": 0,
+                "scoreMines": 0,
+                "scorePowers": 0,
+                "scoreVip": 0,
+                "shotPoints": 0,
+                "shots": 449,
+                "team": 5,
+                "user": null,
+                "vest": 11,
+                "vip": false
+            }
+        ],
+        "realEnd": "2026-12-13 13:09:37",
+        "reloadClips": 0,
+        "respawn": 6,
+        "resultsFile": "evo5-0504013-pardubice-0120-1-dm",
+        "scoring": {
+            "accuracyBonus": 0,
+            "accuracyThreshold": 0,
+            "accuracyThresholdBonus": 0,
+            "agent": 75,
+            "deathOther": -50,
+            "deathOwn": 0,
+            "highscore": 25075,
+            "hitOther": 100,
+            "hitOwn": -125,
+            "hitPod": -50,
+            "invisibility": 75,
+            "machineGun": 75,
+            "shield": 75,
+            "shot": 0
+        },
+        "start": "2026-12-13 12:54:22",
+        "switchLives": 9,
+        "switchOn": false,
+        "teamClass": "App\\GameModels\\Game\\Lasermaxx\\Evo5\\Team",
+        "teams": [
+            {
+                "bonus": null,
+                "color": 0,
+                "name": "Červený tým",
+                "originalValues": [],
+                "playerClass": "App\\GameModels\\Game\\Lasermaxx\\Evo5\\Player",
+                "players": [
+                    2
+                ],
+                "position": 1,
+                "score": 5250
+            },
+            {
+                "bonus": null,
+                "color": 1,
+                "name": "Zelený tým",
+                "originalValues": [],
+                "playerClass": "App\\GameModels\\Game\\Lasermaxx\\Evo5\\Player",
+                "players": [
+                    8
+                ],
+                "position": 2,
+                "score": 3300
+            },
+            {
+                "bonus": null,
+                "color": 2,
+                "name": "Modrý tým",
+                "originalValues": [],
+                "playerClass": "App\\GameModels\\Game\\Lasermaxx\\Evo5\\Player",
+                "players": [
+                    10
+                ],
+                "position": 3,
+                "score": 2925
+            },
+            {
+                "bonus": null,
+                "color": 3,
+                "name": "Růžový tým",
+                "originalValues": [],
+                "playerClass": "App\\GameModels\\Game\\Lasermaxx\\Evo5\\Player",
+                "players": [
+                    6
+                ],
+                "position": 4,
+                "score": 2250
+            },
+            {
+                "bonus": null,
+                "color": 4,
+                "name": "Žlutý tým",
+                "originalValues": [],
+                "playerClass": "App\\GameModels\\Game\\Lasermaxx\\Evo5\\Player",
+                "players": [
+                    5
+                ],
+                "position": 5,
+                "score": 1400
+            },
+            {
+                "bonus": null,
+                "color": 5,
+                "name": "Oceánový tým",
+                "originalValues": [],
+                "playerClass": "App\\GameModels\\Game\\Lasermaxx\\Evo5\\Player",
+                "players": [
+                    11
+                ],
+                "position": 6,
+                "score": 950
+            }
+        ],
+        "timing": {
+            "after": 15,
+            "before": 15,
+            "gameLength": 15
+        },
+        "vipSettings": {
+            "ammo": 9999,
+            "blastShots": false,
+            "hitType": 0,
+            "ignoreTeammateHits": false,
+            "killTeam": false,
+            "lives": 200,
+            "on": false,
+            "respawn": 5,
+            "vipHitScore": 250
+        },
+        "zombieSettings": {
+            "ammo": 9999,
+            "infectHits": 6,
+            "lives": 20,
+            "on": false,
+            "zombieSpecial": false,
+            "zombieTeamNumber": 1
+        }
+    },
+    "finished": true,
+    "trophies": {
+        "bests": {
+            "accuracy": 6,
+            "deathsOwn": null,
+            "hits": 2,
+            "hitsOwn": null,
+            "mines": 10,
+            "miss": 10,
+            "score": 2,
+            "shots": 6
+        },
+        "players": [
+            {
+                "all": [
+                    "score",
+                    "hits"
+                ],
+                "main": "score",
+                "vest": 2
+            },
+            {
+                "all": [],
+                "main": "average",
+                "vest": 5
+            },
+            {
+                "all": [
+                    "accuracy",
+                    "shots",
+                    "kd-1"
+                ],
+                "main": "accuracy",
+                "vest": 6
+            },
+            {
+                "all": [
+                    "kd-1"
+                ],
+                "main": "kd-1",
+                "vest": 8
+            },
+            {
+                "all": [
+                    "miss",
+                    "mines"
+                ],
+                "main": "miss",
+                "vest": 10
+            },
+            {
+                "all": [],
+                "main": "average",
+                "vest": 11
+            }
+        ]
+    },
+    "recalculated": {
+        "players": [
+            {
+                "position": 1,
+                "score": 5250,
+                "skill": 689,
+                "skillParts": {
+                    "accuracy": 75.0,
+                    "bonuses": 0.0,
+                    "hits": 249.1803,
+                    "kd": 205.8576,
+                    "position": 200.0,
+                    "teamHits": 0.0
+                },
+                "vest": 2
+            },
+            {
+                "position": 5,
+                "score": 1400,
+                "skill": 430,
+                "skillParts": {
+                    "accuracy": 35.0,
+                    "bonuses": 0.0,
+                    "hits": 127.8689,
+                    "kd": 53.889,
+                    "position": 200.0,
+                    "teamHits": 0.0
+                },
+                "vest": 5
+            },
+            {
+                "position": 4,
+                "score": 2250,
+                "skill": 514,
+                "skillParts": {
+                    "accuracy": 80.0,
+                    "bonuses": 0.0,
+                    "hits": 163.9344,
+                    "kd": 66.1803,
+                    "position": 200.0,
+                    "teamHits": 0.0
+                },
+                "vest": 6
+            },
+            {
+                "position": 2,
+                "score": 3300,
+                "skill": 553,
+                "skillParts": {
+                    "accuracy": 65.0,
+                    "bonuses": 0.0,
+                    "hits": 219.6721,
+                    "kd": 71.0952,
+                    "position": 200.0,
+                    "teamHits": 0.0
+                },
+                "vest": 8
+            },
+            {
+                "position": 3,
+                "score": 2925,
+                "skill": 570,
+                "skillParts": {
+                    "accuracy": 40.0,
+                    "bonuses": 30.0,
+                    "hits": 147.541,
+                    "kd": 159.1334,
+                    "position": 200.0,
+                    "teamHits": 0.0
+                },
+                "vest": 10
+            },
+            {
+                "position": 6,
+                "score": 950,
+                "skill": 434,
+                "skillParts": {
+                    "accuracy": 45.0,
+                    "bonuses": 0.0,
+                    "hits": 134.4262,
+                    "kd": 42.6278,
+                    "position": 200.0,
+                    "teamHits": 0.0
+                },
+                "vest": 11
+            }
+        ],
+        "teams": [
+            {
+                "color": 0,
+                "position": 1,
+                "score": 5250
+            },
+            {
+                "color": 1,
+                "position": 2,
+                "score": 3300
+            },
+            {
+                "color": 2,
+                "position": 3,
+                "score": 2925
+            },
+            {
+                "color": 3,
+                "position": 4,
+                "score": 2250
+            },
+            {
+                "color": 4,
+                "position": 5,
+                "score": 1400
+            },
+            {
+                "color": 5,
+                "position": 6,
+                "score": 950
+            }
+        ]
+    },
+    "ligaPayload": {
+        "games": [
+            {
+                "allowFriendlyFire": true,
+                "ammo": 9999,
+                "antiStalking": true,
+                "blastShots": false,
+                "code": "g28748bb44bfbb",
+                "end": "2026-12-13T13:09:22+01:00",
+                "fileNumber": 120,
+                "fileTime": "2023-11-14T23:13:20+01:00",
+                "gameType": "TEAM",
+                "group": null,
+                "id": 1,
+                "importTime": "2026-12-13T13:09:46+01:00",
+                "lives": 999,
+                "metaData": {
+                    "hash": "9940df3015b0e36342388d9eb6b89255",
+                    "loadTime": 1797162701,
+                    "mode": "1-dm",
+                    "music": "14",
+                    "p5n": "Player 02",
+                    "p10n": "Player 05",
+                    "resultsHidden": false,
+                    "t0n": "Červený tým",
+                    "t1n": "Zelený tým",
+                    "t2n": "Modrý tým",
+                    "t3n": "Růžový tým",
+                    "t4n": "Žlutý tým",
+                    "t5n": "Oceánový tým",
+                    "variations": {
+                        "1": "",
+                        "2": ""
+                    }
+                },
+                "mode": {
+                    "active": true,
+                    "alias": "",
+                    "allowedSystems": [],
+                    "allowedTeams": [
+                        "0",
+                        "1",
+                        "2",
+                        "3",
+                        "4",
+                        "5"
+                    ],
+                    "description": "Classic team game type.",
+                    "id": 1,
+                    "loadName": "1-DM",
+                    "name": "Team deathmatch",
+                    "public": true,
+                    "rankable": true,
+                    "settings": {
+                        "bestAccuracy": true,
+                        "bestDeaths": true,
+                        "bestDeathsOwn": true,
+                        "bestHits": true,
+                        "bestHitsOwn": true,
+                        "bestMines": true,
+                        "bestMiss": true,
+                        "bestScore": true,
+                        "bestShots": true,
+                        "mines": true,
+                        "partBest": true,
+                        "partBestDay": true,
+                        "partHits": true,
+                        "partPlayers": true,
+                        "partTeams": true,
+                        "partWin": true,
+                        "playerAccuracy": true,
+                        "playerFavourites": true,
+                        "playerKd": true,
+                        "playerLives": true,
+                        "playerMines": true,
+                        "playerMiss": true,
+                        "playerPlayers": true,
+                        "playerPlayersTeams": true,
+                        "playerScore": true,
+                        "playerShots": true,
+                        "public": true,
+                        "teamAccuracy": true,
+                        "teamHits": true,
+                        "teamScore": true,
+                        "teamShots": true,
+                        "teamZakladny": true
+                    },
+                    "systems": "",
+                    "teams": "[\"0\",\"1\",\"2\",\"3\",\"4\",\"5\"]",
+                    "type": "TEAM",
+                    "variations": {
+                        "1": "",
+                        "2": ""
+                    }
+                },
+                "modeName": "1-DM",
+                "music": null,
+                "playEnd": "2026-12-13T13:09:22+01:00",
+                "playerClass": "App\\GameModels\\Game\\Lasermaxx\\Evo5\\Player",
+                "playerCount": 6,
+                "players": {
+                    "2": {
+                        "accuracy": 15,
+                        "ammoRest": 9500,
+                        "avgSkill": 689,
+                        "bonus": {
+                            "agent": 0,
+                            "array": {
+                                "agent": 0,
+                                "invisibility": 0,
+                                "machine_gun": 0,
+                                "shield": 0
+                            },
+                            "invisibility": 0,
+                            "machineGun": 0,
+                            "shield": 0,
+                            "sum": 0
+                        },
+                        "color": 0,
+                        "deaths": 47,
+                        "deathsOther": 47,
+                        "deathsOwn": 0,
+                        "game": "g28748bb44bfbb",
+                        "hitPlayers": {
+                            "2": {
+                                "count": 0,
+                                "shot": 1,
+                                "shotVest": 2,
+                                "target": 1,
+                                "targetVest": 2
+                            },
+                            "5": {
+                                "count": 14,
+                                "shot": 1,
+                                "shotVest": 2,
+                                "target": 2,
+                                "targetVest": 5
+                            },
+                            "6": {
+                                "count": 14,
+                                "shot": 1,
+                                "shotVest": 2,
+                                "target": 3,
+                                "targetVest": 6
+                            },
+                            "8": {
+                                "count": 14,
+                                "shot": 1,
+                                "shotVest": 2,
+                                "target": 4,
+                                "targetVest": 8
+                            },
+                            "10": {
+                                "count": 14,
+                                "shot": 1,
+                                "shotVest": 2,
+                                "target": 5,
+                                "targetVest": 10
+                            },
+                            "11": {
+                                "count": 20,
+                                "shot": 1,
+                                "shotVest": 2,
+                                "target": 6,
+                                "targetVest": 11
+                            }
+                        },
+                        "hits": 76,
+                        "hitsOther": 76,
+                        "hitsOwn": 0,
+                        "id": 1,
+                        "livesRest": 952,
+                        "minesHits": 0,
+                        "miss": 423,
+                        "myLasermaxx": "",
+                        "name": "Player 01",
+                        "position": 1,
+                        "relativeDeaths": 0.7769,
+                        "relativeHits": 1.2459,
+                        "score": 5250,
+                        "scoreAccuracy": 0,
+                        "scoreBonus": 0,
+                        "scoreMines": 0,
+                        "scorePowers": 0,
+                        "scoreVip": 0,
+                        "shotPoints": 0,
+                        "shots": 499,
+                        "skill": 689,
+                        "team": {
+                            "bonus": null,
+                            "color": 0,
+                            "game": "g28748bb44bfbb",
+                            "id": 1,
+                            "name": "Červený tým",
+                            "playerClass": "App\\GameModels\\Game\\Lasermaxx\\Evo5\\Player",
+                            "playerCount": 1,
+                            "position": 1,
+                            "score": 5250
+                        },
+                        "teamNum": 0,
+                        "user": null,
+                        "vest": 2,
+                        "vip": false
+                    },
+                    "5": {
+                        "accuracy": 7,
+                        "ammoRest": 9445,
+                        "avgSkill": 430,
+                        "bonus": {
+                            "agent": 0,
+                            "array": {
+                                "agent": 0,
+                                "invisibility": 0,
+                                "machine_gun": 0,
+                                "shield": 0
+                            },
+                            "invisibility": 0,
+                            "machineGun": 0,
+                            "shield": 0,
+                            "sum": 0
+                        },
+                        "color": 4,
+                        "deaths": 50,
+                        "deathsOther": 50,
+                        "deathsOwn": 0,
+                        "game": "g28748bb44bfbb",
+                        "hitPlayers": {
+                            "2": {
+                                "count": 12,
+                                "shot": 2,
+                                "shotVest": 5,
+                                "target": 1,
+                                "targetVest": 2
+                            },
+                            "5": {
+                                "count": 0,
+                                "shot": 2,
+                                "shotVest": 5,
+                                "target": 2,
+                                "targetVest": 5
+                            },
+                            "6": {
+                                "count": 3,
+                                "shot": 2,
+                                "shotVest": 5,
+                                "target": 3,
+                                "targetVest": 6
+                            },
+                            "8": {
+                                "count": 14,
+                                "shot": 2,
+                                "shotVest": 5,
+                                "target": 4,
+                                "targetVest": 8
+                            },
+                            "10": {
+                                "count": 3,
+                                "shot": 2,
+                                "shotVest": 5,
+                                "target": 5,
+                                "targetVest": 10
+                            },
+                            "11": {
+                                "count": 7,
+                                "shot": 2,
+                                "shotVest": 5,
+                                "target": 6,
+                                "targetVest": 11
+                            }
+                        },
+                        "hits": 39,
+                        "hitsOther": 39,
+                        "hitsOwn": 0,
+                        "id": 2,
+                        "livesRest": 949,
+                        "minesHits": 0,
+                        "miss": 515,
+                        "myLasermaxx": "",
+                        "name": "Player 02",
+                        "position": 5,
+                        "relativeDeaths": 0.8264,
+                        "relativeHits": 0.6393,
+                        "score": 1400,
+                        "scoreAccuracy": 0,
+                        "scoreBonus": 0,
+                        "scoreMines": 0,
+                        "scorePowers": 0,
+                        "scoreVip": 0,
+                        "shotPoints": 0,
+                        "shots": 554,
+                        "skill": 430,
+                        "team": {
+                            "bonus": null,
+                            "color": 4,
+                            "game": "g28748bb44bfbb",
+                            "id": 5,
+                            "name": "Žlutý tým",
+                            "playerClass": "App\\GameModels\\Game\\Lasermaxx\\Evo5\\Player",
+                            "playerCount": 1,
+                            "position": 5,
+                            "score": 1400
+                        },
+                        "teamNum": 4,
+                        "user": null,
+                        "vest": 5,
+                        "vip": false
+                    },
+                    "6": {
+                        "accuracy": 16,
+                        "ammoRest": 9684,
+                        "avgSkill": 514,
+                        "bonus": {
+                            "agent": 0,
+                            "array": {
+                                "agent": 0,
+                                "invisibility": 0,
+                                "machine_gun": 0,
+                                "shield": 0
+                            },
+                            "invisibility": 0,
+                            "machineGun": 0,
+                            "shield": 0,
+                            "sum": 0
+                        },
+                        "color": 3,
+                        "deaths": 54,
+                        "deathsOther": 54,
+                        "deathsOwn": 0,
+                        "game": "g28748bb44bfbb",
+                        "hitPlayers": {
+                            "2": {
+                                "count": 8,
+                                "shot": 3,
+                                "shotVest": 6,
+                                "target": 1,
+                                "targetVest": 2
+                            },
+                            "5": {
+                                "count": 13,
+                                "shot": 3,
+                                "shotVest": 6,
+                                "target": 2,
+                                "targetVest": 5
+                            },
+                            "6": {
+                                "count": 0,
+                                "shot": 3,
+                                "shotVest": 6,
+                                "target": 3,
+                                "targetVest": 6
+                            },
+                            "8": {
+                                "count": 19,
+                                "shot": 3,
+                                "shotVest": 6,
+                                "target": 4,
+                                "targetVest": 8
+                            },
+                            "10": {
+                                "count": 3,
+                                "shot": 3,
+                                "shotVest": 6,
+                                "target": 5,
+                                "targetVest": 10
+                            },
+                            "11": {
+                                "count": 7,
+                                "shot": 3,
+                                "shotVest": 6,
+                                "target": 6,
+                                "targetVest": 11
+                            }
+                        },
+                        "hits": 50,
+                        "hitsOther": 50,
+                        "hitsOwn": 0,
+                        "id": 3,
+                        "livesRest": 944,
+                        "minesHits": 1,
+                        "miss": 265,
+                        "myLasermaxx": "",
+                        "name": "Player 03",
+                        "position": 4,
+                        "relativeDeaths": 0.8926,
+                        "relativeHits": 0.8197,
+                        "score": 2250,
+                        "scoreAccuracy": 0,
+                        "scoreBonus": 0,
+                        "scoreMines": -50,
+                        "scorePowers": 0,
+                        "scoreVip": 0,
+                        "shotPoints": 0,
+                        "shots": 315,
+                        "skill": 514,
+                        "team": {
+                            "bonus": null,
+                            "color": 3,
+                            "game": "g28748bb44bfbb",
+                            "id": 4,
+                            "name": "Růžový tým",
+                            "playerClass": "App\\GameModels\\Game\\Lasermaxx\\Evo5\\Player",
+                            "playerCount": 1,
+                            "position": 4,
+                            "score": 2250
+                        },
+                        "teamNum": 3,
+                        "user": null,
+                        "vest": 6,
+                        "vip": false
+                    },
+                    "8": {
+                        "accuracy": 13,
+                        "ammoRest": 9499,
+                        "avgSkill": 553,
+                        "bonus": {
+                            "agent": 0,
+                            "array": {
+                                "agent": 0,
+                                "invisibility": 0,
+                                "machine_gun": 0,
+                                "shield": 0
+                            },
+                            "invisibility": 0,
+                            "machineGun": 0,
+                            "shield": 0,
+                            "sum": 0
+                        },
+                        "color": 1,
+                        "deaths": 68,
+                        "deathsOther": 68,
+                        "deathsOwn": 0,
+                        "game": "g28748bb44bfbb",
+                        "hitPlayers": {
+                            "2": {
+                                "count": 14,
+                                "shot": 4,
+                                "shotVest": 8,
+                                "target": 1,
+                                "targetVest": 2
+                            },
+                            "5": {
+                                "count": 10,
+                                "shot": 4,
+                                "shotVest": 8,
+                                "target": 2,
+                                "targetVest": 5
+                            },
+                            "6": {
+                                "count": 18,
+                                "shot": 4,
+                                "shotVest": 8,
+                                "target": 3,
+                                "targetVest": 6
+                            },
+                            "8": {
+                                "count": 0,
+                                "shot": 4,
+                                "shotVest": 8,
+                                "target": 4,
+                                "targetVest": 8
+                            },
+                            "10": {
+                                "count": 8,
+                                "shot": 4,
+                                "shotVest": 8,
+                                "target": 5,
+                                "targetVest": 10
+                            },
+                            "11": {
+                                "count": 17,
+                                "shot": 4,
+                                "shotVest": 8,
+                                "target": 6,
+                                "targetVest": 11
+                            }
+                        },
+                        "hits": 67,
+                        "hitsOther": 67,
+                        "hitsOwn": 0,
+                        "id": 4,
+                        "livesRest": 931,
+                        "minesHits": 0,
+                        "miss": 433,
+                        "myLasermaxx": "",
+                        "name": "Player 04",
+                        "position": 2,
+                        "relativeDeaths": 1.124,
+                        "relativeHits": 1.0984,
+                        "score": 3300,
+                        "scoreAccuracy": 0,
+                        "scoreBonus": 0,
+                        "scoreMines": 0,
+                        "scorePowers": 0,
+                        "scoreVip": 0,
+                        "shotPoints": 0,
+                        "shots": 500,
+                        "skill": 553,
+                        "team": {
+                            "bonus": null,
+                            "color": 1,
+                            "game": "g28748bb44bfbb",
+                            "id": 2,
+                            "name": "Zelený tým",
+                            "playerClass": "App\\GameModels\\Game\\Lasermaxx\\Evo5\\Player",
+                            "playerCount": 1,
+                            "position": 2,
+                            "score": 3300
+                        },
+                        "teamNum": 1,
+                        "user": null,
+                        "vest": 8,
+                        "vip": false
+                    },
+                    "10": {
+                        "accuracy": 8,
+                        "ammoRest": 9416,
+                        "avgSkill": 570,
+                        "bonus": {
+                            "agent": 1,
+                            "array": {
+                                "agent": 1,
+                                "invisibility": 1,
+                                "machine_gun": 0,
+                                "shield": 1
+                            },
+                            "invisibility": 1,
+                            "machineGun": 0,
+                            "shield": 1,
+                            "sum": 3
+                        },
+                        "color": 2,
+                        "deaths": 36,
+                        "deathsOther": 36,
+                        "deathsOwn": 0,
+                        "game": "g28748bb44bfbb",
+                        "hitPlayers": {
+                            "2": {
+                                "count": 11,
+                                "shot": 5,
+                                "shotVest": 10,
+                                "target": 1,
+                                "targetVest": 2
+                            },
+                            "5": {
+                                "count": 5,
+                                "shot": 5,
+                                "shotVest": 10,
+                                "target": 2,
+                                "targetVest": 5
+                            },
+                            "6": {
+                                "count": 9,
+                                "shot": 5,
+                                "shotVest": 10,
+                                "target": 3,
+                                "targetVest": 6
+                            },
+                            "8": {
+                                "count": 8,
+                                "shot": 5,
+                                "shotVest": 10,
+                                "target": 4,
+                                "targetVest": 8
+                            },
+                            "10": {
+                                "count": 0,
+                                "shot": 5,
+                                "shotVest": 10,
+                                "target": 5,
+                                "targetVest": 10
+                            },
+                            "11": {
+                                "count": 12,
+                                "shot": 5,
+                                "shotVest": 10,
+                                "target": 6,
+                                "targetVest": 11
+                            }
+                        },
+                        "hits": 45,
+                        "hitsOther": 45,
+                        "hitsOwn": 0,
+                        "id": 5,
+                        "livesRest": 963,
+                        "minesHits": 0,
+                        "miss": 538,
+                        "myLasermaxx": "",
+                        "name": "Player 05",
+                        "position": 3,
+                        "relativeDeaths": 0.595,
+                        "relativeHits": 0.7377,
+                        "score": 2925,
+                        "scoreAccuracy": 0,
+                        "scoreBonus": 0,
+                        "scoreMines": 0,
+                        "scorePowers": 225,
+                        "scoreVip": 0,
+                        "shotPoints": 0,
+                        "shots": 583,
+                        "skill": 570,
+                        "team": {
+                            "bonus": null,
+                            "color": 2,
+                            "game": "g28748bb44bfbb",
+                            "id": 3,
+                            "name": "Modrý tým",
+                            "playerClass": "App\\GameModels\\Game\\Lasermaxx\\Evo5\\Player",
+                            "playerCount": 1,
+                            "position": 3,
+                            "score": 2925
+                        },
+                        "teamNum": 2,
+                        "user": null,
+                        "vest": 10,
+                        "vip": false
+                    },
+                    "11": {
+                        "accuracy": 9,
+                        "ammoRest": 9550,
+                        "avgSkill": 434,
+                        "bonus": {
+                            "agent": 0,
+                            "array": {
+                                "agent": 0,
+                                "invisibility": 0,
+                                "machine_gun": 0,
+                                "shield": 0
+                            },
+                            "invisibility": 0,
+                            "machineGun": 0,
+                            "shield": 0,
+                            "sum": 0
+                        },
+                        "color": 5,
+                        "deaths": 63,
+                        "deathsOther": 63,
+                        "deathsOwn": 0,
+                        "game": "g28748bb44bfbb",
+                        "hitPlayers": {
+                            "2": {
+                                "count": 2,
+                                "shot": 6,
+                                "shotVest": 11,
+                                "target": 1,
+                                "targetVest": 2
+                            },
+                            "5": {
+                                "count": 8,
+                                "shot": 6,
+                                "shotVest": 11,
+                                "target": 2,
+                                "targetVest": 5
+                            },
+                            "6": {
+                                "count": 10,
+                                "shot": 6,
+                                "shotVest": 11,
+                                "target": 3,
+                                "targetVest": 6
+                            },
+                            "8": {
+                                "count": 13,
+                                "shot": 6,
+                                "shotVest": 11,
+                                "target": 4,
+                                "targetVest": 8
+                            },
+                            "10": {
+                                "count": 8,
+                                "shot": 6,
+                                "shotVest": 11,
+                                "target": 5,
+                                "targetVest": 10
+                            },
+                            "11": {
+                                "count": 0,
+                                "shot": 6,
+                                "shotVest": 11,
+                                "target": 6,
+                                "targetVest": 11
+                            }
+                        },
+                        "hits": 41,
+                        "hitsOther": 41,
+                        "hitsOwn": 0,
+                        "id": 6,
+                        "livesRest": 936,
+                        "minesHits": 0,
+                        "miss": 408,
+                        "myLasermaxx": "",
+                        "name": "Player 06",
+                        "position": 6,
+                        "relativeDeaths": 1.0413,
+                        "relativeHits": 0.6721,
+                        "score": 950,
+                        "scoreAccuracy": 0,
+                        "scoreBonus": 0,
+                        "scoreMines": 0,
+                        "scorePowers": 0,
+                        "scoreVip": 0,
+                        "shotPoints": 0,
+                        "shots": 449,
+                        "skill": 434,
+                        "team": {
+                            "bonus": null,
+                            "color": 5,
+                            "game": "g28748bb44bfbb",
+                            "id": 6,
+                            "name": "Oceánový tým",
+                            "playerClass": "App\\GameModels\\Game\\Lasermaxx\\Evo5\\Player",
+                            "playerCount": 1,
+                            "position": 6,
+                            "score": 950
+                        },
+                        "teamNum": 5,
+                        "user": null,
+                        "vest": 11,
+                        "vip": false
+                    }
+                },
+                "realEnd": "2026-12-13T13:09:37+01:00",
+                "reloadClips": 0,
+                "respawn": 6,
+                "resultsFile": "evo5-0504013-pardubice-0120-1-dm",
+                "scoring": {
+                    "accuracyBonus": 0,
+                    "accuracyThreshold": 0,
+                    "accuracyThresholdBonus": 0,
+                    "agent": 75,
+                    "deathOther": -50,
+                    "deathOwn": 0,
+                    "highscore": 25075,
+                    "hitOther": 100,
+                    "hitOwn": -125,
+                    "hitPod": -50,
+                    "invisibility": 75,
+                    "machineGun": 75,
+                    "shield": 75,
+                    "shot": 0
+                },
+                "start": "2026-12-13T12:54:22+01:00",
+                "switchLives": 9,
+                "switchOn": false,
+                "sync": false,
+                "system": "evo5",
+                "teamCount": 6,
+                "teams": [
+                    {
+                        "bonus": null,
+                        "color": 0,
+                        "game": "g28748bb44bfbb",
+                        "id": 1,
+                        "name": "Červený tým",
+                        "playerClass": "App\\GameModels\\Game\\Lasermaxx\\Evo5\\Player",
+                        "playerCount": 1,
+                        "position": 1,
+                        "score": 5250
+                    },
+                    {
+                        "bonus": null,
+                        "color": 1,
+                        "game": "g28748bb44bfbb",
+                        "id": 2,
+                        "name": "Zelený tým",
+                        "playerClass": "App\\GameModels\\Game\\Lasermaxx\\Evo5\\Player",
+                        "playerCount": 1,
+                        "position": 2,
+                        "score": 3300
+                    },
+                    {
+                        "bonus": null,
+                        "color": 2,
+                        "game": "g28748bb44bfbb",
+                        "id": 3,
+                        "name": "Modrý tým",
+                        "playerClass": "App\\GameModels\\Game\\Lasermaxx\\Evo5\\Player",
+                        "playerCount": 1,
+                        "position": 3,
+                        "score": 2925
+                    },
+                    {
+                        "bonus": null,
+                        "color": 3,
+                        "game": "g28748bb44bfbb",
+                        "id": 4,
+                        "name": "Růžový tým",
+                        "playerClass": "App\\GameModels\\Game\\Lasermaxx\\Evo5\\Player",
+                        "playerCount": 1,
+                        "position": 4,
+                        "score": 2250
+                    },
+                    {
+                        "bonus": null,
+                        "color": 4,
+                        "game": "g28748bb44bfbb",
+                        "id": 5,
+                        "name": "Žlutý tým",
+                        "playerClass": "App\\GameModels\\Game\\Lasermaxx\\Evo5\\Player",
+                        "playerCount": 1,
+                        "position": 5,
+                        "score": 1400
+                    },
+                    {
+                        "bonus": null,
+                        "color": 5,
+                        "game": "g28748bb44bfbb",
+                        "id": 6,
+                        "name": "Oceánový tým",
+                        "playerClass": "App\\GameModels\\Game\\Lasermaxx\\Evo5\\Player",
+                        "playerCount": 1,
+                        "position": 6,
+                        "score": 950
+                    }
+                ],
+                "timing": {
+                    "after": 15,
+                    "before": 15,
+                    "gameLength": 15
+                },
+                "tournament": null,
+                "tournamentGame": null,
+                "vipSettings": {
+                    "ammo": 9999,
+                    "blastShots": false,
+                    "hitType": 0,
+                    "ignoreTeammateHits": false,
+                    "killTeam": false,
+                    "lives": 200,
+                    "on": false,
+                    "respawn": 5,
+                    "vipHitScore": 250
+                },
+                "zombieSettings": {
+                    "ammo": 9999,
+                    "infectHits": 6,
+                    "lives": 20,
+                    "on": false,
+                    "zombieSpecial": false,
+                    "zombieTeamNumber": 1
+                }
+            }
+        ],
+        "system": "evo5"
+    }
+}

@@ -6,6 +6,7 @@ namespace Tests\Unit;
 
 use App\Competition\Dto\ApiTeam;
 use App\Competition\Dto\ApiTournament;
+use App\Competition\Services\TournamentProvider;
 use Lsr\Lg\Results\Enums\GameModeType;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -14,7 +15,7 @@ use Tests\Support\Golden\GoldenFixtures;
 /**
  * The tournament synchronization reads `/api/tournament` and `/api/tournament/{id}/teams` of LaserLiga. Production
  * LaserLiga (`master`) serializes its models there, the new one (`next`, LaserLiga#53) its `Api*` data objects: both
- * shapes have to deserialize into the DTOs of {@see \App\Competition\Services\TournamentProvider::sync()}.
+ * shapes have to deserialize into the DTOs of {@see TournamentProvider::sync()}.
  */
 final class LaserLigaTournamentApiShapeTest extends TestCase
 {

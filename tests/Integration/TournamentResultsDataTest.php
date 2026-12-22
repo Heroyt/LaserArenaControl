@@ -11,10 +11,12 @@ use App\Competition\Models\GameTeam;
 use App\Competition\Models\Player;
 use App\Competition\Models\Team;
 use App\Competition\Models\Tournament;
+use DateTimeImmutable;
 use Lsr\Db\DB;
 use Lsr\Orm\ModelRepository;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use ReflectionClass;
 use ReflectionMethod;
 
 /**
@@ -41,7 +43,7 @@ final class TournamentResultsDataTest extends TestCase
         $teamId = DB::getInsertId();
         // The default points of a tournament: 3 for a win, 1 for a draw, 0 for a loss.
         foreach ([[120, 3], [80, 3], [60, 1], [10, 0]] as [$score, $points]) {
-            DB::insert(Game::TABLE, ['id_tournament' => $tournamentId, 'start' => new \DateTimeImmutable('+1 day')]);
+            DB::insert(Game::TABLE, ['id_tournament' => $tournamentId, 'start' => new DateTimeImmutable('+1 day')]);
             DB::insert(GameTeam::TABLE, ['id_game' => DB::getInsertId(), 'key' => 0, 'id_team' => $teamId, 'score' => $score, 'points' => $points]);
         }
         ModelRepository::clearInstances();
@@ -64,7 +66,7 @@ final class TournamentResultsDataTest extends TestCase
         }
         ModelRepository::clearInstances();
 
-        $screen = (new \ReflectionClass(TournamentPlayersScreen::class))->newInstanceWithoutConstructor();
+        $screen = (new ReflectionClass(TournamentPlayersScreen::class))->newInstanceWithoutConstructor();
         $screen->setTournament(Tournament::get($tournamentId));
         $method = new ReflectionMethod(AbstractTournamentScreen::class, 'getTournamentPlayerIds');
 
@@ -77,7 +79,7 @@ final class TournamentResultsDataTest extends TestCase
         DB::insert(Tournament::TABLE, [
             'name' => 'Results data test',
             'format' => $format,
-            'start' => new \DateTimeImmutable('+1 day'),
+            'start' => new DateTimeImmutable('+1 day'),
         ]);
         $id = DB::getInsertId();
         $this->tournamentIds[] = $id;

@@ -442,8 +442,7 @@ class TournamentProvider
         $playerPairs = $this->resolveImportedPlayerPairs($tournament, $sourceGame, $playerMap);
 
         $updatedTeams = 0;
-        foreach ($teamPairs as [$sourceTeam, $slot]) {
-            $sourceTeamId = $sourceTeam->id;
+        foreach ($teamPairs as [$sourceTeam, $slot, $sourceTeamId]) {
             $sourceTeam->tournamentTeam = $slot->team;
             $sourceTeam->score = is_numeric($scores[$sourceTeamId] ?? null)
                 ? (int)$scores[$sourceTeamId]
@@ -497,7 +496,9 @@ class TournamentProvider
      *
      * @param array<int|string,int|string> $teamMap Source game team id => tournament game team id
      *
-     * @return list<array{0:AppGameTeam,1:GameTeam}>
+     * @param AppGame<*, *> $sourceGame
+     *
+     * @return list<array{0:AppGameTeam<*, *>,1:GameTeam,2:int}> Imported team, slot and the id of the imported team
      * @throws RuntimeException On an invalid or conflicting pairing.
      */
     private function resolveImportedTeamPairs(Game $targetGame, AppGame $sourceGame, array $teamMap, bool $overwrite): array {
@@ -535,7 +536,7 @@ class TournamentProvider
             }
 
             $claimedSlots[$slotId] = true;
-            $pairs[] = [$sourceTeam, $slot];
+            $pairs[] = [$sourceTeam, $slot, $sourceTeamId];
         }
 
         return $pairs;
@@ -549,7 +550,9 @@ class TournamentProvider
      *
      * @param array<int|string,int|string> $playerMap Source game player id => tournament player id
      *
-     * @return list<array{0:AppGamePlayer,1:Player}>
+     * @param AppGame<*, *> $sourceGame
+     *
+     * @return list<array{0:AppGamePlayer<*, *>,1:Player}>
      * @throws RuntimeException On two imported players paired with the same tournament player.
      */
     private function resolveImportedPlayerPairs(Tournament $tournament, AppGame $sourceGame, array $playerMap): array {
@@ -569,11 +572,11 @@ class TournamentProvider
             if ($player->tournament->id !== $tournament->id) {
                 continue;
             }
-            if (isset($claimedPlayers[$player->id])) {
+            if (in_array($player->id, $claimedPlayers, true)) {
                 throw new RuntimeException(lang('Dva hráči importované hry jsou přiřazeni ke stejnému turnajovému hráči', domain: 'tournament'));
             }
 
-            $claimedPlayers[$player->id] = true;
+            $claimedPlayers[] = $player->id;
             $pairs[] = [$sourcePlayer, $player];
         }
 

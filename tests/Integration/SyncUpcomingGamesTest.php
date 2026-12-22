@@ -9,6 +9,7 @@ use App\Competition\Models\Tournament;
 use App\Competition\Services\TournamentProvider;
 use App\Services\LaserLiga\LigaApi;
 use App\Services\LaserLiga\PlayerProvider;
+use DateTimeImmutable;
 use GuzzleHttp\Psr7\Response;
 use Lsr\Core\App;
 use Lsr\Db\DB;
@@ -51,7 +52,7 @@ final class SyncUpcomingGamesTest extends TestCase
 
     #[Test]
     public function a_tournament_that_cannot_be_synchronized_does_not_stop_the_others(): void {
-        $provider = $this->provider(static fn(string $path): Response => new Response(200, [], '{"groups":[],"games":[],"progressions":[]}'));
+        $provider = $this->provider(static fn (string $path): Response => new Response(200, [], '{"groups":[],"games":[],"progressions":[]}'));
 
         self::assertFalse($provider->syncUpcomingGames(), 'The failure must be reported.');
         self::assertContains('/api/tournament/' . self::FIRST_PUBLIC_ID, $this->posted);
@@ -91,10 +92,10 @@ final class SyncUpcomingGamesTest extends TestCase
         DB::insert(Tournament::TABLE, [
             'id_public' => $publicId,
             'name' => 'Sync test ' . ($publicId ?? 'unpublished'),
-            'start' => new \DateTimeImmutable('+1 day'),
+            'start' => new DateTimeImmutable('+1 day'),
         ]);
         $id = DB::getInsertId();
         $this->tournamentIds[] = $id;
-        DB::insert(Game::TABLE, ['id_tournament' => $id, 'start' => new \DateTimeImmutable('+1 day')]);
+        DB::insert(Game::TABLE, ['id_tournament' => $id, 'start' => new DateTimeImmutable('+1 day')]);
     }
 }

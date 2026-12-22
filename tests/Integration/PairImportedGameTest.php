@@ -12,18 +12,19 @@ use App\Competition\Services\TournamentProvider;
 use App\GameModels\Factory\GameFactory;
 use App\GameModels\Game\Game as ResultGame;
 use App\GameModels\Game\Lasermaxx\Evo6\Game as Evo6Game;
+use App\Tools\ResultParsing\Evo6\ResultsParser as Evo6ResultsParser;
+use DateTimeImmutable;
 use Lsr\Core\App;
 use Lsr\Db\DB;
 use Lsr\Orm\ModelRepository;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
-use Tests\Support\Golden\GoldenFixtures;
-use Tests\Support\Golden\GoldenGameModes;
-use App\Tools\ResultParsing\Evo6\ResultsParser as Evo6ResultsParser;
 use Tests\Mocks\NoDbGameGroup;
 use Tests\Mocks\NoDbMusicMode;
 use Tests\Mocks\NoDbPlayer;
+use Tests\Support\Golden\GoldenFixtures;
+use Tests\Support\Golden\GoldenGameModes;
 use Tests\Support\Golden\NullPlayerProvider;
 
 /**
@@ -50,13 +51,13 @@ final class PairImportedGameTest extends TestCase
 
         $tournament = new Tournament();
         $tournament->name = 'Pairing test';
-        $tournament->start = new \DateTimeImmutable('+1 day');
+        $tournament->start = new DateTimeImmutable('+1 day');
         $tournament->save();
         $this->tournament = $tournament;
 
         $game = new TournamentGame();
         $game->tournament = $tournament;
-        $game->start = new \DateTimeImmutable('+1 day');
+        $game->start = new DateTimeImmutable('+1 day');
         $game->save();
         $this->targetGame = $game;
 
@@ -166,7 +167,7 @@ final class PairImportedGameTest extends TestCase
 
     /** @return array{int,int} */
     private function sourceTeamIds(): array {
-        $ids = array_map(static fn($team) => $team->id, iterator_to_array($this->sourceGame->teams, false));
+        $ids = array_map(static fn ($team) => $team->id, iterator_to_array($this->sourceGame->teams, false));
         self::assertGreaterThanOrEqual(2, count($ids));
         return [$ids[0], $ids[1]];
     }

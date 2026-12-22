@@ -310,6 +310,7 @@ class ResultImportFlowTest extends TestCase
             ->getMockBuilder(ResultFileImportStateRepository::class)
             ->onlyMethods([
                 'findByPathHash',
+                'findDoneByContentHash',
                 'saveSeen',
                 'markProcessing',
                 'markImported',

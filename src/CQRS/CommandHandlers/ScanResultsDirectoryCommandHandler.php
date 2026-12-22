@@ -30,6 +30,7 @@ readonly class ScanResultsDirectoryCommandHandler implements CommandHandlerInter
             $command->limit,
             $command->includeContent,
             $command->maxContentBytes,
+            $command->files,
         );
         if ($command->processImports) {
             $importResults = [];

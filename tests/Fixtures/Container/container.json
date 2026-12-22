@@ -1381,6 +1381,10 @@
             "type": "App\\Services\\ResultFileImporter",
             "tags": []
         },
+        "resultFileSettling": {
+            "type": "App\\Services\\ResultFileSettling",
+            "tags": []
+        },
         "resultFileVersionFactory": {
             "type": "App\\Services\\ResultFileVersionFactory",
             "tags": []
@@ -1516,10 +1520,6 @@
                 "lsr": true,
                 "roadrunner": true
             }
-        },
-        "roadrunner.worker.file_watch": {
-            "type": "App\\Core\\Workers\\FileWatchWorker",
-            "tags": []
         },
         "roadrunner.worker.http": {
             "type": "App\\Core\\Workers\\HttpWorker",
@@ -2341,11 +2341,6 @@
                 "lsr.session"
             ]
         ],
-        "App\\Core\\Workers\\FileWatchWorker": [
-            [
-                "roadrunner.worker.file_watch"
-            ]
-        ],
         "App\\Core\\Workers\\HttpWorker": [
             [
                 "roadrunner.worker.http"
@@ -3063,6 +3058,11 @@
                 "resultFileImporter"
             ]
         ],
+        "App\\Services\\ResultFileSettling": [
+            [
+                "resultFileSettling"
+            ]
+        ],
         "App\\Services\\ResultFileVersionFactory": [
             [
                 "resultFileVersionFactory"
@@ -3763,7 +3763,6 @@
         ],
         "Lsr\\Roadrunner\\Workers\\Worker": [
             [
-                "roadrunner.worker.file_watch",
                 "roadrunner.worker.http",
                 "roadrunner.worker.jobs"
             ]

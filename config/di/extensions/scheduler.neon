@@ -3,7 +3,7 @@ extensions:
 # The scheduler is a set of long-lived processes (`bin/console scheduler:run --group=<group>`, one RoadRunner service
 # per group, see .rr.yaml). Jobs run one after another within a process, so a slow job delays the others of its group
 # only (the runs missed meanwhile are collapsed into one):
-#   results      - the results import, every minute, time-critical: games must show up right after the download
+#   results      - the results import, every 5 seconds, time-critical: games must show up right after the download
 #   liga         - the jobs that talk to LaserLiga (slow when the network is)
 #   maintenance  - daily housekeeping
 # Every job needs the application timezone: the extension defaults to UTC.
@@ -39,9 +39,8 @@ scheduler:
 			task: @cron.ligaPlayerSync
 			group: liga
 		resultsImport:
-			# Every minute
-			cron: '* * * * *'
-			timezone: Europe/Prague
+			# Replaces the RoadRunner file watcher (D-36): only files the console finished writing are imported
+			every: '5 seconds'
 			task: @cron.resultsImport
 			group: results
 		clearGroups:

@@ -12,6 +12,8 @@ scan/import commands, precache, highlights, LaserLiga result sync, and related t
   `src/Services/ImportService.php`.
 - Scan/version state: `src/Services/ResultsDirectoryScanner.php`, `src/Services/ResultFileVersionFactory.php`,
   `src/Services/ResultFileImportStateRepository.php`.
+- Periodic scan (every 5 s, the fallback beside the agent upload): `src/Cron/ResultsImportJob.php` and
+  `src/Services/ResultFileSettling.php` (a file is read only after it stopped changing).
 - CQRS: `src/CQRS/Commands/ImportResultFileCommand.php`, `src/CQRS/CommandHandlers/ImportResultFileCommandHandler.php`,
   `src/CQRS/Commands/ScanResultsDirectoryCommand.php`,
   `src/CQRS/CommandHandlers/ScanResultsDirectoryCommandHandler.php`.

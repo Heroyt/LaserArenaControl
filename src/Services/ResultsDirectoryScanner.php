@@ -39,7 +39,8 @@ readonly class ResultsDirectoryScanner
     }
 
     /**
-     * @param non-empty-string $dir
+     * @param non-empty-string  $dir
+     * @param list<string>|null $only Look at these files of the directory only, null at all of them
      */
     public function scan(
         string $dir,
@@ -47,6 +48,7 @@ readonly class ResultsDirectoryScanner
         int    $limit = 0,
         bool   $includeContent = false,
         int    $maxContentBytes = 65536,
+        ?array $only = null,
     ): ResultsScanResult {
         if ( ! is_dir($dir) || ! is_readable($dir)) {
             throw new RuntimeException('Results directory does not exist or is not readable: ' . $dir);
@@ -63,6 +65,7 @@ readonly class ResultsDirectoryScanner
         $processedFiles = [];
         $candidateFiles = [];
         $queuedAt = new DateTimeImmutable();
+        $only = $only === null ? null : array_flip($only);
 
         $supportedSystems = GameFactory::getSupportedSystems();
         foreach ($supportedSystems as $system) {
@@ -90,6 +93,9 @@ readonly class ResultsDirectoryScanner
             foreach ($files as $file) {
                 if ($limit > 0 && $seen >= $limit) {
                     break;
+                }
+                if ($only !== null && ! isset($only[$file])) {
+                    continue;
                 }
                 $candidateFiles[$file] = true;
                 if (isset($processedFiles[$file])) {
@@ -124,7 +130,7 @@ readonly class ResultsDirectoryScanner
                 try {
                     $version = $this->versionFactory->fromFile($file);
                     $state = $this->stateRepository->findByPathHash($version->pathHash);
-                    $decision = $this->decideForVersion($version, $state, $all, $queuedAt);
+                    $decision = $this->decideForVersion($version, $state, $all, $queuedAt, $system);
 
                     if ($decision->action === ResultFileScanAction::SKIP) {
                         $decisions[] = $decision;
@@ -259,7 +265,7 @@ readonly class ResultsDirectoryScanner
             try {
                 $version = $this->versionFactory->fromFile($file);
                 $state = $this->stateRepository->findByPathHash($version->pathHash);
-                $decision = $this->decideForVersion($version, $state, $all, $queuedAt);
+                $decision = $this->decideForVersion($version, $state, $all, $queuedAt, $system);
                 $this->recordDecision($decision, $system);
 
                 if ($decision->action === ResultFileScanAction::SKIP) {
@@ -411,21 +417,23 @@ readonly class ResultsDirectoryScanner
         ?ResultFileImportState  $state,
         bool                    $all,
         DateTimeImmutable       $now,
+        ?string                 $system = null,
     ): ResultFileScanDecision {
         if ($all) {
             return $this->decision($version, $state, ResultFileScanAction::QUEUE, 'forced-requeued');
         }
 
-        if ($state === null) {
-            return $this->decision($version, null, ResultFileScanAction::QUEUE, 'new-file');
-        }
-
-        if ($state->seenVersion !== $version->version) {
-            if ($this->isSameContentAlreadyDone($state, $version)) {
-                // Same bytes, only the modification time differs (an agent upload has no mtime of the share): nothing to import.
-                return $this->decision($version, $state, ResultFileScanAction::SKIP, 'unchanged-content');
+        if ($state === null || $state->seenVersion !== $version->version) {
+            $handled = $this->handledContentReason($state, $version, $system, $now);
+            if ($handled !== null) {
+                return $this->decision($version, $state, ResultFileScanAction::SKIP, $handled);
             }
-            return $this->decision($version, $state, ResultFileScanAction::QUEUE, 'changed-version-requeued');
+            return $this->decision(
+                $version,
+                $state,
+                ResultFileScanAction::QUEUE,
+                $state === null ? 'new-file' : 'changed-version-requeued',
+            );
         }
 
         if ($this->shouldSkipSameVersion($state, $now)) {
@@ -436,11 +444,32 @@ readonly class ResultsDirectoryScanner
     }
 
     /**
-     * A file whose content was already imported (or read and skipped) is not imported again because its version differs.
+     * Why the content of a new version needs no import, or null when it does. The same bytes can be known already under
+     * another version (the upload of the agent has no mtime of the share) or another path: they are not imported again,
+     * and an import of them that is running is not disturbed.
      */
-    private function isSameContentAlreadyDone(ResultFileImportState $state, ResultFileVersion $version): bool {
-        return $state->seenHash === $version->contentHash
-            && in_array($state->status, [ResultFileImportStatus::IMPORTED, ResultFileImportStatus::SKIPPED], true);
+    private function handledContentReason(
+        ?ResultFileImportState $state,
+        ResultFileVersion      $version,
+        ?string                $system,
+        DateTimeImmutable      $now,
+    ): ?string {
+        if ($state !== null && $state->seenHash === $version->contentHash) {
+            return match ($state->status) {
+                ResultFileImportStatus::IMPORTED, ResultFileImportStatus::SKIPPED => 'unchanged-content',
+                ResultFileImportStatus::QUEUED => $this->isQueuedExpired($state, $now) ? null : 'same-content-in-flight',
+                ResultFileImportStatus::PROCESSING => $this->isProcessingExpired($state, $now)
+                    ? null
+                    : 'same-content-in-flight',
+                default => null,
+            };
+        }
+
+        if ($system === null || $this->stateRepository->findDoneByContentHash($system, $version->contentHash) === null) {
+            return null;
+        }
+
+        return 'same-content-imported-elsewhere';
     }
 
     private function sameVersionSkipReason(ResultFileImportState $state): string {

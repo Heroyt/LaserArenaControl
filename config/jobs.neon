@@ -1,8 +1,12 @@
 extensions:
 	scheduler: Lsr\Scheduler\Di\SchedulerExtension
-# The scheduler runs as one long-lived process (`bin/console scheduler:run`, supervised by RoadRunner, see .rr.yaml).
-# Jobs run one after another in that process; a job that overruns its interval delays the others, and the runs missed
-# meanwhile are collapsed into one. Every job needs the application timezone: the extension defaults to UTC.
+# The scheduler is a set of long-lived processes (`bin/console scheduler:run --group=<group>`, one RoadRunner service
+# per group, see .rr.yaml). Jobs run one after another within a process, so a slow job delays the others of its group
+# only (the runs missed meanwhile are collapsed into one):
+#   results      - the results import, every minute, time-critical: games must show up right after the download
+#   liga         - the jobs that talk to LaserLiga (slow when the network is)
+#   maintenance  - daily housekeeping
+# Every job needs the application timezone: the extension defaults to UTC.
 scheduler:
 	processOnlyLastMissedRun: true
 	jobs:
@@ -11,6 +15,7 @@ scheduler:
 			cron: '*/5 * * * *'
 			timezone: Europe/Prague
 			task: @cron.gamesSync
+			group: liga
 		#gamesPrecache:
 		#	cron: '* * * * *'
 		#	timezone: Europe/Prague
@@ -20,26 +25,31 @@ scheduler:
 			cron: '*/15 * * * *'
 			timezone: Europe/Prague
 			task: @cron.vestSync
+			group: liga
 		logArchive:
 			# Every day at 6:00
 			cron: '0 6 * * *'
 			timezone: Europe/Prague
 			task: @cron.logArchive
+			group: maintenance
 		playersSync:
 			# Every day at 6:30
 			cron: '30 6 * * *'
 			timezone: Europe/Prague
 			task: @cron.ligaPlayerSync
+			group: liga
 		resultsImport:
 			# Every minute
 			cron: '* * * * *'
 			timezone: Europe/Prague
 			task: @cron.resultsImport
+			group: results
 		clearGroups:
 			# Every day at 6:00
 			cron: '0 6 * * *'
 			timezone: Europe/Prague
 			task: @cron.clearGroups
+			group: maintenance
 services:
 	# Jobs tasks
 	task.gamesPrecache: App\Tasks\GamePrecacheTask

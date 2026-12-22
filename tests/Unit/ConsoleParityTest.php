@@ -13,8 +13,10 @@ use App\Cron\ResultsImportJob;
 use App\Cron\VestSyncJob;
 use DateTimeImmutable;
 use DateTimeZone;
+use Lsr\Scheduler\SchedulerGroupRunnerInterface;
 use Lsr\Scheduler\SchedulerJobContext;
 use Lsr\Scheduler\SchedulerJobInterface;
+use Lsr\Scheduler\SchedulerRunnerInterface;
 use Nette\DI\Container;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -23,6 +25,7 @@ use Symfony\Component\Console\Application;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\BufferedOutput;
 use Symfony\Component\Scheduler\Generator\MessageContext;
+use Symfony\Component\Scheduler\RecurringMessage;
 use Symfony\Component\Scheduler\Schedule;
 use Tests\Support\Golden\GoldenFixtures;
 
@@ -183,6 +186,43 @@ final class ConsoleParityTest extends TestCase
         }
 
         self::assertSame(self::JOBS, $jobs);
+    }
+
+    /**
+     * orisai ran every due job in its own process, so a slow `gamesSync` never delayed the time-critical
+     * `resultsImport`. lsr/scheduler runs the jobs of a process one after another: the jobs are split into groups, one
+     * process (RoadRunner `service`, see .rr.yaml) per group.
+     */
+    #[Test]
+    public function the_results_import_has_a_process_of_its_own_and_every_job_is_in_one_group(): void {
+        $groups = [
+            'results'     => ['resultsImport'],
+            'liga'        => ['gamesSync', 'playersSync', 'vestSync'],
+            'maintenance' => ['clearGroups', 'logArchive'],
+        ];
+
+        $actual = [];
+        foreach (array_keys($groups) as $group) {
+            $schedule = $this->container->getService('scheduler.schedule.group.' . hash('xxh128', $group));
+            self::assertInstanceOf(Schedule::class, $schedule);
+            $ids = array_map(
+                static fn (RecurringMessage $message): string => (string) $message->getProvider(),
+                $schedule->getRecurringMessages(),
+            );
+            sort($ids);
+            $actual[$group] = $ids;
+        }
+        self::assertSame($groups, $actual);
+        $grouped = array_merge(...array_values($actual));
+        $all = array_keys(self::JOBS);
+        sort($grouped);
+        sort($all);
+        self::assertSame($all, $grouped);
+
+        self::assertInstanceOf(
+            SchedulerGroupRunnerInterface::class,
+            $this->container->getByType(SchedulerRunnerInterface::class),
+        );
     }
 
     #[Test]

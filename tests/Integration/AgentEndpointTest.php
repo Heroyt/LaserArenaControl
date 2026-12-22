@@ -275,7 +275,29 @@ final class AgentEndpointTest extends TestCase
             $response = $this->post('/api/agent/v0/results?process=sync', $body, $this->auth() + ['X-Result-File' => '0615.game']);
 
             self::assertSame(503, $response->getStatusCode(), $status->value . ' means another import holds the file: try again');
+            $row = DB::select(ResultFileImportStateRepository::TABLE, '*')->where('path_hash = %s', sha1($this->pathOf('0615.game')))->fetch(false);
+            self::assertSame('failed', $row['status'] ?? null, 'the row is not left QUEUED, or the retry would be answered as a duplicate');
         }
+    }
+
+    #[Test]
+    public function failing_a_queued_row_never_overwrites_one_that_was_imported_meanwhile(): void {
+        $repository = App::getServiceByType(ResultFileImportStateRepository::class);
+        $factory = App::getServiceByType(ResultFileVersionFactory::class);
+        self::assertInstanceOf(ResultFileImportStateRepository::class, $repository);
+        self::assertInstanceOf(ResultFileVersionFactory::class, $factory);
+        $path = $this->pathOf('0777.game');
+        $this->paths[] = $path;
+        $version = $factory->fromMetadata($path, 1000, 10, str_repeat('a', 64));
+
+        $repository->saveSeen($version, 'evo5', ResultFileImportStatus::QUEUED, new DateTimeImmutable());
+        $repository->markImported($version, new DateTimeImmutable(), '0777');
+        self::assertFalse($repository->markFailedIfQueued($version, 'late'));
+        self::assertSame(ResultFileImportStatus::IMPORTED, $repository->findByPathHash($version->pathHash)?->status);
+
+        $repository->saveSeen($version, 'evo5', ResultFileImportStatus::QUEUED, new DateTimeImmutable());
+        self::assertTrue($repository->markFailedIfQueued($version, 'queue is down'));
+        self::assertSame(ResultFileImportStatus::FAILED, $repository->findByPathHash($version->pathHash)?->status);
     }
 
     #[Test]

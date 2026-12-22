@@ -699,6 +699,14 @@
             "type": "Symfony\\Component\\Console\\Command\\LazyCommand",
             "tags": []
         },
+        "agent.commands": {
+            "type": "App\\Agent\\Commands\\AgentCommandService",
+            "tags": []
+        },
+        "agent.commands.queue": {
+            "type": "App\\Agent\\Commands\\RedisAgentCommandQueue",
+            "tags": []
+        },
         "agent.messages": {
             "type": "App\\Agent\\Protocol\\AgentMessageHandler",
             "tags": []
@@ -791,6 +799,14 @@
                 "latte": true,
                 "lsr": true
             }
+        },
+        "console.gameLoadFile": {
+            "type": "App\\Tools\\Console\\GameLoadFileReader",
+            "tags": []
+        },
+        "console.gateways": {
+            "type": "App\\Tools\\Console\\ConsoleGatewayFactory",
+            "tags": []
         },
         "console.lazy.console.commands.config_cache_clean": {
             "type": "Symfony\\Component\\Console\\Command\\LazyCommand",
@@ -1821,6 +1837,21 @@
         "App\\Agent\\AgentSystems": [
             [
                 "agent.systems"
+            ]
+        ],
+        "App\\Agent\\Commands\\AgentCommandQueue": [
+            [
+                "agent.commands.queue"
+            ]
+        ],
+        "App\\Agent\\Commands\\AgentCommandService": [
+            [
+                "agent.commands"
+            ]
+        ],
+        "App\\Agent\\Commands\\RedisAgentCommandQueue": [
+            [
+                "agent.commands.queue"
             ]
         ],
         "App\\Agent\\ModelAgentSystems": [
@@ -3013,6 +3044,16 @@
         "App\\Tasks\\PlayersSyncTask": [
             [
                 "task.ligaPlayersSync"
+            ]
+        ],
+        "App\\Tools\\Console\\ConsoleGatewayFactory": [
+            [
+                "console.gateways"
+            ]
+        ],
+        "App\\Tools\\Console\\GameLoadFileReader": [
+            [
+                "console.gameLoadFile"
             ]
         ],
         "App\\Tools\\GameLoading\\Evo5GameLoader": [

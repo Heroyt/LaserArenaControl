@@ -1,0 +1,4286 @@
+{
+    "services": {
+        "#App\\Arena\\Tables\\Controllers\\SettingsController": {
+            "type": "App\\Arena\\Tables\\Controllers\\SettingsController",
+            "tags": {
+                "controllers": true,
+                "nette.inject": true
+            }
+        },
+        "#App\\Arena\\Tables\\Controllers\\TablesController": {
+            "type": "App\\Arena\\Tables\\Controllers\\TablesController",
+            "tags": {
+                "controllers": true,
+                "nette.inject": true
+            }
+        },
+        "#App\\CQRS\\CommandHandlers\\AssignGameModeCommandHandler": {
+            "type": "App\\CQRS\\CommandHandlers\\AssignGameModeCommandHandler",
+            "tags": {
+                "cqrs": true,
+                "cqrs.commandHandler": true
+            }
+        },
+        "#App\\CQRS\\CommandHandlers\\ClearGroupsCommandHandler": {
+            "type": "App\\CQRS\\CommandHandlers\\ClearGroupsCommandHandler",
+            "tags": {
+                "cqrs": true,
+                "cqrs.commandHandler": true
+            }
+        },
+        "#App\\CQRS\\CommandHandlers\\ImportResultFileCommandHandler": {
+            "type": "App\\CQRS\\CommandHandlers\\ImportResultFileCommandHandler",
+            "tags": {
+                "cqrs": true,
+                "cqrs.commandHandler": true
+            }
+        },
+        "#App\\CQRS\\CommandHandlers\\PrepareGameCommandHandler": {
+            "type": "App\\CQRS\\CommandHandlers\\PrepareGameCommandHandler",
+            "tags": {
+                "cqrs": true,
+                "cqrs.commandHandler": true
+            }
+        },
+        "#App\\CQRS\\CommandHandlers\\RecalculateScoresCommandHandler": {
+            "type": "App\\CQRS\\CommandHandlers\\RecalculateScoresCommandHandler",
+            "tags": {
+                "cqrs": true,
+                "cqrs.commandHandler": true
+            }
+        },
+        "#App\\CQRS\\CommandHandlers\\RecalculateSkillsCommandHandler": {
+            "type": "App\\CQRS\\CommandHandlers\\RecalculateSkillsCommandHandler",
+            "tags": {
+                "cqrs": true,
+                "cqrs.commandHandler": true
+            }
+        },
+        "#App\\CQRS\\CommandHandlers\\ScanResultsDirectoryCommandHandler": {
+            "type": "App\\CQRS\\CommandHandlers\\ScanResultsDirectoryCommandHandler",
+            "tags": {
+                "cqrs": true,
+                "cqrs.commandHandler": true
+            }
+        },
+        "#App\\CQRS\\CommandHandlers\\SetGameGroupCommandHandler": {
+            "type": "App\\CQRS\\CommandHandlers\\SetGameGroupCommandHandler",
+            "tags": {
+                "cqrs": true,
+                "cqrs.commandHandler": true
+            }
+        },
+        "#App\\CQRS\\CommandHandlers\\SyncGameCommandHandler": {
+            "type": "App\\CQRS\\CommandHandlers\\SyncGameCommandHandler",
+            "tags": {
+                "cqrs": true,
+                "cqrs.commandHandler": true
+            }
+        },
+        "#App\\CQRS\\Queries\\GameModes\\BaseGameModeQuery": {
+            "type": "App\\CQRS\\Queries\\GameModes\\BaseGameModeQuery",
+            "tags": {
+                "cqrs": true,
+                "cqrs.query": true
+            }
+        },
+        "#App\\CQRS\\Queries\\GameModes\\BaseGameModeSingleQuery": {
+            "type": "App\\CQRS\\Queries\\GameModes\\BaseGameModeSingleQuery",
+            "tags": {
+                "cqrs": true,
+                "cqrs.query": true
+            }
+        },
+        "#App\\CQRS\\Queries\\GameModes\\FindModeByNameQuery": {
+            "type": "App\\CQRS\\Queries\\GameModes\\FindModeByNameQuery",
+            "tags": {
+                "cqrs": true,
+                "cqrs.query": true
+            }
+        },
+        "#App\\CQRS\\Queries\\Games\\GameListQuery": {
+            "type": "App\\CQRS\\Queries\\Games\\GameListQuery",
+            "tags": {
+                "cqrs": true,
+                "cqrs.query": true
+            }
+        },
+        "#App\\CQRS\\Queries\\Games\\GameRowListQuery": {
+            "type": "App\\CQRS\\Queries\\Games\\GameRowListQuery",
+            "tags": {
+                "cqrs": true,
+                "cqrs.query": true
+            }
+        },
+        "#App\\Cli\\Commands\\Cache\\CleanCacheCommand": {
+            "type": "App\\Cli\\Commands\\Cache\\CleanCacheCommand",
+            "tags": []
+        },
+        "#App\\Cli\\Commands\\Games\\AssignGameModesCommand": {
+            "type": "App\\Cli\\Commands\\Games\\AssignGameModesCommand",
+            "tags": []
+        },
+        "#App\\Cli\\Commands\\Games\\ClearGroupsCommand": {
+            "type": "App\\Cli\\Commands\\Games\\ClearGroupsCommand",
+            "tags": []
+        },
+        "#App\\Cli\\Commands\\Games\\DeduplicateCommand": {
+            "type": "App\\Cli\\Commands\\Games\\DeduplicateCommand",
+            "tags": []
+        },
+        "#App\\Cli\\Commands\\Games\\ImportGameCommand": {
+            "type": "App\\Cli\\Commands\\Games\\ImportGameCommand",
+            "tags": []
+        },
+        "#App\\Cli\\Commands\\Games\\ImportStateCommand": {
+            "type": "App\\Cli\\Commands\\Games\\ImportStateCommand",
+            "tags": []
+        },
+        "#App\\Cli\\Commands\\Games\\RecalculateSkillsGameCommand": {
+            "type": "App\\Cli\\Commands\\Games\\RecalculateSkillsGameCommand",
+            "tags": []
+        },
+        "#App\\Cli\\Commands\\Games\\SyncGameCommand": {
+            "type": "App\\Cli\\Commands\\Games\\SyncGameCommand",
+            "tags": []
+        },
+        "#App\\Cli\\Commands\\InstallCommand": {
+            "type": "App\\Cli\\Commands\\InstallCommand",
+            "tags": []
+        },
+        "#App\\Cli\\Commands\\LaserLiga\\SyncMusicCommand": {
+            "type": "App\\Cli\\Commands\\LaserLiga\\SyncMusicCommand",
+            "tags": []
+        },
+        "#App\\Cli\\Commands\\LaserLiga\\SyncPlayersCommand": {
+            "type": "App\\Cli\\Commands\\LaserLiga\\SyncPlayersCommand",
+            "tags": []
+        },
+        "#App\\Cli\\Commands\\Logs\\ArchiveLogsCommand": {
+            "type": "App\\Cli\\Commands\\Logs\\ArchiveLogsCommand",
+            "tags": []
+        },
+        "#App\\Cli\\Commands\\Logs\\ClearLogsCommand": {
+            "type": "App\\Cli\\Commands\\Logs\\ClearLogsCommand",
+            "tags": []
+        },
+        "#App\\Cli\\Commands\\Regression\\CalculateDeathsOwnRegressionCommand": {
+            "type": "App\\Cli\\Commands\\Regression\\CalculateDeathsOwnRegressionCommand",
+            "tags": []
+        },
+        "#App\\Cli\\Commands\\Regression\\CalculateDeathsRegressionCommand": {
+            "type": "App\\Cli\\Commands\\Regression\\CalculateDeathsRegressionCommand",
+            "tags": []
+        },
+        "#App\\Cli\\Commands\\Regression\\CalculateHitsOwnRegressionCommand": {
+            "type": "App\\Cli\\Commands\\Regression\\CalculateHitsOwnRegressionCommand",
+            "tags": []
+        },
+        "#App\\Cli\\Commands\\Regression\\CalculateHitsRegressionCommand": {
+            "type": "App\\Cli\\Commands\\Regression\\CalculateHitsRegressionCommand",
+            "tags": []
+        },
+        "#App\\Cli\\Commands\\Regression\\UpdateRegressionModelsCommand": {
+            "type": "App\\Cli\\Commands\\Regression\\UpdateRegressionModelsCommand",
+            "tags": []
+        },
+        "#App\\Cli\\Commands\\SimulateGameCommand": {
+            "type": "App\\Cli\\Commands\\SimulateGameCommand",
+            "tags": []
+        },
+        "#App\\Cli\\Commands\\SmokeTestCommand": {
+            "type": "App\\Cli\\Commands\\SmokeTestCommand",
+            "tags": []
+        },
+        "#App\\Cli\\Commands\\Theme\\GenerateThemeCommand": {
+            "type": "App\\Cli\\Commands\\Theme\\GenerateThemeCommand",
+            "tags": []
+        },
+        "#App\\Cli\\Commands\\Translation\\CompileTranslationsCommand": {
+            "type": "App\\Cli\\Commands\\Translation\\CompileTranslationsCommand",
+            "tags": []
+        },
+        "#App\\Cli\\Commands\\Translation\\RemoveCommentsCommand": {
+            "type": "App\\Cli\\Commands\\Translation\\RemoveCommentsCommand",
+            "tags": []
+        },
+        "#App\\Cli\\Commands\\Translation\\RemoveTranslationsDuplicatesCommand": {
+            "type": "App\\Cli\\Commands\\Translation\\RemoveTranslationsDuplicatesCommand",
+            "tags": []
+        },
+        "#App\\Cli\\Commands\\Vests\\SyncVestsCommand": {
+            "type": "App\\Cli\\Commands\\Vests\\SyncVestsCommand",
+            "tags": []
+        },
+        "#App\\Competition\\Controllers\\Api\\Tournaments": {
+            "type": "App\\Competition\\Controllers\\Api\\Tournaments",
+            "tags": {
+                "controllers": true,
+                "nette.inject": true
+            }
+        },
+        "#App\\Competition\\Controllers\\SettingsController": {
+            "type": "App\\Competition\\Controllers\\SettingsController",
+            "tags": {
+                "controllers": true,
+                "nette.inject": true
+            }
+        },
+        "#App\\Competition\\Controllers\\TournamentController": {
+            "type": "App\\Competition\\Controllers\\TournamentController",
+            "tags": {
+                "controllers": true,
+                "nette.inject": true
+            }
+        },
+        "#App\\Competition\\Controllers\\TournamentResults": {
+            "type": "App\\Competition\\Controllers\\TournamentResults",
+            "tags": {
+                "controllers": true,
+                "nette.inject": true
+            }
+        },
+        "#App\\Http\\Controllers\\Api\\Cache": {
+            "type": "App\\Http\\Controllers\\Api\\Cache",
+            "tags": {
+                "controllers": true,
+                "nette.inject": true
+            }
+        },
+        "#App\\Http\\Controllers\\Api\\Debug": {
+            "type": "App\\Http\\Controllers\\Api\\Debug",
+            "tags": {
+                "controllers": true,
+                "nette.inject": true
+            }
+        },
+        "#App\\Http\\Controllers\\Api\\Events": {
+            "type": "App\\Http\\Controllers\\Api\\Events",
+            "tags": {
+                "controllers": true,
+                "nette.inject": true
+            }
+        },
+        "#App\\Http\\Controllers\\Api\\GameHelpers": {
+            "type": "App\\Http\\Controllers\\Api\\GameHelpers",
+            "tags": {
+                "controllers": true,
+                "nette.inject": true
+            }
+        },
+        "#App\\Http\\Controllers\\Api\\GameLoading": {
+            "type": "App\\Http\\Controllers\\Api\\GameLoading",
+            "tags": {
+                "controllers": true,
+                "nette.inject": true
+            }
+        },
+        "#App\\Http\\Controllers\\Api\\Games": {
+            "type": "App\\Http\\Controllers\\Api\\Games",
+            "tags": {
+                "controllers": true,
+                "nette.inject": true
+            }
+        },
+        "#App\\Http\\Controllers\\Api\\Gates": {
+            "type": "App\\Http\\Controllers\\Api\\Gates",
+            "tags": {
+                "controllers": true,
+                "nette.inject": true
+            }
+        },
+        "#App\\Http\\Controllers\\Api\\Helpers": {
+            "type": "App\\Http\\Controllers\\Api\\Helpers",
+            "tags": {
+                "controllers": true,
+                "nette.inject": true
+            }
+        },
+        "#App\\Http\\Controllers\\Api\\LaserLiga": {
+            "type": "App\\Http\\Controllers\\Api\\LaserLiga",
+            "tags": {
+                "controllers": true,
+                "nette.inject": true
+            }
+        },
+        "#App\\Http\\Controllers\\Api\\Logs": {
+            "type": "App\\Http\\Controllers\\Api\\Logs",
+            "tags": {
+                "controllers": true,
+                "nette.inject": true
+            }
+        },
+        "#App\\Http\\Controllers\\Api\\Mount": {
+            "type": "App\\Http\\Controllers\\Api\\Mount",
+            "tags": {
+                "controllers": true,
+                "nette.inject": true
+            }
+        },
+        "#App\\Http\\Controllers\\Api\\PriceGroups": {
+            "type": "App\\Http\\Controllers\\Api\\PriceGroups",
+            "tags": {
+                "controllers": true,
+                "nette.inject": true
+            }
+        },
+        "#App\\Http\\Controllers\\Api\\Results": {
+            "type": "App\\Http\\Controllers\\Api\\Results",
+            "tags": {
+                "controllers": true,
+                "nette.inject": true
+            }
+        },
+        "#App\\Http\\Controllers\\Api\\Tasks": {
+            "type": "App\\Http\\Controllers\\Api\\Tasks",
+            "tags": {
+                "controllers": true,
+                "nette.inject": true
+            }
+        },
+        "#App\\Http\\Controllers\\Api\\Updater": {
+            "type": "App\\Http\\Controllers\\Api\\Updater",
+            "tags": {
+                "controllers": true,
+                "nette.inject": true
+            }
+        },
+        "#App\\Http\\Controllers\\GameControl": {
+            "type": "App\\Http\\Controllers\\GameControl",
+            "tags": {
+                "controllers": true,
+                "nette.inject": true
+            }
+        },
+        "#App\\Http\\Controllers\\GameGroups": {
+            "type": "App\\Http\\Controllers\\GameGroups",
+            "tags": {
+                "controllers": true,
+                "nette.inject": true
+            }
+        },
+        "#App\\Http\\Controllers\\GamesList": {
+            "type": "App\\Http\\Controllers\\GamesList",
+            "tags": {
+                "controllers": true,
+                "nette.inject": true
+            }
+        },
+        "#App\\Http\\Controllers\\Gate\\GateController": {
+            "type": "App\\Http\\Controllers\\Gate\\GateController",
+            "tags": {
+                "controllers": true,
+                "nette.inject": true
+            }
+        },
+        "#App\\Http\\Controllers\\Health": {
+            "type": "App\\Http\\Controllers\\Health",
+            "tags": {
+                "controllers": true,
+                "nette.inject": true
+            }
+        },
+        "#App\\Http\\Controllers\\Lang": {
+            "type": "App\\Http\\Controllers\\Lang",
+            "tags": {
+                "controllers": true,
+                "nette.inject": true
+            }
+        },
+        "#App\\Http\\Controllers\\NewGame": {
+            "type": "App\\Http\\Controllers\\NewGame",
+            "tags": {
+                "controllers": true,
+                "nette.inject": true
+            }
+        },
+        "#App\\Http\\Controllers\\Players": {
+            "type": "App\\Http\\Controllers\\Players",
+            "tags": {
+                "controllers": true,
+                "nette.inject": true
+            }
+        },
+        "#App\\Http\\Controllers\\PreparedGames": {
+            "type": "App\\Http\\Controllers\\PreparedGames",
+            "tags": {
+                "controllers": true,
+                "nette.inject": true
+            }
+        },
+        "#App\\Http\\Controllers\\Public\\GamesList": {
+            "type": "App\\Http\\Controllers\\Public\\GamesList",
+            "tags": {
+                "controllers": true,
+                "nette.inject": true
+            }
+        },
+        "#App\\Http\\Controllers\\Public\\LaserLiga": {
+            "type": "App\\Http\\Controllers\\Public\\LaserLiga",
+            "tags": {
+                "controllers": true,
+                "nette.inject": true
+            }
+        },
+        "#App\\Http\\Controllers\\Public\\Music": {
+            "type": "App\\Http\\Controllers\\Public\\Music",
+            "tags": {
+                "controllers": true,
+                "nette.inject": true
+            }
+        },
+        "#App\\Http\\Controllers\\Public\\NewGame": {
+            "type": "App\\Http\\Controllers\\Public\\NewGame",
+            "tags": {
+                "controllers": true,
+                "nette.inject": true
+            }
+        },
+        "#App\\Http\\Controllers\\Results": {
+            "type": "App\\Http\\Controllers\\Results",
+            "tags": {
+                "controllers": true,
+                "nette.inject": true
+            }
+        },
+        "#App\\Http\\Controllers\\Settings\\Gate": {
+            "type": "App\\Http\\Controllers\\Settings\\Gate",
+            "tags": {
+                "controllers": true,
+                "nette.inject": true
+            }
+        },
+        "#App\\Http\\Controllers\\Settings\\Modes": {
+            "type": "App\\Http\\Controllers\\Settings\\Modes",
+            "tags": {
+                "controllers": true,
+                "nette.inject": true
+            }
+        },
+        "#App\\Http\\Controllers\\Settings\\Music": {
+            "type": "App\\Http\\Controllers\\Settings\\Music",
+            "tags": {
+                "controllers": true,
+                "nette.inject": true
+            }
+        },
+        "#App\\Http\\Controllers\\Settings\\PrintSettings": {
+            "type": "App\\Http\\Controllers\\Settings\\PrintSettings",
+            "tags": {
+                "controllers": true,
+                "nette.inject": true
+            }
+        },
+        "#App\\Http\\Controllers\\Settings\\Settings": {
+            "type": "App\\Http\\Controllers\\Settings\\Settings",
+            "tags": {
+                "controllers": true,
+                "nette.inject": true
+            }
+        },
+        "#App\\Http\\Controllers\\Settings\\SystemsSettings": {
+            "type": "App\\Http\\Controllers\\Settings\\SystemsSettings",
+            "tags": {
+                "controllers": true,
+                "nette.inject": true
+            }
+        },
+        "#App\\Http\\Controllers\\Settings\\TipsSettings": {
+            "type": "App\\Http\\Controllers\\Settings\\TipsSettings",
+            "tags": {
+                "controllers": true,
+                "nette.inject": true
+            }
+        },
+        "#App\\Http\\Controllers\\System\\Cache": {
+            "type": "App\\Http\\Controllers\\System\\Cache",
+            "tags": {
+                "controllers": true,
+                "nette.inject": true
+            }
+        },
+        "#App\\Http\\Controllers\\System\\Roadrunner": {
+            "type": "App\\Http\\Controllers\\System\\Roadrunner",
+            "tags": {
+                "controllers": true,
+                "nette.inject": true
+            }
+        },
+        "#App\\Http\\Controllers\\System\\System": {
+            "type": "App\\Http\\Controllers\\System\\System",
+            "tags": {
+                "controllers": true,
+                "nette.inject": true
+            }
+        },
+        "#App\\Services\\GameHighlight\\Checkers\\DeathsHighlightChecker": {
+            "type": "App\\Services\\GameHighlight\\Checkers\\DeathsHighlightChecker",
+            "tags": {
+                "highlightChecker": true
+            }
+        },
+        "#App\\Services\\GameHighlight\\Checkers\\Evo5HighlightChecker": {
+            "type": "App\\Services\\GameHighlight\\Checkers\\Evo5HighlightChecker",
+            "tags": {
+                "highlightChecker": true
+            }
+        },
+        "#App\\Services\\GameHighlight\\Checkers\\HitsHighlightChecker": {
+            "type": "App\\Services\\GameHighlight\\Checkers\\HitsHighlightChecker",
+            "tags": {
+                "highlightChecker": true
+            }
+        },
+        "#App\\Services\\GameHighlight\\Checkers\\TrophyHighlightChecker": {
+            "type": "App\\Services\\GameHighlight\\Checkers\\TrophyHighlightChecker",
+            "tags": {
+                "highlightChecker": true
+            }
+        },
+        "#Lsr\\Core\\Http\\NotFoundExceptionHandler": {
+            "type": "Lsr\\Core\\Http\\NotFoundExceptionHandler",
+            "tags": {
+                "core": true,
+                "exceptionHandler": true,
+                "lsr": true
+            }
+        },
+        "#Lsr\\Core\\Http\\TracyExceptionHandler": {
+            "type": "Lsr\\Core\\Http\\TracyExceptionHandler",
+            "tags": {
+                "core": true,
+                "exceptionHandler": true,
+                "lsr": true
+            }
+        },
+        "#console.lazy:app:smoke-test": {
+            "type": "Symfony\\Component\\Console\\Command\\LazyCommand",
+            "tags": []
+        },
+        "#console.lazy:cache:clean": {
+            "type": "Symfony\\Component\\Console\\Command\\LazyCommand",
+            "tags": []
+        },
+        "#console.lazy:games:clear-groups": {
+            "type": "Symfony\\Component\\Console\\Command\\LazyCommand",
+            "tags": []
+        },
+        "#console.lazy:games:deduplicate": {
+            "type": "Symfony\\Component\\Console\\Command\\LazyCommand",
+            "tags": []
+        },
+        "#console.lazy:games:game-modes": {
+            "type": "Symfony\\Component\\Console\\Command\\LazyCommand",
+            "tags": []
+        },
+        "#console.lazy:games:import": {
+            "type": "Symfony\\Component\\Console\\Command\\LazyCommand",
+            "tags": []
+        },
+        "#console.lazy:games:import-state": {
+            "type": "Symfony\\Component\\Console\\Command\\LazyCommand",
+            "tags": []
+        },
+        "#console.lazy:games:simulate": {
+            "type": "Symfony\\Component\\Console\\Command\\LazyCommand",
+            "tags": []
+        },
+        "#console.lazy:games:sync": {
+            "type": "Symfony\\Component\\Console\\Command\\LazyCommand",
+            "tags": []
+        },
+        "#console.lazy:install": {
+            "type": "Symfony\\Component\\Console\\Command\\LazyCommand",
+            "tags": []
+        },
+        "#console.lazy:laserliga:sync-music": {
+            "type": "Symfony\\Component\\Console\\Command\\LazyCommand",
+            "tags": []
+        },
+        "#console.lazy:laserliga:sync-players": {
+            "type": "Symfony\\Component\\Console\\Command\\LazyCommand",
+            "tags": []
+        },
+        "#console.lazy:log:archive": {
+            "type": "Symfony\\Component\\Console\\Command\\LazyCommand",
+            "tags": []
+        },
+        "#console.lazy:log:clear": {
+            "type": "Symfony\\Component\\Console\\Command\\LazyCommand",
+            "tags": []
+        },
+        "#console.lazy:regression:deaths": {
+            "type": "Symfony\\Component\\Console\\Command\\LazyCommand",
+            "tags": []
+        },
+        "#console.lazy:regression:deaths-own": {
+            "type": "Symfony\\Component\\Console\\Command\\LazyCommand",
+            "tags": []
+        },
+        "#console.lazy:regression:hits": {
+            "type": "Symfony\\Component\\Console\\Command\\LazyCommand",
+            "tags": []
+        },
+        "#console.lazy:regression:hits-own": {
+            "type": "Symfony\\Component\\Console\\Command\\LazyCommand",
+            "tags": []
+        },
+        "#console.lazy:regression:skills": {
+            "type": "Symfony\\Component\\Console\\Command\\LazyCommand",
+            "tags": []
+        },
+        "#console.lazy:regression:update": {
+            "type": "Symfony\\Component\\Console\\Command\\LazyCommand",
+            "tags": []
+        },
+        "#console.lazy:theme:generate": {
+            "type": "Symfony\\Component\\Console\\Command\\LazyCommand",
+            "tags": []
+        },
+        "#console.lazy:translations:compile": {
+            "type": "Symfony\\Component\\Console\\Command\\LazyCommand",
+            "tags": []
+        },
+        "#console.lazy:translations:remove-comments": {
+            "type": "Symfony\\Component\\Console\\Command\\LazyCommand",
+            "tags": []
+        },
+        "#console.lazy:translations:removeDuplicates": {
+            "type": "Symfony\\Component\\Console\\Command\\LazyCommand",
+            "tags": []
+        },
+        "#console.lazy:vests:sync": {
+            "type": "Symfony\\Component\\Console\\Command\\LazyCommand",
+            "tags": []
+        },
+        "cache": {
+            "type": "Lsr\\Caching\\Cache",
+            "tags": []
+        },
+        "cache.journal": {
+            "type": "Nette\\Caching\\Storages\\Journal",
+            "tags": []
+        },
+        "cache.storage": {
+            "type": "Lsr\\Caching\\Redis\\RedisStorage",
+            "tags": []
+        },
+        "cache.tracyPanel": {
+            "type": "Lsr\\Caching\\Tracy\\CacheTracyPanel",
+            "tags": []
+        },
+        "console.application": {
+            "type": "Symfony\\Component\\Console\\Application",
+            "tags": []
+        },
+        "console.commandLoader": {
+            "type": "Symfony\\Component\\Console\\CommandLoader\\CommandLoaderInterface",
+            "tags": []
+        },
+        "console.commands.config_cache_clean": {
+            "type": "Lsr\\Console\\Commands\\ConfigCacheCleanCommand",
+            "tags": {
+                "cache": true,
+                "command": true,
+                "config": true,
+                "console": true,
+                "console.command": true,
+                "lsr": true
+            }
+        },
+        "console.commands.container_clean": {
+            "type": "Lsr\\Console\\Commands\\ContainerCleanCommand",
+            "tags": {
+                "command": true,
+                "console": true,
+                "console.command": true,
+                "lsr": true
+            }
+        },
+        "console.commands.debug_container": {
+            "type": "Lsr\\Console\\Commands\\DebugContainerCommand",
+            "tags": {
+                "command": true,
+                "console": true,
+                "console.command": true,
+                "debug": true,
+                "lsr": true
+            }
+        },
+        "console.commands.latte_cache_clean": {
+            "type": "Lsr\\Console\\Commands\\LatteCacheCleanCommand",
+            "tags": {
+                "cache": true,
+                "command": true,
+                "console": true,
+                "console.command": true,
+                "latte": true,
+                "lsr": true
+            }
+        },
+        "console.lazy.console.commands.config_cache_clean": {
+            "type": "Symfony\\Component\\Console\\Command\\LazyCommand",
+            "tags": []
+        },
+        "console.lazy.console.commands.container_clean": {
+            "type": "Symfony\\Component\\Console\\Command\\LazyCommand",
+            "tags": []
+        },
+        "console.lazy.console.commands.debug_container": {
+            "type": "Symfony\\Component\\Console\\Command\\LazyCommand",
+            "tags": []
+        },
+        "console.lazy.console.commands.latte_cache_clean": {
+            "type": "Symfony\\Component\\Console\\Command\\LazyCommand",
+            "tags": []
+        },
+        "console.lazy.routing.commands.cacheClean": {
+            "type": "Symfony\\Component\\Console\\Command\\LazyCommand",
+            "tags": []
+        },
+        "console.lazy.routing.commands.cacheCompile": {
+            "type": "Symfony\\Component\\Console\\Command\\LazyCommand",
+            "tags": []
+        },
+        "console.lazy.scheduler.commands.debug": {
+            "type": "Symfony\\Component\\Console\\Command\\LazyCommand",
+            "tags": []
+        },
+        "console.lazy.scheduler.commands.run": {
+            "type": "Symfony\\Component\\Console\\Command\\LazyCommand",
+            "tags": []
+        },
+        "container": {
+            "type": "Nette\\DI\\Container",
+            "tags": []
+        },
+        "cqrs.asyncBus": {
+            "type": "App\\CQRS\\AsyncCommandBus",
+            "tags": []
+        },
+        "cqrs.command.bus": {
+            "type": "Lsr\\CQRS\\CommandBus",
+            "tags": {
+                "cqrs": true,
+                "lsr": true
+            }
+        },
+        "cron.clearGroups": {
+            "type": "App\\Cron\\ClearGroupsJob",
+            "tags": []
+        },
+        "cron.gamesPrecache": {
+            "type": "App\\Cron\\GamesPrecacheJob",
+            "tags": []
+        },
+        "cron.gamesSync": {
+            "type": "App\\Cron\\GamesSyncJob",
+            "tags": []
+        },
+        "cron.ligaPlayerSync": {
+            "type": "App\\Cron\\PlayersSyncJob",
+            "tags": []
+        },
+        "cron.logArchive": {
+            "type": "App\\Cron\\LogArchiveJob",
+            "tags": []
+        },
+        "cron.resultsImport": {
+            "type": "App\\Cron\\ResultsImportJob",
+            "tags": []
+        },
+        "cron.vestSync": {
+            "type": "App\\Cron\\VestSyncJob",
+            "tags": []
+        },
+        "db.connection": {
+            "type": "Lsr\\Db\\Connection",
+            "tags": []
+        },
+        "db.logger": {
+            "type": "Lsr\\Logging\\Logger",
+            "tags": []
+        },
+        "events": {
+            "type": "App\\Services\\EventService",
+            "tags": []
+        },
+        "evo5.gameLoader": {
+            "type": "App\\Tools\\GameLoading\\Evo5GameLoader",
+            "tags": []
+        },
+        "evo5.simulator": {
+            "type": "App\\Services\\Evo5\\GameSimulator",
+            "tags": []
+        },
+        "evo6.gameLoader": {
+            "type": "App\\Tools\\GameLoading\\Evo6GameLoader",
+            "tags": []
+        },
+        "evo6.simulator": {
+            "type": "App\\Services\\Evo6\\GameSimulator",
+            "tags": []
+        },
+        "fairteams": {
+            "type": "App\\Services\\FairTeams",
+            "tags": []
+        },
+        "features": {
+            "type": "App\\Services\\FeatureConfig",
+            "tags": []
+        },
+        "fontawesome": {
+            "type": "App\\Services\\FontAwesomeManager",
+            "tags": []
+        },
+        "fsHelper": {
+            "type": "Lsr\\Logging\\FsHelper",
+            "tags": []
+        },
+        "gameHighlight": {
+            "type": "App\\Services\\GameHighlight\\GameHighlightService",
+            "tags": []
+        },
+        "gameModeProvider": {
+            "type": "App\\Services\\GameModeProvider",
+            "tags": []
+        },
+        "gameStateStorage": {
+            "type": "App\\Services\\GameStateStorage",
+            "tags": []
+        },
+        "gamesImport": {
+            "type": "App\\Services\\ImportService",
+            "tags": []
+        },
+        "gamesLoad": {
+            "type": "App\\Tools\\GameLoading\\GameLoader",
+            "tags": []
+        },
+        "gate": {
+            "type": "App\\Gate\\Gate",
+            "tags": []
+        },
+        "gate.screens.game_status": {
+            "type": "App\\Gate\\Screens\\GameStatusScreen",
+            "tags": []
+        },
+        "gate.screens.idle.highlights": {
+            "type": "App\\Gate\\Screens\\DayStats\\HighlightsScreen",
+            "tags": []
+        },
+        "gate.screens.idle.highlights_cameras": {
+            "type": "App\\Gate\\Screens\\DayStats\\WithRtsp\\HighlightsWithRtspScreen",
+            "tags": []
+        },
+        "gate.screens.idle.month.stats": {
+            "type": "App\\Gate\\Screens\\MonthStats\\GeneralStatsScreen",
+            "tags": []
+        },
+        "gate.screens.idle.month.top_players": {
+            "type": "App\\Gate\\Screens\\MonthStats\\TopPlayersScreen",
+            "tags": []
+        },
+        "gate.screens.idle.stats": {
+            "type": "App\\Gate\\Screens\\DayStats\\GeneralStatsScreen",
+            "tags": []
+        },
+        "gate.screens.idle.stats_cameras": {
+            "type": "App\\Gate\\Screens\\DayStats\\WithRtsp\\GeneralStatsWithRtspScreen",
+            "tags": []
+        },
+        "gate.screens.image": {
+            "type": "App\\Gate\\Screens\\ImageScreen",
+            "tags": []
+        },
+        "gate.screens.music": {
+            "type": "App\\Gate\\Screens\\MusicModesScreen",
+            "tags": []
+        },
+        "gate.screens.results": {
+            "type": "App\\Gate\\Screens\\Results\\ResultsScreen",
+            "tags": []
+        },
+        "gate.screens.results.hidden": {
+            "type": "App\\Gate\\Screens\\Results\\ResultsHiddenScreen",
+            "tags": []
+        },
+        "gate.screens.results.lasermaxx.100naboju": {
+            "type": "App\\Gate\\Screens\\Results\\LaserMaxx100NabojuResultsScreen",
+            "tags": []
+        },
+        "gate.screens.results.lasermaxx.csgo": {
+            "type": "App\\Gate\\Screens\\Results\\LaserMaxxCSGOResultsScreen",
+            "tags": []
+        },
+        "gate.screens.results.lasermaxx.rankable": {
+            "type": "App\\Gate\\Screens\\Results\\LaserMaxxRankableResultsScreen",
+            "tags": []
+        },
+        "gate.screens.results.lasermaxx.survival": {
+            "type": "App\\Gate\\Screens\\Results\\LaserMaxxSurvivalResultsScreen",
+            "tags": []
+        },
+        "gate.screens.results.lasermaxx.zakladny": {
+            "type": "App\\Gate\\Screens\\Results\\LaserMaxxZakladnyResultsScreen",
+            "tags": []
+        },
+        "gate.screens.rtsp": {
+            "type": "App\\Gate\\Screens\\RtspScreen",
+            "tags": []
+        },
+        "gate.screens.timer": {
+            "type": "App\\Gate\\Screens\\TimerScreen",
+            "tags": []
+        },
+        "gate.screens.vest_gun_after_game": {
+            "type": "App\\Gate\\Screens\\VestGunAfterGameScreen",
+            "tags": []
+        },
+        "gate.screens.vests": {
+            "type": "App\\Gate\\Screens\\VestsScreen",
+            "tags": []
+        },
+        "gate.screens.youtube": {
+            "type": "App\\Gate\\Screens\\YoutubeScreen",
+            "tags": []
+        },
+        "gate.tournament.games": {
+            "type": "App\\Competition\\Gate\\Screens\\TournamentGamesScreen",
+            "tags": []
+        },
+        "gate.tournament.players": {
+            "type": "App\\Competition\\Gate\\Screens\\TournamentPlayersScreen",
+            "tags": []
+        },
+        "gate.tournament.results": {
+            "type": "App\\Competition\\Gate\\Screens\\TournamentResultsScreen",
+            "tags": []
+        },
+        "gate.tournament.standings": {
+            "type": "App\\Competition\\Gate\\Screens\\TournamentStandingsScreen",
+            "tags": []
+        },
+        "gate.widgets.general_stats": {
+            "type": "App\\Gate\\Widgets\\GeneralStats",
+            "tags": []
+        },
+        "gate.widgets.highlights": {
+            "type": "App\\Gate\\Widgets\\Highlights",
+            "tags": []
+        },
+        "gate.widgets.music_count": {
+            "type": "App\\Gate\\Widgets\\MusicCount",
+            "tags": []
+        },
+        "gate.widgets.top_skills": {
+            "type": "App\\Gate\\Widgets\\TopPlayerSkills",
+            "tags": []
+        },
+        "gotenberg": {
+            "type": "App\\Services\\GotenbergService",
+            "tags": []
+        },
+        "guzzle": {
+            "type": "App\\Services\\GuzzleFactory",
+            "tags": []
+        },
+        "health": {
+            "type": "App\\Services\\HealthCheck",
+            "tags": []
+        },
+        "health.probe.database": {
+            "type": "App\\Services\\Health\\DatabaseProbe",
+            "tags": []
+        },
+        "health.probe.pageRender": {
+            "type": "App\\Services\\Health\\PageRenderProbe",
+            "tags": []
+        },
+        "health.probe.redis": {
+            "type": "App\\Services\\Health\\RedisProbe",
+            "tags": []
+        },
+        "image": {
+            "type": "App\\Services\\ImageService",
+            "tags": []
+        },
+        "lasermaxx.regression": {
+            "type": "App\\GameModels\\Tools\\Lasermaxx\\RegressionStatCalculator",
+            "tags": []
+        },
+        "liga": {
+            "type": "App\\Services\\LaserLiga\\LigaApi",
+            "tags": []
+        },
+        "logArchiver": {
+            "type": "Lsr\\Logging\\LogArchiver",
+            "tags": []
+        },
+        "loggerClock": {
+            "type": "Lsr\\Logging\\SystemClock",
+            "tags": []
+        },
+        "loggerContextNormalizer": {
+            "type": "Lsr\\Logging\\ContextNormalizer",
+            "tags": []
+        },
+        "loggerFactory": {
+            "type": "Lsr\\Logging\\LoggerFactory",
+            "tags": []
+        },
+        "loggerJsonContextSerializer": {
+            "type": "Lsr\\Logging\\ContextSerializer\\JsonContextSerializer",
+            "tags": []
+        },
+        "loggerJsonFormatter": {
+            "type": "Lsr\\Logging\\Formatter\\JsonLogFormatter",
+            "tags": []
+        },
+        "loggerLegacyFormatter": {
+            "type": "Lsr\\Logging\\Formatter\\LegacyFormatter",
+            "tags": []
+        },
+        "loggerLsrFormatter": {
+            "type": "Lsr\\Logging\\Formatter\\LsrFormatter",
+            "tags": []
+        },
+        "loggerSyslogContextSerializer": {
+            "type": "Lsr\\Logging\\ContextSerializer\\SyslogStructuredDataSerializer",
+            "tags": []
+        },
+        "loggerSyslogFormatter": {
+            "type": "Lsr\\Logging\\Formatter\\SyslogFormatter",
+            "tags": []
+        },
+        "logging.loggers.app": {
+            "type": "Lsr\\Logging\\Logger",
+            "tags": []
+        },
+        "lsr.app": {
+            "type": "App\\Core\\App",
+            "tags": {
+                "core": true,
+                "lsr": true
+            }
+        },
+        "lsr.config": {
+            "type": "Lsr\\Core\\Config",
+            "tags": {
+                "core": true,
+                "lsr": true
+            }
+        },
+        "lsr.csrf.helper": {
+            "type": "Lsr\\Helpers\\Csrf\\TokenHelper",
+            "tags": {
+                "core": true,
+                "lsr": true
+            }
+        },
+        "lsr.fpmHandler": {
+            "type": "Lsr\\Core\\FpmHandler",
+            "tags": {
+                "core": true,
+                "lsr": true
+            }
+        },
+        "lsr.latte": {
+            "type": "Lsr\\Core\\Templating\\Latte",
+            "tags": {
+                "latte": true,
+                "lsr": true
+            }
+        },
+        "lsr.latte.engine": {
+            "type": "Latte\\Engine",
+            "tags": {
+                "latte": true,
+                "lsr": true
+            }
+        },
+        "lsr.latte.extension.cache": {
+            "type": "Nette\\Bridges\\CacheLatte\\CacheExtension",
+            "tags": {
+                "latte": true,
+                "lsr": true
+            }
+        },
+        "lsr.latte.extension.lsr": {
+            "type": "Lsr\\Core\\Templating\\LatteExtension",
+            "tags": {
+                "latte": true,
+                "lsr": true
+            }
+        },
+        "lsr.latte.extension.translator": {
+            "type": "Lsr\\Core\\Templating\\TranslatorExtension",
+            "tags": {
+                "latte": true,
+                "lsr": true
+            }
+        },
+        "lsr.links.generator": {
+            "type": "Lsr\\Core\\Links\\Generator",
+            "tags": {
+                "core": true,
+                "lsr": true
+            }
+        },
+        "lsr.logger": {
+            "type": "Lsr\\Logging\\Logger",
+            "tags": {
+                "core": true,
+                "lsr": true
+            }
+        },
+        "lsr.menu.builder": {
+            "type": "Lsr\\Core\\Menu\\MenuBuilder",
+            "tags": {
+                "core": true,
+                "lsr": true
+            }
+        },
+        "lsr.routeHandler": {
+            "type": "Lsr\\Core\\RouteHandler",
+            "tags": {
+                "core": true,
+                "lsr": true
+            }
+        },
+        "lsr.session": {
+            "type": "App\\Core\\RedisSession",
+            "tags": {
+                "core": true,
+                "lsr": true
+            }
+        },
+        "lsr.translations": {
+            "type": "Lsr\\Core\\Translations",
+            "tags": {
+                "core": true,
+                "lsr": true,
+                "translations": true
+            }
+        },
+        "mapper": {
+            "type": "Lsr\\Serializer\\Mapper",
+            "tags": []
+        },
+        "metrics": {
+            "type": "Spiral\\RoadRunner\\Metrics\\Metrics",
+            "tags": []
+        },
+        "playersProvider": {
+            "type": "App\\Services\\LaserLiga\\PlayerProvider",
+            "tags": []
+        },
+        "playersSynchronization": {
+            "type": "App\\Services\\LaserLiga\\PlayerSynchronizationService",
+            "tags": []
+        },
+        "randomTeamNames": {
+            "type": "App\\Competition\\Services\\RandomTeamNames",
+            "tags": []
+        },
+        "redis": {
+            "type": "Redis",
+            "tags": []
+        },
+        "regression": {
+            "type": "App\\Services\\RegressionCalculator",
+            "tags": []
+        },
+        "request.requestFactory": {
+            "type": "Lsr\\Core\\Requests\\RequestFactory",
+            "tags": {
+                "lsr": true,
+                "request": true
+            }
+        },
+        "request.responseFactory": {
+            "type": "Lsr\\Core\\Requests\\ResponseFactory",
+            "tags": {
+                "lsr": true,
+                "request": true
+            }
+        },
+        "request.streamFactory": {
+            "type": "Lsr\\Core\\Requests\\StreamFactory",
+            "tags": {
+                "lsr": true,
+                "request": true
+            }
+        },
+        "requestValidationMapper": {
+            "type": "Lsr\\Core\\Requests\\Validation\\RequestValidationMapper",
+            "tags": []
+        },
+        "result.generator.evo5": {
+            "type": "Lsr\\Lg\\Results\\LaserMaxx\\Evo5\\ResultsGenerator",
+            "tags": []
+        },
+        "result.generator.evo6": {
+            "type": "Lsr\\Lg\\Results\\LaserMaxx\\Evo6\\ResultsGenerator",
+            "tags": []
+        },
+        "result.parser": {
+            "type": "Lsr\\Lg\\Results\\ResultsParser",
+            "tags": []
+        },
+        "result.parser.evo5": {
+            "type": "App\\Tools\\ResultParsing\\Evo5\\ResultsParser",
+            "tags": []
+        },
+        "result.parser.evo6": {
+            "type": "App\\Tools\\ResultParsing\\Evo6\\ResultsParser",
+            "tags": []
+        },
+        "resultFileImportFinalizer": {
+            "type": "App\\Services\\ResultFileImportFinalizer",
+            "tags": []
+        },
+        "resultFileImportStateRepository": {
+            "type": "App\\Services\\ResultFileImportStateRepository",
+            "tags": []
+        },
+        "resultFileImporter": {
+            "type": "App\\Services\\ResultFileImporter",
+            "tags": []
+        },
+        "resultFileVersionFactory": {
+            "type": "App\\Services\\ResultFileVersionFactory",
+            "tags": []
+        },
+        "resultPrecache": {
+            "type": "App\\Services\\ResultsPrecacheService",
+            "tags": []
+        },
+        "resultPrint": {
+            "type": "App\\Services\\ResultPrintService",
+            "tags": []
+        },
+        "results.generator": {
+            "type": "Lsr\\Lg\\Results\\ResultsGenerator",
+            "tags": []
+        },
+        "results.logger": {
+            "type": "Lsr\\Logging\\Logger",
+            "tags": []
+        },
+        "resultsDirectoryScanner": {
+            "type": "App\\Services\\ResultsDirectoryScanner",
+            "tags": []
+        },
+        "roadrunner.asyncRpc": {
+            "type": "Spiral\\Goridge\\RPC\\MultiRPC",
+            "tags": {
+                "lsr": true,
+                "roadrunner": true
+            }
+        },
+        "roadrunner.httpErrorHandler.403": {
+            "type": "App\\Http\\Controllers\\E403",
+            "tags": {
+                "http": true,
+                "lsr": true,
+                "nette.inject": true,
+                "roadrunner": true
+            }
+        },
+        "roadrunner.httpErrorHandler.404": {
+            "type": "App\\Http\\Controllers\\E404",
+            "tags": {
+                "http": true,
+                "lsr": true,
+                "nette.inject": true,
+                "roadrunner": true
+            }
+        },
+        "roadrunner.httpErrorHandler.405": {
+            "type": "App\\Http\\Controllers\\E405",
+            "tags": {
+                "http": true,
+                "lsr": true,
+                "nette.inject": true,
+                "roadrunner": true
+            }
+        },
+        "roadrunner.httpErrorHandler.500": {
+            "type": "App\\Http\\Controllers\\E500",
+            "tags": {
+                "http": true,
+                "lsr": true,
+                "nette.inject": true,
+                "roadrunner": true
+            }
+        },
+        "roadrunner.iterationGuard": {
+            "type": "Lsr\\Roadrunner\\Lifecycle\\IterationGuard",
+            "tags": {
+                "lsr": true,
+                "roadrunner": true
+            }
+        },
+        "roadrunner.jobs": {
+            "type": "Spiral\\RoadRunner\\Jobs\\Jobs",
+            "tags": {
+                "jobs": true,
+                "lsr": true,
+                "roadrunner": true
+            }
+        },
+        "roadrunner.logger.http": {
+            "type": "Lsr\\Logging\\Logger",
+            "tags": []
+        },
+        "roadrunner.logger.jobs": {
+            "type": "Lsr\\Logging\\Logger",
+            "tags": []
+        },
+        "roadrunner.queue": {
+            "type": "Spiral\\RoadRunner\\Jobs\\Queue",
+            "tags": {
+                "jobs": true,
+                "lsr": true,
+                "roadrunner": true
+            }
+        },
+        "roadrunner.reset.services": {
+            "type": "Lsr\\Roadrunner\\Lifecycle\\ServiceResetter",
+            "tags": {
+                "lsr": true,
+                "roadrunner": true
+            }
+        },
+        "roadrunner.rpc": {
+            "type": "Spiral\\Goridge\\RPC\\RPC",
+            "tags": {
+                "lsr": true,
+                "roadrunner": true,
+                "rpc": true
+            }
+        },
+        "roadrunner.server": {
+            "type": "Lsr\\Roadrunner\\Server",
+            "tags": {
+                "lsr": true,
+                "roadrunner": true
+            }
+        },
+        "roadrunner.tasks.producer": {
+            "type": "Lsr\\Roadrunner\\Tasks\\TaskProducer",
+            "tags": {
+                "jobs": true,
+                "lsr": true,
+                "roadrunner": true
+            }
+        },
+        "roadrunner.tasks.serializer": {
+            "type": "Lsr\\Roadrunner\\Tasks\\Serializers\\IgBinaryTaskSerializer",
+            "tags": {
+                "jobs": true,
+                "lsr": true,
+                "roadrunner": true
+            }
+        },
+        "roadrunner.worker.file_watch": {
+            "type": "App\\Core\\Workers\\FileWatchWorker",
+            "tags": []
+        },
+        "roadrunner.worker.http": {
+            "type": "App\\Core\\Workers\\HttpWorker",
+            "tags": {
+                "http": true,
+                "lsr": true,
+                "roadrunner": true
+            }
+        },
+        "roadrunner.worker.jobs": {
+            "type": "Lsr\\Roadrunner\\Workers\\JobsWorker",
+            "tags": {
+                "jobs": true,
+                "lsr": true,
+                "roadrunner": true
+            }
+        },
+        "routing": {
+            "type": "Lsr\\Core\\Routing\\Router",
+            "tags": {
+                "lsr": true,
+                "routing": true
+            }
+        },
+        "routing.commands.cacheClean": {
+            "type": "Lsr\\Core\\Routing\\Commands\\RouteCacheCleanCommand",
+            "tags": {
+                "cache": true,
+                "command": true,
+                "console.command": true,
+                "lsr": true,
+                "routing": true
+            }
+        },
+        "routing.commands.cacheCompile": {
+            "type": "Lsr\\Core\\Routing\\Commands\\RouteCacheCompileCommand",
+            "tags": {
+                "cache": true,
+                "command": true,
+                "console.command": true,
+                "lsr": true,
+                "routing": true
+            }
+        },
+        "routing.compiledCache": {
+            "type": "Lsr\\Core\\Routing\\Cache\\CompiledRouteCache",
+            "tags": []
+        },
+        "routing.serviceResolver": {
+            "type": "Lsr\\Core\\Routing\\DI\\NetteServiceResolver",
+            "tags": []
+        },
+        "scheduler.commandMessageHandler": {
+            "type": "Lsr\\Scheduler\\Internal\\ScheduledCommandMessageHandler",
+            "tags": []
+        },
+        "scheduler.commands.debug": {
+            "type": "Symfony\\Component\\Scheduler\\Command\\DebugCommand",
+            "tags": {
+                "command": true,
+                "console": true,
+                "console.command": true,
+                "lsr": true,
+                "scheduler": true
+            }
+        },
+        "scheduler.commands.run": {
+            "type": "Lsr\\Scheduler\\Commands\\SchedulerRunCommand",
+            "tags": {
+                "command": true,
+                "console": true,
+                "console.command": true,
+                "lsr": true,
+                "scheduler": true
+            }
+        },
+        "scheduler.job.4bce0cf2f722bb082ba1d07f90083e94": {
+            "type": "Lsr\\Scheduler\\Internal\\SchedulerJobMessageProvider",
+            "tags": []
+        },
+        "scheduler.job.8b34c9ed2216c2fe99849b8abdf89e6d": {
+            "type": "Lsr\\Scheduler\\Internal\\SchedulerJobMessageProvider",
+            "tags": []
+        },
+        "scheduler.job.9198e0044f22b7993ae1bd6fc6a64161": {
+            "type": "Lsr\\Scheduler\\Internal\\SchedulerJobMessageProvider",
+            "tags": []
+        },
+        "scheduler.job.96370c12fbcaa5f957355748e8819561": {
+            "type": "Lsr\\Scheduler\\Internal\\SchedulerJobMessageProvider",
+            "tags": []
+        },
+        "scheduler.job.a6f500dff1f454cb2d1596b52e5525cd": {
+            "type": "Lsr\\Scheduler\\Internal\\SchedulerJobMessageProvider",
+            "tags": []
+        },
+        "scheduler.job.b0f6051dcfc02a26b6728d7dbde3de5d": {
+            "type": "Lsr\\Scheduler\\Internal\\SchedulerJobMessageProvider",
+            "tags": []
+        },
+        "scheduler.messageHandler": {
+            "type": "Lsr\\Scheduler\\Internal\\SchedulerJobMessageHandler",
+            "tags": []
+        },
+        "scheduler.runner": {
+            "type": "Lsr\\Scheduler\\SchedulerRunnerInterface",
+            "tags": []
+        },
+        "scheduler.schedule": {
+            "type": "Symfony\\Component\\Scheduler\\Schedule",
+            "tags": []
+        },
+        "scheduler.schedule.group.25cb6d93d47b485d0399d3a1a9dfec0c": {
+            "type": "Symfony\\Component\\Scheduler\\Schedule",
+            "tags": []
+        },
+        "scheduler.schedule.group.8ded7adf29678448cd1e57b9451dc27e": {
+            "type": "Symfony\\Component\\Scheduler\\Schedule",
+            "tags": []
+        },
+        "scheduler.schedule.group.a92dc2e672c45a209cea6b91dc292ca6": {
+            "type": "Symfony\\Component\\Scheduler\\Schedule",
+            "tags": []
+        },
+        "scheduler.scheduleProvider": {
+            "type": "Lsr\\Scheduler\\Internal\\ScheduleServiceProvider",
+            "tags": []
+        },
+        "scheduler.scheduler": {
+            "type": "Symfony\\Component\\Scheduler\\Scheduler",
+            "tags": []
+        },
+        "scheduler.scheduler.group.25cb6d93d47b485d0399d3a1a9dfec0c": {
+            "type": "Symfony\\Component\\Scheduler\\Scheduler",
+            "tags": []
+        },
+        "scheduler.scheduler.group.8ded7adf29678448cd1e57b9451dc27e": {
+            "type": "Symfony\\Component\\Scheduler\\Scheduler",
+            "tags": []
+        },
+        "scheduler.scheduler.group.a92dc2e672c45a209cea6b91dc292ca6": {
+            "type": "Symfony\\Component\\Scheduler\\Scheduler",
+            "tags": []
+        },
+        "symfony.denormalizer.array": {
+            "type": "Symfony\\Component\\Serializer\\Normalizer\\ArrayDenormalizer",
+            "tags": []
+        },
+        "symfony.encoder.csv": {
+            "type": "Symfony\\Component\\Serializer\\Encoder\\CsvEncoder",
+            "tags": []
+        },
+        "symfony.encoder.json": {
+            "type": "Symfony\\Component\\Serializer\\Encoder\\JsonEncoder",
+            "tags": []
+        },
+        "symfony.encoder.xml": {
+            "type": "Symfony\\Component\\Serializer\\Encoder\\XmlEncoder",
+            "tags": []
+        },
+        "symfony.info.attributeLoader": {
+            "type": "Symfony\\Component\\Serializer\\Mapping\\Loader\\AttributeLoader",
+            "tags": []
+        },
+        "symfony.info.classMetadataFactory": {
+            "type": "Symfony\\Component\\Serializer\\Mapping\\Factory\\ClassMetadataFactory",
+            "tags": []
+        },
+        "symfony.info.constructorextractor": {
+            "type": "Symfony\\Component\\PropertyInfo\\Extractor\\ConstructorExtractor",
+            "tags": []
+        },
+        "symfony.info.nameconverter": {
+            "type": "Symfony\\Component\\Serializer\\NameConverter\\MetadataAwareNameConverter",
+            "tags": []
+        },
+        "symfony.info.phpdoc": {
+            "type": "Symfony\\Component\\PropertyInfo\\Extractor\\PhpDocExtractor",
+            "tags": []
+        },
+        "symfony.info.phpstanextractor": {
+            "type": "Symfony\\Component\\PropertyInfo\\Extractor\\PhpStanExtractor",
+            "tags": []
+        },
+        "symfony.info.propertyinfo": {
+            "type": "Symfony\\Component\\PropertyInfo\\PropertyInfoExtractor",
+            "tags": []
+        },
+        "symfony.info.reflectionextractor": {
+            "type": "Symfony\\Component\\PropertyInfo\\Extractor\\ReflectionExtractor",
+            "tags": []
+        },
+        "symfony.info.serializerextractor": {
+            "type": "Symfony\\Component\\PropertyInfo\\Extractor\\SerializerExtractor",
+            "tags": []
+        },
+        "symfony.lock.factory": {
+            "type": "Symfony\\Component\\Lock\\LockFactory",
+            "tags": []
+        },
+        "symfony.lock.store": {
+            "type": "Symfony\\Component\\Lock\\Store\\RedisStore",
+            "tags": []
+        },
+        "symfony.normalizer.datetime": {
+            "type": "Lsr\\Serializer\\Normalizer\\DateTimeNormalizer",
+            "tags": []
+        },
+        "symfony.normalizer.dibiRow": {
+            "type": "Lsr\\Serializer\\Normalizer\\DibiRowNormalizer",
+            "tags": []
+        },
+        "symfony.normalizer.enum": {
+            "type": "Symfony\\Component\\Serializer\\Normalizer\\BackedEnumNormalizer",
+            "tags": []
+        },
+        "symfony.normalizer.json": {
+            "type": "Symfony\\Component\\Serializer\\Normalizer\\JsonSerializableNormalizer",
+            "tags": []
+        },
+        "symfony.normalizer.object": {
+            "type": "Symfony\\Component\\Serializer\\Normalizer\\ObjectNormalizer",
+            "tags": []
+        },
+        "symfony.serializer": {
+            "type": "Symfony\\Component\\Serializer\\Serializer",
+            "tags": []
+        },
+        "tables.gameData": {
+            "type": "App\\Arena\\Tables\\Services\\GameDataExtension",
+            "tags": {
+                "gameDataExtension": true
+            }
+        },
+        "tables.menu": {
+            "type": "App\\Arena\\Tables\\Services\\MenuExtension",
+            "tags": {
+                "menuExtension": true
+            }
+        },
+        "tables.newGame": {
+            "type": "App\\Arena\\Tables\\Services\\NewGameDecorator",
+            "tags": {
+                "newGameDecorator": true
+            }
+        },
+        "tables.resultParser": {
+            "type": "App\\Arena\\Tables\\Services\\ResultParserExtension",
+            "tags": {
+                "resultParserExtension": true
+            }
+        },
+        "task.gamesHighlights": {
+            "type": "App\\Tasks\\GameHighlightsTask",
+            "tags": []
+        },
+        "task.gamesImport": {
+            "type": "App\\Tasks\\GameImportTask",
+            "tags": []
+        },
+        "task.gamesPrecache": {
+            "type": "App\\Tasks\\GamePrecacheTask",
+            "tags": []
+        },
+        "task.handleCommand": {
+            "type": "App\\Tasks\\HandleCommandTask",
+            "tags": []
+        },
+        "task.ligaPlayersSync": {
+            "type": "App\\Tasks\\PlayersSyncTask",
+            "tags": []
+        },
+        "task.musicLoad": {
+            "type": "App\\Tasks\\MusicLoadTask",
+            "tags": []
+        },
+        "task.musicSync": {
+            "type": "App\\Tasks\\MusicSyncTask",
+            "tags": []
+        },
+        "task.musicTrimPreview": {
+            "type": "App\\Tasks\\MusicTrimPreviewTask",
+            "tags": []
+        },
+        "templating.latte.lac": {
+            "type": "App\\Latte\\LacExtension",
+            "tags": {
+                "templating": true
+            }
+        },
+        "theme": {
+            "type": "App\\DataObjects\\Theme",
+            "tags": []
+        },
+        "tournament.gameData": {
+            "type": "App\\Competition\\Services\\GameDataExtension",
+            "tags": {
+                "gameDataExtension": true
+            }
+        },
+        "tournament.ligaExtension": {
+            "type": "App\\Competition\\Services\\LigaApiExtension",
+            "tags": {
+                "ligaApiExtension": true
+            }
+        },
+        "tournament.menuExtension": {
+            "type": "App\\Competition\\Services\\MenuExtension",
+            "tags": {
+                "menuExtension": true
+            }
+        },
+        "tournament.playerData": {
+            "type": "App\\Competition\\Services\\PlayerDataExtension",
+            "tags": {
+                "playerDataExtension": true
+            }
+        },
+        "tournament.resultParser": {
+            "type": "App\\Competition\\Services\\ResultParserExtension",
+            "tags": {
+                "resultParserExtension": true
+            }
+        },
+        "tournament.teamData": {
+            "type": "App\\Competition\\Services\\TeamDataExtension",
+            "tags": {
+                "teamDataExtension": true
+            }
+        },
+        "tournamentProvider": {
+            "type": "App\\Competition\\Services\\TournamentProvider",
+            "tags": []
+        },
+        "version": {
+            "type": "App\\Services\\VersionService",
+            "tags": []
+        }
+    },
+    "wiring": {
+        "App\\Arena\\Tables\\Controllers\\SettingsController": [
+            [
+                "#App\\Arena\\Tables\\Controllers\\SettingsController"
+            ]
+        ],
+        "App\\Arena\\Tables\\Controllers\\TablesController": [
+            [
+                "#App\\Arena\\Tables\\Controllers\\TablesController"
+            ]
+        ],
+        "App\\Arena\\Tables\\Services\\GameDataExtension": [
+            [
+                "tables.gameData"
+            ]
+        ],
+        "App\\Arena\\Tables\\Services\\MenuExtension": [
+            [
+                "tables.menu"
+            ]
+        ],
+        "App\\Arena\\Tables\\Services\\NewGameDecorator": [
+            [
+                "tables.newGame"
+            ]
+        ],
+        "App\\Arena\\Tables\\Services\\ResultParserExtension": [
+            [
+                "tables.resultParser"
+            ]
+        ],
+        "App\\CQRS\\AsyncCommandBus": [
+            [
+                "cqrs.asyncBus"
+            ]
+        ],
+        "App\\CQRS\\CommandHandlers\\AssignGameModeCommandHandler": [
+            [
+                "#App\\CQRS\\CommandHandlers\\AssignGameModeCommandHandler"
+            ]
+        ],
+        "App\\CQRS\\CommandHandlers\\ClearGroupsCommandHandler": [
+            [
+                "#App\\CQRS\\CommandHandlers\\ClearGroupsCommandHandler"
+            ]
+        ],
+        "App\\CQRS\\CommandHandlers\\ImportResultFileCommandHandler": [
+            [
+                "#App\\CQRS\\CommandHandlers\\ImportResultFileCommandHandler"
+            ]
+        ],
+        "App\\CQRS\\CommandHandlers\\PrepareGameCommandHandler": [
+            [
+                "#App\\CQRS\\CommandHandlers\\PrepareGameCommandHandler"
+            ]
+        ],
+        "App\\CQRS\\CommandHandlers\\RecalculateScoresCommandHandler": [
+            [
+                "#App\\CQRS\\CommandHandlers\\RecalculateScoresCommandHandler"
+            ]
+        ],
+        "App\\CQRS\\CommandHandlers\\RecalculateSkillsCommandHandler": [
+            [
+                "#App\\CQRS\\CommandHandlers\\RecalculateSkillsCommandHandler"
+            ]
+        ],
+        "App\\CQRS\\CommandHandlers\\ScanResultsDirectoryCommandHandler": [
+            [
+                "#App\\CQRS\\CommandHandlers\\ScanResultsDirectoryCommandHandler"
+            ]
+        ],
+        "App\\CQRS\\CommandHandlers\\SetGameGroupCommandHandler": [
+            [
+                "#App\\CQRS\\CommandHandlers\\SetGameGroupCommandHandler"
+            ]
+        ],
+        "App\\CQRS\\CommandHandlers\\SyncGameCommandHandler": [
+            [
+                "#App\\CQRS\\CommandHandlers\\SyncGameCommandHandler"
+            ]
+        ],
+        "App\\CQRS\\Queries\\GameModes\\BaseGameModeQuery": [
+            [
+                "#App\\CQRS\\Queries\\GameModes\\BaseGameModeQuery"
+            ]
+        ],
+        "App\\CQRS\\Queries\\GameModes\\BaseGameModeSingleQuery": [
+            [
+                "#App\\CQRS\\Queries\\GameModes\\BaseGameModeSingleQuery"
+            ]
+        ],
+        "App\\CQRS\\Queries\\GameModes\\FindModeByNameQuery": [
+            [
+                "#App\\CQRS\\Queries\\GameModes\\FindModeByNameQuery"
+            ]
+        ],
+        "App\\CQRS\\Queries\\Games\\GameListQuery": [
+            [
+                "#App\\CQRS\\Queries\\Games\\GameListQuery"
+            ]
+        ],
+        "App\\CQRS\\Queries\\Games\\GameRowListQuery": [
+            [
+                "#App\\CQRS\\Queries\\Games\\GameRowListQuery"
+            ]
+        ],
+        "App\\Cli\\Commands\\Cache\\CleanCacheCommand": [
+            [
+                "#App\\Cli\\Commands\\Cache\\CleanCacheCommand"
+            ]
+        ],
+        "App\\Cli\\Commands\\Games\\AssignGameModesCommand": [
+            [
+                "#App\\Cli\\Commands\\Games\\AssignGameModesCommand"
+            ]
+        ],
+        "App\\Cli\\Commands\\Games\\ClearGroupsCommand": [
+            [
+                "#App\\Cli\\Commands\\Games\\ClearGroupsCommand"
+            ]
+        ],
+        "App\\Cli\\Commands\\Games\\DeduplicateCommand": [
+            [
+                "#App\\Cli\\Commands\\Games\\DeduplicateCommand"
+            ]
+        ],
+        "App\\Cli\\Commands\\Games\\ImportGameCommand": [
+            [
+                "#App\\Cli\\Commands\\Games\\ImportGameCommand"
+            ]
+        ],
+        "App\\Cli\\Commands\\Games\\ImportStateCommand": [
+            [
+                "#App\\Cli\\Commands\\Games\\ImportStateCommand"
+            ]
+        ],
+        "App\\Cli\\Commands\\Games\\RecalculateSkillsGameCommand": [
+            [
+                "#App\\Cli\\Commands\\Games\\RecalculateSkillsGameCommand"
+            ]
+        ],
+        "App\\Cli\\Commands\\Games\\SyncGameCommand": [
+            [
+                "#App\\Cli\\Commands\\Games\\SyncGameCommand"
+            ]
+        ],
+        "App\\Cli\\Commands\\InstallCommand": [
+            [
+                "#App\\Cli\\Commands\\InstallCommand"
+            ]
+        ],
+        "App\\Cli\\Commands\\LaserLiga\\SyncMusicCommand": [
+            [
+                "#App\\Cli\\Commands\\LaserLiga\\SyncMusicCommand"
+            ]
+        ],
+        "App\\Cli\\Commands\\LaserLiga\\SyncPlayersCommand": [
+            [
+                "#App\\Cli\\Commands\\LaserLiga\\SyncPlayersCommand"
+            ]
+        ],
+        "App\\Cli\\Commands\\Logs\\ArchiveLogsCommand": [
+            [
+                "#App\\Cli\\Commands\\Logs\\ArchiveLogsCommand"
+            ]
+        ],
+        "App\\Cli\\Commands\\Logs\\ClearLogsCommand": [
+            [
+                "#App\\Cli\\Commands\\Logs\\ClearLogsCommand"
+            ]
+        ],
+        "App\\Cli\\Commands\\Regression\\CalculateDeathsOwnRegressionCommand": [
+            [
+                "#App\\Cli\\Commands\\Regression\\CalculateDeathsOwnRegressionCommand"
+            ]
+        ],
+        "App\\Cli\\Commands\\Regression\\CalculateDeathsRegressionCommand": [
+            [
+                "#App\\Cli\\Commands\\Regression\\CalculateDeathsRegressionCommand"
+            ]
+        ],
+        "App\\Cli\\Commands\\Regression\\CalculateHitsOwnRegressionCommand": [
+            [
+                "#App\\Cli\\Commands\\Regression\\CalculateHitsOwnRegressionCommand"
+            ]
+        ],
+        "App\\Cli\\Commands\\Regression\\CalculateHitsRegressionCommand": [
+            [
+                "#App\\Cli\\Commands\\Regression\\CalculateHitsRegressionCommand"
+            ]
+        ],
+        "App\\Cli\\Commands\\Regression\\UpdateRegressionModelsCommand": [
+            [
+                "#App\\Cli\\Commands\\Regression\\UpdateRegressionModelsCommand"
+            ]
+        ],
+        "App\\Cli\\Commands\\SimulateGameCommand": [
+            [
+                "#App\\Cli\\Commands\\SimulateGameCommand"
+            ]
+        ],
+        "App\\Cli\\Commands\\SmokeTestCommand": [
+            [
+                "#App\\Cli\\Commands\\SmokeTestCommand"
+            ]
+        ],
+        "App\\Cli\\Commands\\Theme\\GenerateThemeCommand": [
+            [
+                "#App\\Cli\\Commands\\Theme\\GenerateThemeCommand"
+            ]
+        ],
+        "App\\Cli\\Commands\\Translation\\CompileTranslationsCommand": [
+            [
+                "#App\\Cli\\Commands\\Translation\\CompileTranslationsCommand"
+            ]
+        ],
+        "App\\Cli\\Commands\\Translation\\RemoveCommentsCommand": [
+            [
+                "#App\\Cli\\Commands\\Translation\\RemoveCommentsCommand"
+            ]
+        ],
+        "App\\Cli\\Commands\\Translation\\RemoveTranslationsDuplicatesCommand": [
+            [
+                "#App\\Cli\\Commands\\Translation\\RemoveTranslationsDuplicatesCommand"
+            ]
+        ],
+        "App\\Cli\\Commands\\Vests\\SyncVestsCommand": [
+            [
+                "#App\\Cli\\Commands\\Vests\\SyncVestsCommand"
+            ]
+        ],
+        "App\\Competition\\Controllers\\Api\\Tournaments": [
+            [
+                "#App\\Competition\\Controllers\\Api\\Tournaments"
+            ]
+        ],
+        "App\\Competition\\Controllers\\SettingsController": [
+            [
+                "#App\\Competition\\Controllers\\SettingsController"
+            ]
+        ],
+        "App\\Competition\\Controllers\\TournamentController": [
+            [
+                "#App\\Competition\\Controllers\\TournamentController"
+            ]
+        ],
+        "App\\Competition\\Controllers\\TournamentResults": [
+            [
+                "#App\\Competition\\Controllers\\TournamentResults"
+            ]
+        ],
+        "App\\Competition\\Gate\\Screens\\AbstractTournamentScreen": [
+            [
+                "gate.tournament.games",
+                "gate.tournament.players",
+                "gate.tournament.standings"
+            ]
+        ],
+        "App\\Competition\\Gate\\Screens\\TournamentGamesScreen": [
+            [
+                "gate.tournament.games"
+            ]
+        ],
+        "App\\Competition\\Gate\\Screens\\TournamentPlayersScreen": [
+            [
+                "gate.tournament.players"
+            ]
+        ],
+        "App\\Competition\\Gate\\Screens\\TournamentResultsScreen": [
+            [
+                "gate.tournament.results"
+            ]
+        ],
+        "App\\Competition\\Gate\\Screens\\TournamentStandingsScreen": [
+            [
+                "gate.tournament.standings"
+            ]
+        ],
+        "App\\Competition\\Services\\GameDataExtension": [
+            [
+                "tournament.gameData"
+            ]
+        ],
+        "App\\Competition\\Services\\LigaApiExtension": [
+            [
+                "tournament.ligaExtension"
+            ]
+        ],
+        "App\\Competition\\Services\\MenuExtension": [
+            [
+                "tournament.menuExtension"
+            ]
+        ],
+        "App\\Competition\\Services\\PlayerDataExtension": [
+            [
+                "tournament.playerData"
+            ]
+        ],
+        "App\\Competition\\Services\\RandomTeamNames": [
+            [
+                "randomTeamNames"
+            ]
+        ],
+        "App\\Competition\\Services\\ResultParserExtension": [
+            [
+                "tournament.resultParser"
+            ]
+        ],
+        "App\\Competition\\Services\\TeamDataExtension": [
+            [
+                "tournament.teamData"
+            ]
+        ],
+        "App\\Competition\\Services\\TournamentProvider": [
+            [
+                "tournamentProvider"
+            ]
+        ],
+        "App\\Core\\App": [
+            [
+                "lsr.app"
+            ]
+        ],
+        "App\\Core\\Extensions\\ControllerDecoratorInterface": [
+            [
+                "tables.newGame"
+            ]
+        ],
+        "App\\Core\\Extensions\\GameDataExtensionInterface": [
+            [
+                "tables.gameData",
+                "tournament.gameData",
+                "tournament.playerData",
+                "tournament.teamData"
+            ]
+        ],
+        "App\\Core\\Extensions\\LigaApiExtensionInterface": [
+            [
+                "tournament.ligaExtension"
+            ]
+        ],
+        "App\\Core\\Extensions\\MenuExtensionInterface": [
+            [
+                "tables.menu",
+                "tournament.menuExtension"
+            ]
+        ],
+        "App\\Core\\RedisSession": [
+            [
+                "lsr.session"
+            ]
+        ],
+        "App\\Core\\Workers\\FileWatchWorker": [
+            [
+                "roadrunner.worker.file_watch"
+            ]
+        ],
+        "App\\Core\\Workers\\HttpWorker": [
+            [
+                "roadrunner.worker.http"
+            ]
+        ],
+        "App\\Cron\\ClearGroupsJob": [
+            [
+                "cron.clearGroups"
+            ]
+        ],
+        "App\\Cron\\CronJob": [
+            [
+                "cron.clearGroups",
+                "cron.gamesPrecache",
+                "cron.gamesSync",
+                "cron.ligaPlayerSync",
+                "cron.logArchive",
+                "cron.resultsImport",
+                "cron.vestSync"
+            ]
+        ],
+        "App\\Cron\\GamesPrecacheJob": [
+            [
+                "cron.gamesPrecache"
+            ]
+        ],
+        "App\\Cron\\GamesSyncJob": [
+            [
+                "cron.gamesSync"
+            ]
+        ],
+        "App\\Cron\\LogArchiveJob": [
+            [
+                "cron.logArchive"
+            ]
+        ],
+        "App\\Cron\\PlayersSyncJob": [
+            [
+                "cron.ligaPlayerSync"
+            ]
+        ],
+        "App\\Cron\\ResultsImportJob": [
+            [
+                "cron.resultsImport"
+            ]
+        ],
+        "App\\Cron\\VestSyncJob": [
+            [
+                "cron.vestSync"
+            ]
+        ],
+        "App\\DataObjects\\Theme": [
+            [
+                "theme"
+            ]
+        ],
+        "App\\GameModels\\Tools\\Lasermaxx\\RegressionStatCalculator": [
+            [
+                "lasermaxx.regression"
+            ]
+        ],
+        "App\\Gate\\Gate": [
+            [
+                "gate"
+            ]
+        ],
+        "App\\Gate\\Screens\\DayStats\\GeneralStatsScreen": [
+            [
+                "gate.screens.idle.stats"
+            ]
+        ],
+        "App\\Gate\\Screens\\DayStats\\HighlightsScreen": [
+            [
+                "gate.screens.idle.highlights"
+            ]
+        ],
+        "App\\Gate\\Screens\\DayStats\\WithRtsp\\GeneralStatsWithRtspScreen": [
+            [
+                "gate.screens.idle.stats_cameras"
+            ]
+        ],
+        "App\\Gate\\Screens\\DayStats\\WithRtsp\\HighlightsWithRtspScreen": [
+            [
+                "gate.screens.idle.highlights_cameras"
+            ]
+        ],
+        "App\\Gate\\Screens\\GameStatusScreen": [
+            [
+                "gate.screens.game_status"
+            ]
+        ],
+        "App\\Gate\\Screens\\GateScreen": [
+            [
+                "gate.screens.game_status",
+                "gate.screens.idle.highlights",
+                "gate.screens.idle.highlights_cameras",
+                "gate.screens.idle.month.stats",
+                "gate.screens.idle.month.top_players",
+                "gate.screens.idle.stats",
+                "gate.screens.idle.stats_cameras",
+                "gate.screens.image",
+                "gate.screens.music",
+                "gate.screens.results",
+                "gate.screens.results.hidden",
+                "gate.screens.results.lasermaxx.100naboju",
+                "gate.screens.results.lasermaxx.csgo",
+                "gate.screens.results.lasermaxx.rankable",
+                "gate.screens.results.lasermaxx.survival",
+                "gate.screens.results.lasermaxx.zakladny",
+                "gate.screens.rtsp",
+                "gate.screens.timer",
+                "gate.screens.vest_gun_after_game",
+                "gate.screens.vests",
+                "gate.screens.youtube",
+                "gate.tournament.games",
+                "gate.tournament.players",
+                "gate.tournament.results",
+                "gate.tournament.standings"
+            ]
+        ],
+        "App\\Gate\\Screens\\ImageScreen": [
+            [
+                "gate.screens.image"
+            ]
+        ],
+        "App\\Gate\\Screens\\MonthStats\\GeneralStatsScreen": [
+            [
+                "gate.screens.idle.month.stats"
+            ]
+        ],
+        "App\\Gate\\Screens\\MonthStats\\TopPlayersScreen": [
+            [
+                "gate.screens.idle.month.top_players"
+            ]
+        ],
+        "App\\Gate\\Screens\\MusicModesScreen": [
+            [
+                "gate.screens.music"
+            ]
+        ],
+        "App\\Gate\\Screens\\ReloadTimerInterface": [
+            [
+                "gate.screens.image",
+                "gate.screens.music",
+                "gate.screens.results.hidden",
+                "gate.screens.results.lasermaxx.100naboju",
+                "gate.screens.results.lasermaxx.csgo",
+                "gate.screens.results.lasermaxx.rankable",
+                "gate.screens.results.lasermaxx.survival",
+                "gate.screens.results.lasermaxx.zakladny",
+                "gate.screens.vest_gun_after_game",
+                "gate.screens.vests",
+                "gate.screens.youtube"
+            ]
+        ],
+        "App\\Gate\\Screens\\Results\\AbstractResultsScreen": [
+            [
+                "gate.screens.results.hidden",
+                "gate.screens.results.lasermaxx.100naboju",
+                "gate.screens.results.lasermaxx.csgo",
+                "gate.screens.results.lasermaxx.rankable",
+                "gate.screens.results.lasermaxx.survival",
+                "gate.screens.results.lasermaxx.zakladny"
+            ]
+        ],
+        "App\\Gate\\Screens\\Results\\LaserMaxx100NabojuResultsScreen": [
+            [
+                "gate.screens.results.lasermaxx.100naboju"
+            ]
+        ],
+        "App\\Gate\\Screens\\Results\\LaserMaxxCSGOResultsScreen": [
+            [
+                "gate.screens.results.lasermaxx.csgo"
+            ]
+        ],
+        "App\\Gate\\Screens\\Results\\LaserMaxxRankableResultsScreen": [
+            [
+                "gate.screens.results.lasermaxx.rankable"
+            ]
+        ],
+        "App\\Gate\\Screens\\Results\\LaserMaxxSurvivalResultsScreen": [
+            [
+                "gate.screens.results.lasermaxx.survival"
+            ]
+        ],
+        "App\\Gate\\Screens\\Results\\LaserMaxxZakladnyResultsScreen": [
+            [
+                "gate.screens.results.lasermaxx.zakladny"
+            ]
+        ],
+        "App\\Gate\\Screens\\Results\\ResultsHiddenScreen": [
+            [
+                "gate.screens.results.hidden"
+            ]
+        ],
+        "App\\Gate\\Screens\\Results\\ResultsScreen": [
+            [
+                "gate.screens.results"
+            ]
+        ],
+        "App\\Gate\\Screens\\Results\\ResultsScreenInterface": [
+            [
+                "gate.screens.results",
+                "gate.screens.results.hidden",
+                "gate.screens.results.lasermaxx.100naboju",
+                "gate.screens.results.lasermaxx.csgo",
+                "gate.screens.results.lasermaxx.rankable",
+                "gate.screens.results.lasermaxx.survival",
+                "gate.screens.results.lasermaxx.zakladny"
+            ]
+        ],
+        "App\\Gate\\Screens\\RtspScreen": [
+            [
+                "gate.screens.rtsp"
+            ]
+        ],
+        "App\\Gate\\Screens\\TimerScreen": [
+            [
+                "gate.screens.timer"
+            ]
+        ],
+        "App\\Gate\\Screens\\VestGunAfterGameScreen": [
+            [
+                "gate.screens.vest_gun_after_game"
+            ]
+        ],
+        "App\\Gate\\Screens\\VestsScreen": [
+            [
+                "gate.screens.vests"
+            ]
+        ],
+        "App\\Gate\\Screens\\WithSettings": [
+            [
+                "gate.screens.idle.highlights_cameras",
+                "gate.screens.idle.stats_cameras",
+                "gate.screens.image",
+                "gate.screens.music",
+                "gate.screens.results",
+                "gate.screens.results.hidden",
+                "gate.screens.results.lasermaxx.100naboju",
+                "gate.screens.results.lasermaxx.csgo",
+                "gate.screens.results.lasermaxx.rankable",
+                "gate.screens.results.lasermaxx.survival",
+                "gate.screens.results.lasermaxx.zakladny",
+                "gate.screens.rtsp",
+                "gate.screens.timer",
+                "gate.screens.vest_gun_after_game",
+                "gate.screens.vests",
+                "gate.screens.youtube"
+            ]
+        ],
+        "App\\Gate\\Screens\\YoutubeScreen": [
+            [
+                "gate.screens.youtube"
+            ]
+        ],
+        "App\\Gate\\Widgets\\GeneralStats": [
+            [
+                "gate.widgets.general_stats"
+            ]
+        ],
+        "App\\Gate\\Widgets\\Highlights": [
+            [
+                "gate.widgets.highlights"
+            ]
+        ],
+        "App\\Gate\\Widgets\\MusicCount": [
+            [
+                "gate.widgets.music_count"
+            ]
+        ],
+        "App\\Gate\\Widgets\\TopPlayerSkills": [
+            [
+                "gate.widgets.top_skills"
+            ]
+        ],
+        "App\\Gate\\Widgets\\WidgetInterface": [
+            [
+                "gate.widgets.general_stats",
+                "gate.widgets.highlights",
+                "gate.widgets.music_count",
+                "gate.widgets.top_skills"
+            ]
+        ],
+        "App\\Gate\\Widgets\\WithGameIdsInterface": [
+            [
+                "gate.widgets.general_stats",
+                "gate.widgets.music_count",
+                "gate.widgets.top_skills"
+            ]
+        ],
+        "App\\Http\\Controllers\\Api\\Cache": [
+            [
+                "#App\\Http\\Controllers\\Api\\Cache"
+            ]
+        ],
+        "App\\Http\\Controllers\\Api\\Debug": [
+            [
+                "#App\\Http\\Controllers\\Api\\Debug"
+            ]
+        ],
+        "App\\Http\\Controllers\\Api\\Events": [
+            [
+                "#App\\Http\\Controllers\\Api\\Events"
+            ]
+        ],
+        "App\\Http\\Controllers\\Api\\GameHelpers": [
+            [
+                "#App\\Http\\Controllers\\Api\\GameHelpers"
+            ]
+        ],
+        "App\\Http\\Controllers\\Api\\GameLoading": [
+            [
+                "#App\\Http\\Controllers\\Api\\GameLoading"
+            ]
+        ],
+        "App\\Http\\Controllers\\Api\\Games": [
+            [
+                "#App\\Http\\Controllers\\Api\\Games"
+            ]
+        ],
+        "App\\Http\\Controllers\\Api\\Gates": [
+            [
+                "#App\\Http\\Controllers\\Api\\Gates"
+            ]
+        ],
+        "App\\Http\\Controllers\\Api\\Helpers": [
+            [
+                "#App\\Http\\Controllers\\Api\\Helpers"
+            ]
+        ],
+        "App\\Http\\Controllers\\Api\\LaserLiga": [
+            [
+                "#App\\Http\\Controllers\\Api\\LaserLiga"
+            ]
+        ],
+        "App\\Http\\Controllers\\Api\\Logs": [
+            [
+                "#App\\Http\\Controllers\\Api\\Logs"
+            ]
+        ],
+        "App\\Http\\Controllers\\Api\\Mount": [
+            [
+                "#App\\Http\\Controllers\\Api\\Mount"
+            ]
+        ],
+        "App\\Http\\Controllers\\Api\\PriceGroups": [
+            [
+                "#App\\Http\\Controllers\\Api\\PriceGroups"
+            ]
+        ],
+        "App\\Http\\Controllers\\Api\\Results": [
+            [
+                "#App\\Http\\Controllers\\Api\\Results"
+            ]
+        ],
+        "App\\Http\\Controllers\\Api\\Tasks": [
+            [
+                "#App\\Http\\Controllers\\Api\\Tasks"
+            ]
+        ],
+        "App\\Http\\Controllers\\Api\\Updater": [
+            [
+                "#App\\Http\\Controllers\\Api\\Updater"
+            ]
+        ],
+        "App\\Http\\Controllers\\E403": [
+            [
+                "roadrunner.httpErrorHandler.403"
+            ]
+        ],
+        "App\\Http\\Controllers\\E404": [
+            [
+                "roadrunner.httpErrorHandler.404"
+            ]
+        ],
+        "App\\Http\\Controllers\\E405": [
+            [
+                "roadrunner.httpErrorHandler.405"
+            ]
+        ],
+        "App\\Http\\Controllers\\E500": [
+            [
+                "roadrunner.httpErrorHandler.500"
+            ]
+        ],
+        "App\\Http\\Controllers\\GameControl": [
+            [
+                "#App\\Http\\Controllers\\GameControl"
+            ]
+        ],
+        "App\\Http\\Controllers\\GameGroups": [
+            [
+                "#App\\Http\\Controllers\\GameGroups"
+            ]
+        ],
+        "App\\Http\\Controllers\\GamesList": [
+            [
+                "#App\\Http\\Controllers\\GamesList"
+            ]
+        ],
+        "App\\Http\\Controllers\\Gate\\GateController": [
+            [
+                "#App\\Http\\Controllers\\Gate\\GateController"
+            ]
+        ],
+        "App\\Http\\Controllers\\Health": [
+            [
+                "#App\\Http\\Controllers\\Health"
+            ]
+        ],
+        "App\\Http\\Controllers\\Lang": [
+            [
+                "#App\\Http\\Controllers\\Lang"
+            ]
+        ],
+        "App\\Http\\Controllers\\NewGame": [
+            [
+                "#App\\Http\\Controllers\\NewGame"
+            ]
+        ],
+        "App\\Http\\Controllers\\Players": [
+            [
+                "#App\\Http\\Controllers\\Players"
+            ]
+        ],
+        "App\\Http\\Controllers\\PreparedGames": [
+            [
+                "#App\\Http\\Controllers\\PreparedGames"
+            ]
+        ],
+        "App\\Http\\Controllers\\Public\\GamesList": [
+            [
+                "#App\\Http\\Controllers\\Public\\GamesList"
+            ]
+        ],
+        "App\\Http\\Controllers\\Public\\LaserLiga": [
+            [
+                "#App\\Http\\Controllers\\Public\\LaserLiga"
+            ]
+        ],
+        "App\\Http\\Controllers\\Public\\Music": [
+            [
+                "#App\\Http\\Controllers\\Public\\Music"
+            ]
+        ],
+        "App\\Http\\Controllers\\Public\\NewGame": [
+            [
+                "#App\\Http\\Controllers\\Public\\NewGame"
+            ]
+        ],
+        "App\\Http\\Controllers\\Results": [
+            [
+                "#App\\Http\\Controllers\\Results"
+            ]
+        ],
+        "App\\Http\\Controllers\\Settings\\Gate": [
+            [
+                "#App\\Http\\Controllers\\Settings\\Gate"
+            ]
+        ],
+        "App\\Http\\Controllers\\Settings\\Modes": [
+            [
+                "#App\\Http\\Controllers\\Settings\\Modes"
+            ]
+        ],
+        "App\\Http\\Controllers\\Settings\\Music": [
+            [
+                "#App\\Http\\Controllers\\Settings\\Music"
+            ]
+        ],
+        "App\\Http\\Controllers\\Settings\\PrintSettings": [
+            [
+                "#App\\Http\\Controllers\\Settings\\PrintSettings"
+            ]
+        ],
+        "App\\Http\\Controllers\\Settings\\Settings": [
+            [
+                "#App\\Http\\Controllers\\Settings\\Settings"
+            ]
+        ],
+        "App\\Http\\Controllers\\Settings\\SystemsSettings": [
+            [
+                "#App\\Http\\Controllers\\Settings\\SystemsSettings"
+            ]
+        ],
+        "App\\Http\\Controllers\\Settings\\TipsSettings": [
+            [
+                "#App\\Http\\Controllers\\Settings\\TipsSettings"
+            ]
+        ],
+        "App\\Http\\Controllers\\System\\Cache": [
+            [
+                "#App\\Http\\Controllers\\System\\Cache"
+            ]
+        ],
+        "App\\Http\\Controllers\\System\\Roadrunner": [
+            [
+                "#App\\Http\\Controllers\\System\\Roadrunner"
+            ]
+        ],
+        "App\\Http\\Controllers\\System\\System": [
+            [
+                "#App\\Http\\Controllers\\System\\System"
+            ]
+        ],
+        "App\\Latte\\LacExtension": [
+            [
+                "templating.latte.lac"
+            ]
+        ],
+        "App\\Services\\EventService": [
+            [
+                "events"
+            ]
+        ],
+        "App\\Services\\Evo5\\GameSimulator": [
+            [
+                "evo5.simulator"
+            ]
+        ],
+        "App\\Services\\Evo6\\GameSimulator": [
+            [
+                "evo6.simulator"
+            ]
+        ],
+        "App\\Services\\FairTeams": [
+            [
+                "fairteams"
+            ]
+        ],
+        "App\\Services\\FeatureConfig": [
+            [
+                "features"
+            ]
+        ],
+        "App\\Services\\FontAwesomeManager": [
+            [
+                "fontawesome"
+            ]
+        ],
+        "App\\Services\\GameHighlight\\Checkers\\DeathsHighlightChecker": [
+            [
+                "#App\\Services\\GameHighlight\\Checkers\\DeathsHighlightChecker"
+            ]
+        ],
+        "App\\Services\\GameHighlight\\Checkers\\Evo5HighlightChecker": [
+            [
+                "#App\\Services\\GameHighlight\\Checkers\\Evo5HighlightChecker"
+            ]
+        ],
+        "App\\Services\\GameHighlight\\Checkers\\HitsHighlightChecker": [
+            [
+                "#App\\Services\\GameHighlight\\Checkers\\HitsHighlightChecker"
+            ]
+        ],
+        "App\\Services\\GameHighlight\\Checkers\\TrophyHighlightChecker": [
+            [
+                "#App\\Services\\GameHighlight\\Checkers\\TrophyHighlightChecker"
+            ]
+        ],
+        "App\\Services\\GameHighlight\\GameHighlightChecker": [
+            [
+                "#App\\Services\\GameHighlight\\Checkers\\Evo5HighlightChecker",
+                "#App\\Services\\GameHighlight\\Checkers\\HitsHighlightChecker"
+            ]
+        ],
+        "App\\Services\\GameHighlight\\GameHighlightService": [
+            [
+                "gameHighlight"
+            ]
+        ],
+        "App\\Services\\GameHighlight\\PlayerHighlightChecker": [
+            [
+                "#App\\Services\\GameHighlight\\Checkers\\DeathsHighlightChecker",
+                "#App\\Services\\GameHighlight\\Checkers\\HitsHighlightChecker",
+                "#App\\Services\\GameHighlight\\Checkers\\TrophyHighlightChecker"
+            ]
+        ],
+        "App\\Services\\GameModeProvider": [
+            [
+                "gameModeProvider"
+            ]
+        ],
+        "App\\Services\\GameStateStorage": [
+            [
+                "gameStateStorage"
+            ]
+        ],
+        "App\\Services\\GotenbergService": [
+            [
+                "gotenberg"
+            ]
+        ],
+        "App\\Services\\GuzzleFactory": [
+            [
+                "guzzle"
+            ]
+        ],
+        "App\\Services\\HealthCheck": [
+            [
+                "health"
+            ]
+        ],
+        "App\\Services\\Health\\DatabaseProbe": [
+            [
+                "health.probe.database"
+            ]
+        ],
+        "App\\Services\\Health\\HealthProbe": {
+            "1": [
+                "health.probe.database",
+                "health.probe.pageRender",
+                "health.probe.redis"
+            ]
+        },
+        "App\\Services\\Health\\PageRenderProbe": [
+            [
+                "health.probe.pageRender"
+            ]
+        ],
+        "App\\Services\\Health\\RedisProbe": [
+            [
+                "health.probe.redis"
+            ]
+        ],
+        "App\\Services\\Health\\SmokeProbe": [
+            [
+                "health.probe.pageRender"
+            ]
+        ],
+        "App\\Services\\ImageService": [
+            [
+                "image"
+            ]
+        ],
+        "App\\Services\\ImportService": [
+            [
+                "gamesImport"
+            ]
+        ],
+        "App\\Services\\LaserLiga\\LigaApi": [
+            [
+                "liga"
+            ]
+        ],
+        "App\\Services\\LaserLiga\\PlayerProvider": [
+            [
+                "playersProvider"
+            ]
+        ],
+        "App\\Services\\LaserLiga\\PlayerSynchronizationService": [
+            [
+                "playersSynchronization"
+            ]
+        ],
+        "App\\Services\\RegressionCalculator": [
+            [
+                "regression"
+            ]
+        ],
+        "App\\Services\\ResultFileImportFinalizer": [
+            [
+                "resultFileImportFinalizer"
+            ]
+        ],
+        "App\\Services\\ResultFileImportStateRepository": [
+            [
+                "resultFileImportStateRepository"
+            ]
+        ],
+        "App\\Services\\ResultFileImporter": [
+            [
+                "resultFileImporter"
+            ]
+        ],
+        "App\\Services\\ResultFileVersionFactory": [
+            [
+                "resultFileVersionFactory"
+            ]
+        ],
+        "App\\Services\\ResultPrintService": [
+            [
+                "resultPrint"
+            ]
+        ],
+        "App\\Services\\ResultsDirectoryScanner": [
+            [
+                "resultsDirectoryScanner"
+            ]
+        ],
+        "App\\Services\\ResultsPrecacheService": [
+            [
+                "resultPrecache"
+            ]
+        ],
+        "App\\Services\\VersionService": [
+            [
+                "version"
+            ]
+        ],
+        "App\\Tasks\\GameHighlightsTask": [
+            [
+                "task.gamesHighlights"
+            ]
+        ],
+        "App\\Tasks\\GameImportTask": [
+            [
+                "task.gamesImport"
+            ]
+        ],
+        "App\\Tasks\\GamePrecacheTask": [
+            [
+                "task.gamesPrecache"
+            ]
+        ],
+        "App\\Tasks\\HandleCommandTask": [
+            [
+                "task.handleCommand"
+            ]
+        ],
+        "App\\Tasks\\MusicLoadTask": [
+            [
+                "task.musicLoad"
+            ]
+        ],
+        "App\\Tasks\\MusicSyncTask": [
+            [
+                "task.musicSync"
+            ]
+        ],
+        "App\\Tasks\\MusicTrimPreviewTask": [
+            [
+                "task.musicTrimPreview"
+            ]
+        ],
+        "App\\Tasks\\PlayersSyncTask": [
+            [
+                "task.ligaPlayersSync"
+            ]
+        ],
+        "App\\Tools\\GameLoading\\Evo5GameLoader": [
+            [
+                "evo5.gameLoader"
+            ]
+        ],
+        "App\\Tools\\GameLoading\\Evo6GameLoader": [
+            [
+                "evo6.gameLoader"
+            ]
+        ],
+        "App\\Tools\\GameLoading\\GameLoader": [
+            [
+                "gamesLoad"
+            ]
+        ],
+        "App\\Tools\\GameLoading\\LasermaxxGameLoader": [
+            [
+                "evo5.gameLoader",
+                "evo6.gameLoader"
+            ]
+        ],
+        "App\\Tools\\GameLoading\\LoaderInterface": [
+            [
+                "evo5.gameLoader",
+                "evo6.gameLoader"
+            ]
+        ],
+        "App\\Tools\\ResultParsing\\Evo5\\ResultsParser": [
+            [
+                "result.parser.evo5"
+            ]
+        ],
+        "App\\Tools\\ResultParsing\\Evo6\\ResultsParser": [
+            [
+                "result.parser.evo6"
+            ]
+        ],
+        "Countable": [
+            [
+                "roadrunner.jobs"
+            ]
+        ],
+        "IteratorAggregate": [
+            [
+                "roadrunner.jobs"
+            ]
+        ],
+        "Latte\\Engine": [
+            [
+                "lsr.latte.engine"
+            ]
+        ],
+        "Latte\\Extension": [
+            [
+                "lsr.latte.extension.cache",
+                "lsr.latte.extension.lsr",
+                "lsr.latte.extension.translator",
+                "templating.latte.lac"
+            ]
+        ],
+        "Lsr\\CQRS\\AsyncCommandBusInterface": [
+            [
+                "cqrs.asyncBus"
+            ]
+        ],
+        "Lsr\\CQRS\\CommandBus": [
+            [
+                "cqrs.command.bus"
+            ]
+        ],
+        "Lsr\\CQRS\\CommandHandlerInterface": [
+            [
+                "#App\\CQRS\\CommandHandlers\\AssignGameModeCommandHandler",
+                "#App\\CQRS\\CommandHandlers\\ClearGroupsCommandHandler",
+                "#App\\CQRS\\CommandHandlers\\ImportResultFileCommandHandler",
+                "#App\\CQRS\\CommandHandlers\\PrepareGameCommandHandler",
+                "#App\\CQRS\\CommandHandlers\\RecalculateScoresCommandHandler",
+                "#App\\CQRS\\CommandHandlers\\RecalculateSkillsCommandHandler",
+                "#App\\CQRS\\CommandHandlers\\ScanResultsDirectoryCommandHandler",
+                "#App\\CQRS\\CommandHandlers\\SetGameGroupCommandHandler",
+                "#App\\CQRS\\CommandHandlers\\SyncGameCommandHandler"
+            ]
+        ],
+        "Lsr\\CQRS\\QueryInterface": [
+            [
+                "#App\\CQRS\\Queries\\GameModes\\BaseGameModeQuery",
+                "#App\\CQRS\\Queries\\GameModes\\BaseGameModeSingleQuery",
+                "#App\\CQRS\\Queries\\GameModes\\FindModeByNameQuery",
+                "#App\\CQRS\\Queries\\Games\\GameListQuery",
+                "#App\\CQRS\\Queries\\Games\\GameRowListQuery"
+            ]
+        ],
+        "Lsr\\Caching\\Cache": [
+            [
+                "cache"
+            ]
+        ],
+        "Lsr\\Caching\\Redis\\RedisStorage": [
+            [
+                "cache.storage"
+            ]
+        ],
+        "Lsr\\Caching\\Tracy\\CacheTracyPanel": [
+            [
+                "cache.tracyPanel"
+            ]
+        ],
+        "Lsr\\Console\\Commands\\ConfigCacheCleanCommand": [
+            [
+                "console.commands.config_cache_clean"
+            ]
+        ],
+        "Lsr\\Console\\Commands\\ContainerCleanCommand": [
+            [
+                "console.commands.container_clean"
+            ]
+        ],
+        "Lsr\\Console\\Commands\\DebugContainerCommand": [
+            [
+                "console.commands.debug_container"
+            ]
+        ],
+        "Lsr\\Console\\Commands\\LatteCacheCleanCommand": [
+            [
+                "console.commands.latte_cache_clean"
+            ]
+        ],
+        "Lsr\\Core\\App": [
+            [
+                "lsr.app"
+            ]
+        ],
+        "Lsr\\Core\\Config": [
+            [
+                "lsr.config"
+            ]
+        ],
+        "Lsr\\Core\\Controllers\\ApiController": [
+            [
+                "#App\\Competition\\Controllers\\Api\\Tournaments",
+                "#App\\Http\\Controllers\\Api\\Debug",
+                "#App\\Http\\Controllers\\Api\\Events",
+                "#App\\Http\\Controllers\\Api\\GameHelpers",
+                "#App\\Http\\Controllers\\Api\\GameLoading",
+                "#App\\Http\\Controllers\\Api\\Games",
+                "#App\\Http\\Controllers\\Api\\Gates",
+                "#App\\Http\\Controllers\\Api\\Helpers",
+                "#App\\Http\\Controllers\\Api\\Logs",
+                "#App\\Http\\Controllers\\Api\\Mount",
+                "#App\\Http\\Controllers\\Api\\PriceGroups",
+                "#App\\Http\\Controllers\\Api\\Results",
+                "#App\\Http\\Controllers\\Api\\Tasks",
+                "#App\\Http\\Controllers\\Api\\Updater"
+            ]
+        ],
+        "Lsr\\Core\\Controllers\\Controller": [
+            [
+                "#App\\Arena\\Tables\\Controllers\\SettingsController",
+                "#App\\Arena\\Tables\\Controllers\\TablesController",
+                "#App\\Competition\\Controllers\\Api\\Tournaments",
+                "#App\\Competition\\Controllers\\SettingsController",
+                "#App\\Competition\\Controllers\\TournamentController",
+                "#App\\Competition\\Controllers\\TournamentResults",
+                "#App\\Http\\Controllers\\Api\\Cache",
+                "#App\\Http\\Controllers\\Api\\Debug",
+                "#App\\Http\\Controllers\\Api\\Events",
+                "#App\\Http\\Controllers\\Api\\GameHelpers",
+                "#App\\Http\\Controllers\\Api\\GameLoading",
+                "#App\\Http\\Controllers\\Api\\Games",
+                "#App\\Http\\Controllers\\Api\\Gates",
+                "#App\\Http\\Controllers\\Api\\Helpers",
+                "#App\\Http\\Controllers\\Api\\LaserLiga",
+                "#App\\Http\\Controllers\\Api\\Logs",
+                "#App\\Http\\Controllers\\Api\\Mount",
+                "#App\\Http\\Controllers\\Api\\PriceGroups",
+                "#App\\Http\\Controllers\\Api\\Results",
+                "#App\\Http\\Controllers\\Api\\Tasks",
+                "#App\\Http\\Controllers\\Api\\Updater",
+                "#App\\Http\\Controllers\\GameControl",
+                "#App\\Http\\Controllers\\GameGroups",
+                "#App\\Http\\Controllers\\GamesList",
+                "#App\\Http\\Controllers\\Gate\\GateController",
+                "#App\\Http\\Controllers\\Health",
+                "#App\\Http\\Controllers\\Lang",
+                "#App\\Http\\Controllers\\NewGame",
+                "#App\\Http\\Controllers\\Players",
+                "#App\\Http\\Controllers\\PreparedGames",
+                "#App\\Http\\Controllers\\Public\\GamesList",
+                "#App\\Http\\Controllers\\Public\\LaserLiga",
+                "#App\\Http\\Controllers\\Public\\Music",
+                "#App\\Http\\Controllers\\Public\\NewGame",
+                "#App\\Http\\Controllers\\Results",
+                "#App\\Http\\Controllers\\Settings\\Gate",
+                "#App\\Http\\Controllers\\Settings\\Modes",
+                "#App\\Http\\Controllers\\Settings\\Music",
+                "#App\\Http\\Controllers\\Settings\\PrintSettings",
+                "#App\\Http\\Controllers\\Settings\\Settings",
+                "#App\\Http\\Controllers\\Settings\\SystemsSettings",
+                "#App\\Http\\Controllers\\Settings\\TipsSettings",
+                "#App\\Http\\Controllers\\System\\Cache",
+                "#App\\Http\\Controllers\\System\\Roadrunner",
+                "#App\\Http\\Controllers\\System\\System",
+                "roadrunner.httpErrorHandler.403",
+                "roadrunner.httpErrorHandler.404",
+                "roadrunner.httpErrorHandler.405",
+                "roadrunner.httpErrorHandler.500"
+            ]
+        ],
+        "Lsr\\Core\\FpmHandler": [
+            [
+                "lsr.fpmHandler"
+            ]
+        ],
+        "Lsr\\Core\\Http\\ExceptionHandlerInterface": [
+            [
+                "#Lsr\\Core\\Http\\NotFoundExceptionHandler",
+                "#Lsr\\Core\\Http\\TracyExceptionHandler"
+            ]
+        ],
+        "Lsr\\Core\\Http\\NotFoundExceptionHandler": [
+            [
+                "#Lsr\\Core\\Http\\NotFoundExceptionHandler"
+            ]
+        ],
+        "Lsr\\Core\\Http\\TracyExceptionHandler": [
+            [
+                "#Lsr\\Core\\Http\\TracyExceptionHandler"
+            ]
+        ],
+        "Lsr\\Core\\Links\\Generator": [
+            [
+                "lsr.links.generator"
+            ]
+        ],
+        "Lsr\\Core\\Menu\\MenuBuilder": [
+            [
+                "lsr.menu.builder"
+            ]
+        ],
+        "Lsr\\Core\\Requests\\RequestFactory": [
+            [
+                "request.requestFactory"
+            ]
+        ],
+        "Lsr\\Core\\Requests\\ResponseFactory": [
+            [
+                "request.responseFactory"
+            ]
+        ],
+        "Lsr\\Core\\Requests\\StreamFactory": [
+            [
+                "request.streamFactory"
+            ]
+        ],
+        "Lsr\\Core\\Requests\\Validation\\RequestValidationMapper": [
+            [
+                "requestValidationMapper"
+            ]
+        ],
+        "Lsr\\Core\\RouteHandler": [
+            [
+                "lsr.routeHandler"
+            ]
+        ],
+        "Lsr\\Core\\Routing\\Cache\\CompiledRouteCache": [
+            [
+                "routing.compiledCache"
+            ]
+        ],
+        "Lsr\\Core\\Routing\\Commands\\RouteCacheCleanCommand": [
+            [
+                "routing.commands.cacheClean"
+            ]
+        ],
+        "Lsr\\Core\\Routing\\Commands\\RouteCacheCompileCommand": [
+            [
+                "routing.commands.cacheCompile"
+            ]
+        ],
+        "Lsr\\Core\\Routing\\DI\\NetteServiceResolver": [
+            [
+                "routing.serviceResolver"
+            ]
+        ],
+        "Lsr\\Core\\Routing\\Interfaces\\ServiceResolverInterface": [
+            [
+                "routing.serviceResolver"
+            ]
+        ],
+        "Lsr\\Core\\Routing\\Router": [
+            [
+                "routing"
+            ]
+        ],
+        "Lsr\\Core\\Templating\\Latte": [
+            [
+                "lsr.latte"
+            ]
+        ],
+        "Lsr\\Core\\Templating\\LatteExtension": [
+            [
+                "lsr.latte.extension.lsr"
+            ]
+        ],
+        "Lsr\\Core\\Templating\\TranslatorExtension": [
+            [
+                "lsr.latte.extension.translator"
+            ]
+        ],
+        "Lsr\\Core\\Translations": [
+            [
+                "lsr.translations"
+            ]
+        ],
+        "Lsr\\Db\\Connection": [
+            [
+                "db.connection"
+            ]
+        ],
+        "Lsr\\Helpers\\Csrf\\TokenHelper": [
+            [
+                "lsr.csrf.helper"
+            ]
+        ],
+        "Lsr\\Interfaces\\ControllerInterface": [
+            [
+                "#App\\Arena\\Tables\\Controllers\\SettingsController",
+                "#App\\Arena\\Tables\\Controllers\\TablesController",
+                "#App\\Competition\\Controllers\\Api\\Tournaments",
+                "#App\\Competition\\Controllers\\SettingsController",
+                "#App\\Competition\\Controllers\\TournamentController",
+                "#App\\Competition\\Controllers\\TournamentResults",
+                "#App\\Http\\Controllers\\Api\\Cache",
+                "#App\\Http\\Controllers\\Api\\Debug",
+                "#App\\Http\\Controllers\\Api\\Events",
+                "#App\\Http\\Controllers\\Api\\GameHelpers",
+                "#App\\Http\\Controllers\\Api\\GameLoading",
+                "#App\\Http\\Controllers\\Api\\Games",
+                "#App\\Http\\Controllers\\Api\\Gates",
+                "#App\\Http\\Controllers\\Api\\Helpers",
+                "#App\\Http\\Controllers\\Api\\LaserLiga",
+                "#App\\Http\\Controllers\\Api\\Logs",
+                "#App\\Http\\Controllers\\Api\\Mount",
+                "#App\\Http\\Controllers\\Api\\PriceGroups",
+                "#App\\Http\\Controllers\\Api\\Results",
+                "#App\\Http\\Controllers\\Api\\Tasks",
+                "#App\\Http\\Controllers\\Api\\Updater",
+                "#App\\Http\\Controllers\\GameControl",
+                "#App\\Http\\Controllers\\GameGroups",
+                "#App\\Http\\Controllers\\GamesList",
+                "#App\\Http\\Controllers\\Gate\\GateController",
+                "#App\\Http\\Controllers\\Health",
+                "#App\\Http\\Controllers\\Lang",
+                "#App\\Http\\Controllers\\NewGame",
+                "#App\\Http\\Controllers\\Players",
+                "#App\\Http\\Controllers\\PreparedGames",
+                "#App\\Http\\Controllers\\Public\\GamesList",
+                "#App\\Http\\Controllers\\Public\\LaserLiga",
+                "#App\\Http\\Controllers\\Public\\Music",
+                "#App\\Http\\Controllers\\Public\\NewGame",
+                "#App\\Http\\Controllers\\Results",
+                "#App\\Http\\Controllers\\Settings\\Gate",
+                "#App\\Http\\Controllers\\Settings\\Modes",
+                "#App\\Http\\Controllers\\Settings\\Music",
+                "#App\\Http\\Controllers\\Settings\\PrintSettings",
+                "#App\\Http\\Controllers\\Settings\\Settings",
+                "#App\\Http\\Controllers\\Settings\\SystemsSettings",
+                "#App\\Http\\Controllers\\Settings\\TipsSettings",
+                "#App\\Http\\Controllers\\System\\Cache",
+                "#App\\Http\\Controllers\\System\\Roadrunner",
+                "#App\\Http\\Controllers\\System\\System",
+                "roadrunner.httpErrorHandler.403",
+                "roadrunner.httpErrorHandler.404",
+                "roadrunner.httpErrorHandler.405",
+                "roadrunner.httpErrorHandler.500"
+            ]
+        ],
+        "Lsr\\Interfaces\\RequestFactoryInterface": [
+            [
+                "request.requestFactory"
+            ]
+        ],
+        "Lsr\\Interfaces\\ResponseFactoryInterface": [
+            [
+                "request.responseFactory"
+            ]
+        ],
+        "Lsr\\Interfaces\\SessionInterface": [
+            [
+                "lsr.session"
+            ]
+        ],
+        "Lsr\\Interfaces\\ViewFactoryInterface": [
+            [
+                "lsr.latte"
+            ]
+        ],
+        "Lsr\\LaserLiga\\PlayerProviderInterface": [
+            [
+                "playersProvider"
+            ]
+        ],
+        "Lsr\\Lg\\Results\\AbstractResultsGenerator": [
+            [
+                "result.generator.evo5",
+                "result.generator.evo6"
+            ]
+        ],
+        "Lsr\\Lg\\Results\\AbstractResultsParser": [
+            [
+                "result.parser.evo5",
+                "result.parser.evo6"
+            ]
+        ],
+        "Lsr\\Lg\\Results\\Interface\\GameModeProviderInterface": [
+            [
+                "gameModeProvider"
+            ]
+        ],
+        "Lsr\\Lg\\Results\\Interface\\ResultParserExtensionInterface": [
+            [
+                "tables.resultParser",
+                "tournament.resultParser"
+            ]
+        ],
+        "Lsr\\Lg\\Results\\Interface\\ResultsGeneratorInterface": [
+            [
+                "result.generator.evo5",
+                "result.generator.evo6"
+            ]
+        ],
+        "Lsr\\Lg\\Results\\Interface\\ResultsParserInterface": [
+            [
+                "result.parser.evo5",
+                "result.parser.evo6"
+            ]
+        ],
+        "Lsr\\Lg\\Results\\LaserMaxx\\Evo5\\ResultsGenerator": [
+            [
+                "result.generator.evo5"
+            ]
+        ],
+        "Lsr\\Lg\\Results\\LaserMaxx\\Evo5\\ResultsParser": [
+            [
+                "result.parser.evo5"
+            ]
+        ],
+        "Lsr\\Lg\\Results\\LaserMaxx\\Evo6\\ResultsGenerator": [
+            [
+                "result.generator.evo6"
+            ]
+        ],
+        "Lsr\\Lg\\Results\\LaserMaxx\\Evo6\\ResultsParser": [
+            [
+                "result.parser.evo6"
+            ]
+        ],
+        "Lsr\\Lg\\Results\\LaserMaxx\\ResultsGenerator": [
+            [
+                "result.generator.evo5",
+                "result.generator.evo6"
+            ]
+        ],
+        "Lsr\\Lg\\Results\\ResultsGenerator": [
+            [
+                "results.generator"
+            ]
+        ],
+        "Lsr\\Lg\\Results\\ResultsParser": [
+            [
+                "result.parser"
+            ]
+        ],
+        "Lsr\\Logging\\ContextNormalizer": [
+            [
+                "loggerContextNormalizer"
+            ]
+        ],
+        "Lsr\\Logging\\ContextSerializer\\JsonContextSerializer": {
+            "2": [
+                "loggerJsonContextSerializer"
+            ]
+        },
+        "Lsr\\Logging\\ContextSerializer\\SyslogStructuredDataSerializer": {
+            "2": [
+                "loggerSyslogContextSerializer"
+            ]
+        },
+        "Lsr\\Logging\\Formatter\\JsonLogFormatter": {
+            "2": [
+                "loggerJsonFormatter"
+            ]
+        },
+        "Lsr\\Logging\\Formatter\\LegacyFormatter": {
+            "2": [
+                "loggerLegacyFormatter"
+            ]
+        },
+        "Lsr\\Logging\\Formatter\\LsrFormatter": {
+            "2": [
+                "loggerLsrFormatter"
+            ]
+        },
+        "Lsr\\Logging\\Formatter\\SyslogFormatter": {
+            "2": [
+                "loggerSyslogFormatter"
+            ]
+        },
+        "Lsr\\Logging\\FsHelper": [
+            [
+                "fsHelper"
+            ]
+        ],
+        "Lsr\\Logging\\Interface\\ContextSerializerInterface": {
+            "2": [
+                "loggerJsonContextSerializer",
+                "loggerSyslogContextSerializer"
+            ]
+        },
+        "Lsr\\Logging\\Interface\\LogFormatterInterface": {
+            "2": [
+                "loggerJsonFormatter",
+                "loggerLegacyFormatter",
+                "loggerLsrFormatter",
+                "loggerSyslogFormatter"
+            ]
+        },
+        "Lsr\\Logging\\LogArchiver": [
+            [
+                "logArchiver"
+            ]
+        ],
+        "Lsr\\Logging\\Logger": {
+            "0": [
+                "logging.loggers.app"
+            ],
+            "2": [
+                "db.logger",
+                "lsr.logger",
+                "results.logger",
+                "roadrunner.logger.http",
+                "roadrunner.logger.jobs"
+            ]
+        },
+        "Lsr\\Logging\\LoggerFactory": [
+            [
+                "loggerFactory"
+            ]
+        ],
+        "Lsr\\Logging\\SystemClock": [
+            [
+                "loggerClock"
+            ]
+        ],
+        "Lsr\\Roadrunner\\ErrorHandlers\\HttpErrorHandler": [
+            [
+                "roadrunner.httpErrorHandler.403",
+                "roadrunner.httpErrorHandler.404",
+                "roadrunner.httpErrorHandler.405",
+                "roadrunner.httpErrorHandler.500"
+            ]
+        ],
+        "Lsr\\Roadrunner\\Lifecycle\\IterationGuard": {
+            "2": [
+                "roadrunner.iterationGuard"
+            ]
+        },
+        "Lsr\\Roadrunner\\Lifecycle\\ServiceResetter": {
+            "2": [
+                "roadrunner.reset.services"
+            ]
+        },
+        "Lsr\\Roadrunner\\Server": [
+            [
+                "roadrunner.server"
+            ]
+        ],
+        "Lsr\\Roadrunner\\Tasks\\Serializers\\IgBinaryTaskSerializer": [
+            [
+                "roadrunner.tasks.serializer"
+            ]
+        ],
+        "Lsr\\Roadrunner\\Tasks\\Serializers\\TaskSerializerInterface": [
+            [
+                "roadrunner.tasks.serializer"
+            ]
+        ],
+        "Lsr\\Roadrunner\\Tasks\\TaskDispatcherInterface": [
+            [
+                "task.gamesHighlights",
+                "task.gamesImport",
+                "task.gamesPrecache",
+                "task.handleCommand",
+                "task.ligaPlayersSync",
+                "task.musicLoad",
+                "task.musicSync",
+                "task.musicTrimPreview"
+            ]
+        ],
+        "Lsr\\Roadrunner\\Tasks\\TaskProducer": [
+            [
+                "roadrunner.tasks.producer"
+            ]
+        ],
+        "Lsr\\Roadrunner\\Workers\\HttpWorker": [
+            [
+                "roadrunner.worker.http"
+            ]
+        ],
+        "Lsr\\Roadrunner\\Workers\\JobsWorker": [
+            [
+                "roadrunner.worker.jobs"
+            ]
+        ],
+        "Lsr\\Roadrunner\\Workers\\Worker": [
+            [
+                "roadrunner.worker.file_watch",
+                "roadrunner.worker.http",
+                "roadrunner.worker.jobs"
+            ]
+        ],
+        "Lsr\\Scheduler\\Commands\\SchedulerRunCommand": [
+            [
+                "scheduler.commands.run"
+            ]
+        ],
+        "Lsr\\Scheduler\\Internal\\ScheduleServiceProvider": {
+            "2": [
+                "scheduler.scheduleProvider"
+            ]
+        },
+        "Lsr\\Scheduler\\Internal\\ScheduledCommandMessageHandler": {
+            "2": [
+                "scheduler.commandMessageHandler"
+            ]
+        },
+        "Lsr\\Scheduler\\Internal\\SchedulerJobMessageHandler": {
+            "2": [
+                "scheduler.messageHandler"
+            ]
+        },
+        "Lsr\\Scheduler\\Internal\\SchedulerJobMessageProvider": {
+            "2": [
+                "scheduler.job.4bce0cf2f722bb082ba1d07f90083e94",
+                "scheduler.job.8b34c9ed2216c2fe99849b8abdf89e6d",
+                "scheduler.job.9198e0044f22b7993ae1bd6fc6a64161",
+                "scheduler.job.96370c12fbcaa5f957355748e8819561",
+                "scheduler.job.a6f500dff1f454cb2d1596b52e5525cd",
+                "scheduler.job.b0f6051dcfc02a26b6728d7dbde3de5d"
+            ]
+        },
+        "Lsr\\Scheduler\\SchedulerJobInterface": [
+            [
+                "cron.clearGroups",
+                "cron.gamesPrecache",
+                "cron.gamesSync",
+                "cron.ligaPlayerSync",
+                "cron.logArchive",
+                "cron.resultsImport",
+                "cron.vestSync"
+            ]
+        ],
+        "Lsr\\Scheduler\\SchedulerRunnerInterface": [
+            [
+                "scheduler.runner"
+            ]
+        ],
+        "Lsr\\Serializer\\Mapper": [
+            [
+                "mapper"
+            ]
+        ],
+        "Lsr\\Serializer\\Normalizer\\DateTimeNormalizer": [
+            [
+                "symfony.normalizer.datetime"
+            ]
+        ],
+        "Lsr\\Serializer\\Normalizer\\DibiRowNormalizer": [
+            [
+                "symfony.normalizer.dibiRow"
+            ]
+        ],
+        "Nette\\Bridges\\CacheLatte\\CacheExtension": [
+            [
+                "lsr.latte.extension.cache"
+            ]
+        ],
+        "Nette\\Caching\\BulkReader": [
+            [
+                "cache.storage"
+            ]
+        ],
+        "Nette\\Caching\\Cache": [
+            [
+                "cache"
+            ]
+        ],
+        "Nette\\Caching\\Storage": [
+            [
+                "cache.storage"
+            ]
+        ],
+        "Nette\\Caching\\Storages\\Journal": [
+            [
+                "cache.journal"
+            ]
+        ],
+        "Nette\\DI\\Container": [
+            [
+                "container"
+            ]
+        ],
+        "Nette\\Localization\\Translator": [
+            [
+                "lsr.translations"
+            ]
+        ],
+        "Psr\\Clock\\ClockInterface": [
+            [
+                "loggerClock"
+            ]
+        ],
+        "Psr\\Container\\ContainerInterface": {
+            "2": [
+                "scheduler.scheduleProvider"
+            ]
+        },
+        "Psr\\Http\\Message\\RequestFactoryInterface": [
+            [
+                "request.requestFactory"
+            ]
+        ],
+        "Psr\\Http\\Message\\ResponseFactoryInterface": [
+            [
+                "request.responseFactory"
+            ]
+        ],
+        "Psr\\Http\\Message\\ServerRequestFactoryInterface": [
+            [
+                "request.requestFactory"
+            ]
+        ],
+        "Psr\\Http\\Message\\StreamFactoryInterface": [
+            [
+                "request.streamFactory"
+            ]
+        ],
+        "Psr\\Http\\Server\\RequestHandlerInterface": [
+            [
+                "lsr.routeHandler"
+            ]
+        ],
+        "Psr\\Log\\AbstractLogger": {
+            "0": [
+                "logging.loggers.app"
+            ],
+            "2": [
+                "db.logger",
+                "lsr.logger",
+                "results.logger",
+                "roadrunner.logger.http",
+                "roadrunner.logger.jobs"
+            ]
+        },
+        "Psr\\Log\\LoggerAwareInterface": [
+            [
+                "symfony.lock.factory"
+            ]
+        ],
+        "Psr\\Log\\LoggerInterface": {
+            "0": [
+                "logging.loggers.app"
+            ],
+            "2": [
+                "db.logger",
+                "lsr.logger",
+                "results.logger",
+                "roadrunner.logger.http",
+                "roadrunner.logger.jobs"
+            ]
+        },
+        "Redis": [
+            [
+                "redis"
+            ]
+        ],
+        "Spiral\\Goridge\\RPC\\AbstractRPC": [
+            [
+                "roadrunner.asyncRpc",
+                "roadrunner.rpc"
+            ]
+        ],
+        "Spiral\\Goridge\\RPC\\AsyncRPCInterface": [
+            [
+                "roadrunner.asyncRpc"
+            ]
+        ],
+        "Spiral\\Goridge\\RPC\\MultiRPC": [
+            [
+                "roadrunner.asyncRpc"
+            ]
+        ],
+        "Spiral\\Goridge\\RPC\\RPC": [
+            [
+                "roadrunner.rpc"
+            ]
+        ],
+        "Spiral\\Goridge\\RPC\\RPCInterface": [
+            [
+                "roadrunner.asyncRpc",
+                "roadrunner.rpc"
+            ]
+        ],
+        "Spiral\\RoadRunner\\Jobs\\Jobs": [
+            [
+                "roadrunner.jobs"
+            ]
+        ],
+        "Spiral\\RoadRunner\\Jobs\\JobsInterface": [
+            [
+                "roadrunner.jobs"
+            ]
+        ],
+        "Spiral\\RoadRunner\\Jobs\\Queue": [
+            [
+                "roadrunner.queue"
+            ]
+        ],
+        "Spiral\\RoadRunner\\Jobs\\QueueInterface": [
+            [
+                "roadrunner.queue"
+            ]
+        ],
+        "Spiral\\RoadRunner\\Metrics\\AbstractMetrics": [
+            [
+                "metrics"
+            ]
+        ],
+        "Spiral\\RoadRunner\\Metrics\\Metrics": [
+            [
+                "metrics"
+            ]
+        ],
+        "Spiral\\RoadRunner\\Metrics\\MetricsInterface": [
+            [
+                "metrics"
+            ]
+        ],
+        "Stringable": {
+            "2": [
+                "scheduler.job.4bce0cf2f722bb082ba1d07f90083e94",
+                "scheduler.job.8b34c9ed2216c2fe99849b8abdf89e6d",
+                "scheduler.job.9198e0044f22b7993ae1bd6fc6a64161",
+                "scheduler.job.96370c12fbcaa5f957355748e8819561",
+                "scheduler.job.a6f500dff1f454cb2d1596b52e5525cd",
+                "scheduler.job.b0f6051dcfc02a26b6728d7dbde3de5d"
+            ]
+        },
+        "Symfony\\Component\\Console\\Application": [
+            [
+                "console.application"
+            ]
+        ],
+        "Symfony\\Component\\Console\\CommandLoader\\CommandLoaderInterface": {
+            "2": [
+                "console.commandLoader"
+            ]
+        },
+        "Symfony\\Component\\Console\\Command\\Command": [
+            [
+                "#App\\Cli\\Commands\\Cache\\CleanCacheCommand",
+                "#App\\Cli\\Commands\\Games\\AssignGameModesCommand",
+                "#App\\Cli\\Commands\\Games\\ClearGroupsCommand",
+                "#App\\Cli\\Commands\\Games\\DeduplicateCommand",
+                "#App\\Cli\\Commands\\Games\\ImportGameCommand",
+                "#App\\Cli\\Commands\\Games\\ImportStateCommand",
+                "#App\\Cli\\Commands\\Games\\RecalculateSkillsGameCommand",
+                "#App\\Cli\\Commands\\Games\\SyncGameCommand",
+                "#App\\Cli\\Commands\\InstallCommand",
+                "#App\\Cli\\Commands\\LaserLiga\\SyncMusicCommand",
+                "#App\\Cli\\Commands\\LaserLiga\\SyncPlayersCommand",
+                "#App\\Cli\\Commands\\Logs\\ArchiveLogsCommand",
+                "#App\\Cli\\Commands\\Logs\\ClearLogsCommand",
+                "#App\\Cli\\Commands\\Regression\\CalculateDeathsOwnRegressionCommand",
+                "#App\\Cli\\Commands\\Regression\\CalculateDeathsRegressionCommand",
+                "#App\\Cli\\Commands\\Regression\\CalculateHitsOwnRegressionCommand",
+                "#App\\Cli\\Commands\\Regression\\CalculateHitsRegressionCommand",
+                "#App\\Cli\\Commands\\Regression\\UpdateRegressionModelsCommand",
+                "#App\\Cli\\Commands\\SimulateGameCommand",
+                "#App\\Cli\\Commands\\SmokeTestCommand",
+                "#App\\Cli\\Commands\\Theme\\GenerateThemeCommand",
+                "#App\\Cli\\Commands\\Translation\\CompileTranslationsCommand",
+                "#App\\Cli\\Commands\\Translation\\RemoveCommentsCommand",
+                "#App\\Cli\\Commands\\Translation\\RemoveTranslationsDuplicatesCommand",
+                "#App\\Cli\\Commands\\Vests\\SyncVestsCommand",
+                "#console.lazy:app:smoke-test",
+                "#console.lazy:cache:clean",
+                "#console.lazy:games:clear-groups",
+                "#console.lazy:games:deduplicate",
+                "#console.lazy:games:game-modes",
+                "#console.lazy:games:import",
+                "#console.lazy:games:import-state",
+                "#console.lazy:games:simulate",
+                "#console.lazy:games:sync",
+                "#console.lazy:install",
+                "#console.lazy:laserliga:sync-music",
+                "#console.lazy:laserliga:sync-players",
+                "#console.lazy:log:archive",
+                "#console.lazy:log:clear",
+                "#console.lazy:regression:deaths",
+                "#console.lazy:regression:deaths-own",
+                "#console.lazy:regression:hits",
+                "#console.lazy:regression:hits-own",
+                "#console.lazy:regression:skills",
+                "#console.lazy:regression:update",
+                "#console.lazy:theme:generate",
+                "#console.lazy:translations:compile",
+                "#console.lazy:translations:remove-comments",
+                "#console.lazy:translations:removeDuplicates",
+                "#console.lazy:vests:sync",
+                "console.commands.config_cache_clean",
+                "console.commands.container_clean",
+                "console.commands.debug_container",
+                "console.commands.latte_cache_clean",
+                "console.lazy.console.commands.config_cache_clean",
+                "console.lazy.console.commands.container_clean",
+                "console.lazy.console.commands.debug_container",
+                "console.lazy.console.commands.latte_cache_clean",
+                "console.lazy.routing.commands.cacheClean",
+                "console.lazy.routing.commands.cacheCompile",
+                "console.lazy.scheduler.commands.debug",
+                "console.lazy.scheduler.commands.run",
+                "routing.commands.cacheClean",
+                "routing.commands.cacheCompile",
+                "scheduler.commands.debug",
+                "scheduler.commands.run"
+            ]
+        ],
+        "Symfony\\Component\\Console\\Command\\LazyCommand": [
+            [
+                "#console.lazy:app:smoke-test",
+                "#console.lazy:cache:clean",
+                "#console.lazy:games:clear-groups",
+                "#console.lazy:games:deduplicate",
+                "#console.lazy:games:game-modes",
+                "#console.lazy:games:import",
+                "#console.lazy:games:import-state",
+                "#console.lazy:games:simulate",
+                "#console.lazy:games:sync",
+                "#console.lazy:install",
+                "#console.lazy:laserliga:sync-music",
+                "#console.lazy:laserliga:sync-players",
+                "#console.lazy:log:archive",
+                "#console.lazy:log:clear",
+                "#console.lazy:regression:deaths",
+                "#console.lazy:regression:deaths-own",
+                "#console.lazy:regression:hits",
+                "#console.lazy:regression:hits-own",
+                "#console.lazy:regression:skills",
+                "#console.lazy:regression:update",
+                "#console.lazy:theme:generate",
+                "#console.lazy:translations:compile",
+                "#console.lazy:translations:remove-comments",
+                "#console.lazy:translations:removeDuplicates",
+                "#console.lazy:vests:sync",
+                "console.lazy.console.commands.config_cache_clean",
+                "console.lazy.console.commands.container_clean",
+                "console.lazy.console.commands.debug_container",
+                "console.lazy.console.commands.latte_cache_clean",
+                "console.lazy.routing.commands.cacheClean",
+                "console.lazy.routing.commands.cacheCompile",
+                "console.lazy.scheduler.commands.debug",
+                "console.lazy.scheduler.commands.run"
+            ]
+        ],
+        "Symfony\\Component\\Console\\Command\\SignalableCommandInterface": [
+            [
+                "#App\\Cli\\Commands\\Cache\\CleanCacheCommand",
+                "#App\\Cli\\Commands\\Games\\AssignGameModesCommand",
+                "#App\\Cli\\Commands\\Games\\ClearGroupsCommand",
+                "#App\\Cli\\Commands\\Games\\DeduplicateCommand",
+                "#App\\Cli\\Commands\\Games\\ImportGameCommand",
+                "#App\\Cli\\Commands\\Games\\ImportStateCommand",
+                "#App\\Cli\\Commands\\Games\\RecalculateSkillsGameCommand",
+                "#App\\Cli\\Commands\\Games\\SyncGameCommand",
+                "#App\\Cli\\Commands\\InstallCommand",
+                "#App\\Cli\\Commands\\LaserLiga\\SyncMusicCommand",
+                "#App\\Cli\\Commands\\LaserLiga\\SyncPlayersCommand",
+                "#App\\Cli\\Commands\\Logs\\ArchiveLogsCommand",
+                "#App\\Cli\\Commands\\Logs\\ClearLogsCommand",
+                "#App\\Cli\\Commands\\Regression\\CalculateDeathsOwnRegressionCommand",
+                "#App\\Cli\\Commands\\Regression\\CalculateDeathsRegressionCommand",
+                "#App\\Cli\\Commands\\Regression\\CalculateHitsOwnRegressionCommand",
+                "#App\\Cli\\Commands\\Regression\\CalculateHitsRegressionCommand",
+                "#App\\Cli\\Commands\\Regression\\UpdateRegressionModelsCommand",
+                "#App\\Cli\\Commands\\SimulateGameCommand",
+                "#App\\Cli\\Commands\\SmokeTestCommand",
+                "#App\\Cli\\Commands\\Theme\\GenerateThemeCommand",
+                "#App\\Cli\\Commands\\Translation\\CompileTranslationsCommand",
+                "#App\\Cli\\Commands\\Translation\\RemoveCommentsCommand",
+                "#App\\Cli\\Commands\\Translation\\RemoveTranslationsDuplicatesCommand",
+                "#App\\Cli\\Commands\\Vests\\SyncVestsCommand",
+                "#console.lazy:app:smoke-test",
+                "#console.lazy:cache:clean",
+                "#console.lazy:games:clear-groups",
+                "#console.lazy:games:deduplicate",
+                "#console.lazy:games:game-modes",
+                "#console.lazy:games:import",
+                "#console.lazy:games:import-state",
+                "#console.lazy:games:simulate",
+                "#console.lazy:games:sync",
+                "#console.lazy:install",
+                "#console.lazy:laserliga:sync-music",
+                "#console.lazy:laserliga:sync-players",
+                "#console.lazy:log:archive",
+                "#console.lazy:log:clear",
+                "#console.lazy:regression:deaths",
+                "#console.lazy:regression:deaths-own",
+                "#console.lazy:regression:hits",
+                "#console.lazy:regression:hits-own",
+                "#console.lazy:regression:skills",
+                "#console.lazy:regression:update",
+                "#console.lazy:theme:generate",
+                "#console.lazy:translations:compile",
+                "#console.lazy:translations:remove-comments",
+                "#console.lazy:translations:removeDuplicates",
+                "#console.lazy:vests:sync",
+                "console.commands.config_cache_clean",
+                "console.commands.container_clean",
+                "console.commands.debug_container",
+                "console.commands.latte_cache_clean",
+                "console.lazy.console.commands.config_cache_clean",
+                "console.lazy.console.commands.container_clean",
+                "console.lazy.console.commands.debug_container",
+                "console.lazy.console.commands.latte_cache_clean",
+                "console.lazy.routing.commands.cacheClean",
+                "console.lazy.routing.commands.cacheCompile",
+                "console.lazy.scheduler.commands.debug",
+                "console.lazy.scheduler.commands.run",
+                "routing.commands.cacheClean",
+                "routing.commands.cacheCompile",
+                "scheduler.commands.debug",
+                "scheduler.commands.run"
+            ]
+        ],
+        "Symfony\\Component\\Lock\\LockFactory": [
+            [
+                "symfony.lock.factory"
+            ]
+        ],
+        "Symfony\\Component\\Lock\\PersistingStoreInterface": [
+            [
+                "symfony.lock.store"
+            ]
+        ],
+        "Symfony\\Component\\Lock\\SharedLockStoreInterface": [
+            [
+                "symfony.lock.store"
+            ]
+        ],
+        "Symfony\\Component\\Lock\\Store\\RedisStore": [
+            [
+                "symfony.lock.store"
+            ]
+        ],
+        "Symfony\\Component\\PropertyInfo\\Extractor\\ConstructorArgumentTypeExtractorInterface": {
+            "2": [
+                "symfony.info.phpdoc",
+                "symfony.info.phpstanextractor",
+                "symfony.info.reflectionextractor"
+            ]
+        },
+        "Symfony\\Component\\PropertyInfo\\Extractor\\ConstructorExtractor": {
+            "2": [
+                "symfony.info.constructorextractor"
+            ]
+        },
+        "Symfony\\Component\\PropertyInfo\\Extractor\\PhpDocExtractor": {
+            "2": [
+                "symfony.info.phpdoc"
+            ]
+        },
+        "Symfony\\Component\\PropertyInfo\\Extractor\\PhpStanExtractor": {
+            "2": [
+                "symfony.info.phpstanextractor"
+            ]
+        },
+        "Symfony\\Component\\PropertyInfo\\Extractor\\ReflectionExtractor": {
+            "2": [
+                "symfony.info.reflectionextractor"
+            ]
+        },
+        "Symfony\\Component\\PropertyInfo\\Extractor\\SerializerExtractor": {
+            "2": [
+                "symfony.info.serializerextractor"
+            ]
+        },
+        "Symfony\\Component\\PropertyInfo\\PropertyAccessExtractorInterface": {
+            "0": [
+                "symfony.info.propertyinfo"
+            ],
+            "2": [
+                "symfony.info.reflectionextractor"
+            ]
+        },
+        "Symfony\\Component\\PropertyInfo\\PropertyDescriptionExtractorInterface": {
+            "0": [
+                "symfony.info.propertyinfo"
+            ],
+            "2": [
+                "symfony.info.phpdoc",
+                "symfony.info.phpstanextractor"
+            ]
+        },
+        "Symfony\\Component\\PropertyInfo\\PropertyDocBlockExtractorInterface": {
+            "2": [
+                "symfony.info.phpdoc"
+            ]
+        },
+        "Symfony\\Component\\PropertyInfo\\PropertyInfoExtractor": [
+            [
+                "symfony.info.propertyinfo"
+            ]
+        ],
+        "Symfony\\Component\\PropertyInfo\\PropertyInfoExtractorInterface": [
+            [
+                "symfony.info.propertyinfo"
+            ]
+        ],
+        "Symfony\\Component\\PropertyInfo\\PropertyInitializableExtractorInterface": {
+            "0": [
+                "symfony.info.propertyinfo"
+            ],
+            "2": [
+                "symfony.info.reflectionextractor"
+            ]
+        },
+        "Symfony\\Component\\PropertyInfo\\PropertyListExtractorInterface": {
+            "0": [
+                "symfony.info.propertyinfo"
+            ],
+            "2": [
+                "symfony.info.reflectionextractor",
+                "symfony.info.serializerextractor"
+            ]
+        },
+        "Symfony\\Component\\PropertyInfo\\PropertyReadInfoExtractorInterface": {
+            "2": [
+                "symfony.info.reflectionextractor"
+            ]
+        },
+        "Symfony\\Component\\PropertyInfo\\PropertyTypeExtractorInterface": {
+            "0": [
+                "symfony.info.propertyinfo"
+            ],
+            "2": [
+                "symfony.info.constructorextractor",
+                "symfony.info.phpdoc",
+                "symfony.info.phpstanextractor",
+                "symfony.info.reflectionextractor"
+            ]
+        },
+        "Symfony\\Component\\PropertyInfo\\PropertyWriteInfoExtractorInterface": {
+            "2": [
+                "symfony.info.reflectionextractor"
+            ]
+        },
+        "Symfony\\Component\\Scheduler\\Command\\DebugCommand": [
+            [
+                "scheduler.commands.debug"
+            ]
+        ],
+        "Symfony\\Component\\Scheduler\\Schedule": {
+            "2": [
+                "scheduler.schedule",
+                "scheduler.schedule.group.25cb6d93d47b485d0399d3a1a9dfec0c",
+                "scheduler.schedule.group.8ded7adf29678448cd1e57b9451dc27e",
+                "scheduler.schedule.group.a92dc2e672c45a209cea6b91dc292ca6"
+            ]
+        },
+        "Symfony\\Component\\Scheduler\\ScheduleProviderInterface": {
+            "2": [
+                "scheduler.schedule",
+                "scheduler.schedule.group.25cb6d93d47b485d0399d3a1a9dfec0c",
+                "scheduler.schedule.group.8ded7adf29678448cd1e57b9451dc27e",
+                "scheduler.schedule.group.a92dc2e672c45a209cea6b91dc292ca6",
+                "scheduler.scheduleProvider"
+            ]
+        },
+        "Symfony\\Component\\Scheduler\\Scheduler": {
+            "2": [
+                "scheduler.scheduler",
+                "scheduler.scheduler.group.25cb6d93d47b485d0399d3a1a9dfec0c",
+                "scheduler.scheduler.group.8ded7adf29678448cd1e57b9451dc27e",
+                "scheduler.scheduler.group.a92dc2e672c45a209cea6b91dc292ca6"
+            ]
+        },
+        "Symfony\\Component\\Scheduler\\Trigger\\MessageProviderInterface": {
+            "2": [
+                "scheduler.job.4bce0cf2f722bb082ba1d07f90083e94",
+                "scheduler.job.8b34c9ed2216c2fe99849b8abdf89e6d",
+                "scheduler.job.9198e0044f22b7993ae1bd6fc6a64161",
+                "scheduler.job.96370c12fbcaa5f957355748e8819561",
+                "scheduler.job.a6f500dff1f454cb2d1596b52e5525cd",
+                "scheduler.job.b0f6051dcfc02a26b6728d7dbde3de5d"
+            ]
+        },
+        "Symfony\\Component\\Serializer\\Encoder\\ContextAwareDecoderInterface": [
+            [
+                "symfony.serializer"
+            ]
+        ],
+        "Symfony\\Component\\Serializer\\Encoder\\ContextAwareEncoderInterface": [
+            [
+                "symfony.serializer"
+            ]
+        ],
+        "Symfony\\Component\\Serializer\\Encoder\\CsvEncoder": [
+            [
+                "symfony.encoder.csv"
+            ]
+        ],
+        "Symfony\\Component\\Serializer\\Encoder\\DecoderInterface": [
+            [
+                "symfony.encoder.csv",
+                "symfony.encoder.json",
+                "symfony.encoder.xml",
+                "symfony.serializer"
+            ]
+        ],
+        "Symfony\\Component\\Serializer\\Encoder\\EncoderInterface": [
+            [
+                "symfony.encoder.csv",
+                "symfony.encoder.json",
+                "symfony.encoder.xml",
+                "symfony.serializer"
+            ]
+        ],
+        "Symfony\\Component\\Serializer\\Encoder\\JsonEncoder": [
+            [
+                "symfony.encoder.json"
+            ]
+        ],
+        "Symfony\\Component\\Serializer\\Encoder\\NormalizationAwareInterface": [
+            [
+                "symfony.encoder.xml"
+            ]
+        ],
+        "Symfony\\Component\\Serializer\\Encoder\\XmlEncoder": [
+            [
+                "symfony.encoder.xml"
+            ]
+        ],
+        "Symfony\\Component\\Serializer\\Mapping\\Factory\\ClassMetadataFactory": [
+            [
+                "symfony.info.classMetadataFactory"
+            ]
+        ],
+        "Symfony\\Component\\Serializer\\Mapping\\Factory\\ClassMetadataFactoryInterface": [
+            [
+                "symfony.info.classMetadataFactory"
+            ]
+        ],
+        "Symfony\\Component\\Serializer\\Mapping\\Loader\\AttributeLoader": [
+            [
+                "symfony.info.attributeLoader"
+            ]
+        ],
+        "Symfony\\Component\\Serializer\\Mapping\\Loader\\LoaderInterface": [
+            [
+                "symfony.info.attributeLoader"
+            ]
+        ],
+        "Symfony\\Component\\Serializer\\NameConverter\\MetadataAwareNameConverter": [
+            [
+                "symfony.info.nameconverter"
+            ]
+        ],
+        "Symfony\\Component\\Serializer\\NameConverter\\NameConverterInterface": [
+            [
+                "symfony.info.nameconverter"
+            ]
+        ],
+        "Symfony\\Component\\Serializer\\Normalizer\\AbstractNormalizer": [
+            [
+                "symfony.normalizer.dibiRow",
+                "symfony.normalizer.json",
+                "symfony.normalizer.object"
+            ]
+        ],
+        "Symfony\\Component\\Serializer\\Normalizer\\AbstractObjectNormalizer": [
+            [
+                "symfony.normalizer.dibiRow",
+                "symfony.normalizer.object"
+            ]
+        ],
+        "Symfony\\Component\\Serializer\\Normalizer\\ArrayDenormalizer": [
+            [
+                "symfony.denormalizer.array"
+            ]
+        ],
+        "Symfony\\Component\\Serializer\\Normalizer\\BackedEnumNormalizer": [
+            [
+                "symfony.normalizer.enum"
+            ]
+        ],
+        "Symfony\\Component\\Serializer\\Normalizer\\DenormalizerAwareInterface": [
+            [
+                "symfony.denormalizer.array"
+            ]
+        ],
+        "Symfony\\Component\\Serializer\\Normalizer\\DenormalizerInterface": [
+            [
+                "symfony.denormalizer.array",
+                "symfony.normalizer.datetime",
+                "symfony.normalizer.dibiRow",
+                "symfony.normalizer.enum",
+                "symfony.normalizer.json",
+                "symfony.normalizer.object",
+                "symfony.serializer"
+            ]
+        ],
+        "Symfony\\Component\\Serializer\\Normalizer\\JsonSerializableNormalizer": [
+            [
+                "symfony.normalizer.json"
+            ]
+        ],
+        "Symfony\\Component\\Serializer\\Normalizer\\NormalizerInterface": [
+            [
+                "symfony.normalizer.datetime",
+                "symfony.normalizer.dibiRow",
+                "symfony.normalizer.enum",
+                "symfony.normalizer.json",
+                "symfony.normalizer.object",
+                "symfony.serializer"
+            ]
+        ],
+        "Symfony\\Component\\Serializer\\Normalizer\\ObjectNormalizer": [
+            [
+                "symfony.normalizer.object"
+            ]
+        ],
+        "Symfony\\Component\\Serializer\\Serializer": [
+            [
+                "symfony.serializer"
+            ]
+        ],
+        "Symfony\\Component\\Serializer\\SerializerAwareInterface": [
+            [
+                "symfony.encoder.xml",
+                "symfony.normalizer.dibiRow",
+                "symfony.normalizer.json",
+                "symfony.normalizer.object"
+            ]
+        ],
+        "Symfony\\Component\\Serializer\\SerializerInterface": [
+            [
+                "symfony.serializer"
+            ]
+        ],
+        "Symfony\\Contracts\\Service\\ResetInterface": {
+            "1": [
+                "console.application"
+            ]
+        },
+        "Symfony\\Contracts\\Service\\ServiceProviderInterface": {
+            "2": [
+                "scheduler.scheduleProvider"
+            ]
+        },
+        "Tracy\\IBarPanel": [
+            [
+                "cache.tracyPanel"
+            ]
+        ],
+        "Traversable": [
+            [
+                "roadrunner.jobs"
+            ]
+        ]
+    },
+    "aliases": {
+        "app": "lsr.app",
+        "cache.extension.latte": "lsr.latte.extension.cache",
+        "cacheStorage": "cache.storage",
+        "config": "lsr.config",
+        "links": "lsr.links.generator",
+        "links.generator": "lsr.links.generator",
+        "logger": "logging.loggers.app",
+        "menu.builder": "lsr.menu.builder",
+        "nette.cacheJournal": "cache.journal",
+        "routeHandler": "lsr.routeHandler",
+        "session": "lsr.session",
+        "templating.latte": "lsr.latte",
+        "templating.latte.engine": "lsr.latte.engine",
+        "templating.latte.extension": "lsr.latte.extension.translator",
+        "templating.latte.translatorExtension": "lsr.latte.extension.translator",
+        "translations": "lsr.translations"
+    },
+    "parameters": {
+        "constants": {
+            "appDir": "{ROOT}/",
+            "tempDir": "{ROOT}/temp/"
+        },
+        "db": {
+            "autoReconnect": true,
+            "charset": "utf8mb4",
+            "database": "lac",
+            "driver": "pdo",
+            "host": "db",
+            "lazy": true,
+            "password": "laser-arena-control",
+            "port": 3306,
+            "user": "root"
+        },
+        "fairTeams": {
+            "maxIterations": 1000,
+            "maxIterationsWithoutImprovement": 100
+        },
+        "gamesSync": {
+            "limit": 200,
+            "timeout": 20
+        },
+        "gotenberg": {
+            "host": "gotenberg",
+            "port": 3000
+        },
+        "logger": {
+            "dir": "{ROOT}/logs",
+            "logLife": "-2 days",
+            "name": "app"
+        },
+        "redis": {
+            "host": "redis"
+        },
+        "routing": {
+            "controllers": [],
+            "routeFiles": []
+        },
+        "rrMemoryGuard": 0.8,
+        "symfony": {
+            "normalizer": {
+                "context": {
+                    "circular_reference_handler": [
+                        "App\\Services\\SerializerHelper",
+                        "handleCircularReference"
+                    ]
+                }
+            },
+            "serializer": {
+                "json": {
+                    "context": {
+                        "json_decode_associative": true,
+                        "json_encode_options": 6292800
+                    }
+                }
+            }
+        }
+    }
+}

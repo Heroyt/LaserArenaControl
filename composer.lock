@@ -4,7 +4,7 @@
     "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
     "This file is @generated automatically"
   ],
-  "content-hash": "7a7d2802578ff44cdefa7a6c86ad510f",
+  "content-hash": "8e645f236b4642bde10b7dd5fdcd6a56",
   "packages": [
     {
       "name": "ayesh/php-timer",
@@ -1988,7 +1988,7 @@
     },
     {
       "name": "lsr/lg-result-parsing",
-      "version": "dev-master",
+      "version": "0.1.6",
       "source": {
         "type": "git",
         "url": "https://github.com/Heroyt/lsr-lg-result-parsing.git",
@@ -2015,7 +2015,6 @@
         "phpunit/phpunit": "^11",
         "roave/security-advisories": "dev-latest"
       },
-      "default-branch": true,
       "type": "library",
       "autoload": {
         "psr-4": {
@@ -12209,7 +12208,6 @@
   "aliases": [],
   "minimum-stability": "dev",
   "stability-flags": {
-    "lsr/lg-result-parsing": 20,
     "roave/security-advisories": 20
   },
   "prefer-stable": true,

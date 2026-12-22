@@ -10,7 +10,7 @@ declare(strict_types=1);
 use Lsr\Core\Config;
 
 if ( ! defined('ROOT')) {
-    define('ROOT', dirname(__DIR__) . '/');
+    define('ROOT', dirname(__DIR__, 2) . '/');
 }
 
 require_once ROOT . 'include/constants.php';

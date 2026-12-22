@@ -1,0 +1,15 @@
+extensions:
+	routing: Lsr\Core\Routing\DI\RoutingExtension
+routing:
+	routeFiles:
+		- %constants.appDir%routes
+	controllers:
+		- %constants.appDir%src/Http/Controllers
+search:
+	controllers:
+		in: '%constants.appDir%src/Http/Controllers'
+		extends:
+			- Lsr\Core\Controllers\Controller
+			- Lsr\Core\Controllers\ApiController
+		tags:
+			- controllers

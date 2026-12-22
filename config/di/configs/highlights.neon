@@ -1,0 +1,11 @@
+services:
+	gameHighlight: App\Services\GameHighlight\GameHighlightService(tagged(highlightChecker))
+search:
+	highlightCheckers:
+		in: '%constants.appDir%/src/Services/GameHighlight/Checkers'
+		implements:
+			- App\Services\GameHighlight\GameHighlightChecker
+			- App\Services\GameHighlight\PlayerHighlightChecker
+			- App\Services\GameHighlight\TeamHighlightChecker
+		tags:
+			- highlightChecker

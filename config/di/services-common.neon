@@ -1,0 +1,26 @@
+includes:
+	- extensions/di.neon
+	- extensions/search.neon
+	- extensions/lsr.neon
+	- extensions/cache.neon
+	- extensions/routing.neon
+	- extensions/request.neon
+	- extensions/console.neon
+	- extensions/cqrs.neon
+	- extensions/roadrunner.neon
+	- extensions/scheduler.neon
+	- configs/database.neon
+	- configs/redis.neon
+	- configs/latte.neon
+	- configs/core.neon
+	- configs/liga.neon
+	- configs/results.neon
+	- configs/highlights.neon
+	- configs/printing.neon
+	- configs/fairteams.neon
+	- configs/health.neon
+	- configs/symfony.neon
+	- configs/jobs.neon
+	- configs/gate.neon
+	- configs/tables.neon
+	- configs/competition.neon

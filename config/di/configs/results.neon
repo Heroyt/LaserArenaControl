@@ -1,0 +1,26 @@
+services:
+	gamesImport: App\Services\ImportService
+	gameStateStorage: App\Services\GameStateStorage
+	resultFileImporter: App\Services\ResultFileImporter
+	resultFileImportFinalizer: App\Services\ResultFileImportFinalizer
+	resultFileImportStateRepository: App\Services\ResultFileImportStateRepository
+	resultFileVersionFactory: App\Services\ResultFileVersionFactory
+	resultsDirectoryScanner: App\Services\ResultsDirectoryScanner
+	gamesLoad: App\Tools\GameLoading\GameLoader
+	gameModeProvider: App\Services\GameModeProvider
+
+	lasermaxx.regression: App\GameModels\Tools\Lasermaxx\RegressionStatCalculator
+	evo5.simulator: App\Services\Evo5\GameSimulator
+	evo6.simulator: App\Services\Evo6\GameSimulator
+	evo5.gameLoader: App\Tools\GameLoading\Evo5GameLoader
+	evo6.gameLoader: App\Tools\GameLoading\Evo6GameLoader
+
+	result.parser: Lsr\Lg\Results\ResultsParser(['evo5' => @result.parser.evo5, 'evo6' => @result.parser.evo6])
+	results.generator: Lsr\Lg\Results\ResultsGenerator(['evo5' => @result.generator.evo5, 'evo6' => @result.generator.evo6])
+	results.logger:
+		create: Lsr\Logging\Logger(%logger.dir%, 'results')
+		autowired: false
+	result.parser.evo5: App\Tools\ResultParsing\Evo5\ResultsParser(gameClass: App\GameModels\Game\Lasermaxx\Evo5\Game, logger: @results.logger)
+	result.parser.evo6: App\Tools\ResultParsing\Evo6\ResultsParser(gameClass: App\GameModels\Game\Lasermaxx\Evo6\Game, logger: @results.logger)
+	result.generator.evo5: Lsr\Lg\Results\LaserMaxx\Evo5\ResultsGenerator
+	result.generator.evo6: Lsr\Lg\Results\LaserMaxx\Evo6\ResultsGenerator

@@ -107,11 +107,13 @@ export default class LiveGame extends DefaultScreen {
 	}
 
 	/**
-	 * The game is over for the screens (the console is idle again, the feed went quiet): ask the gate for the screen
-	 * that fits now. After an import the gate reloads on its own event; this is the way out when that is missed.
+	 * The game is over (`over`, `results`) or gone for the screens (the console is idle again, the feed went quiet): ask
+	 * the gate for the screen that fits now, at most once in a while. After an import the gate reloads on its own event;
+	 * this is the way out when that is missed. A game that is still being played (`entry`, `playing`) is left alone.
 	 */
 	private reloadWhenOver(snapshot: LiveSnapshot): void {
-		if (snapshot.view?.shown) {
+		const view = snapshot.view;
+		if (view?.shown && view.phase !== 'over' && view.phase !== 'results') {
 			return;
 		}
 		const now = Date.now();

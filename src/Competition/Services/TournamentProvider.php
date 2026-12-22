@@ -2193,7 +2193,7 @@ class TournamentProvider
             false,
         );
         foreach ($teams as $team) {
-            $team->points = $points[$team->id] ?? 0;
+            $team->points = (int) ($points[$team->id] ?? 0);
 
             // Check progressions
             $keys = $team->groupKeys;

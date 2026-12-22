@@ -125,16 +125,16 @@ class Team extends BaseModel
 
     public function getScoreForGroup(Group $group): int {
         $gameIds = array_map(static fn (Game $game) => $game->id, $group->games);
-        return DB::select(GameTeam::TABLE, 'SUM([score])')
+        return (int) (DB::select(GameTeam::TABLE, 'SUM([score])')
             ->where('[id_team] = %i AND [id_game] IN %in', $this->id, $gameIds)
-            ->fetchSingle(false) ?? 0;
+            ->fetchSingle(false) ?? 0);
     }
 
     public function getPointsForGroup(Group $group): int {
         $gameIds = array_map(static fn (Game $game) => $game->id, $group->games);
-        return DB::select(GameTeam::TABLE, 'SUM([points])')
+        return (int) (DB::select(GameTeam::TABLE, 'SUM([points])')
             ->where('[id_team] = %i AND [id_game] IN %in', $this->id, $gameIds)
-            ->fetchSingle(false) ?? 0;
+            ->fetchSingle(false) ?? 0);
     }
 
     /**

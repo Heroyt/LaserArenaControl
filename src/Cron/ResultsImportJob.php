@@ -8,15 +8,13 @@ use App\CQRS\Commands\ScanResultsDirectoryCommand;
 use App\Models\System;
 use Lsr\CQRS\CommandBus;
 use Lsr\Logging\Logger;
-use Orisai\Scheduler\Job\Job;
-use Orisai\Scheduler\Job\JobLock;
 use Spiral\RoadRunner\Metrics\Metrics;
 use Throwable;
 
 /**
  * Fallback results import. Results should be imported automatically using the API.
  */
-final readonly class ResultsImportJob implements Job
+final readonly class ResultsImportJob extends CronJob
 {
     private Logger $logger;
 
@@ -27,14 +25,9 @@ final readonly class ResultsImportJob implements Job
         $this->logger = new Logger(LOG_DIR, 'cron');
     }
 
-    public function getName(): string {
-        return 'Import results';
-    }
-
-    public function run(JobLock $lock): void {
+    protected function execute(): void {
         $this->metrics->add('cron_job_started', 1, ['results_import']);
 
-        $lock->refresh(30.0);
         foreach (System::getActive(false) as $system) {
             $resultsDir = $system->resultsDir;
             if (empty($resultsDir) || ! file_exists($resultsDir)) {

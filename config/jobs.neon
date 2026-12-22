@@ -1,51 +1,46 @@
 extensions:
-	scheduler: OriNette\Scheduler\DI\SchedulerExtension
+	scheduler: Lsr\Scheduler\Di\SchedulerExtension
+# The scheduler runs as one long-lived process (`bin/console scheduler:run`, supervised by RoadRunner, see .rr.yaml).
+# Jobs run one after another in that process; a job that overruns its interval delays the others, and the runs missed
+# meanwhile are collapsed into one. Every job needs the application timezone: the extension defaults to UTC.
 scheduler:
-	console:
-		script: '%constants.appDir%bin/console'
-	errorHandler: tracy
+	processOnlyLastMissedRun: true
 	jobs:
 		gamesSync:
 			# Every 5 minutes
-			expression: */5 * * * *
-			callback: [@cron.gamesSync, 'run']
+			cron: '*/5 * * * *'
+			timezone: Europe/Prague
+			task: @cron.gamesSync
 		#gamesPrecache:
-		#	expression: * * * * *
-		#	callback: [@cron.gamesPrecache, 'run']
+		#	cron: '* * * * *'
+		#	timezone: Europe/Prague
+		#	task: @cron.gamesPrecache
 		vestSync:
 			# Every 15 minutes
-			expression: */15 * * * *
-			callback: [@cron.vestSync, 'run']
+			cron: '*/15 * * * *'
+			timezone: Europe/Prague
+			task: @cron.vestSync
 		logArchive:
 			# Every day at 6:00
-			expression: 0 6 * * *
-			callback: [@cron.logArchive, 'run']
+			cron: '0 6 * * *'
+			timezone: Europe/Prague
+			task: @cron.logArchive
 		playersSync:
 			# Every day at 6:30
-			expression: 30 6 * * *
-			callback: [@cron.ligaPlayerSync, 'run']
+			cron: '30 6 * * *'
+			timezone: Europe/Prague
+			task: @cron.ligaPlayerSync
 		resultsImport:
 			# Every minute
-			expression: * * * * *
-			callback: [@cron.resultsImport, 'run']
+			cron: '* * * * *'
+			timezone: Europe/Prague
+			task: @cron.resultsImport
 		clearGroups:
 			# Every day at 6:00
-			expression: 0 6 * * *
-			callback: [@cron.clearGroups, 'run']
+			cron: '0 6 * * *'
+			timezone: Europe/Prague
+			task: @cron.clearGroups
 services:
-	# Core scheduler
-	scheduler.logger:
-		create: Lsr\Logging\Logger(%logger.dir%, 'scheduler')
-		autowired: false
-	scheduler.scheduler:
-		arguments:
-			logger: @scheduler.logger
-		alteration: true
-	scheduler.executor:
-		arguments:
-			logger: @scheduler.logger
-		alteration: true
-
 	# Jobs tasks
 	task.gamesPrecache: App\Tasks\GamePrecacheTask
 	task.gamesHighlights: App\Tasks\GameHighlightsTask

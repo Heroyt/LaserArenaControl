@@ -7,14 +7,12 @@ namespace App\Cron;
 use Lsr\Logging\Exceptions\ArchiveCreationException;
 use Lsr\Logging\LogArchiver;
 use Lsr\Logging\Logger;
-use Orisai\Scheduler\Job\Job;
-use Orisai\Scheduler\Job\JobLock;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use RegexIterator;
 use Spiral\RoadRunner\Metrics\Metrics;
 
-final readonly class LogArchiveJob implements Job
+final readonly class LogArchiveJob extends CronJob
 {
     public function __construct(
         private LogArchiver $archiver,
@@ -22,7 +20,7 @@ final readonly class LogArchiveJob implements Job
     ) {
     }
 
-    public function run(JobLock $lock): void {
+    protected function execute(): void {
         $this->metrics->add('cron_job_started', 1, ['log_archive']);
         $it = new RecursiveDirectoryIterator(LOG_DIR);
         $it = new RecursiveIteratorIterator($it, RecursiveIteratorIterator::LEAVES_ONLY);
@@ -48,9 +46,5 @@ final readonly class LogArchiveJob implements Job
         }
         $logger->debug('Log archive done');
         $this->metrics->add($success ? 'cron_job_ok' : 'cron_job_error', 1, ['log_archive']);
-    }
-
-    public function getName(): string {
-        return 'Vest sync';
     }
 }

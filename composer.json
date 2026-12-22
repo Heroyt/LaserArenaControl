@@ -86,7 +86,7 @@
     "phpdocumentor/reflection-docblock": "^6.0",
     "symfony/property-info": "^7.3",
     "lsr/console": "^0.2.1",
-    "lsr/scheduler": "^0.1.3",
+    "lsr/scheduler": "^0.1.4",
     "symfony/process": "^7"
   },
   "require-dev": {

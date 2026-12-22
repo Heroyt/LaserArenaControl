@@ -4,7 +4,7 @@
     "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
     "This file is @generated automatically"
   ],
-  "content-hash": "8e645f236b4642bde10b7dd5fdcd6a56",
+  "content-hash": "9d3d2fe55d8c3f7261b607af87e8539d",
   "packages": [
     {
       "name": "ayesh/php-timer",
@@ -2588,16 +2588,16 @@
     },
     {
       "name": "lsr/scheduler",
-      "version": "0.1.3",
+      "version": "0.1.4",
       "source": {
         "type": "git",
         "url": "https://github.com/Heroyt/lsr-scheduler.git",
-        "reference": "32d821913cbe04b253fb8d89dac4d0ff81af4ed9"
+        "reference": "076bf13264f72899bbbc0ae50733ceca168c592b"
       },
       "dist": {
         "type": "zip",
-        "url": "https://api.github.com/repos/Heroyt/lsr-scheduler/zipball/32d821913cbe04b253fb8d89dac4d0ff81af4ed9",
-        "reference": "32d821913cbe04b253fb8d89dac4d0ff81af4ed9",
+        "url": "https://api.github.com/repos/Heroyt/lsr-scheduler/zipball/076bf13264f72899bbbc0ae50733ceca168c592b",
+        "reference": "076bf13264f72899bbbc0ae50733ceca168c592b",
         "shasum": ""
       },
       "require": {
@@ -2666,10 +2666,10 @@
       ],
       "description": "Laser framework scheduler integration.",
       "support": {
-        "source": "https://github.com/Heroyt/lsr-scheduler/tree/v0.1.3",
+        "source": "https://github.com/Heroyt/lsr-scheduler/tree/v0.1.4",
         "issues": "https://github.com/Heroyt/lsr-scheduler/issues"
       },
-      "time": "2026-09-08T12:18:57+00:00"
+      "time": "2026-12-22T09:58:27+00:00"
     },
     {
       "name": "lsr/serializer",

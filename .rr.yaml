@@ -186,6 +186,28 @@ file_watch:
     - "./lmx/results"
     - "./lmx6/results"
   regexp: ".*\\.game"
+# The scheduler (config/jobs.neon) replaces crond + bin/scheduler.php: one long-lived process per job group, so a slow
+# job (gamesSync) cannot delay the time-critical results import. RoadRunner starts a process again after restart_sec.
+# timeout_stop_sec: a running job is let to finish after SIGTERM (the command stops after it).
+service:
+  scheduler-results:
+    command: "php -d opcache.enable_cli=0 bin/console scheduler:run --group=results"
+    process_num: 1
+    remain_after_exit: true
+    restart_sec: 5
+    timeout_stop_sec: 30
+  scheduler-liga:
+    command: "php -d opcache.enable_cli=0 bin/console scheduler:run --group=liga"
+    process_num: 1
+    remain_after_exit: true
+    restart_sec: 5
+    timeout_stop_sec: 30
+  scheduler-maintenance:
+    command: "php -d opcache.enable_cli=0 bin/console scheduler:run --group=maintenance"
+    process_num: 1
+    remain_after_exit: true
+    restart_sec: 5
+    timeout_stop_sec: 30
 eventserver:
   address: "0.0.0.0:8080"
 logs:

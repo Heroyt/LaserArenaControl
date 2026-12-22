@@ -1,51 +1,56 @@
 extensions:
-	scheduler: OriNette\Scheduler\DI\SchedulerExtension
+	scheduler: Lsr\Scheduler\Di\SchedulerExtension
+# The scheduler is a set of long-lived processes (`bin/console scheduler:run --group=<group>`, one RoadRunner service
+# per group, see .rr.yaml). Jobs run one after another within a process, so a slow job delays the others of its group
+# only (the runs missed meanwhile are collapsed into one):
+#   results      - the results import, every minute, time-critical: games must show up right after the download
+#   liga         - the jobs that talk to LaserLiga (slow when the network is)
+#   maintenance  - daily housekeeping
+# Every job needs the application timezone: the extension defaults to UTC.
 scheduler:
-	console:
-		script: '%constants.appDir%bin/console'
-	errorHandler: tracy
+	processOnlyLastMissedRun: true
 	jobs:
 		gamesSync:
 			# Every 5 minutes
-			expression: */5 * * * *
-			callback: [@cron.gamesSync, 'run']
+			cron: '*/5 * * * *'
+			timezone: Europe/Prague
+			task: @cron.gamesSync
+			group: liga
 		#gamesPrecache:
-		#	expression: * * * * *
-		#	callback: [@cron.gamesPrecache, 'run']
+		#	cron: '* * * * *'
+		#	timezone: Europe/Prague
+		#	task: @cron.gamesPrecache
 		vestSync:
 			# Every 15 minutes
-			expression: */15 * * * *
-			callback: [@cron.vestSync, 'run']
+			cron: '*/15 * * * *'
+			timezone: Europe/Prague
+			task: @cron.vestSync
+			group: liga
 		logArchive:
 			# Every day at 6:00
-			expression: 0 6 * * *
-			callback: [@cron.logArchive, 'run']
+			cron: '0 6 * * *'
+			timezone: Europe/Prague
+			task: @cron.logArchive
+			group: maintenance
 		playersSync:
 			# Every day at 6:30
-			expression: 30 6 * * *
-			callback: [@cron.ligaPlayerSync, 'run']
+			cron: '30 6 * * *'
+			timezone: Europe/Prague
+			task: @cron.ligaPlayerSync
+			group: liga
 		resultsImport:
 			# Every minute
-			expression: * * * * *
-			callback: [@cron.resultsImport, 'run']
+			cron: '* * * * *'
+			timezone: Europe/Prague
+			task: @cron.resultsImport
+			group: results
 		clearGroups:
 			# Every day at 6:00
-			expression: 0 6 * * *
-			callback: [@cron.clearGroups, 'run']
+			cron: '0 6 * * *'
+			timezone: Europe/Prague
+			task: @cron.clearGroups
+			group: maintenance
 services:
-	# Core scheduler
-	scheduler.logger:
-		create: Lsr\Logging\Logger(%logger.dir%, 'scheduler')
-		autowired: false
-	scheduler.scheduler:
-		arguments:
-			logger: @scheduler.logger
-		alteration: true
-	scheduler.executor:
-		arguments:
-			logger: @scheduler.logger
-		alteration: true
-
 	# Jobs tasks
 	task.gamesPrecache: App\Tasks\GamePrecacheTask
 	task.gamesHighlights: App\Tasks\GameHighlightsTask
@@ -57,6 +62,7 @@ services:
 	task.handleCommand: App\Tasks\HandleCommandTask
 
 	# Cron jobs
+	cron.logFileArchiver: App\Services\LogFileArchiver('-2 days')
 	cron.gamesSync: App\Cron\GamesSyncJob(limit: %gamesSync.limit%, timeout: %gamesSync.timeout%)
 	cron.vestSync: App\Cron\VestSyncJob
 	cron.logArchive: App\Cron\LogArchiveJob

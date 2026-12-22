@@ -79,7 +79,7 @@ final class LiveGameViewTest extends TestCase
     #[Test]
     public function without_a_planned_end_the_last_checkpoint_of_the_console_carries_the_count(): void {
         $this->feed(1, 1, 'phase', ['phase' => 'playing']);
-        $this->feed(1, 2, 'remaining', ['seconds' => 300, 'at' => '2026-12-22T19:00:00']);
+        $this->feed(1, 2, 'remaining', ['seconds' => 300, 'at' => '2026-12-22T18:00:00.000Z']);
         $this->clock->modify('+100 seconds');
 
         self::assertSame(200, $this->views()?->remainingSeconds);

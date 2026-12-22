@@ -316,6 +316,10 @@ export default function initNewGamePage() {
 		if (e.target instanceof HTMLElement && (e.target.nodeName.toLowerCase() === 'input' || e.target.nodeName.toLowerCase() === 'textarea')) {
 			return;
 		}
+		// The keys that operate the live panel (its fold button takes Enter and Space) are not game controls.
+		if (e.target instanceof Element && e.target.closest('#live-game-panel') !== null) {
+			return;
+		}
 		switch (e.code) {
 			case 'Space': // Space
 			case 'Enter': // Enter

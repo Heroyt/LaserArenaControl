@@ -2,11 +2,14 @@
 
 declare(strict_types=1);
 
-namespace App\Agent\Live;
+namespace Tests\Support;
+
+use App\Agent\Live\LiveEventPublisher;
+use App\Agent\Live\LiveUpdate;
 
 /**
  * Delivers an update to the listeners of the same PHP process, synchronously. It reaches no other worker and no
- * browser: it is the seam the Mercure publisher replaces (LAC-23 is not in `next` yet), and what tests listen to.
+ * browser: what tests listen to instead of the Mercure publisher.
  * Nothing is kept: with no listener an update is dropped, so it cannot grow.
  */
 class InProcessLiveEventPublisher implements LiveEventPublisher

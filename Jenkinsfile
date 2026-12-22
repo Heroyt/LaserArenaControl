@@ -38,8 +38,8 @@ lsrPipeline(
     ],
     nodeStaticChecks: [],
     composerAudit: false,
-    // `docker/Dockerfile` has no `production` target, builds RoadRunner with Velox from a BuildKit secret (`RT_TOKEN`)
-    // and fetches the application with git when the container starts: a build of it here proves nothing about the code.
+    // `docker/Dockerfile` has no `production` target and fetches the application with git when the container starts: a
+    // build of it here proves nothing about the code.
     testDockerBuild: false,
     deploy: [],
 )

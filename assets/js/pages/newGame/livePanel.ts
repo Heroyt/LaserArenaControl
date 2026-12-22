@@ -1,4 +1,4 @@
-import {PollingLiveSource, LiveSnapshot, clockSeconds, formatClock} from '../../includes/liveFeed';
+import {HubLiveSource, LiveSource, LiveSnapshot, clockSeconds, formatClock} from '../../includes/liveFeed';
 import {clockLabel, LiveLabels, readLabels, renderPhase, renderRanking} from '../../includes/liveRender';
 
 /** What `GET /api/agents` says of one system. */
@@ -95,12 +95,12 @@ export function initLivePanel(): void {
 	};
 
 	// A system without an agent has no feed: the live state is polled only once an agent is registered for it.
-	let source: PollingLiveSource | null = null;
+	let source: LiveSource | null = null;
 	const startSource = () => {
 		if (source !== null) {
 			return;
 		}
-		source = new PollingLiveSource(systemId, {intervalMs: 2000, withHits: false, pauseWhenHidden: true});
+		source = new HubLiveSource(systemId, {intervalMs: 2000, withHits: false, pauseWhenHidden: true});
 		source.start(next => {
 			snapshot = next;
 			failed = false;

@@ -8,7 +8,7 @@ services:
 	agent.systems: App\Agent\ModelAgentSystems
 	agent.state: App\Agent\State\RedisAgentStateStore
 	agent.live.store: App\Agent\Live\RedisLiveStateStore
-	agent.live.publisher: App\Agent\Live\InProcessLiveEventPublisher
+	agent.live.publisher: App\Agent\Live\MercureLiveEventPublisher
 	agent.live.systems: App\Agent\Live\ModelLiveSystemDirectory
 	agent.live.games: App\Agent\Live\LiveGames
 	agent.live.intake: App\Agent\Live\LiveEventIntake

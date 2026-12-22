@@ -1,4 +1,4 @@
-import EventServerInstance from '../EventServer';
+import EventServerInstance, {LacEvent} from '../EventServer';
 import {triggerNotification} from '../includes/notifications';
 
 let activityTimer: NodeJS.Timeout | number;
@@ -27,7 +27,7 @@ export default function initResultsReload(url: string | null = null): void {
 	EventServerInstance.addEventListener('game-imported', triggerNewGame);
 }
 
-function triggerNewGame(event?: MessageEvent<string>) {
+function triggerNewGame(event?: LacEvent) {
 	// A finished game nobody played ends the running game but stores nothing: no new results to load.
 	if (hasNoImportedGame(event)) {
 		return;
@@ -51,15 +51,8 @@ function triggerNewGame(event?: MessageEvent<string>) {
 	}
 }
 
-function hasNoImportedGame(event?: MessageEvent<string>): boolean {
-	if (typeof event?.data !== 'string') {
-		return false;
-	}
-	try {
-		return (JSON.parse(event.data) as { count?: number }).count === 0;
-	} catch {
-		return false;
-	}
+function hasNoImportedGame(event?: LacEvent): boolean {
+	return (event?.data as { count?: number } | undefined)?.count === 0;
 }
 
 function startActivityTimer() {

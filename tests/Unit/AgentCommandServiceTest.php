@@ -11,7 +11,6 @@ use App\Agent\Commands\AgentCommandService;
 use App\Agent\Commands\AgentCommandType;
 use App\Agent\Commands\AgentReply;
 use App\Agent\Commands\AgentUnavailableException;
-use App\Agent\Live\InProcessLiveEventPublisher;
 use App\Agent\Live\LiveEventIntake;
 use App\Agent\Protocol\AgentMessageHandler;
 use App\Devices\Device;
@@ -28,6 +27,7 @@ use Tests\Support\Agent\InMemoryAgentCommandQueue;
 use Tests\Support\Agent\InMemoryAgentStateStore;
 use Tests\Support\Agent\InMemoryDeviceStore;
 use Tests\Support\Agent\InMemoryLiveStateStore;
+use Tests\Support\InProcessLiveEventPublisher;
 
 final class AgentCommandServiceTest extends TestCase
 {

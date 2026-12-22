@@ -1,6 +1,6 @@
 import DefaultScreen from './defaultScreen';
 import GateScreen from './gateScreen';
-import {clockSeconds, formatClock, LiveSnapshot, PollingLiveSource, LiveSource} from '../includes/liveFeed';
+import {clockSeconds, formatClock, LiveSnapshot, HubLiveSource, LiveSource} from '../includes/liveFeed';
 import {clockLabel, LiveLabels, readLabels, renderHits, renderPhase, renderRanking} from '../includes/liveRender';
 
 /** Event that asks the gate (`pages/gate.ts`) to load the screen that fits the state of the game now. */
@@ -51,7 +51,7 @@ export default class LiveGame extends DefaultScreen {
 			return;
 		}
 		this.labels = readLabels(root);
-		this.source = new PollingLiveSource(systemId, {intervalMs: 1000, withHits: true});
+		this.source = new HubLiveSource(systemId, {intervalMs: 1000, withHits: true});
 		this.source.start(snapshot => {
 			this.snapshot = snapshot;
 			this.render(root);

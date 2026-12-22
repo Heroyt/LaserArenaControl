@@ -100,9 +100,8 @@ been heard from for twice the heartbeat. A failed reply (`ok: false`) comes back
   screens: the owner decided (D-118) that names, LaserLiga codes, ranking and game information are public everywhere and the
   internal identifiers it carries are not secret. The ranking is stored for 6 hours only and never logged.
 - **Publishing**: every new event, also `peers` and one that cannot be placed in a game (then `gameSeq` is null), goes to a `LiveEventPublisher` (topic `lac/live/<system id>`, envelope `type`, `system`,
-  `run`, `gameSeq`, `event`). Mercure (LAC-23) is not in `next` yet, so the only implementation is
-  `InProcessLiveEventPublisher`, which calls listeners in the same PHP process; it reaches no browser and no other worker.
-  Screens read the state above until the Mercure publisher replaces it (one class and one line in `config/di/configs/agent.neon`).
+  `run`, `gameSeq`, `event`). `MercureLiveEventPublisher` sends it to the Mercure hub; without a hub or a publisher key
+  the update is dropped and the screens read the state above.
 - No static state: the intake, the store and the publisher are stateless services over Redis, safe in a RoadRunner worker. A resend
   can arrive while the first request still runs on another worker, so a batch is read, decided and written under a lock per
   system (`symfony.lock.factory`), and the system state, the game states and the event lists are written in one Redis
@@ -113,8 +112,8 @@ The bus delivers 90 to 97 % of the hits, so the live feed is a view; the score i
 
 ## Live screens (LAC-91)
 
-Two screens draw the live state; both poll `GET /api/live/{system id}` (`PollingLiveSource` in `assets/js/includes/liveFeed.ts`, the
-only place that knows the transport: a Mercure source replaces it later without touching the screens).
+Two screens draw the live state. `HubLiveSource` (`assets/js/includes/liveFeed.ts`, the only place that knows the
+transport) reads `GET /api/live/{system id}`, at once when the hub pushes an update of the system, else every second.
 
 - **`view`** in the answer of `/api/live/{id}` is `App\Agent\Live\LiveGameView`: the phase, the remaining time (to the planned end of the
   console, else from the last `remaining` checkpoint), the seconds to the start while the players enter, whether the feed is stale (nothing

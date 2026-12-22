@@ -9,7 +9,6 @@ use App\Agent\AgentStatusReader;
 use App\Agent\AgentSystem;
 use App\Agent\Commands\AgentCommand;
 use App\Agent\Commands\AgentCommandType;
-use App\Agent\Live\InProcessLiveEventPublisher;
 use App\Agent\Live\LiveEventIntake;
 use App\Agent\Protocol\AgentMessageHandler;
 use App\Devices\Device;
@@ -25,6 +24,7 @@ use Tests\Support\Agent\InMemoryAgentCommandQueue;
 use Tests\Support\Agent\InMemoryAgentStateStore;
 use Tests\Support\Agent\InMemoryDeviceStore;
 use Tests\Support\Agent\InMemoryLiveStateStore;
+use Tests\Support\InProcessLiveEventPublisher;
 
 final class AgentMessageHandlerTest extends TestCase
 {

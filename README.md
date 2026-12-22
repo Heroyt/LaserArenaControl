@@ -80,8 +80,24 @@ the compose files set `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USER` and `DB_PAS
 honour them.
 
 These variables were already read at runtime (through `Lsr\Core\Config`) and are unchanged: `FEATURE_<NAME>`
-(`liga`, `tournaments`, `preparedgames`, `event_server`, `control`, `gates`, `groups`, `tables`, `rtsp`), `EVENT_URL`,
-`EVENT_SERVER_PORT`, `RESULT_IMPORT_PROCESSING_TTL`, `RESULT_IMPORT_QUEUED_TTL`, `MUSIC_LOAD_ASYNC`.
+(`liga`, `tournaments`, `preparedgames`, `event_server`, `control`, `gates`, `groups`, `tables`, `rtsp`),
+`RESULT_IMPORT_PROCESSING_TTL`, `RESULT_IMPORT_QUEUED_TTL`, `MUSIC_LOAD_ASYNC`.
+
+### Events (Mercure)
+
+Events for the screens go through a [Mercure](https://mercure.rocks) hub (`dunglas/mercure` 1.x). The development
+compose file runs one and nginx proxies it at `/.well-known/mercure`; without a hub LAC works, only without live
+updates.
+
+| Variable | Default | |
+|---|---|---|
+| `MERCURE_PUBLISHER_JWT_KEY` | none | The hub's publisher key (at least 32 random characters). Without it nothing is published. |
+| `MERCURE_URL` | `http://mercure/.well-known/mercure` | The hub as LAC reaches it. |
+| `MERCURE_PUBLIC_URL` | `/.well-known/mercure` | The hub as browsers reach it. |
+
+The hub needs the same publisher key, `MERCURE_SUBSCRIBER_JWT_KEY`, `MERCURE_TRUSTED_ISSUERS=urn:laser-arena-control`
+and `MERCURE_EXTRA_DIRECTIVES` with `anonymous` and `resource_identifier https://laser-arena-control.invalid/mercure`
+(see `docker-compose-dev.yml`).
 
 ## Useful commands
 

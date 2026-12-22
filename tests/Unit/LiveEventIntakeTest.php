@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
-use App\Agent\Live\InProcessLiveEventPublisher;
 use App\Agent\Live\LiveEvent;
 use App\Agent\Live\LiveEventIntake;
 use App\Agent\Live\LiveEventPublisher;
@@ -17,6 +16,7 @@ use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Lock\LockFactory;
 use Symfony\Component\Lock\Store\InMemoryStore;
 use Tests\Support\Agent\InMemoryLiveStateStore;
+use Tests\Support\InProcessLiveEventPublisher;
 
 final class LiveEventIntakeTest extends TestCase
 {

@@ -23,6 +23,26 @@ services:
       - frontend
     volumes:
       - ./docker/redis/data:/data
+  # Mercure hub: the events of the screens (LAC-23). The keys below are for development only; an arena sets its own.
+  mercure:
+    restart: unless-stopped
+    image: dunglas/mercure:v1.1.9
+    environment:
+      SERVER_NAME: ":80"
+      MERCURE_PUBLISHER_JWT_KEY: "lac-development-publisher-key-not-for-arenas"
+      MERCURE_SUBSCRIBER_JWT_KEY: "lac-development-subscriber-key-not-for-arenas"
+      MERCURE_TRUSTED_ISSUERS: "urn:laser-arena-control"
+      MERCURE_EXTRA_DIRECTIVES: |
+        anonymous
+        resource_identifier https://laser-arena-control.invalid/mercure
+        transport local
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    networks:
+      - backend
   php:
     restart: unless-stopped
     build:
@@ -32,8 +52,6 @@ services:
         PHP_VERSION: "8.6"
       tags:
         - heroyt/laser-arena-control:dev
-      secrets:
-        - RT_TOKEN
     working_dir: /var/www/
     links:
       - db
@@ -48,11 +66,9 @@ services:
       - ./start.sh:/usr/local/bin/start.sh
     ports:
       - "8001:8001"
-      - "8080:8080"
       - "6001:6001"
       - "2112:2112"
       - "2114:2114"
-      - "9999:8080"
     networks:
       - backend
     extra_hosts:
@@ -66,6 +82,9 @@ services:
       DB_USER: "root"
       DB_PASSWORD: "laser-arena-control"
       FEATURE_EVENT_SERVER: true
+      MERCURE_URL: "http://mercure/.well-known/mercure"
+      # Must be the key of the mercure service
+      MERCURE_PUBLISHER_JWT_KEY: "lac-development-publisher-key-not-for-arenas"
       FEATURE_LEAGUE: ${FEATURE_LEAGUE:-true}
       FEATURE_CONTROL: ${FEATURE_CONTROL:-true}
       FEATURE_GATES: false
@@ -149,6 +168,3 @@ volumes:
 networks:
   backend:
   frontend:
-secrets:
-  RT_TOKEN:
-    environment: RT_TOKEN

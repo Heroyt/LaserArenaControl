@@ -723,7 +723,7 @@
             "tags": []
         },
         "agent.live.publisher": {
-            "type": "App\\Agent\\Live\\InProcessLiveEventPublisher",
+            "type": "App\\Agent\\Live\\MercureLiveEventPublisher",
             "tags": []
         },
         "agent.live.store": {
@@ -1298,6 +1298,10 @@
         },
         "mapper": {
             "type": "Lsr\\Serializer\\Mapper",
+            "tags": []
+        },
+        "mercure.hub": {
+            "type": "App\\Services\\Mercure\\MercureHub",
             "tags": []
         },
         "metrics": {
@@ -1885,11 +1889,6 @@
                 "agent.commands.queue"
             ]
         ],
-        "App\\Agent\\Live\\InProcessLiveEventPublisher": [
-            [
-                "agent.live.publisher"
-            ]
-        ],
         "App\\Agent\\Live\\LiveEventIntake": [
             [
                 "agent.live.intake"
@@ -1913,6 +1912,11 @@
         "App\\Agent\\Live\\LiveSystemDirectory": [
             [
                 "agent.live.systems"
+            ]
+        ],
+        "App\\Agent\\Live\\MercureLiveEventPublisher": [
+            [
+                "agent.live.publisher"
             ]
         ],
         "App\\Agent\\Live\\ModelLiveSystemDirectory": [
@@ -3036,6 +3040,11 @@
         "App\\Services\\LogFileArchiver": [
             [
                 "cron.logFileArchiver"
+            ]
+        ],
+        "App\\Services\\Mercure\\MercureHub": [
+            [
+                "mercure.hub"
             ]
         ],
         "App\\Services\\RegressionCalculator": [

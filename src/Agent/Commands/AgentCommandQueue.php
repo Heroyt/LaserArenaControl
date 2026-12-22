@@ -7,6 +7,9 @@ namespace App\Agent\Commands;
 /**
  * Commands on their way to an agent and the replies on their way back, shared by every worker.
  *
+ * The commands of a device are kept per session (`welcome.session`): a long poll that was left over from an earlier
+ * session of the agent waits on the list of that session, so it can never take a command meant for the new one.
+ *
  * A request of the agent that waits for commands blocks in {@see self::drain()} without holding anything else, and the
  * caller that waits for a reply blocks in {@see self::awaitReply()}.
  */
@@ -18,7 +21,7 @@ interface AgentCommandQueue
     /**
      * @param int $validSeconds After this time nobody waits for the command any more and it is not handed out
      */
-    public function push(int $deviceId, AgentCommand $command, int $validSeconds): void;
+    public function push(int $deviceId, string $session, AgentCommand $command, int $validSeconds): void;
 
     /**
      * The commands waiting for the device, oldest first. When there are none and $waitSeconds is above 0, waits up to
@@ -26,12 +29,13 @@ interface AgentCommandQueue
      *
      * @return list<AgentCommand>
      */
-    public function drain(int $deviceId, int $waitSeconds = 0): array;
+    public function drain(int $deviceId, string $session, int $waitSeconds = 0): array;
 
     /**
-     * Forget what is waiting for the device: a new session must never get the commands of the old one.
+     * End a session: forget its commands and wake a poll that still waits for them (it returns nothing). A new session
+     * never gets the commands of the old one.
      */
-    public function clear(int $deviceId): void;
+    public function release(int $deviceId, string $session): void;
 
     public function saveReply(AgentReply $reply): void;
 

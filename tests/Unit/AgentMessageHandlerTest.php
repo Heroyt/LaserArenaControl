@@ -187,12 +187,14 @@ final class AgentMessageHandlerTest extends TestCase
 
     #[Test]
     public function a_new_hello_drops_the_commands_of_the_old_session(): void {
-        $this->hello();
-        $this->queue->push($this->device->id, new AgentCommand('c-1', AgentCommandType::START), 30);
+        $first = $this->hello()['session'];
+        $this->queue->push($this->device->id, $first, new AgentCommand('c-1', AgentCommandType::START), 30);
 
-        $this->hello();
+        $second = $this->hello()['session'];
 
-        self::assertSame([], $this->queue->drain($this->device->id));
+        self::assertNotSame($first, $second);
+        self::assertSame($second, $this->handler->session($this->device));
+        self::assertSame([], $this->queue->drain($this->device->id, $first));
     }
 
     #[Test]

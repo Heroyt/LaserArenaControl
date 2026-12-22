@@ -20,9 +20,6 @@ use App\Tools\LMXController;
  */
 readonly class AgentConsoleGateway implements ConsoleGateway
 {
-    /** A command is one line of at most 1 MiB; the base64 of a larger game file would not fit. */
-    private const int MAX_GAME_FILE_BYTES = 524288;
-
     public function __construct(
         private System            $system,
         private AgentCommandService $commands,
@@ -83,7 +80,7 @@ readonly class AgentConsoleGateway implements ConsoleGateway
     private function loadParams(string $mode): array {
         $params = ['mode' => $mode];
         $content = $this->loadFile->read($this->system);
-        if ($content !== null && strlen($content) <= self::MAX_GAME_FILE_BYTES) {
+        if ($content !== null) {
             $params['gameFile'] = '0000.game';
             $params['game'] = base64_encode($content);
         }

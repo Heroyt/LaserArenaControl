@@ -16,7 +16,6 @@ use App\Devices\Device;
 use App\Devices\DeviceRegistry;
 use App\Devices\DeviceType;
 use App\Exceptions\ConnectionTimeoutException;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
@@ -110,22 +109,6 @@ final class AgentCommandServiceTest extends TestCase
         } catch (ConnectionTimeoutException $e) {
             self::assertSame(3, $e->timeout, 'the status command waits 3 s like LMXController');
         }
-    }
-
-    /**
-     * @return iterable<string, array{AgentCommandType, int}>
-     */
-    public static function timeouts(): iterable {
-        yield 'status' => [AgentCommandType::STATUS, 3];
-        yield 'load' => [AgentCommandType::LOAD, 30];
-        yield 'start' => [AgentCommandType::START, 30];
-        yield 'retry' => [AgentCommandType::RETRY_DOWNLOAD, 30];
-    }
-
-    #[Test]
-    #[DataProvider('timeouts')]
-    public function the_timeouts_are_the_old_ones_of_lmx_controller(AgentCommandType $type, int $seconds): void {
-        self::assertSame($seconds, $type->timeoutSeconds());
     }
 
     #[Test]

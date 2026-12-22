@@ -11,6 +11,7 @@ use App\Agent\Commands\AgentCommandService;
 use App\Agent\Commands\AgentCommandType;
 use App\Agent\Commands\AgentReply;
 use App\Agent\Commands\RedisAgentCommandQueue;
+use App\Agent\Protocol\AgentMessageHandler;
 use App\Core\App;
 use App\Devices\DeviceRegistry;
 use App\Devices\DeviceType;
@@ -70,7 +71,7 @@ final class AgentCommandsTest extends TestCase
         }
         $this->restore = [];
         $id = $this->agent->device->id;
-        $this->redis->del(['lac:agent:' . $id . ':commands', 'lac:agent:' . $id . ':connection']);
+        $this->redis->del(array_merge($this->redis->keys('lac:agent:' . $id . ':commands:*'), ['lac:agent:' . $id . ':connection']));
         DB::delete('devices', ['id_device = %i', $id]);
     }
 
@@ -87,7 +88,7 @@ final class AgentCommandsTest extends TestCase
     #[Test]
     public function a_queued_command_comes_in_the_answer_of_the_poll(): void {
         $this->hello();
-        $this->queue->push($this->agent->device->id, new AgentCommand('c-1', AgentCommandType::LOAD, ['mode' => 'solo', 'game' => 'QQ==']), 30);
+        $this->queue->push($this->agent->device->id, $this->session(), new AgentCommand('c-1', AgentCommandType::LOAD, ['mode' => 'solo', 'game' => 'QQ==']), 30);
 
         $started = microtime(true);
         $response = $this->poll('?wait=10');
@@ -118,7 +119,7 @@ final class AgentCommandsTest extends TestCase
     #[Test]
     public function the_heartbeat_gets_the_commands_with_its_pong(): void {
         $this->hello();
-        $this->queue->push($this->agent->device->id, new AgentCommand('c-2', AgentCommandType::START), 30);
+        $this->queue->push($this->agent->device->id, $this->session(), new AgentCommand('c-2', AgentCommandType::START), 30);
 
         $response = $this->send(['type' => 'ping', 'at' => 'x']);
 
@@ -128,11 +129,60 @@ final class AgentCommandsTest extends TestCase
     #[Test]
     public function a_new_hello_drops_the_commands_of_the_old_session(): void {
         $this->hello();
-        $this->queue->push($this->agent->device->id, new AgentCommand('c-3', AgentCommandType::START), 30);
+        $old = $this->session();
+        $this->queue->push($this->agent->device->id, $old, new AgentCommand('c-3', AgentCommandType::START), 30);
 
         $this->hello();
 
+        self::assertNotSame($old, $this->session());
         self::assertSame('', (string) $this->poll('')->getBody());
+        self::assertSame([], $this->queue->drain($this->agent->device->id, $old));
+    }
+
+    #[Test]
+    public function a_command_for_the_new_session_is_not_taken_by_a_poll_of_the_old_one(): void {
+        $this->hello();
+        $old = $this->session();
+        $id = $this->agent->device->id;
+
+        // The agent reconnects while its old poll still waits: another process plays the `hello` of the new session
+        // (it ends the old one) and then queues the first command for it. It touches only its own Redis connection and
+        // ends without the shutdown of the inherited database connection.
+        $pid = pcntl_fork();
+        self::assertNotSame(-1, $pid);
+        if ($pid === 0) {
+            try {
+                usleep(400000);
+                $other = new Redis();
+                $other->connect(App::getContainer()->getParameter('redis')['host'], 6379);
+                $queue = new RedisAgentCommandQueue($other, new NativeClock());
+                $queue->release($id, $old);
+                $queue->push($id, 's-new', new AgentCommand('c-first', AgentCommandType::START), 30);
+            } finally {
+                posix_kill(posix_getpid(), SIGKILL);
+            }
+        }
+
+        $started = microtime(true);
+        $stale = $this->queue->drain($id, $old, 10);
+        $took = microtime(true) - $started;
+        pcntl_waitpid($pid, $status);
+
+        self::assertSame([], $stale, 'the poll of the old session ends empty');
+        self::assertLessThan(3.0, $took, 'and it ends when the session does, not at its timeout');
+        self::assertSame(['c-first'], array_map(static fn (AgentCommand $c): string => $c->id, $this->queue->drain($id, 's-new')));
+        $this->redis->del($this->redis->keys('lac:agent:' . $id . ':commands:*'));
+    }
+
+    #[Test]
+    public function a_request_with_a_body_is_answered_at_once_whatever_its_wait(): void {
+        $this->hello();
+
+        $started = microtime(true);
+        $response = $this->post('?wait=20', json_encode(['type' => 'state', 'console' => 'ARMED']) . "\n");
+
+        self::assertLessThan(2.0, microtime(true) - $started);
+        self::assertSame('', (string) $response->getBody());
     }
 
     #[Test]
@@ -140,18 +190,17 @@ final class AgentCommandsTest extends TestCase
         $clock = new MockClock('2026-12-22 10:00:00');
         $queue = new RedisAgentCommandQueue($this->redis, $clock);
         $id = $this->agent->device->id;
-        $queue->push($id, new AgentCommand('c-old', AgentCommandType::START), 30);
-        $queue->push($id, new AgentCommand('c-new', AgentCommandType::END), 120);
+        $queue->push($id, 's', new AgentCommand('c-old', AgentCommandType::START), 30);
+        $queue->push($id, 's', new AgentCommand('c-new', AgentCommandType::END), 120);
 
         $clock->sleep(60);
 
-        self::assertSame(['c-new'], array_map(static fn (AgentCommand $c): string => $c->id, $queue->drain($id)));
+        self::assertSame(['c-new'], array_map(static fn (AgentCommand $c): string => $c->id, $queue->drain($id, 's')));
     }
 
     #[Test]
     public function a_waiting_poll_wakes_when_a_command_is_queued(): void {
         $id = $this->agent->device->id;
-        $key = 'lac:agent:' . $id . ':commands';
         $queue = new RedisAgentCommandQueue($this->redis, App::getServiceByType(ClockInterface::class));
 
         // A second process queues the command after a while. It touches nothing but its own Redis connection and
@@ -159,22 +208,25 @@ final class AgentCommandsTest extends TestCase
         $pid = pcntl_fork();
         self::assertNotSame(-1, $pid);
         if ($pid === 0) {
-            usleep(400000);
-            $other = new Redis();
-            $other->connect(App::getContainer()->getParameter('redis')['host'], 6379);
-            (new RedisAgentCommandQueue($other, new NativeClock()))->push($id, new AgentCommand('c-wake', AgentCommandType::END), 30);
-            posix_kill(posix_getpid(), SIGKILL);
+            try {
+                usleep(400000);
+                $other = new Redis();
+                $other->connect(App::getContainer()->getParameter('redis')['host'], 6379);
+                (new RedisAgentCommandQueue($other, new NativeClock()))->push($id, 's', new AgentCommand('c-wake', AgentCommandType::END), 30);
+            } finally {
+                posix_kill(posix_getpid(), SIGKILL);
+            }
         }
 
         $started = microtime(true);
-        $commands = $queue->drain($id, 10);
+        $commands = $queue->drain($id, 's', 10);
         $took = microtime(true) - $started;
         pcntl_waitpid($pid, $status);
 
         self::assertSame(['c-wake'], array_map(static fn (AgentCommand $c): string => $c->id, $commands));
         self::assertGreaterThan(0.3, $took);
         self::assertLessThan(3.0, $took, 'the wait ends when the command arrives, not at the timeout');
-        $this->redis->del($key);
+        $this->redis->del($this->redis->keys('lac:agent:' . $id . ':commands:*'));
     }
 
     #[Test]
@@ -281,6 +333,12 @@ final class AgentCommandsTest extends TestCase
             $this->restore[$name] ??= $container->getService($name);
             $container->removeService($name);
         }
+    }
+
+    private function session(): string {
+        $session = App::getServiceByType(AgentMessageHandler::class)?->session($this->agent->device);
+        self::assertIsString($session);
+        return $session;
     }
 
     private function hello(): ResponseInterface {

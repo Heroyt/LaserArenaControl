@@ -57,6 +57,13 @@ readonly class AgentMessageHandler
     }
 
     /**
+     * The current session of the device (`welcome.session`), or null before its `hello`.
+     */
+    public function session(Device $device): ?string {
+        return $device->systemId === null ? null : $this->store->connection($device->id)?->session;
+    }
+
+    /**
      * An empty request (the agent's long poll) is a sign of life.
      */
     public function touch(Device $device): void {
@@ -191,9 +198,12 @@ readonly class AgentMessageHandler
             return $this->error(AgentErrorCode::INVALID, 'This token does not belong to that system.');
         }
 
-        // A new session never gets the commands of the old one: a stale `start` must not be replayed. LAC's own
-        // timeout of a command covers the one that was waiting.
-        $this->commands->clear($device->id);
+        // A new session never gets the commands of the old one: a stale `start` must not be replayed, and a long poll
+        // of the old session is woken and ends empty. LAC's own timeout of a command covers the one that was waiting.
+        $old = $this->store->connection($device->id);
+        if ($old !== null) {
+            $this->commands->release($device->id, $old->session);
+        }
 
         $now = $this->clock->now();
         $session = 's-' . bin2hex(random_bytes(6));

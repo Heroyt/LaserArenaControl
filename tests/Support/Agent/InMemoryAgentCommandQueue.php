@@ -14,7 +14,7 @@ use App\Agent\Commands\AgentReply;
  */
 final class InMemoryAgentCommandQueue implements AgentCommandQueue
 {
-    /** @var array<int, list<AgentCommand>> */
+    /** @var array<string, list<AgentCommand>> By "device/session" */
     public array $commands = [];
     /** @var array<string, AgentReply> */
     public array $replies = [];
@@ -23,22 +23,22 @@ final class InMemoryAgentCommandQueue implements AgentCommandQueue
     /** @var (callable(AgentCommand): ?AgentReply)|null */
     public $answer = null;
 
-    public function push(int $deviceId, AgentCommand $command, int $validSeconds): void {
-        $this->commands[$deviceId][] = $command;
+    public function push(int $deviceId, string $session, AgentCommand $command, int $validSeconds): void {
+        $this->commands[$deviceId . '/' . $session][] = $command;
         $this->pushed[] = $command;
         if ($this->answer !== null && ($reply = ($this->answer)($command)) !== null) {
             $this->saveReply($reply);
         }
     }
 
-    public function drain(int $deviceId, int $waitSeconds = 0): array {
-        $commands = $this->commands[$deviceId] ?? [];
-        $this->commands[$deviceId] = [];
+    public function drain(int $deviceId, string $session, int $waitSeconds = 0): array {
+        $commands = $this->commands[$deviceId . '/' . $session] ?? [];
+        $this->commands[$deviceId . '/' . $session] = [];
         return $commands;
     }
 
-    public function clear(int $deviceId): void {
-        $this->commands[$deviceId] = [];
+    public function release(int $deviceId, string $session): void {
+        $this->commands[$deviceId . '/' . $session] = [];
     }
 
     public function saveReply(AgentReply $reply): void {

@@ -116,18 +116,34 @@ final class ConsoleGatewayTest extends TestCase
     }
 
     #[Test]
-    public function a_load_file_too_large_for_one_line_is_left_out_and_so_is_a_missing_one(): void {
+    public function a_load_without_a_load_file_carries_only_the_mode(): void {
         $this->registerAndConnect();
         $this->queue->answer = static fn (AgentCommand $c): AgentReply => new AgentReply($c->id, true);
-
-        $this->loadFile = str_repeat('x', 600000);
-        $this->gateway()->loadStart('m');
         $this->loadFile = null;
+
         $this->gateway()->loadStart('m');
 
-        foreach ($this->queue->pushed as $command) {
-            self::assertSame('loadStart', $command->type->value);
-            self::assertSame(['mode' => 'm'], $command->params);
+        self::assertSame('loadStart', $this->queue->pushed[0]->type->value);
+        self::assertSame(['mode' => 'm'], $this->queue->pushed[0]->params);
+    }
+
+    #[Test]
+    public function the_load_file_is_read_from_the_load_directory_and_only_when_it_fits_a_command(): void {
+        $dir = sys_get_temp_dir() . '/lac-load-' . bin2hex(random_bytes(4)) . '/';
+        mkdir($dir);
+        $this->system->gameLoadDir = $dir;
+        $reader = new GameLoadFileReader();
+        try {
+            self::assertNull($reader->read($this->system), 'no file yet');
+
+            file_put_contents($dir . '0000.game', 'SITE{1}#');
+            self::assertSame('SITE{1}#', $reader->read($this->system));
+
+            file_put_contents($dir . '0000.game', str_repeat('x', GameLoadFileReader::MAX_BYTES + 1));
+            self::assertNull($reader->read($this->system), 'too large for one command line');
+        } finally {
+            @unlink($dir . '0000.game');
+            @rmdir($dir);
         }
     }
 

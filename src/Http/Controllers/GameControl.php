@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Agent\Commands\AgentUnavailableException;
 use App\Exceptions\ConnectionException;
 use App\Exceptions\ConnectionTimeoutException;
 use App\Models\System;
@@ -101,15 +100,10 @@ class GameControl extends Controller
     private function lmxControlConnectionError(Exception|ConnectionTimeoutException $e): ResponseInterface {
         return $this->respond(
             new ErrorResponse(
-                $e instanceof AgentUnavailableException
-                    ? lang(
-                        'Agent na počítači LaserMaxx není připojen. Zkontrolujte, že běží a že je v nastavení systému vidět jako připojený.',
-                        context: 'errors',
-                    )
-                    : lang(
-                        'Nepodařilo se připojit k aplikaci LaserMaxxControl. Zkontrolujte, že je spuštěná a dostupná.',
-                        context: 'errors',
-                    ),
+                lang(
+                    'Nepodařilo se připojit k aplikaci LaserMaxxControl. Zkontrolujte, že je spuštěná a dostupná.',
+                    context: 'errors',
+                ),
                 type: ErrorType::INTERNAL,
                 detail: $e->getMessage(),
                 exception: $e,

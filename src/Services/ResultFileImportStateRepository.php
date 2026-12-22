@@ -250,6 +250,30 @@ readonly class ResultFileImportStateRepository
     }
 
     /**
+     * Fail the version only while it is still waiting (`queued`): a row that has meanwhile been imported, or taken by a
+     * newer version, is left as it is.
+     *
+     * @throws Exception
+     */
+    public function markFailedIfQueued(ResultFileVersion $version, string $error): bool {
+        return DB::update(
+            self::TABLE,
+            [
+                'status' => ResultFileImportStatus::FAILED->value,
+                'processing_version' => null,
+                'processing_started_at' => null,
+                'last_error' => mb_substr($error, 0, 1000),
+            ],
+            [
+                'path_hash = %s AND seen_version = %s AND status = %s',
+                $version->pathHash,
+                $version->version,
+                ResultFileImportStatus::QUEUED->value,
+            ],
+        ) > 0;
+    }
+
+    /**
      * @throws Exception
      */
     public function markFailed(ResultFileVersion $version, string $error): bool {

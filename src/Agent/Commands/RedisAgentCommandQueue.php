@@ -26,8 +26,8 @@ readonly class RedisAgentCommandQueue implements AgentCommandQueue
     ) {
     }
 
-    public function push(int $deviceId, AgentCommand $command, int $validSeconds): void {
-        $key = $this->commandsKey($deviceId);
+    public function push(int $deviceId, string $session, AgentCommand $command, int $validSeconds): void {
+        $key = $this->commandsKey($deviceId, $session);
         $this->redis->multi();
         $this->redis->rPush(
             $key,
@@ -44,8 +44,8 @@ readonly class RedisAgentCommandQueue implements AgentCommandQueue
         $this->redis->exec();
     }
 
-    public function drain(int $deviceId, int $waitSeconds = 0): array {
-        $key = $this->commandsKey($deviceId);
+    public function drain(int $deviceId, string $session, int $waitSeconds = 0): array {
+        $key = $this->commandsKey($deviceId, $session);
         $raw = [];
         while (($line = $this->redis->lPop($key)) !== false) {
             $raw[] = $line;
@@ -71,8 +71,14 @@ readonly class RedisAgentCommandQueue implements AgentCommandQueue
         return $commands;
     }
 
-    public function clear(int $deviceId): void {
-        $this->redis->del($this->commandsKey($deviceId));
+    public function release(int $deviceId, string $session): void {
+        $key = $this->commandsKey($deviceId, $session);
+        $this->redis->multi();
+        $this->redis->del($key);
+        // A poll blocked on the list wakes up on this and finds nothing it may hand out (it is long expired).
+        $this->redis->rPush($key, json_encode(['until' => 0, 'message' => null], JSON_THROW_ON_ERROR));
+        $this->redis->expire($key, 10);
+        $this->redis->exec();
     }
 
     public function saveReply(AgentReply $reply): void {
@@ -120,8 +126,8 @@ readonly class RedisAgentCommandQueue implements AgentCommandQueue
         return new AgentCommand($id, $type, $params);
     }
 
-    private function commandsKey(int $deviceId): string {
-        return $this->prefix . $deviceId . ':commands';
+    private function commandsKey(int $deviceId, string $session): string {
+        return $this->prefix . $deviceId . ':commands:' . bin2hex($session);
     }
 
     private function replyKey(string $commandId): string {

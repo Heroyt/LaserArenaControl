@@ -281,6 +281,26 @@ final class AgentEndpointTest extends TestCase
     }
 
     #[Test]
+    public function failing_a_queued_row_never_overwrites_one_that_was_imported_meanwhile(): void {
+        $repository = App::getServiceByType(ResultFileImportStateRepository::class);
+        $factory = App::getServiceByType(ResultFileVersionFactory::class);
+        self::assertInstanceOf(ResultFileImportStateRepository::class, $repository);
+        self::assertInstanceOf(ResultFileVersionFactory::class, $factory);
+        $path = $this->pathOf('0777.game');
+        $this->paths[] = $path;
+        $version = $factory->fromMetadata($path, 1000, 10, str_repeat('a', 64));
+
+        $repository->saveSeen($version, 'evo5', ResultFileImportStatus::QUEUED, new DateTimeImmutable());
+        $repository->markImported($version, new DateTimeImmutable(), '0777');
+        self::assertFalse($repository->markFailedIfQueued($version, 'late'));
+        self::assertSame(ResultFileImportStatus::IMPORTED, $repository->findByPathHash($version->pathHash)?->status);
+
+        $repository->saveSeen($version, 'evo5', ResultFileImportStatus::QUEUED, new DateTimeImmutable());
+        self::assertTrue($repository->markFailedIfQueued($version, 'queue is down'));
+        self::assertSame(ResultFileImportStatus::FAILED, $repository->findByPathHash($version->pathHash)?->status);
+    }
+
+    #[Test]
     public function the_same_content_under_another_name_is_not_imported_again(): void {
         $body = $this->golden(self::PLAYED);
         $first = self::json($this->upload('0615.game', $body));

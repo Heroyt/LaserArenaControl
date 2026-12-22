@@ -117,7 +117,7 @@ readonly class AgentResultUploader
         } catch (Throwable $e) {
             // The row says QUEUED but no job exists: without this the agent's retry would be told "duplicate".
             try {
-                $this->stateRepository->markFailed($version, 'Upload could not be queued: ' . $e->getMessage());
+                $this->stateRepository->markFailedIfQueued($version, 'Upload could not be queued: ' . $e->getMessage());
             } catch (Throwable) {
             }
             return $this->failed($e, $fileName);
@@ -145,7 +145,7 @@ readonly class AgentResultUploader
         $this->logger->warning('Agent result upload not imported, the agent is asked to retry.', ['file' => $fileName, 'why' => $why]);
         // The row says QUEUED but no job of this version exists: without this the retry would be answered "duplicate".
         try {
-            $this->stateRepository->markFailed($version, 'Not imported now: ' . $why);
+            $this->stateRepository->markFailedIfQueued($version, 'Not imported now: ' . $why);
         } catch (Throwable) {
         }
         return $this->refuse(503, 'The file could not be imported now, try again.');

@@ -53,20 +53,23 @@ class AgentEndpoint extends ApiController
         }
         $wait = min(self::MAX_WAIT_SECONDS, max(0, (int) $request->getGet('wait', 0)));
 
+        // Only a request with nothing in it is a long poll: a body is answered at once, `wait` or not.
+        $poll = trim($body) === '';
         $answers = [];
-        if (trim($body) !== '') {
+        if ( ! $poll) {
             $answers = $this->messages->handleBody($device, $body);
         } elseif ($this->messages->hasSession($device)) {
-            $this->messages->touch($device); // an empty request is the agent's long poll: a sign of life
+            $this->messages->touch($device); // a sign of life
         } else {
             $answers[] = ['type' => 'error', 'code' => AgentErrorCode::INVALID->value, 'message' => 'Send hello first.'];
         }
 
-        // Commands travel in the answer of any request. When there is nothing to answer yet and the agent asked to
-        // wait, the request is held here, in Redis, with no lock of the device held (the agent's other requests
-        // must go through meanwhile); it ends when a command is queued or the time is up.
-        $commands = $this->commands->drain($device->id, $answers === [] && $this->messages->hasSession($device) ? $wait : 0);
-        if ($wait > 0) {
+        // Commands travel in the answer of any request. A poll with nothing to answer is held here, in Redis, with no
+        // lock of the device held (the agent's other requests must go through meanwhile), until a command is queued
+        // for the session it belongs to, the session ends, or the time is up.
+        $session = $this->messages->session($device);
+        $commands = $session === null ? [] : $this->commands->drain($device->id, $session, $poll ? $wait : 0);
+        if ($poll && $wait > 0 && $session !== null) {
             $this->messages->touch($device);
         }
 

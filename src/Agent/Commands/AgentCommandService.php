@@ -38,13 +38,15 @@ readonly class AgentCommandService
         if ($device === null) {
             throw new AgentUnavailableException('No LaserMaxx PC agent is registered for this system.');
         }
-        if ( ! $this->status->forDevice($device)->isOnline()) {
+        $status = $this->status->forDevice($device);
+        if ( ! $status->isOnline() || $status->connection === null) {
             throw new AgentUnavailableException('The LaserMaxx PC agent of this system is offline.');
         }
 
         $timeout = $timeoutSeconds ?? $type->timeoutSeconds();
         $command = new AgentCommand('c-' . bin2hex(random_bytes(8)), $type, $params);
-        $this->queue->push($device->id, $command, $timeout);
+        // To the session the agent is in now: a poll left over from an earlier session cannot take it.
+        $this->queue->push($device->id, $status->connection->session, $command, $timeout);
 
         $reply = $this->queue->awaitReply($command->id, $timeout);
         if ($reply === null) {

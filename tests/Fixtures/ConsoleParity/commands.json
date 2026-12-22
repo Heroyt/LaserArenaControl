@@ -1,0 +1,2776 @@
+{
+  "application": {
+    "name": "Laser arena Control"
+  },
+  "commands": [
+    {
+      "name": "install",
+      "description": "Install the database",
+      "usage": [
+        "install [-f|--fresh]"
+      ],
+      "help": "Install the database",
+      "definition": {
+        "arguments": [],
+        "options": {
+          "fresh": {
+            "name": "--fresh",
+            "shortcut": "-f",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Fresh install",
+            "default": false
+          },
+          "help": {
+            "name": "--help",
+            "shortcut": "-h",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Display help for the given command. When no command is given display help for the <info>list</info> command",
+            "default": false
+          },
+          "silent": {
+            "name": "--silent",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Do not output any message",
+            "default": false
+          },
+          "quiet": {
+            "name": "--quiet",
+            "shortcut": "-q",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Only errors are displayed. All other output is suppressed",
+            "default": false
+          },
+          "verbose": {
+            "name": "--verbose",
+            "shortcut": "-v|-vv|-vvv",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Increase the verbosity of messages: 1 for normal output, 2 for more verbose output and 3 for debug",
+            "default": false
+          },
+          "version": {
+            "name": "--version",
+            "shortcut": "-V",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Display this application version",
+            "default": false
+          },
+          "ansi": {
+            "name": "--ansi",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Force (or disable --no-ansi) ANSI output",
+            "default": null
+          },
+          "no-ansi": {
+            "name": "--no-ansi",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Negate the \"--ansi\" option",
+            "default": null
+          },
+          "no-interaction": {
+            "name": "--no-interaction",
+            "shortcut": "-n",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Do not ask any interactive question",
+            "default": false
+          }
+        }
+      },
+      "hidden": false
+    },
+    {
+      "name": "app:smoke-test",
+      "description": "Check the database, Redis and rendering of a public page. Exits with 1 when any check fails.",
+      "usage": [
+        "app:smoke-test"
+      ],
+      "help": "Check the database, Redis and rendering of a public page. Exits with 1 when any check fails.",
+      "definition": {
+        "arguments": [],
+        "options": {
+          "help": {
+            "name": "--help",
+            "shortcut": "-h",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Display help for the given command. When no command is given display help for the <info>list</info> command",
+            "default": false
+          },
+          "silent": {
+            "name": "--silent",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Do not output any message",
+            "default": false
+          },
+          "quiet": {
+            "name": "--quiet",
+            "shortcut": "-q",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Only errors are displayed. All other output is suppressed",
+            "default": false
+          },
+          "verbose": {
+            "name": "--verbose",
+            "shortcut": "-v|-vv|-vvv",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Increase the verbosity of messages: 1 for normal output, 2 for more verbose output and 3 for debug",
+            "default": false
+          },
+          "version": {
+            "name": "--version",
+            "shortcut": "-V",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Display this application version",
+            "default": false
+          },
+          "ansi": {
+            "name": "--ansi",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Force (or disable --no-ansi) ANSI output",
+            "default": null
+          },
+          "no-ansi": {
+            "name": "--no-ansi",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Negate the \"--ansi\" option",
+            "default": null
+          },
+          "no-interaction": {
+            "name": "--no-interaction",
+            "shortcut": "-n",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Do not ask any interactive question",
+            "default": false
+          }
+        }
+      },
+      "hidden": false
+    },
+    {
+      "name": "cache:clean",
+      "description": "Clean server cache",
+      "usage": [
+        "cache:clean [-a|--all] [-s|--system] [-d|--di] [-l|--latte] [-m|--model] [-i|--info] [-r|--results] [-c|--config] [-t|--tag TAG]"
+      ],
+      "help": "Clean server cache",
+      "definition": {
+        "arguments": [],
+        "options": {
+          "all": {
+            "name": "--all",
+            "shortcut": "-a",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Clear all cache.",
+            "default": false
+          },
+          "system": {
+            "name": "--system",
+            "shortcut": "-s",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Clear system cache (Redis).",
+            "default": false
+          },
+          "di": {
+            "name": "--di",
+            "shortcut": "-d",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Clear DI cache.",
+            "default": false
+          },
+          "latte": {
+            "name": "--latte",
+            "shortcut": "-l",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Clear latte cache.",
+            "default": false
+          },
+          "model": {
+            "name": "--model",
+            "shortcut": "-m",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Clear model (ORM) cache.",
+            "default": false
+          },
+          "info": {
+            "name": "--info",
+            "shortcut": "-i",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Clear info cache.",
+            "default": false
+          },
+          "results": {
+            "name": "--results",
+            "shortcut": "-r",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Clear results cache.",
+            "default": false
+          },
+          "config": {
+            "name": "--config",
+            "shortcut": "-c",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Clear config cache.",
+            "default": false
+          },
+          "tag": {
+            "name": "--tag",
+            "shortcut": "-t",
+            "accept_value": true,
+            "is_value_required": true,
+            "is_multiple": true,
+            "description": "If set, only the records with specified tags will be removed.",
+            "default": []
+          },
+          "help": {
+            "name": "--help",
+            "shortcut": "-h",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Display help for the given command. When no command is given display help for the <info>list</info> command",
+            "default": false
+          },
+          "silent": {
+            "name": "--silent",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Do not output any message",
+            "default": false
+          },
+          "quiet": {
+            "name": "--quiet",
+            "shortcut": "-q",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Only errors are displayed. All other output is suppressed",
+            "default": false
+          },
+          "verbose": {
+            "name": "--verbose",
+            "shortcut": "-v|-vv|-vvv",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Increase the verbosity of messages: 1 for normal output, 2 for more verbose output and 3 for debug",
+            "default": false
+          },
+          "version": {
+            "name": "--version",
+            "shortcut": "-V",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Display this application version",
+            "default": false
+          },
+          "ansi": {
+            "name": "--ansi",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Force (or disable --no-ansi) ANSI output",
+            "default": null
+          },
+          "no-ansi": {
+            "name": "--no-ansi",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Negate the \"--ansi\" option",
+            "default": null
+          },
+          "no-interaction": {
+            "name": "--no-interaction",
+            "shortcut": "-n",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Do not ask any interactive question",
+            "default": false
+          }
+        }
+      },
+      "hidden": false
+    },
+    {
+      "name": "games:clear-groups",
+      "description": "Clear old game groups.",
+      "usage": [
+        "games:clear-groups"
+      ],
+      "help": "Clear old game groups.",
+      "definition": {
+        "arguments": [],
+        "options": {
+          "help": {
+            "name": "--help",
+            "shortcut": "-h",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Display help for the given command. When no command is given display help for the <info>list</info> command",
+            "default": false
+          },
+          "silent": {
+            "name": "--silent",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Do not output any message",
+            "default": false
+          },
+          "quiet": {
+            "name": "--quiet",
+            "shortcut": "-q",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Only errors are displayed. All other output is suppressed",
+            "default": false
+          },
+          "verbose": {
+            "name": "--verbose",
+            "shortcut": "-v|-vv|-vvv",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Increase the verbosity of messages: 1 for normal output, 2 for more verbose output and 3 for debug",
+            "default": false
+          },
+          "version": {
+            "name": "--version",
+            "shortcut": "-V",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Display this application version",
+            "default": false
+          },
+          "ansi": {
+            "name": "--ansi",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Force (or disable --no-ansi) ANSI output",
+            "default": null
+          },
+          "no-ansi": {
+            "name": "--no-ansi",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Negate the \"--ansi\" option",
+            "default": null
+          },
+          "no-interaction": {
+            "name": "--no-interaction",
+            "shortcut": "-n",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Do not ask any interactive question",
+            "default": false
+          }
+        }
+      },
+      "hidden": false
+    },
+    {
+      "name": "games:deduplicate",
+      "description": "Remove duplicate games and players.",
+      "usage": [
+        "games:deduplicate"
+      ],
+      "help": "Remove duplicate games and players.",
+      "definition": {
+        "arguments": [],
+        "options": {
+          "help": {
+            "name": "--help",
+            "shortcut": "-h",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Display help for the given command. When no command is given display help for the <info>list</info> command",
+            "default": false
+          },
+          "silent": {
+            "name": "--silent",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Do not output any message",
+            "default": false
+          },
+          "quiet": {
+            "name": "--quiet",
+            "shortcut": "-q",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Only errors are displayed. All other output is suppressed",
+            "default": false
+          },
+          "verbose": {
+            "name": "--verbose",
+            "shortcut": "-v|-vv|-vvv",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Increase the verbosity of messages: 1 for normal output, 2 for more verbose output and 3 for debug",
+            "default": false
+          },
+          "version": {
+            "name": "--version",
+            "shortcut": "-V",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Display this application version",
+            "default": false
+          },
+          "ansi": {
+            "name": "--ansi",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Force (or disable --no-ansi) ANSI output",
+            "default": null
+          },
+          "no-ansi": {
+            "name": "--no-ansi",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Negate the \"--ansi\" option",
+            "default": null
+          },
+          "no-interaction": {
+            "name": "--no-interaction",
+            "shortcut": "-n",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Do not ask any interactive question",
+            "default": false
+          }
+        }
+      },
+      "hidden": false
+    },
+    {
+      "name": "games:game-modes",
+      "description": "Assign game modes to empty games.",
+      "usage": [
+        "games:game-modes [<offset> [<limit>]]"
+      ],
+      "help": "Assign game modes to empty games.",
+      "definition": {
+        "arguments": {
+          "offset": {
+            "name": "offset",
+            "is_required": false,
+            "is_array": false,
+            "description": "Games DB offset",
+            "default": 0
+          },
+          "limit": {
+            "name": "limit",
+            "is_required": false,
+            "is_array": false,
+            "description": "Games DB limit",
+            "default": 200
+          }
+        },
+        "options": {
+          "help": {
+            "name": "--help",
+            "shortcut": "-h",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Display help for the given command. When no command is given display help for the <info>list</info> command",
+            "default": false
+          },
+          "silent": {
+            "name": "--silent",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Do not output any message",
+            "default": false
+          },
+          "quiet": {
+            "name": "--quiet",
+            "shortcut": "-q",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Only errors are displayed. All other output is suppressed",
+            "default": false
+          },
+          "verbose": {
+            "name": "--verbose",
+            "shortcut": "-v|-vv|-vvv",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Increase the verbosity of messages: 1 for normal output, 2 for more verbose output and 3 for debug",
+            "default": false
+          },
+          "version": {
+            "name": "--version",
+            "shortcut": "-V",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Display this application version",
+            "default": false
+          },
+          "ansi": {
+            "name": "--ansi",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Force (or disable --no-ansi) ANSI output",
+            "default": null
+          },
+          "no-ansi": {
+            "name": "--no-ansi",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Negate the \"--ansi\" option",
+            "default": null
+          },
+          "no-interaction": {
+            "name": "--no-interaction",
+            "shortcut": "-n",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Do not ask any interactive question",
+            "default": false
+          }
+        }
+      },
+      "hidden": false
+    },
+    {
+      "name": "games:import",
+      "description": "Import games from a directory or a concrete result file.",
+      "usage": [
+        "games:import [-a|--all] [-l|--limit LIMIT] [--async] [-t|--timeout TIMEOUT] [--isolate] [-f|--force] [--worker-import-file WORKER-IMPORT-FILE] [--] <directory> [<game>]"
+      ],
+      "help": "Import games from a directory or a concrete result file.",
+      "definition": {
+        "arguments": {
+          "directory": {
+            "name": "directory",
+            "is_required": true,
+            "is_array": false,
+            "description": "Results directory or result file",
+            "default": null
+          },
+          "game": {
+            "name": "game",
+            "is_required": false,
+            "is_array": false,
+            "description": "Game code",
+            "default": null
+          }
+        },
+        "options": {
+          "all": {
+            "name": "--all",
+            "shortcut": "-a",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Import all games in a directory - ignore modification time.",
+            "default": false
+          },
+          "limit": {
+            "name": "--limit",
+            "shortcut": "-l",
+            "accept_value": true,
+            "is_value_required": true,
+            "is_multiple": false,
+            "description": "Limit games to import.",
+            "default": null
+          },
+          "async": {
+            "name": "--async",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Only scan and queue changed files. By default, changed files are imported synchronously.",
+            "default": false
+          },
+          "timeout": {
+            "name": "--timeout",
+            "shortcut": "-t",
+            "accept_value": true,
+            "is_value_required": true,
+            "is_multiple": false,
+            "description": "Per-file synchronous import timeout in seconds. Use 0 to disable.",
+            "default": 30
+          },
+          "isolate": {
+            "name": "--isolate",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Run each synchronous file import in a separate PHP process so crashes do not stop the batch.",
+            "default": false
+          },
+          "force": {
+            "name": "--force",
+            "shortcut": "-f",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Ignore skip conditions and re-import unchanged or already processed result files.",
+            "default": false
+          },
+          "worker-import-file": {
+            "name": "--worker-import-file",
+            "shortcut": "",
+            "accept_value": true,
+            "is_value_required": true,
+            "is_multiple": false,
+            "description": "Internal worker payload file.",
+            "default": null
+          },
+          "help": {
+            "name": "--help",
+            "shortcut": "-h",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Display help for the given command. When no command is given display help for the <info>list</info> command",
+            "default": false
+          },
+          "silent": {
+            "name": "--silent",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Do not output any message",
+            "default": false
+          },
+          "quiet": {
+            "name": "--quiet",
+            "shortcut": "-q",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Only errors are displayed. All other output is suppressed",
+            "default": false
+          },
+          "verbose": {
+            "name": "--verbose",
+            "shortcut": "-v|-vv|-vvv",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Increase the verbosity of messages: 1 for normal output, 2 for more verbose output and 3 for debug",
+            "default": false
+          },
+          "version": {
+            "name": "--version",
+            "shortcut": "-V",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Display this application version",
+            "default": false
+          },
+          "ansi": {
+            "name": "--ansi",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Force (or disable --no-ansi) ANSI output",
+            "default": null
+          },
+          "no-ansi": {
+            "name": "--no-ansi",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Negate the \"--ansi\" option",
+            "default": null
+          },
+          "no-interaction": {
+            "name": "--no-interaction",
+            "shortcut": "-n",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Do not ask any interactive question",
+            "default": false
+          }
+        }
+      },
+      "hidden": false
+    },
+    {
+      "name": "games:import-state",
+      "description": "Show result import state and scanner decisions for a result file or directory.",
+      "usage": [
+        "games:import-state [-a|--all] [--] <path>"
+      ],
+      "help": "Show result import state and scanner decisions for a result file or directory.",
+      "definition": {
+        "arguments": {
+          "path": {
+            "name": "path",
+            "is_required": true,
+            "is_array": false,
+            "description": "Result file or directory.",
+            "default": null
+          }
+        },
+        "options": {
+          "all": {
+            "name": "--all",
+            "shortcut": "-a",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Show decision with force/all scan semantics.",
+            "default": false
+          },
+          "help": {
+            "name": "--help",
+            "shortcut": "-h",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Display help for the given command. When no command is given display help for the <info>list</info> command",
+            "default": false
+          },
+          "silent": {
+            "name": "--silent",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Do not output any message",
+            "default": false
+          },
+          "quiet": {
+            "name": "--quiet",
+            "shortcut": "-q",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Only errors are displayed. All other output is suppressed",
+            "default": false
+          },
+          "verbose": {
+            "name": "--verbose",
+            "shortcut": "-v|-vv|-vvv",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Increase the verbosity of messages: 1 for normal output, 2 for more verbose output and 3 for debug",
+            "default": false
+          },
+          "version": {
+            "name": "--version",
+            "shortcut": "-V",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Display this application version",
+            "default": false
+          },
+          "ansi": {
+            "name": "--ansi",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Force (or disable --no-ansi) ANSI output",
+            "default": null
+          },
+          "no-ansi": {
+            "name": "--no-ansi",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Negate the \"--ansi\" option",
+            "default": null
+          },
+          "no-interaction": {
+            "name": "--no-interaction",
+            "shortcut": "-n",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Do not ask any interactive question",
+            "default": false
+          }
+        }
+      },
+      "hidden": false
+    },
+    {
+      "name": "games:simulate",
+      "description": "Simulate the game loaded in 0000.game",
+      "usage": [
+        "games:simulate [-s|--system SYSTEM] [--state STATE] [--loaded] [--started]"
+      ],
+      "help": "Simulate the game loaded in 0000.game",
+      "definition": {
+        "arguments": [],
+        "options": {
+          "system": {
+            "name": "--system",
+            "shortcut": "-s",
+            "accept_value": true,
+            "is_value_required": true,
+            "is_multiple": false,
+            "description": "LaserMaxx system to simulate (evo5 or evo6)",
+            "default": "evo5"
+          },
+          "state": {
+            "name": "--state",
+            "shortcut": "",
+            "accept_value": true,
+            "is_value_required": true,
+            "is_multiple": false,
+            "description": "Simulated game state: finished, loaded, or started",
+            "default": "finished"
+          },
+          "loaded": {
+            "name": "--loaded",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Shortcut for --state=loaded",
+            "default": false
+          },
+          "started": {
+            "name": "--started",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Shortcut for --state=started",
+            "default": false
+          },
+          "help": {
+            "name": "--help",
+            "shortcut": "-h",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Display help for the given command. When no command is given display help for the <info>list</info> command",
+            "default": false
+          },
+          "silent": {
+            "name": "--silent",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Do not output any message",
+            "default": false
+          },
+          "quiet": {
+            "name": "--quiet",
+            "shortcut": "-q",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Only errors are displayed. All other output is suppressed",
+            "default": false
+          },
+          "verbose": {
+            "name": "--verbose",
+            "shortcut": "-v|-vv|-vvv",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Increase the verbosity of messages: 1 for normal output, 2 for more verbose output and 3 for debug",
+            "default": false
+          },
+          "version": {
+            "name": "--version",
+            "shortcut": "-V",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Display this application version",
+            "default": false
+          },
+          "ansi": {
+            "name": "--ansi",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Force (or disable --no-ansi) ANSI output",
+            "default": null
+          },
+          "no-ansi": {
+            "name": "--no-ansi",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Negate the \"--ansi\" option",
+            "default": null
+          },
+          "no-interaction": {
+            "name": "--no-interaction",
+            "shortcut": "-n",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Do not ask any interactive question",
+            "default": false
+          }
+        }
+      },
+      "hidden": false
+    },
+    {
+      "name": "games:sync",
+      "description": "Sync games to laser liga.",
+      "usage": [
+        "games:sync [-t|--timeout [TIMEOUT]] [--] [<limit>]"
+      ],
+      "help": "Sync games to laser liga.",
+      "definition": {
+        "arguments": {
+          "limit": {
+            "name": "limit",
+            "is_required": false,
+            "is_array": false,
+            "description": "Games limit",
+            "default": 5
+          }
+        },
+        "options": {
+          "timeout": {
+            "name": "--timeout",
+            "shortcut": "-t",
+            "accept_value": true,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Sync timeout",
+            "default": null
+          },
+          "help": {
+            "name": "--help",
+            "shortcut": "-h",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Display help for the given command. When no command is given display help for the <info>list</info> command",
+            "default": false
+          },
+          "silent": {
+            "name": "--silent",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Do not output any message",
+            "default": false
+          },
+          "quiet": {
+            "name": "--quiet",
+            "shortcut": "-q",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Only errors are displayed. All other output is suppressed",
+            "default": false
+          },
+          "verbose": {
+            "name": "--verbose",
+            "shortcut": "-v|-vv|-vvv",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Increase the verbosity of messages: 1 for normal output, 2 for more verbose output and 3 for debug",
+            "default": false
+          },
+          "version": {
+            "name": "--version",
+            "shortcut": "-V",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Display this application version",
+            "default": false
+          },
+          "ansi": {
+            "name": "--ansi",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Force (or disable --no-ansi) ANSI output",
+            "default": null
+          },
+          "no-ansi": {
+            "name": "--no-ansi",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Negate the \"--ansi\" option",
+            "default": null
+          },
+          "no-interaction": {
+            "name": "--no-interaction",
+            "shortcut": "-n",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Do not ask any interactive question",
+            "default": false
+          }
+        }
+      },
+      "hidden": false
+    },
+    {
+      "name": "laserliga:sync-music",
+      "description": "Synchronize all music modes to local Liga API.",
+      "usage": [
+        "laserliga:sync-music"
+      ],
+      "help": "Synchronize all music modes to local Liga API.",
+      "definition": {
+        "arguments": [],
+        "options": {
+          "help": {
+            "name": "--help",
+            "shortcut": "-h",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Display help for the given command. When no command is given display help for the <info>list</info> command",
+            "default": false
+          },
+          "silent": {
+            "name": "--silent",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Do not output any message",
+            "default": false
+          },
+          "quiet": {
+            "name": "--quiet",
+            "shortcut": "-q",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Only errors are displayed. All other output is suppressed",
+            "default": false
+          },
+          "verbose": {
+            "name": "--verbose",
+            "shortcut": "-v|-vv|-vvv",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Increase the verbosity of messages: 1 for normal output, 2 for more verbose output and 3 for debug",
+            "default": false
+          },
+          "version": {
+            "name": "--version",
+            "shortcut": "-V",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Display this application version",
+            "default": false
+          },
+          "ansi": {
+            "name": "--ansi",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Force (or disable --no-ansi) ANSI output",
+            "default": null
+          },
+          "no-ansi": {
+            "name": "--no-ansi",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Negate the \"--ansi\" option",
+            "default": null
+          },
+          "no-interaction": {
+            "name": "--no-interaction",
+            "shortcut": "-n",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Do not ask any interactive question",
+            "default": false
+          }
+        }
+      },
+      "hidden": false
+    },
+    {
+      "name": "laserliga:sync-players",
+      "description": "Synchronize all players from LaserLiga API to local DB.",
+      "usage": [
+        "laserliga:sync-players"
+      ],
+      "help": "Synchronize all players from LaserLiga API to local DB.",
+      "definition": {
+        "arguments": [],
+        "options": {
+          "help": {
+            "name": "--help",
+            "shortcut": "-h",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Display help for the given command. When no command is given display help for the <info>list</info> command",
+            "default": false
+          },
+          "silent": {
+            "name": "--silent",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Do not output any message",
+            "default": false
+          },
+          "quiet": {
+            "name": "--quiet",
+            "shortcut": "-q",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Only errors are displayed. All other output is suppressed",
+            "default": false
+          },
+          "verbose": {
+            "name": "--verbose",
+            "shortcut": "-v|-vv|-vvv",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Increase the verbosity of messages: 1 for normal output, 2 for more verbose output and 3 for debug",
+            "default": false
+          },
+          "version": {
+            "name": "--version",
+            "shortcut": "-V",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Display this application version",
+            "default": false
+          },
+          "ansi": {
+            "name": "--ansi",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Force (or disable --no-ansi) ANSI output",
+            "default": null
+          },
+          "no-ansi": {
+            "name": "--no-ansi",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Negate the \"--ansi\" option",
+            "default": null
+          },
+          "no-interaction": {
+            "name": "--no-interaction",
+            "shortcut": "-n",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Do not ask any interactive question",
+            "default": false
+          }
+        }
+      },
+      "hidden": false
+    },
+    {
+      "name": "log:archive",
+      "description": "Archive old logs.",
+      "usage": [
+        "log:archive"
+      ],
+      "help": "Archive old logs.",
+      "definition": {
+        "arguments": [],
+        "options": {
+          "help": {
+            "name": "--help",
+            "shortcut": "-h",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Display help for the given command. When no command is given display help for the <info>list</info> command",
+            "default": false
+          },
+          "silent": {
+            "name": "--silent",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Do not output any message",
+            "default": false
+          },
+          "quiet": {
+            "name": "--quiet",
+            "shortcut": "-q",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Only errors are displayed. All other output is suppressed",
+            "default": false
+          },
+          "verbose": {
+            "name": "--verbose",
+            "shortcut": "-v|-vv|-vvv",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Increase the verbosity of messages: 1 for normal output, 2 for more verbose output and 3 for debug",
+            "default": false
+          },
+          "version": {
+            "name": "--version",
+            "shortcut": "-V",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Display this application version",
+            "default": false
+          },
+          "ansi": {
+            "name": "--ansi",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Force (or disable --no-ansi) ANSI output",
+            "default": null
+          },
+          "no-ansi": {
+            "name": "--no-ansi",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Negate the \"--ansi\" option",
+            "default": null
+          },
+          "no-interaction": {
+            "name": "--no-interaction",
+            "shortcut": "-n",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Do not ask any interactive question",
+            "default": false
+          }
+        }
+      },
+      "hidden": false
+    },
+    {
+      "name": "log:clear",
+      "description": "Remove log files. Removes at least 1 week old files by default.",
+      "usage": [
+        "log:clear [-a|--all] [-u|--until UNTIL] [-t|--tracy] [-c|--cron] [-e|--exception] [-r|--roadrunner]"
+      ],
+      "help": "Remove log files. Removes at least 1 week old files by default.",
+      "definition": {
+        "arguments": [],
+        "options": {
+          "all": {
+            "name": "--all",
+            "shortcut": "-a",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Clear all log files and archives.",
+            "default": false
+          },
+          "until": {
+            "name": "--until",
+            "shortcut": "-u",
+            "accept_value": true,
+            "is_value_required": true,
+            "is_multiple": false,
+            "description": "If set, only logs until specified date will be removed. Any strtotime() parsable string can be passed as value.",
+            "default": "-7 days"
+          },
+          "tracy": {
+            "name": "--tracy",
+            "shortcut": "-t",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Include tracy logs.",
+            "default": false
+          },
+          "cron": {
+            "name": "--cron",
+            "shortcut": "-c",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Include cron.log",
+            "default": false
+          },
+          "exception": {
+            "name": "--exception",
+            "shortcut": "-e",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Include exception.log and error.log",
+            "default": false
+          },
+          "roadrunner": {
+            "name": "--roadrunner",
+            "shortcut": "-r",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Include rr.log",
+            "default": false
+          },
+          "help": {
+            "name": "--help",
+            "shortcut": "-h",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Display help for the given command. When no command is given display help for the <info>list</info> command",
+            "default": false
+          },
+          "silent": {
+            "name": "--silent",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Do not output any message",
+            "default": false
+          },
+          "quiet": {
+            "name": "--quiet",
+            "shortcut": "-q",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Only errors are displayed. All other output is suppressed",
+            "default": false
+          },
+          "verbose": {
+            "name": "--verbose",
+            "shortcut": "-v|-vv|-vvv",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Increase the verbosity of messages: 1 for normal output, 2 for more verbose output and 3 for debug",
+            "default": false
+          },
+          "version": {
+            "name": "--version",
+            "shortcut": "-V",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Display this application version",
+            "default": false
+          },
+          "ansi": {
+            "name": "--ansi",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Force (or disable --no-ansi) ANSI output",
+            "default": null
+          },
+          "no-ansi": {
+            "name": "--no-ansi",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Negate the \"--ansi\" option",
+            "default": null
+          },
+          "no-interaction": {
+            "name": "--no-interaction",
+            "shortcut": "-n",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Do not ask any interactive question",
+            "default": false
+          }
+        }
+      },
+      "hidden": false
+    },
+    {
+      "name": "regression:deaths",
+      "description": "Calculate deaths regression.",
+      "usage": [
+        "regression:deaths [-t|--teammates [TEAMMATES]] [-e|--enemies [ENEMIES]] [-l|--length [LENGTH]] [--] [<type>]"
+      ],
+      "help": "Calculate deaths regression.",
+      "definition": {
+        "arguments": {
+          "type": {
+            "name": "type",
+            "is_required": false,
+            "is_array": false,
+            "description": "TEAM/SOLO",
+            "default": "TEAM"
+          }
+        },
+        "options": {
+          "teammates": {
+            "name": "--teammates",
+            "shortcut": "-t",
+            "accept_value": true,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Teammate count",
+            "default": 5
+          },
+          "enemies": {
+            "name": "--enemies",
+            "shortcut": "-e",
+            "accept_value": true,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Enemy count",
+            "default": 5
+          },
+          "length": {
+            "name": "--length",
+            "shortcut": "-l",
+            "accept_value": true,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Game's length",
+            "default": 15
+          },
+          "help": {
+            "name": "--help",
+            "shortcut": "-h",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Display help for the given command. When no command is given display help for the <info>list</info> command",
+            "default": false
+          },
+          "silent": {
+            "name": "--silent",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Do not output any message",
+            "default": false
+          },
+          "quiet": {
+            "name": "--quiet",
+            "shortcut": "-q",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Only errors are displayed. All other output is suppressed",
+            "default": false
+          },
+          "verbose": {
+            "name": "--verbose",
+            "shortcut": "-v|-vv|-vvv",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Increase the verbosity of messages: 1 for normal output, 2 for more verbose output and 3 for debug",
+            "default": false
+          },
+          "version": {
+            "name": "--version",
+            "shortcut": "-V",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Display this application version",
+            "default": false
+          },
+          "ansi": {
+            "name": "--ansi",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Force (or disable --no-ansi) ANSI output",
+            "default": null
+          },
+          "no-ansi": {
+            "name": "--no-ansi",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Negate the \"--ansi\" option",
+            "default": null
+          },
+          "no-interaction": {
+            "name": "--no-interaction",
+            "shortcut": "-n",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Do not ask any interactive question",
+            "default": false
+          }
+        }
+      },
+      "hidden": false
+    },
+    {
+      "name": "regression:deaths-own",
+      "description": "Calculate teammate deaths regression.",
+      "usage": [
+        "regression:deaths-own [-t|--teammates [TEAMMATES]] [-e|--enemies [ENEMIES]] [-l|--length [LENGTH]]"
+      ],
+      "help": "Calculate teammate deaths regression.",
+      "definition": {
+        "arguments": [],
+        "options": {
+          "teammates": {
+            "name": "--teammates",
+            "shortcut": "-t",
+            "accept_value": true,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Teammate count",
+            "default": 5
+          },
+          "enemies": {
+            "name": "--enemies",
+            "shortcut": "-e",
+            "accept_value": true,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Enemy count",
+            "default": 5
+          },
+          "length": {
+            "name": "--length",
+            "shortcut": "-l",
+            "accept_value": true,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Game's length",
+            "default": 15
+          },
+          "help": {
+            "name": "--help",
+            "shortcut": "-h",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Display help for the given command. When no command is given display help for the <info>list</info> command",
+            "default": false
+          },
+          "silent": {
+            "name": "--silent",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Do not output any message",
+            "default": false
+          },
+          "quiet": {
+            "name": "--quiet",
+            "shortcut": "-q",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Only errors are displayed. All other output is suppressed",
+            "default": false
+          },
+          "verbose": {
+            "name": "--verbose",
+            "shortcut": "-v|-vv|-vvv",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Increase the verbosity of messages: 1 for normal output, 2 for more verbose output and 3 for debug",
+            "default": false
+          },
+          "version": {
+            "name": "--version",
+            "shortcut": "-V",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Display this application version",
+            "default": false
+          },
+          "ansi": {
+            "name": "--ansi",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Force (or disable --no-ansi) ANSI output",
+            "default": null
+          },
+          "no-ansi": {
+            "name": "--no-ansi",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Negate the \"--ansi\" option",
+            "default": null
+          },
+          "no-interaction": {
+            "name": "--no-interaction",
+            "shortcut": "-n",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Do not ask any interactive question",
+            "default": false
+          }
+        }
+      },
+      "hidden": false
+    },
+    {
+      "name": "regression:hits",
+      "description": "Calculate hits regression.",
+      "usage": [
+        "regression:hits [-t|--teammates [TEAMMATES]] [-e|--enemies [ENEMIES]] [-l|--length [LENGTH]] [--] [<type>]"
+      ],
+      "help": "Calculate hits regression.",
+      "definition": {
+        "arguments": {
+          "type": {
+            "name": "type",
+            "is_required": false,
+            "is_array": false,
+            "description": "TEAM/SOLO",
+            "default": "TEAM"
+          }
+        },
+        "options": {
+          "teammates": {
+            "name": "--teammates",
+            "shortcut": "-t",
+            "accept_value": true,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Teammate count",
+            "default": 5
+          },
+          "enemies": {
+            "name": "--enemies",
+            "shortcut": "-e",
+            "accept_value": true,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Enemy count",
+            "default": 5
+          },
+          "length": {
+            "name": "--length",
+            "shortcut": "-l",
+            "accept_value": true,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Game's length",
+            "default": 15
+          },
+          "help": {
+            "name": "--help",
+            "shortcut": "-h",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Display help for the given command. When no command is given display help for the <info>list</info> command",
+            "default": false
+          },
+          "silent": {
+            "name": "--silent",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Do not output any message",
+            "default": false
+          },
+          "quiet": {
+            "name": "--quiet",
+            "shortcut": "-q",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Only errors are displayed. All other output is suppressed",
+            "default": false
+          },
+          "verbose": {
+            "name": "--verbose",
+            "shortcut": "-v|-vv|-vvv",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Increase the verbosity of messages: 1 for normal output, 2 for more verbose output and 3 for debug",
+            "default": false
+          },
+          "version": {
+            "name": "--version",
+            "shortcut": "-V",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Display this application version",
+            "default": false
+          },
+          "ansi": {
+            "name": "--ansi",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Force (or disable --no-ansi) ANSI output",
+            "default": null
+          },
+          "no-ansi": {
+            "name": "--no-ansi",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Negate the \"--ansi\" option",
+            "default": null
+          },
+          "no-interaction": {
+            "name": "--no-interaction",
+            "shortcut": "-n",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Do not ask any interactive question",
+            "default": false
+          }
+        }
+      },
+      "hidden": false
+    },
+    {
+      "name": "regression:hits-own",
+      "description": "Calculate teammate hits regression.",
+      "usage": [
+        "regression:hits-own [-t|--teammates [TEAMMATES]] [-e|--enemies [ENEMIES]] [-l|--length [LENGTH]]"
+      ],
+      "help": "Calculate teammate hits regression.",
+      "definition": {
+        "arguments": [],
+        "options": {
+          "teammates": {
+            "name": "--teammates",
+            "shortcut": "-t",
+            "accept_value": true,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Teammate count",
+            "default": 5
+          },
+          "enemies": {
+            "name": "--enemies",
+            "shortcut": "-e",
+            "accept_value": true,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Enemy count",
+            "default": 5
+          },
+          "length": {
+            "name": "--length",
+            "shortcut": "-l",
+            "accept_value": true,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Game's length",
+            "default": 15
+          },
+          "help": {
+            "name": "--help",
+            "shortcut": "-h",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Display help for the given command. When no command is given display help for the <info>list</info> command",
+            "default": false
+          },
+          "silent": {
+            "name": "--silent",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Do not output any message",
+            "default": false
+          },
+          "quiet": {
+            "name": "--quiet",
+            "shortcut": "-q",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Only errors are displayed. All other output is suppressed",
+            "default": false
+          },
+          "verbose": {
+            "name": "--verbose",
+            "shortcut": "-v|-vv|-vvv",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Increase the verbosity of messages: 1 for normal output, 2 for more verbose output and 3 for debug",
+            "default": false
+          },
+          "version": {
+            "name": "--version",
+            "shortcut": "-V",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Display this application version",
+            "default": false
+          },
+          "ansi": {
+            "name": "--ansi",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Force (or disable --no-ansi) ANSI output",
+            "default": null
+          },
+          "no-ansi": {
+            "name": "--no-ansi",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Negate the \"--ansi\" option",
+            "default": null
+          },
+          "no-interaction": {
+            "name": "--no-interaction",
+            "shortcut": "-n",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Do not ask any interactive question",
+            "default": false
+          }
+        }
+      },
+      "hidden": false
+    },
+    {
+      "name": "regression:skills",
+      "description": "Recalculate game skills.",
+      "usage": [
+        "regression:skills [<offset> [<limit>]]"
+      ],
+      "help": "Recalculate game skills.",
+      "definition": {
+        "arguments": {
+          "offset": {
+            "name": "offset",
+            "is_required": false,
+            "is_array": false,
+            "description": "Games DB offset",
+            "default": 0
+          },
+          "limit": {
+            "name": "limit",
+            "is_required": false,
+            "is_array": false,
+            "description": "Games DB limit",
+            "default": 200
+          }
+        },
+        "options": {
+          "help": {
+            "name": "--help",
+            "shortcut": "-h",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Display help for the given command. When no command is given display help for the <info>list</info> command",
+            "default": false
+          },
+          "silent": {
+            "name": "--silent",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Do not output any message",
+            "default": false
+          },
+          "quiet": {
+            "name": "--quiet",
+            "shortcut": "-q",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Only errors are displayed. All other output is suppressed",
+            "default": false
+          },
+          "verbose": {
+            "name": "--verbose",
+            "shortcut": "-v|-vv|-vvv",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Increase the verbosity of messages: 1 for normal output, 2 for more verbose output and 3 for debug",
+            "default": false
+          },
+          "version": {
+            "name": "--version",
+            "shortcut": "-V",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Display this application version",
+            "default": false
+          },
+          "ansi": {
+            "name": "--ansi",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Force (or disable --no-ansi) ANSI output",
+            "default": null
+          },
+          "no-ansi": {
+            "name": "--no-ansi",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Negate the \"--ansi\" option",
+            "default": null
+          },
+          "no-interaction": {
+            "name": "--no-interaction",
+            "shortcut": "-n",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Do not ask any interactive question",
+            "default": false
+          }
+        }
+      },
+      "hidden": false
+    },
+    {
+      "name": "regression:update",
+      "description": "Update all regression models.",
+      "usage": [
+        "regression:update"
+      ],
+      "help": "Update all regression models.",
+      "definition": {
+        "arguments": [],
+        "options": {
+          "help": {
+            "name": "--help",
+            "shortcut": "-h",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Display help for the given command. When no command is given display help for the <info>list</info> command",
+            "default": false
+          },
+          "silent": {
+            "name": "--silent",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Do not output any message",
+            "default": false
+          },
+          "quiet": {
+            "name": "--quiet",
+            "shortcut": "-q",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Only errors are displayed. All other output is suppressed",
+            "default": false
+          },
+          "verbose": {
+            "name": "--verbose",
+            "shortcut": "-v|-vv|-vvv",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Increase the verbosity of messages: 1 for normal output, 2 for more verbose output and 3 for debug",
+            "default": false
+          },
+          "version": {
+            "name": "--version",
+            "shortcut": "-V",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Display this application version",
+            "default": false
+          },
+          "ansi": {
+            "name": "--ansi",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Force (or disable --no-ansi) ANSI output",
+            "default": null
+          },
+          "no-ansi": {
+            "name": "--no-ansi",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Negate the \"--ansi\" option",
+            "default": null
+          },
+          "no-interaction": {
+            "name": "--no-interaction",
+            "shortcut": "-n",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Do not ask any interactive question",
+            "default": false
+          }
+        }
+      },
+      "hidden": false
+    },
+    {
+      "name": "routes:cache:clean",
+      "description": "Remove the compiled PHP route cache.",
+      "usage": [
+        "routes:cache:clean",
+        "routes:cache:clear"
+      ],
+      "help": "Remove the compiled PHP route cache.",
+      "definition": {
+        "arguments": [],
+        "options": {
+          "help": {
+            "name": "--help",
+            "shortcut": "-h",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Display help for the given command. When no command is given display help for the <info>list</info> command",
+            "default": false
+          },
+          "silent": {
+            "name": "--silent",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Do not output any message",
+            "default": false
+          },
+          "quiet": {
+            "name": "--quiet",
+            "shortcut": "-q",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Only errors are displayed. All other output is suppressed",
+            "default": false
+          },
+          "verbose": {
+            "name": "--verbose",
+            "shortcut": "-v|-vv|-vvv",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Increase the verbosity of messages: 1 for normal output, 2 for more verbose output and 3 for debug",
+            "default": false
+          },
+          "version": {
+            "name": "--version",
+            "shortcut": "-V",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Display this application version",
+            "default": false
+          },
+          "ansi": {
+            "name": "--ansi",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Force (or disable --no-ansi) ANSI output",
+            "default": null
+          },
+          "no-ansi": {
+            "name": "--no-ansi",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Negate the \"--ansi\" option",
+            "default": null
+          },
+          "no-interaction": {
+            "name": "--no-interaction",
+            "shortcut": "-n",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Do not ask any interactive question",
+            "default": false
+          }
+        }
+      },
+      "hidden": false
+    },
+    {
+      "name": "routes:cache:compile",
+      "description": "Compile application routes into the PHP route cache.",
+      "usage": [
+        "routes:cache:compile"
+      ],
+      "help": "Compile application routes into the PHP route cache.",
+      "definition": {
+        "arguments": [],
+        "options": {
+          "help": {
+            "name": "--help",
+            "shortcut": "-h",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Display help for the given command. When no command is given display help for the <info>list</info> command",
+            "default": false
+          },
+          "silent": {
+            "name": "--silent",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Do not output any message",
+            "default": false
+          },
+          "quiet": {
+            "name": "--quiet",
+            "shortcut": "-q",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Only errors are displayed. All other output is suppressed",
+            "default": false
+          },
+          "verbose": {
+            "name": "--verbose",
+            "shortcut": "-v|-vv|-vvv",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Increase the verbosity of messages: 1 for normal output, 2 for more verbose output and 3 for debug",
+            "default": false
+          },
+          "version": {
+            "name": "--version",
+            "shortcut": "-V",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Display this application version",
+            "default": false
+          },
+          "ansi": {
+            "name": "--ansi",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Force (or disable --no-ansi) ANSI output",
+            "default": null
+          },
+          "no-ansi": {
+            "name": "--no-ansi",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Negate the \"--ansi\" option",
+            "default": null
+          },
+          "no-interaction": {
+            "name": "--no-interaction",
+            "shortcut": "-n",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Do not ask any interactive question",
+            "default": false
+          }
+        }
+      },
+      "hidden": false
+    },
+    {
+      "name": "theme:generate",
+      "description": "Generate theme CSS",
+      "usage": [
+        "theme:generate"
+      ],
+      "help": "Generate theme CSS",
+      "definition": {
+        "arguments": [],
+        "options": {
+          "help": {
+            "name": "--help",
+            "shortcut": "-h",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Display help for the given command. When no command is given display help for the <info>list</info> command",
+            "default": false
+          },
+          "silent": {
+            "name": "--silent",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Do not output any message",
+            "default": false
+          },
+          "quiet": {
+            "name": "--quiet",
+            "shortcut": "-q",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Only errors are displayed. All other output is suppressed",
+            "default": false
+          },
+          "verbose": {
+            "name": "--verbose",
+            "shortcut": "-v|-vv|-vvv",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Increase the verbosity of messages: 1 for normal output, 2 for more verbose output and 3 for debug",
+            "default": false
+          },
+          "version": {
+            "name": "--version",
+            "shortcut": "-V",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Display this application version",
+            "default": false
+          },
+          "ansi": {
+            "name": "--ansi",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Force (or disable --no-ansi) ANSI output",
+            "default": null
+          },
+          "no-ansi": {
+            "name": "--no-ansi",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Negate the \"--ansi\" option",
+            "default": null
+          },
+          "no-interaction": {
+            "name": "--no-interaction",
+            "shortcut": "-n",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Do not ask any interactive question",
+            "default": false
+          }
+        }
+      },
+      "hidden": false
+    },
+    {
+      "name": "translations:compile",
+      "description": "Compile all translation PO files into MO.",
+      "usage": [
+        "translations:compile"
+      ],
+      "help": "Compile all translation PO files into MO.",
+      "definition": {
+        "arguments": [],
+        "options": {
+          "help": {
+            "name": "--help",
+            "shortcut": "-h",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Display help for the given command. When no command is given display help for the <info>list</info> command",
+            "default": false
+          },
+          "silent": {
+            "name": "--silent",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Do not output any message",
+            "default": false
+          },
+          "quiet": {
+            "name": "--quiet",
+            "shortcut": "-q",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Only errors are displayed. All other output is suppressed",
+            "default": false
+          },
+          "verbose": {
+            "name": "--verbose",
+            "shortcut": "-v|-vv|-vvv",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Increase the verbosity of messages: 1 for normal output, 2 for more verbose output and 3 for debug",
+            "default": false
+          },
+          "version": {
+            "name": "--version",
+            "shortcut": "-V",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Display this application version",
+            "default": false
+          },
+          "ansi": {
+            "name": "--ansi",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Force (or disable --no-ansi) ANSI output",
+            "default": null
+          },
+          "no-ansi": {
+            "name": "--no-ansi",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Negate the \"--ansi\" option",
+            "default": null
+          },
+          "no-interaction": {
+            "name": "--no-interaction",
+            "shortcut": "-n",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Do not ask any interactive question",
+            "default": false
+          }
+        }
+      },
+      "hidden": false
+    },
+    {
+      "name": "translations:remove-comments",
+      "description": "Remove comments from all translation files.",
+      "usage": [
+        "translations:remove-comments"
+      ],
+      "help": "Remove comments from all translation files.",
+      "definition": {
+        "arguments": [],
+        "options": {
+          "help": {
+            "name": "--help",
+            "shortcut": "-h",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Display help for the given command. When no command is given display help for the <info>list</info> command",
+            "default": false
+          },
+          "silent": {
+            "name": "--silent",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Do not output any message",
+            "default": false
+          },
+          "quiet": {
+            "name": "--quiet",
+            "shortcut": "-q",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Only errors are displayed. All other output is suppressed",
+            "default": false
+          },
+          "verbose": {
+            "name": "--verbose",
+            "shortcut": "-v|-vv|-vvv",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Increase the verbosity of messages: 1 for normal output, 2 for more verbose output and 3 for debug",
+            "default": false
+          },
+          "version": {
+            "name": "--version",
+            "shortcut": "-V",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Display this application version",
+            "default": false
+          },
+          "ansi": {
+            "name": "--ansi",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Force (or disable --no-ansi) ANSI output",
+            "default": null
+          },
+          "no-ansi": {
+            "name": "--no-ansi",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Negate the \"--ansi\" option",
+            "default": null
+          },
+          "no-interaction": {
+            "name": "--no-interaction",
+            "shortcut": "-n",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Do not ask any interactive question",
+            "default": false
+          }
+        }
+      },
+      "hidden": false
+    },
+    {
+      "name": "translations:removeDuplicates",
+      "description": "Remove all translation duplicates.",
+      "usage": [
+        "translations:removeDuplicates"
+      ],
+      "help": "Remove all translation duplicates.",
+      "definition": {
+        "arguments": [],
+        "options": {
+          "help": {
+            "name": "--help",
+            "shortcut": "-h",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Display help for the given command. When no command is given display help for the <info>list</info> command",
+            "default": false
+          },
+          "silent": {
+            "name": "--silent",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Do not output any message",
+            "default": false
+          },
+          "quiet": {
+            "name": "--quiet",
+            "shortcut": "-q",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Only errors are displayed. All other output is suppressed",
+            "default": false
+          },
+          "verbose": {
+            "name": "--verbose",
+            "shortcut": "-v|-vv|-vvv",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Increase the verbosity of messages: 1 for normal output, 2 for more verbose output and 3 for debug",
+            "default": false
+          },
+          "version": {
+            "name": "--version",
+            "shortcut": "-V",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Display this application version",
+            "default": false
+          },
+          "ansi": {
+            "name": "--ansi",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Force (or disable --no-ansi) ANSI output",
+            "default": null
+          },
+          "no-ansi": {
+            "name": "--no-ansi",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Negate the \"--ansi\" option",
+            "default": null
+          },
+          "no-interaction": {
+            "name": "--no-interaction",
+            "shortcut": "-n",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Do not ask any interactive question",
+            "default": false
+          }
+        }
+      },
+      "hidden": false
+    },
+    {
+      "name": "vests:sync",
+      "description": "Sync vests to laser liga.",
+      "usage": [
+        "vests:sync"
+      ],
+      "help": "Sync vests to laser liga.",
+      "definition": {
+        "arguments": [],
+        "options": {
+          "help": {
+            "name": "--help",
+            "shortcut": "-h",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Display help for the given command. When no command is given display help for the <info>list</info> command",
+            "default": false
+          },
+          "silent": {
+            "name": "--silent",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Do not output any message",
+            "default": false
+          },
+          "quiet": {
+            "name": "--quiet",
+            "shortcut": "-q",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Only errors are displayed. All other output is suppressed",
+            "default": false
+          },
+          "verbose": {
+            "name": "--verbose",
+            "shortcut": "-v|-vv|-vvv",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Increase the verbosity of messages: 1 for normal output, 2 for more verbose output and 3 for debug",
+            "default": false
+          },
+          "version": {
+            "name": "--version",
+            "shortcut": "-V",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Display this application version",
+            "default": false
+          },
+          "ansi": {
+            "name": "--ansi",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Force (or disable --no-ansi) ANSI output",
+            "default": null
+          },
+          "no-ansi": {
+            "name": "--no-ansi",
+            "shortcut": "",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Negate the \"--ansi\" option",
+            "default": null
+          },
+          "no-interaction": {
+            "name": "--no-interaction",
+            "shortcut": "-n",
+            "accept_value": false,
+            "is_value_required": false,
+            "is_multiple": false,
+            "description": "Do not ask any interactive question",
+            "default": false
+          }
+        }
+      },
+      "hidden": false
+    }
+  ]
+}

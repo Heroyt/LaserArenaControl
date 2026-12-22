@@ -119,7 +119,7 @@ readonly class AgentMessageHandler
                 continue;
             }
             try {
-                $message = json_decode($line, true, 32, JSON_THROW_ON_ERROR);
+                $message = json_decode($line, true, LiveEvent::JSON_DEPTH, JSON_THROW_ON_ERROR);
             } catch (JsonException) {
                 $answers[] = $this->error(AgentErrorCode::INVALID, 'The message is not JSON.');
                 continue;

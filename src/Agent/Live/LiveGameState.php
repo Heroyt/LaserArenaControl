@@ -12,6 +12,9 @@ namespace App\Agent\Live;
  */
 final readonly class LiveGameState
 {
+    /** The phases the LMXlink bus state machine of the agent reports. */
+    public const array PHASES = ['idle', 'setup', 'entry', 'playing', 'over', 'results'];
+
     /**
      * @param string|null $phase `idle`, `setup`, `entry`, `playing`, `over` or `results`
      * @param array<string, mixed>|null $ranking The last `ranking` payload (mode, players, teams)
@@ -61,12 +64,16 @@ final readonly class LiveGameState
 
         switch ($event->event) {
             case 'phase':
-                $phase = is_string($data['phase'] ?? null) ? $data['phase'] : null;
-                $state['phase'] = $phase ?? $this->phase;
+                $phase = $data['phase'] ?? null;
+                if ( ! is_string($phase) || ! in_array($phase, self::PHASES, true)) {
+                    // Not a phase of the console: the event says nothing about this game, it keeps its phase and its end.
+                    break;
+                }
+                $state['phase'] = $phase;
                 $state['start'] = is_string($data['start'] ?? null) ? $data['start'] : $this->start;
                 $state['plannedEnd'] = is_string($data['plannedEnd'] ?? null) ? $data['plannedEnd'] : $this->plannedEnd;
                 // A new game begins in `setup`: a repeated phase of an old one must not revive it.
-                $state['ended'] = $phase === null ? $this->ended : in_array($phase, ['results', 'idle'], true);
+                $state['ended'] = in_array($phase, ['results', 'idle'], true);
                 break;
             case 'remaining':
                 if (is_int($data['seconds'] ?? null)) {

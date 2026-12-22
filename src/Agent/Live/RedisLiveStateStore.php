@@ -63,7 +63,7 @@ readonly class RedisLiveStateStore implements LiveStateStore
         $events = [];
         foreach (is_array($lines) ? $lines : [] as $line) {
             try {
-                $row = json_decode((string) $line, true, 16, JSON_THROW_ON_ERROR);
+                $row = json_decode((string) $line, true, LiveEvent::JSON_DEPTH, JSON_THROW_ON_ERROR);
             } catch (JsonException) {
                 continue;
             }
@@ -79,8 +79,9 @@ readonly class RedisLiveStateStore implements LiveStateStore
     }
 
     private function gameKey(int $systemId, string $run, int $gameSeq): string {
-        // The run is the agent's own random id: keep whatever it sent out of the key's structure.
-        return $this->prefix . $systemId . ':' . bin2hex($run === '' ? 'none' : $run) . ':' . $gameSeq;
+        // The run is the agent's own random id: keep whatever it sent out of the key's structure. Always hex, so an empty
+        // run (an empty segment) can never be the same key as a run that happens to be called `none`.
+        return $this->prefix . $systemId . ':' . bin2hex($run) . ':' . $gameSeq;
     }
 
     /**
@@ -92,7 +93,7 @@ readonly class RedisLiveStateStore implements LiveStateStore
             return null;
         }
         try {
-            $data = json_decode($json, true, 32, JSON_THROW_ON_ERROR);
+            $data = json_decode($json, true, LiveEvent::JSON_DEPTH, JSON_THROW_ON_ERROR);
         } catch (JsonException) {
             return null;
         }

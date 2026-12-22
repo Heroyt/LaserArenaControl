@@ -16,6 +16,12 @@ final readonly class LiveEvent
     public const array EVENTS = ['phase', 'remaining', 'hit', 'ranking', 'peers', 'scores', 'podHit', 'card'];
     /** The agent drops an event whose payload is larger (a ranking of 63 players is about 6 KiB). */
     public const int MAX_DATA_BYTES = 65536;
+    /**
+     * The nesting a payload may have, and the depth everything stored decodes with. The payload sits two levels down in a
+     * stored event, so a payload that fits here always decodes again.
+     */
+    public const int MAX_DATA_DEPTH = 28;
+    public const int JSON_DEPTH = 32;
 
     /**
      * @param array<string, mixed> $data The payload of the event, as the agent sent it
@@ -48,7 +54,7 @@ final readonly class LiveEvent
             return null;
         }
         /** @var array<string, mixed> $data */
-        $encoded = json_encode($data);
+        $encoded = json_encode($data, 0, self::MAX_DATA_DEPTH);
         if ($encoded === false || strlen($encoded) > self::MAX_DATA_BYTES) {
             return null;
         }

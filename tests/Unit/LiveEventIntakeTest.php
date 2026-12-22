@@ -232,17 +232,55 @@ final class LiveEventIntakeTest extends TestCase
         self::assertSame('2026-12-22T17:00:00.000Z', $this->store->game(self::SYSTEM, self::RUN, 1)?->updatedAt);
     }
 
+    /**
+     * @return iterable<string, array{array<string, mixed>}>
+     */
+    public static function notAPhase(): iterable {
+        yield 'no phase' => [['reason' => 'superseded']];
+        yield 'a number' => [['phase' => 7]];
+        yield 'an unknown name' => [['phase' => 'bogus']];
+        yield 'another case' => [['phase' => 'SETUP']];
+        yield 'empty' => [['phase' => '']];
+    }
+
+    /**
+     * @param array<string, mixed> $data
+     */
     #[Test]
-    public function a_phase_event_without_a_valid_phase_does_not_reopen_an_ended_game(): void {
+    #[DataProvider('notAPhase')]
+    public function something_that_is_not_a_phase_does_not_reopen_an_ended_game(array $data): void {
         $this->intake->accept(self::SYSTEM, self::RUN, [
-            self::event(1, 'phase', ['phase' => 'results']),
-            self::event(2, 'phase', ['reason' => 'superseded']),
-            self::event(3, 'phase', ['phase' => 7]),
+            self::event(1, 'phase', ['phase' => 'results', 'start' => '2026-12-22T19:00:00']),
+            self::event(2, 'phase', $data + ['start' => '2026-12-22T20:00:00']),
         ]);
 
         $game = $this->store->game(self::SYSTEM, self::RUN, 1);
         self::assertTrue($game?->ended);
         self::assertSame('results', $game?->phase);
+        self::assertSame('2026-12-22T19:00:00', $game?->start, 'the whole event is ignored');
+    }
+
+    #[Test]
+    public function a_game_that_never_had_a_valid_phase_has_none(): void {
+        $this->intake->accept(self::SYSTEM, self::RUN, [self::event(1, 'phase', ['phase' => 'bogus'])]);
+
+        self::assertNull($this->store->game(self::SYSTEM, self::RUN, 1)?->phase);
+        self::assertFalse($this->store->game(self::SYSTEM, self::RUN, 1)?->ended);
+    }
+
+    #[Test]
+    public function a_valid_setup_of_a_new_game_starts_it_open_after_an_ended_one(): void {
+        $this->intake->accept(self::SYSTEM, self::RUN, [
+            self::event(1, 'phase', ['phase' => 'results']),
+            self::event(2, 'phase', ['phase' => 'setup'], 2, '0260.game'),
+            self::event(3, 'phase', ['phase' => 'bogus'], 2, '0260.game'),
+        ]);
+
+        self::assertTrue($this->store->game(self::SYSTEM, self::RUN, 1)?->ended);
+        $second = $this->store->game(self::SYSTEM, self::RUN, 2);
+        self::assertFalse($second?->ended);
+        self::assertSame('setup', $second?->phase);
+        self::assertSame(2, $this->store->system(self::SYSTEM)?->currentGameSeq);
     }
 
     #[Test]
@@ -275,6 +313,17 @@ final class LiveEventIntakeTest extends TestCase
     }
 
     /**
+     * @return array<string, mixed>
+     */
+    public static function nested(int $depth): array {
+        $value = ['leaf' => true];
+        for ($i = 1; $i < $depth; $i++) {
+            $value = ['n' => $value];
+        }
+        return $value;
+    }
+
+    /**
      * @return iterable<string, array<string, mixed>>
      */
     public static function invalidMessages(): iterable {
@@ -284,6 +333,7 @@ final class LiveEventIntakeTest extends TestCase
         yield 'unknown event' => [['seq' => 1, 'event' => 'explosion', 'data' => []]];
         yield 'no data' => [['seq' => 1, 'event' => 'hit']];
         yield 'data as a list' => [['seq' => 1, 'event' => 'hit', 'data' => [1, 2]]];
+        yield 'data nested too deep' => [['seq' => 1, 'event' => 'hit', 'data' => ['a' => self::nested(LiveEvent::MAX_DATA_DEPTH + 1)]]];
         yield 'data too large' => [['seq' => 1, 'event' => 'ranking', 'data' => ['x' => str_repeat('a', LiveEvent::MAX_DATA_BYTES)]]];
     }
 

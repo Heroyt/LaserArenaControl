@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Integration;
 
+use App\Agent\Live\LiveEvent;
+use App\Agent\Live\LiveGameState;
 use App\Agent\Live\LiveStateStore;
+use App\Agent\Live\LiveSystemState;
 use App\Agent\Live\RedisLiveStateStore;
 use App\Core\App;
 use App\Devices\DeviceRegistry;
@@ -118,6 +121,51 @@ final class LiveEventIntakeTest extends TestCase
         }
         $listKey = array_values(array_filter($keys, static fn (string $k): bool => str_ends_with($k, ':events')))[0];
         self::assertSame(LiveStateStore::MAX_EVENTS_PER_GAME, $this->redis->lLen($listKey));
+    }
+
+    #[Test]
+    public function a_deeply_nested_payload_is_stored_and_read_back_whole(): void {
+        // As deep as an event may be: it went in through the intake and must come out of Redis again.
+        $deep = LiveEventIntakeTest::nest(LiveEvent::MAX_DATA_DEPTH - 3);
+        $this->send(
+            ['type' => 'liveEvent', 'seq' => 1, 'gameSeq' => 1, 'event' => 'hit', 'data' => ['t' => 3, 'extra' => $deep]],
+            ['type' => 'liveEvent', 'seq' => 2, 'gameSeq' => 1, 'event' => 'ranking', 'data' => ['ranking' => ['players' => [], 'extra' => $deep]]],
+        );
+
+        $live = self::json($this->full('?events=1'));
+
+        self::assertCount(1, $live['events'], 'the event with the deep payload is not dropped when it is read');
+        self::assertSame($deep, $live['events'][0]['data']['extra']);
+        self::assertSame($deep, $live['game']['ranking']['extra']);
+    }
+
+    #[Test]
+    public function an_empty_run_and_a_run_called_none_are_different_games(): void {
+        $store = App::getServiceByType(LiveStateStore::class);
+        self::assertInstanceOf(LiveStateStore::class, $store);
+        foreach (['', 'none'] as $run) {
+            $store->commit(
+                new LiveSystemState(self::SYSTEM_ID, $run, 1),
+                [new LiveGameState(self::SYSTEM_ID, $run, 1, game: 'run-' . ($run === '' ? 'empty' : $run) . '.game')],
+                [1 => [new LiveEvent(1, 'hit', ['t' => 1])]],
+            );
+        }
+
+        self::assertSame('run-empty.game', $store->game(self::SYSTEM_ID, '', 1)?->game);
+        self::assertSame('run-none.game', $store->game(self::SYSTEM_ID, 'none', 1)?->game);
+        self::assertCount(1, $store->events(self::SYSTEM_ID, '', 1));
+        self::assertCount(1, $store->events(self::SYSTEM_ID, 'none', 1));
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public static function nest(int $depth): array {
+        $value = ['leaf' => 'x'];
+        for ($i = 1; $i < $depth; $i++) {
+            $value = ['n' => $value];
+        }
+        return $value;
     }
 
     #[Test]

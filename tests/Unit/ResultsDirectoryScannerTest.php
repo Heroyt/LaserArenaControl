@@ -476,7 +476,7 @@ class ResultsDirectoryScannerTest extends TestCase
             ->onlyMethods(['findByPathHash', 'findDoneByContentHash', 'saveSeen'])
             ->getMock();
         $stateRepository->method('findByPathHash')->willReturn(null);
-        $stateRepository->expects($this->once())
+        $stateRepository->expects($this->exactly(2))
             ->method('findDoneByContentHash')
             ->with('evo6', hash('sha256', 'SITE{EVO-6 MAXX}#'))
             ->willReturn($this->createState(ResultFileImportStatus::IMPORTED));
@@ -491,6 +491,13 @@ class ResultsDirectoryScannerTest extends TestCase
 
             $this->assertSame(0, $result->queued);
             $this->assertSame('same-content-imported-elsewhere', $result->decisions[0]->reason);
+            // `results:import-state` must describe the file the way the scan treats it.
+            $described = new ResultsDirectoryScanner(
+                new ResultFileVersionFactory(),
+                $stateRepository,
+                $this->createScannerConfig(),
+            )->describeFileDecision($file);
+            $this->assertSame('same-content-imported-elsewhere', $described->reason);
         } finally {
             unlink($file);
             rmdir($dir);
@@ -555,7 +562,7 @@ class ResultsDirectoryScannerTest extends TestCase
 
         $stateRepository = $this
             ->getMockBuilder(ResultFileImportStateRepository::class)
-            ->onlyMethods(['findByPathHash'])
+            ->onlyMethods(['findByPathHash', 'findDoneByContentHash'])
             ->getMock();
         $stateRepository
             ->expects($this->once())

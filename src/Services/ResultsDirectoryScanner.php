@@ -65,7 +65,6 @@ readonly class ResultsDirectoryScanner
         $processedFiles = [];
         $candidateFiles = [];
         $queuedAt = new DateTimeImmutable();
-        $only = $only === null ? null : array_flip($only);
 
         $supportedSystems = GameFactory::getSupportedSystems();
         foreach ($supportedSystems as $system) {
@@ -84,7 +83,10 @@ readonly class ResultsDirectoryScanner
                 continue;
             }
 
-            $files = glob($dir . $parser::getFileGlob());
+            // With a given list the folder is not listed again: the caller has just done that.
+            $files = $only === null
+                ? glob($dir . $parser::getFileGlob())
+                : array_filter($only, static fn (string $file): bool => fnmatch($parser::getFileGlob(), basename($file)));
             if ($files === false) {
                 $errors[] = new ResultsScanError('Failed to read result file glob.', $dir, $system);
                 continue;
@@ -93,9 +95,6 @@ readonly class ResultsDirectoryScanner
             foreach ($files as $file) {
                 if ($limit > 0 && $seen >= $limit) {
                     break;
-                }
-                if ($only !== null && ! isset($only[$file])) {
-                    continue;
                 }
                 $candidateFiles[$file] = true;
                 if (isset($processedFiles[$file])) {
@@ -380,7 +379,8 @@ readonly class ResultsDirectoryScanner
             );
         }
 
-        if ( ! $this->hasParserForFile($file)) {
+        $system = $this->findParserSystem($file);
+        if ($system === null) {
             return new ResultFileScanDecision(
                 $file,
                 null,
@@ -389,10 +389,13 @@ readonly class ResultsDirectoryScanner
             );
         }
 
-        return $this->decideForVersion($version, $state, $all, $now ?? new DateTimeImmutable());
+        return $this->decideForVersion($version, $state, $all, $now ?? new DateTimeImmutable(), $system);
     }
 
-    private function hasParserForFile(string $file): bool {
+    /**
+     * The system whose parser reads the file, null when none does.
+     */
+    private function findParserSystem(string $file): ?string {
         foreach (GameFactory::getSupportedSystems() as $system) {
             try {
                 /**
@@ -405,11 +408,11 @@ readonly class ResultsDirectoryScanner
             }
 
             if ($parser::checkFile($file)) {
-                return true;
+                return $system;
             }
         }
 
-        return false;
+        return null;
     }
 
     private function decideForVersion(

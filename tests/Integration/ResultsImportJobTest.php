@@ -48,6 +48,7 @@ final class ResultsImportJobTest extends TestCase
     private ResultsImportJob $job;
     /** @var list<ImportResultFileCommandResult> */
     private array $imports = [];
+    private int $lastGameId;
 
     protected function setUp(): void {
         $this->dir = sys_get_temp_dir() . '/lac-results-job-' . uniqid('', true);
@@ -55,6 +56,7 @@ final class ResultsImportJobTest extends TestCase
         $this->dir = (string) realpath($this->dir);
         $this->file = $this->dir . '/0615.game';
         Info::set('evo5-game-started', null);
+        $this->lastGameId = (int) DB::select('evo5_games', 'MAX([id_game])')->fetchSingle(false);
 
         // There is no RoadRunner job queue in a test run: precache through the Redis list the cron mode uses.
         $container = App::getContainer();
@@ -76,8 +78,10 @@ final class ResultsImportJobTest extends TestCase
         $container->removeService('resultPrecache');
         $container->addService('resultPrecache', $this->precache);
         foreach ($this->imports as $import) {
-            if ($import->gameCode !== null) {
-                GameFactory::getByCode($import->gameCode)?->delete();
+            $game = $import->gameCode === null ? null : GameFactory::getByCode($import->gameCode);
+            // Only the game this test created: an import into a database that has the game already updates that one.
+            if ($game !== null && $game->id > $this->lastGameId) {
+                $game->delete();
             }
         }
         DB::delete(ResultFileImportStateRepository::TABLE, ['path_hash = %s', sha1($this->file)]);
@@ -132,6 +136,50 @@ final class ResultsImportJobTest extends TestCase
             self::assertSame([], $this->imports);
         } finally {
             $lock->release();
+        }
+    }
+
+    #[Test]
+    public function the_lock_is_held_for_a_scan_longer_than_it_lasts_without_renewal(): void {
+        $files = [];
+        foreach (['0001', '0002', '0003'] as $number) {
+            $files[] = $file = $this->dir . '/' . $number . '.game';
+            file_put_contents($file, 'x');
+        }
+        $factory = App::getServiceByType(LockFactory::class);
+        self::assertInstanceOf(LockFactory::class, $factory);
+
+        // What a competing process got during each batch; asserted after the run, the job catches what a dispatch throws.
+        $takenByAnother = [];
+        $bus = $this->createStub(CommandBus::class);
+        $bus->method('dispatch')->willReturnCallback(
+            function (ScanResultsDirectoryCommand $command) use ($factory, &$takenByAnother): ResultsScanResult {
+                if ($command->dir === $this->dir . '/') {
+                    // Each batch takes more than half of the lock's lifetime.
+                    usleep(600_000);
+                    $takenByAnother[] = $factory->createLock('results-directory-scan', 1)->acquire();
+                }
+                return new ResultsScanResult(dir: $command->dir, seen: 0, queued: 0, unchanged: 0, invalid: 0);
+            },
+        );
+        $job = new ResultsImportJob(
+            $bus,
+            new ResultFileSettling(settleSeconds: 0, recheckSeconds: 3600),
+            $factory,
+            $this->createStub(Metrics::class),
+            [$this->dir],
+            lockTtl: 1,
+            batchSize: 1,
+        );
+
+        try {
+            $context = new SchedulerJobContext('resultsImport', new DateTimeImmutable(), null);
+            $job->run($context);
+            $job->run($context);
+
+            self::assertSame([false, false, false], $takenByAnother);
+        } finally {
+            array_map(unlink(...), $files);
         }
     }
 

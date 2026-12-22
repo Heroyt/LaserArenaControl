@@ -11,6 +11,7 @@ use Lsr\CQRS\CommandBus;
 use Lsr\Logging\Logger;
 use Spiral\RoadRunner\Metrics\Metrics;
 use Symfony\Component\Lock\LockFactory;
+use Symfony\Component\Lock\LockInterface;
 use Throwable;
 
 /**
@@ -22,13 +23,14 @@ use Throwable;
 final readonly class ResultsImportJob extends CronJob
 {
     private const string LOCK = 'results-directory-scan';
-    private const int LOCK_TTL_SECONDS = 60;
 
     private Logger $logger;
 
     /**
      * @param list<string> $defaultDirs Scanned besides the folders of the active systems: a system without a configured
      *                                  folder relies on them
+     * @param int          $lockTtl     Seconds the lock lasts without being renewed
+     * @param positive-int $batchSize   Files of one scan command; the lock is renewed before each
      */
     public function __construct(
         private CommandBus         $commandBus,
@@ -36,6 +38,8 @@ final readonly class ResultsImportJob extends CronJob
         private LockFactory        $lockFactory,
         Metrics                    $metrics,
         private array              $defaultDirs = ['lmx/results', 'lmx6/results'],
+        private int                $lockTtl = 60,
+        private int                $batchSize = 100,
     ) {
         parent::__construct($metrics);
         $this->logger = new Logger(LOG_DIR, 'cron');
@@ -47,16 +51,19 @@ final readonly class ResultsImportJob extends CronJob
 
     protected function execute(): void {
         // One scan at a time, also with a second scheduler process (a restart overlapping, a manual `scheduler:run`).
-        $lock = $this->lockFactory->createLock(self::LOCK, self::LOCK_TTL_SECONDS);
+        $lock = $this->lockFactory->createLock(self::LOCK, $this->lockTtl);
         if ( ! $lock->acquire()) {
             return;
         }
 
         try {
             $this->metrics->add('cron_job_started', 1, [$this->metricLabel()]);
+            $ok = true;
             foreach ($this->resultsDirs() as $dir) {
-                $this->scanDir($dir);
-                $lock->refresh();
+                $ok = $this->scanDir($dir, $lock) && $ok;
+            }
+            if ($ok) {
+                $this->metrics->add('cron_job_ok', 1, [$this->metricLabel()]);
             }
         } finally {
             $lock->release();
@@ -92,37 +99,45 @@ final readonly class ResultsImportJob extends CronJob
 
     /**
      * @param non-empty-string $dir
+     *
+     * @return bool Whether every due file of the folder was looked at
      */
-    private function scanDir(string $dir): void {
+    private function scanDir(string $dir, LockInterface $lock): bool {
         $files = glob($dir . '*.game');
         if ($files === false) {
-            return;
+            return false;
         }
         // 0000.game is the prepared game the console reads, not a result.
         $files = array_values(
             array_filter($files, static fn (string $file): bool => ! str_ends_with($file, '0000.game')),
         );
-        $due = $this->settling->due($dir, $files, time());
-        if ($due === []) {
-            return;
+
+        $ok = true;
+        $queued = $seen = $errors = 0;
+        foreach (array_chunk($this->settling->due($dir, $files, time()), $this->batchSize) as $batch) {
+            // The command reads and looks up every file of the batch before it returns. Renewed before each batch, the
+            // lock outlives a scan of any number of files.
+            $lock->refresh();
+            try {
+                $response = $this->commandBus->dispatch(new ScanResultsDirectoryCommand($dir, files: $batch));
+            } catch (Throwable $e) {
+                $this->logger->exception($e);
+                $this->metrics->add('cron_job_error', 1, [$this->metricLabel()]);
+                $ok = false;
+                continue;
+            }
+            $queued += $response->queued;
+            $seen += $response->seen;
+            $errors += count($response->errors);
         }
 
-        try {
-            $response = $this->commandBus->dispatch(new ScanResultsDirectoryCommand($dir, files: $due));
-        } catch (Throwable $e) {
-            $this->logger->exception($e);
-            $this->metrics->add('cron_job_error', 1, [$this->metricLabel()]);
-            return;
+        if ($queued > 0) {
+            $this->metrics->add('import_planned', $queued, ['cron']);
+        }
+        if ($queued > 0 || $errors > 0) {
+            $this->logger->info('Queued ' . $queued . '/' . $seen . ' changed result files for import.');
         }
 
-        if ($response->queued > 0) {
-            $this->metrics->add('import_planned', $response->queued, ['cron']);
-        }
-        if ($response->queued > 0 || $response->errors !== []) {
-            $this->logger->info(
-                'Queued ' . $response->queued . '/' . $response->seen . ' changed result files for import.',
-            );
-        }
-        $this->metrics->add('cron_job_ok', 1, [$this->metricLabel()]);
+        return $ok;
     }
 }

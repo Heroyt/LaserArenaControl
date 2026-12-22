@@ -12,15 +12,20 @@ final readonly class PlayersSyncJob extends CronJob
 {
     public function __construct(
         private PlayerSynchronizationService $synchronizationService,
-        private Metrics                      $metrics,
+        Metrics $metrics,
     ) {
+        parent::__construct($metrics);
+    }
+
+    protected function metricLabel(): string {
+        return 'liga_players_sync';
     }
 
     protected function execute(): void {
-        $this->metrics->add('cron_job_started', 1, ['liga_players_sync']);
+        $this->metrics->add('cron_job_started', 1, [$this->metricLabel()]);
         $this->synchronizationService->syncAllLocalPlayers();
         $this->synchronizationService->syncAllArenaPlayers();
         (new Logger(LOG_DIR, 'cron'))->debug('Liga players sync done');
-        $this->metrics->add('cron_job_ok', 1, ['liga_players_sync']);
+        $this->metrics->add('cron_job_ok', 1, [$this->metricLabel()]);
     }
 }

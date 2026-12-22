@@ -9,6 +9,7 @@ use App\Services\LaserLiga\LigaApi;
 use Lsr\Logging\Logger;
 use Lsr\Scheduler\SchedulerJobContext;
 use Lsr\Scheduler\SchedulerJobInterface;
+use Spiral\RoadRunner\Metrics\Metrics;
 use Throwable;
 
 /**
@@ -17,10 +18,13 @@ use Throwable;
  * The scheduler is one long-lived process that runs the jobs one after another. A job that throws must not stop it
  * (and so the other jobs): the failure is logged and the next job runs on schedule. The state the web workers
  * recycle after a few requests is refreshed before each run, so a setting saved in the meantime is picked up
- * (for example the LaserLiga API key).
+ * (for example the LaserLiga API key). The swallowed failure is counted in `cron_job_error`.
  */
 abstract readonly class CronJob implements SchedulerJobInterface
 {
+    public function __construct(protected Metrics $metrics) {
+    }
+
     final public function run(SchedulerJobContext $context): void {
         try {
             Info::clearStaticCache();
@@ -29,9 +33,23 @@ abstract readonly class CronJob implements SchedulerJobInterface
             }
             $this->execute();
         } catch (Throwable $e) {
-            new Logger(LOG_DIR, 'cron')->exception($e);
+            $logger = new Logger(LOG_DIR, 'cron');
+            $logger->exception($e);
+            try {
+                $this->metrics->add('cron_job_error', 1, [$this->metricLabel()]);
+            } catch (Throwable $metricsError) {
+                // Counting the failure must not stop the scheduler either.
+                $logger->exception($metricsError);
+            }
         }
     }
+
+    /**
+     * The `job` label of the `cron_job_*` metrics.
+     *
+     * @return non-empty-string
+     */
+    abstract protected function metricLabel(): string;
 
     abstract protected function execute(): void;
 }

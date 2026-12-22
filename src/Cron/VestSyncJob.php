@@ -12,18 +12,23 @@ final readonly class VestSyncJob extends CronJob
 {
     public function __construct(
         private LigaApi $api,
-        private Metrics $metrics,
+        Metrics $metrics,
     ) {
+        parent::__construct($metrics);
+    }
+
+    protected function metricLabel(): string {
+        return 'vest_sync';
     }
 
     protected function execute(): void {
-        $this->metrics->add('cron_job_started', 1, ['vest_sync']);
+        $this->metrics->add('cron_job_started', 1, [$this->metricLabel()]);
         if ($this->api->syncVests()) {
             (new Logger(LOG_DIR, 'cron'))->debug('Vest sync successful');
-            $this->metrics->add('cron_job_ok', 1, ['vest_sync']);
+            $this->metrics->add('cron_job_ok', 1, [$this->metricLabel()]);
             return;
         }
         (new Logger(LOG_DIR, 'cron'))->warning('Vest sync failed');
-        $this->metrics->add('cron_job_error', 1, ['vest_sync']);
+        $this->metrics->add('cron_job_error', 1, [$this->metricLabel()]);
     }
 }

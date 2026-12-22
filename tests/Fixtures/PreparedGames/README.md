@@ -39,7 +39,8 @@ docker run -d --name lac-test-redis -p 6379:6379 redis:7.4-alpine
 printf 'parameters:\n\tdb:\n\t\thost: 127.0.0.1\n\t\tport: 3307\n\t\tpassword: root\n\tredis:\n\t\thost: 127.0.0.1\n' > private/config.neon
 
 # install the schema the way the app does, then run the suite
-LAC_TEST_DB=1 php bin/console install
+# (LIGA_API_URL keeps the install from seeding the live LaserLiga, as phpunit.xml does for the tests)
+LAC_TEST_DB=1 LIGA_API_URL=http://127.0.0.1:9/ php bin/console install
 composer test:integration                                   # the whole integration suite
 LAC_TEST_DB=1 vendor/bin/phpunit tests/Integration/PreparedGamesContractTest.php
 ```

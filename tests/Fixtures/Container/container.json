@@ -785,6 +785,10 @@
             "type": "App\\Cron\\LogArchiveJob",
             "tags": []
         },
+        "cron.logFileArchiver": {
+            "type": "App\\Services\\LogFileArchiver",
+            "tags": []
+        },
         "cron.resultsImport": {
             "type": "App\\Cron\\ResultsImportJob",
             "tags": []
@@ -2737,6 +2741,11 @@
         "App\\Services\\LaserLiga\\PlayerSynchronizationService": [
             [
                 "playersSynchronization"
+            ]
+        ],
+        "App\\Services\\LogFileArchiver": [
+            [
+                "cron.logFileArchiver"
             ]
         ],
         "App\\Services\\RegressionCalculator": [

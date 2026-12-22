@@ -8,6 +8,7 @@ declare(strict_types=1);
 
 namespace App\Install;
 
+use App\Core\App;
 use App\Core\Info;
 use App\GameModels\Game\GameModes\AbstractMode;
 use App\GameModels\Game\PrintStyle;
@@ -32,6 +33,7 @@ use App\Gate\Settings\VestGunAfterGameSettings;
 use App\Gate\Settings\VestsSettings;
 use App\Models\System;
 use Dibi\Exception;
+use Lsr\Core\Config;
 use Lsr\Db\DB;
 use RuntimeException;
 use Symfony\Component\Console\Output\OutputInterface;
@@ -42,6 +44,9 @@ use Symfony\Component\Console\Output\OutputInterface;
 class Seeder implements InstallInterface
 {
     use InstallPrints;
+
+    /** LaserLiga instance new installations talk to, unless the `LIGA_API_URL` environment variable names another one. */
+    public const string DEFAULT_LIGA_API_URL = 'https://laserliga.cz/';
 
     public const array GAME_MODES = [
         [
@@ -773,6 +778,21 @@ class Seeder implements InstallInterface
     ];
 
     /**
+     * The LaserLiga URL to seed: the `LIGA_API_URL` environment variable when it is set, otherwise production.
+     *
+     * Development and test environments set the variable so that an install never points them at the live LaserLiga.
+     *
+     * @param  array<string,mixed>  $env  The `ENV` category of {@see Config}
+     */
+    public static function resolveLigaApiUrl(array $env): string {
+        $url = $env['LIGA_API_URL'] ?? null;
+        if (is_string($url) && trim($url) !== '') {
+            return trim($url);
+        }
+        return self::DEFAULT_LIGA_API_URL;
+    }
+
+    /**
      * @inheritDoc
      */
     public static function install(bool $fresh = false, ?OutputInterface $output = null): bool {
@@ -828,7 +848,9 @@ class Seeder implements InstallInterface
             }
 
             // Info
-            Info::set('liga_api_url', 'https://laserliga.cz/');
+            /** @var Config $config */
+            $config = App::getServiceByType(Config::class);
+            Info::set('liga_api_url', self::resolveLigaApiUrl($config->getConfig('ENV')));
             Info::set('default_print_template', 'graphical');
 
             // Default gate

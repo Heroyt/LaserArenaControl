@@ -14,6 +14,7 @@ mkdir -p temp/latte
 mkdir -p temp/di
 mkdir -p temp/models
 mkdir -p temp/cache
+mkdir -p temp/jobs
 mkdir -p logs
 mkdir -p upload
 

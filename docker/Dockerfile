@@ -135,6 +135,9 @@ RUN mkdir -p logs && \
 COPY private/docker-config.ini private/config.ini
 
 ENV COMPOSER_ALLOW_SUPERUSER=1
+# Background jobs survive a restart: kept in temp/jobs by the boltdb driver of the stock RoadRunner below.
+ENV RR_JOBS_DRIVER=boltdb
+RUN mkdir -p temp/jobs && chmod 0777 temp/jobs
 
 # Copy shell scripts
 COPY start.sh /usr/local/bin/start.sh

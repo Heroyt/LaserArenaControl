@@ -7,6 +7,7 @@ includes:
 	- config/migrations/resultImports.neon
 	- config/migrations/users.neon
 	- config/migrations/devices.neon
+	- config/migrations/ligaOutbox.neon
 	- config/migrations/tables.neon
 	- config/migrations/competition.neon
 tables:

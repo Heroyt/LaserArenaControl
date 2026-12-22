@@ -9,6 +9,7 @@ use App\Cli\Enums\ForegroundColors;
 use App\Core\App;
 use App\GameModels\Game\Game;
 use App\Services\LaserLiga\LigaApi;
+use App\Services\LaserLiga\Outbox\LaserLigaOutbox;
 use Dibi\Exception;
 use Lsr\Logging\Logger;
 use Lsr\ObjectValidation\Exceptions\ValidationException;
@@ -21,6 +22,7 @@ readonly class ResultFileImportFinalizer
         private LigaApi          $ligaApi,
         private FeatureConfig    $featureConfig,
         private GameStateStorage $gameStateStorage,
+        private LaserLigaOutbox  $outbox,
     ) {
     }
 
@@ -111,7 +113,8 @@ readonly class ResultFileImportFinalizer
             return;
         }
 
-        if ($this->featureConfig->isFeatureEnabled('liga')) {
+        // With the outbox on, saving the games has queued them already.
+        if ($this->featureConfig->isFeatureEnabled('liga') && ! $this->outbox->isEnabled()) {
             $gamesBySystem = [];
             foreach ($finishedGames as $finishedGame) {
                 $gamesBySystem[$finishedGame::SYSTEM][] = $finishedGame;

@@ -38,6 +38,11 @@ scheduler:
 			timezone: Europe/Prague
 			task: @cron.ligaPlayerSync
 			group: liga
+		ligaOutbox:
+			# Sends what waits in the LaserLiga outbox (LAC-16); does nothing while the outbox is off
+			every: '10 seconds'
+			task: @cron.ligaOutbox
+			group: liga
 		resultsImport:
 			# Replaces the RoadRunner file watcher (D-36): only files the console finished writing are imported
 			every: '5 seconds'

@@ -16,6 +16,7 @@ use App\Models\GameGroup;
 use App\Models\PriceGroup;
 use App\Models\System;
 use App\Services\FeatureConfig;
+use App\Services\LaserLiga\Outbox\LaserLigaOutbox;
 use Dibi\Exception;
 use JsonException;
 use Lsr\Core\Controllers\Controller;
@@ -34,7 +35,8 @@ class Settings extends Controller
     protected string $title = 'Nastavení';
 
     public function __construct(
-        private readonly FeatureConfig $featureConfig,
+        private readonly FeatureConfig   $featureConfig,
+        private readonly LaserLigaOutbox $outbox,
     ) {
     }
 
@@ -51,6 +53,7 @@ class Settings extends Controller
     public function show(): ResponseInterface {
         $this->params['theme'] = Theme::get();
         $this->params['priceGroups'] = PriceGroup::getAll();
+        $this->params['outbox'] = $this->outbox->isEnabled() ? $this->outbox->status() : null;
         return $this->view('pages/settings/index');
     }
 

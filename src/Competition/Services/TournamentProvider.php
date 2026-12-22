@@ -22,6 +22,7 @@ use App\GameModels\Game\Game as AppGame;
 use App\GameModels\Game\Player as AppGamePlayer;
 use App\GameModels\Game\Team as AppGameTeam;
 use App\Services\LaserLiga\LigaApi;
+use App\Services\LaserLiga\Outbox\LaserLigaOutbox;
 use App\Services\LaserLiga\PlayerProvider;
 use Exception;
 use GuzzleHttp\Exception\GuzzleException;
@@ -45,10 +46,11 @@ class TournamentProvider
     private Logger $logger;
 
     public function __construct(
-        private readonly LigaApi        $api,
-        private readonly PlayerProvider $playerProvider,
-        private readonly Cache $cache,
-        private readonly Serializer $serializer,
+        private readonly LigaApi         $api,
+        private readonly PlayerProvider  $playerProvider,
+        private readonly Cache           $cache,
+        private readonly Serializer      $serializer,
+        private readonly LaserLigaOutbox $outbox,
     ) {
         $this->logger = new Logger(LOG_DIR . 'services/', 'tournaments');
     }
@@ -233,15 +235,35 @@ class TournamentProvider
     }
 
     /**
-     * Synchronize tournament games to public
+     * Synchronize tournament games to public: now, or through the outbox when it is on.
      *
      * @param Tournament $tournament
+     *
+     * @return bool Whether the tournament was sent or queued
+     * @throws JsonException
+     * @throws ValidationException
+     */
+    public function syncGames(Tournament $tournament): bool {
+        if ( ! $this->outbox->isEnabled()) {
+            return $this->pushGames($tournament);
+        }
+        if ( ! isset($tournament->idPublic)) {
+            $this->logger->debug('No public ID - #' . $tournament->id);
+            return false;
+        }
+        assert($tournament->id !== null);
+        $this->outbox->enqueueTournament($tournament->id);
+        return true;
+    }
+
+    /**
+     * Send the tournament to LaserLiga now.
      *
      * @return bool
      * @throws JsonException
      * @throws ValidationException
      */
-    public function syncGames(Tournament $tournament): bool {
+    public function pushGames(Tournament $tournament): bool {
         $this->logger->info('Starting game synchronization - #' . $tournament->id);
         if ( ! isset($tournament->idPublic)) {
             $this->logger->debug('No public ID - #' . $tournament->id);

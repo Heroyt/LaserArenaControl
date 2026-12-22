@@ -9,6 +9,7 @@ use App\Services\EventService;
 use App\Services\FeatureConfig;
 use App\Services\GameStateStorage;
 use App\Services\LaserLiga\LigaApi;
+use App\Services\LaserLiga\Outbox\LaserLigaOutbox;
 use App\Services\ResultFileImportFinalizer;
 use DateTimeImmutable;
 use Lsr\Logging\Logger;
@@ -65,6 +66,7 @@ class ResultFileImportFinalizerTest extends TestCase
             $ligaApi,
             $featureConfig,
             $gameStateStorage ?? $this->createStub(GameStateStorage::class),
+            $this->createStub(LaserLigaOutbox::class),
         );
     }
 

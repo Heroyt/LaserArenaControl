@@ -12,6 +12,7 @@ use App\Http\Requests\Api\Games\ListRequest;
 use App\Models\GameGroup;
 use App\Services\Evo5\GameSimulator;
 use App\Services\GameHighlight\GameHighlightService;
+use App\Services\LaserLiga\Outbox\LaserLigaOutbox;
 use App\Services\SyncService;
 use Dibi\Exception;
 use Lsr\Core\Controllers\ApiController;
@@ -38,6 +39,7 @@ class Games extends ApiController
         private readonly GameSimulator        $gameSimulator,
         private readonly GameHighlightService $highlightService,
         private readonly CommandBus           $commandBus,
+        private readonly LaserLigaOutbox      $outbox,
     ) {
     }
 
@@ -112,7 +114,15 @@ class Games extends ApiController
             return $this->respond($game, $game->type->httpCode());
         }
 
-        if ( ! $game->sync()) {
+        if ($this->outbox->isEnabled()) {
+            // Queued: saving a game marked unsent puts it into the outbox.
+            $game->sync = false;
+            $synced = $game->save();
+        } else {
+            $synced = $game->sync();
+        }
+
+        if ( ! $synced) {
             return $this->respond(['error' => 'Synchronization failed'], 500);
         }
 

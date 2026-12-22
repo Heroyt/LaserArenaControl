@@ -8,7 +8,10 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Core\App;
 use App\GameModels\Factory\GameFactory;
+use App\Services\LaserLiga\Outbox\LaserLigaOutbox;
+use App\Services\LaserLiga\Outbox\OutboxDelivery;
 use Dibi\Row;
 use Lsr\Logging\Logger;
 use Throwable;
@@ -36,6 +39,18 @@ class SyncService
             ->orderBy('start')
             ->desc()
             ->fetchAll(cache: false);
+
+        $outbox = App::getServiceByType(LaserLigaOutbox::class);
+        assert($outbox instanceof LaserLigaOutbox);
+        if ($outbox->isEnabled()) {
+            // Games saved unsent are queued already; this finds those saved while the outbox was off.
+            foreach ($gameRows as $row) {
+                $outbox->enqueueMissingGame($row->code);
+            }
+            $delivery = App::getServiceByType(OutboxDelivery::class);
+            assert($delivery instanceof OutboxDelivery);
+            return $delivery->deliver($limit);
+        }
 
         if (empty($gameRows)) {
             $logger->info('No games to synchronize.');

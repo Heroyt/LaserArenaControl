@@ -7,6 +7,8 @@ namespace Tests\Unit;
 use App\Agent\AgentStatus;
 use App\Agent\AgentStatusReader;
 use App\Agent\AgentSystem;
+use App\Agent\Commands\AgentCommand;
+use App\Agent\Commands\AgentCommandType;
 use App\Agent\Protocol\AgentMessageHandler;
 use App\Devices\Device;
 use App\Devices\DeviceRegistry;
@@ -17,6 +19,7 @@ use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Lock\LockFactory;
 use Symfony\Component\Lock\Store\InMemoryStore;
 use Tests\Support\Agent\FixedAgentSystems;
+use Tests\Support\Agent\InMemoryAgentCommandQueue;
 use Tests\Support\Agent\InMemoryAgentStateStore;
 use Tests\Support\Agent\InMemoryDeviceStore;
 
@@ -27,16 +30,19 @@ final class AgentMessageHandlerTest extends TestCase
     private AgentMessageHandler $handler;
     private Device $device;
     private InMemoryDeviceStore $devices;
+    private InMemoryAgentCommandQueue $queue;
 
     protected function setUp(): void {
         $this->store = new InMemoryAgentStateStore();
         $this->clock = new MockClock('2026-12-22 10:00:00');
         $this->devices = new InMemoryDeviceStore();
+        $this->queue = new InMemoryAgentCommandQueue();
         $this->handler = new AgentMessageHandler(
             $this->store,
             new FixedAgentSystems([3 => new AgentSystem(3, 'Písek', 'evo6', '')]),
             $this->clock,
             new LockFactory(new InMemoryStore()),
+            $this->queue,
             heartbeatSeconds: 15,
         );
         $this->device = (new DeviceRegistry($this->devices, $this->clock))
@@ -159,6 +165,46 @@ final class AgentMessageHandlerTest extends TestCase
 
         self::assertSame(['error', 'error', 'pong'], array_column($answers, 'type'));
         self::assertSame('invalid', $answers[0]['code']);
+    }
+
+    #[Test]
+    public function a_reply_is_handed_to_the_caller_of_the_command(): void {
+        $this->hello();
+
+        $this->handler->handleBody(
+            $this->device,
+            self::line(['type' => 'reply', 'id' => 'c-1', 'ok' => false, 'code' => 'busy', 'message' => 'the console is playing', 'status' => 'PLAYING'])
+            . self::line(['type' => 'reply', 'id' => 'c-2', 'ok' => 'yes'])
+            . self::line(['type' => 'reply', 'ok' => true]),
+        );
+
+        self::assertSame(['c-1'], array_keys($this->queue->replies), 'a reply that does not parse is ignored');
+        $reply = $this->queue->replies['c-1'];
+        self::assertFalse($reply->ok);
+        self::assertSame('busy: the console is playing', $reply->failureText());
+        self::assertSame('PLAYING', $reply->status);
+    }
+
+    #[Test]
+    public function a_new_hello_drops_the_commands_of_the_old_session(): void {
+        $this->hello();
+        $this->queue->push($this->device->id, new AgentCommand('c-1', AgentCommandType::START), 30);
+
+        $this->hello();
+
+        self::assertSame([], $this->queue->drain($this->device->id));
+    }
+
+    #[Test]
+    public function an_empty_poll_counts_as_a_sign_of_life_only_for_a_known_session(): void {
+        self::assertFalse($this->handler->hasSession($this->device));
+        $this->hello();
+        self::assertTrue($this->handler->hasSession($this->device));
+        $this->clock->sleep(20);
+
+        $this->handler->touch($this->device);
+
+        self::assertSame('2026-12-22 10:00:20', $this->store->connection($this->device->id)?->lastSeenAt->format('Y-m-d H:i:s'));
     }
 
     #[Test]

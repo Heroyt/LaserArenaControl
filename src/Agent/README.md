@@ -47,8 +47,31 @@ state with an older one. A call with a missing, malformed, rotated-away or revok
 `ping`) every `heartbeatSeconds`; there is no connection to close. LAC counts every message as a sign of life and shows
 the agent offline when it was silent for twice the heartbeat (`agent.heartbeatSeconds`, default 15).
 
-Commands to the agent (`load`, `start`, ...) and `reply`, and `liveEvent`, are not part of this change; messages of those
-types are accepted and only count as a sign of life.
+## Commands to the agent (LAC-34)
+
+`load`, `loadStart`, `start`, `end`, `status`, `retryDownload`, `cancelDownload` (and `update`) are sent by
+`App\Agent\Commands\AgentCommandService::send($systemId, $type, $params)`, which queues the command in a Redis list of the device
+and waits for the agent's `reply` (blocking pop of a list per command): 30 s, 3 s for `status`, the old timeouts of `LMXController`.
+It refuses at once (`AgentUnavailableException`, a `ConnectionException`) when no agent is registered for the system or it has not
+been heard from for twice the heartbeat. A failed reply (`ok: false`) comes back as `<code>: <message>`, as the console's own text did.
+
+- **Long poll.** `POST /api/agent/v0/messages?wait=<seconds>` (at most 50) with an **empty body** is the agent's poll: it counts as a sign
+  of life, and when LAC has nothing to say the request is held in a blocking pop (`BLPOP`) of the device's command list until a command is
+  queued or the time is up; then it answers with the command (`200`, empty body after a timeout). The device lock of the messages
+  endpoint is not held while waiting, so the agent's other requests go through. A request with a body (the heartbeat) is answered at
+  once, with the commands that wait. A device that never said `hello` is not held.
+- **A new `hello` drops the queued commands**, so a stale `start` is never replayed into a new session; the timeout of the caller covers it.
+  A command is also dropped when its caller stopped waiting.
+- **Capacity.** Every held request occupies one RoadRunner HTTP worker for up to `wait` seconds, so `http.pool.num_workers` must be larger
+  than the number of connected agents plus the normal load (the shipped `.rr.yaml` has 5 workers: one agent is fine, five are not), and a proxy
+  in front must allow 60 s idle (the shipped nginx has `proxy_read_timeout 300`). A caller of a command holds a worker for up to its
+  timeout, as the TCP call did.
+- **`GameControl`** (`/control/*`) drives the console through a `ConsoleGateway`: the TCP control app (`LMXController`, the default) or
+  the agent. The agent is used only when `FEATURE_AGENTCONTROL=true` **and** an agent is registered for the system, so the switch is per
+  system; an agent that is registered but offline is a `503`, never a silent fallback. `status` is read from the last `state` while it
+  is fresh (within twice the heartbeat) and asked for otherwise.
+- **The `load` payload for now**: `mode` (the profile name) and the content of the load file LAC wrote (`0000.game`, base64 in `game`, the name
+  in `gameFile`; left out when the file is missing or over 512 KiB). The profile writing and the new loading flow (LAC-40) come later.
 
 ## Result upload
 

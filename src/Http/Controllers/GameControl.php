@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Agent\Commands\AgentUnavailableException;
 use App\Exceptions\ConnectionException;
 use App\Exceptions\ConnectionTimeoutException;
 use App\Models\System;
-use App\Tools\LMXController;
+use App\Tools\Console\ConsoleGateway;
+use App\Tools\Console\ConsoleGatewayFactory;
 use Exception;
 use Lsr\Core\Controllers\Controller;
 use Lsr\Core\Requests\Dto\ErrorResponse;
@@ -20,19 +22,20 @@ use Spiral\RoadRunner\Metrics\Metrics;
 class GameControl extends Controller
 {
     public function __construct(
-        private readonly Metrics $metrics,
+        private readonly Metrics               $metrics,
+        private readonly ConsoleGatewayFactory $gateways,
     ) {
     }
 
     public function status(?System $system = null): ResponseInterface {
-        $ip = $this->getSystemIp($system);
-        if ($ip === null) {
+        $gateway = $this->getGateway($system);
+        if ($gateway === null) {
             return $this->respond(new ErrorResponse('LaserMaxx IP is not defined'), 500);
         }
         $this->metrics->add('control_status', 1);
         $start = microtime(true);
         try {
-            $response = LMXController::getStatus($ip);
+            $response = $gateway->status();
         } catch (Exception $e) {
             $this->metrics->set('control_time', (microtime(true) - $start) * 1000, ['status']);
             return $this->respond(
@@ -49,22 +52,19 @@ class GameControl extends Controller
     }
 
     /**
-     * @return non-empty-string|null
+     * How to reach the console of the system (the default one without a system), or null when there is no way.
      */
-    private function getSystemIp(?System $system = null): ?string {
+    private function getGateway(?System $system = null): ?ConsoleGateway {
+        $system ??= System::getDefault();
         if ($system === null) {
-            $system = System::getDefault();
-        }
-
-        if ($system === null || empty($system->systemIp)) {
             return null;
         }
-        return $system->systemIp;
+        return $this->gateways->forSystem($system);
     }
 
     public function loadSafe(Request $request, ?System $system = null): ResponseInterface {
-        $ip = $this->getSystemIp($system);
-        if ($ip === null) {
+        $gateway = $this->getGateway($system);
+        if ($gateway === null) {
             return $this->respond(new ErrorResponse('LaserMaxx IP is not defined'), 500);
         }
         $this->metrics->add('control_load', 1);
@@ -75,7 +75,7 @@ class GameControl extends Controller
             return $this->respond(new ErrorResponse('Missing required parameter - mode'), 400);
         }
         try {
-            $response = LMXController::getStatus($ip);
+            $response = $gateway->status();
         } catch (ConnectionException $e) {
             return $this->lmxControlConnectionError($e);
         }
@@ -83,7 +83,7 @@ class GameControl extends Controller
             return $this->respond(new SuccessResponse(values: ['status' => $response]));
         }
         try {
-            $response = LMXController::load($ip, $modeName);
+            $response = $gateway->load($modeName);
         } catch (ConnectionException $e) {
             return $this->lmxControlConnectionError($e);
         }
@@ -101,10 +101,15 @@ class GameControl extends Controller
     private function lmxControlConnectionError(Exception|ConnectionTimeoutException $e): ResponseInterface {
         return $this->respond(
             new ErrorResponse(
-                lang(
-                    'Nepodařilo se připojit k aplikaci LaserMaxxControl. Zkontrolujte, že je spuštěná a dostupná.',
-                    context: 'errors',
-                ),
+                $e instanceof AgentUnavailableException
+                    ? lang(
+                        'Agent na počítači LaserMaxx není připojen. Zkontrolujte, že běží a že je v nastavení systému vidět jako připojený.',
+                        context: 'errors',
+                    )
+                    : lang(
+                        'Nepodařilo se připojit k aplikaci LaserMaxxControl. Zkontrolujte, že je spuštěná a dostupná.',
+                        context: 'errors',
+                    ),
                 type: ErrorType::INTERNAL,
                 detail: $e->getMessage(),
                 exception: $e,
@@ -114,8 +119,8 @@ class GameControl extends Controller
     }
 
     public function load(Request $request, ?System $system = null): ResponseInterface {
-        $ip = $this->getSystemIp($system);
-        if ($ip === null) {
+        $gateway = $this->getGateway($system);
+        if ($gateway === null) {
             return $this->respond(new ErrorResponse('LaserMaxx IP is not defined'), 500);
         }
         $start = microtime(true);
@@ -126,7 +131,7 @@ class GameControl extends Controller
             return $this->respond(new ErrorResponse('Missing required parameter - mode'), 400);
         }
         try {
-            $response = LMXController::load($ip, $modeName);
+            $response = $gateway->load($modeName);
         } catch (ConnectionException $e) {
             return $this->lmxControlConnectionError($e);
         }
@@ -138,14 +143,14 @@ class GameControl extends Controller
     }
 
     public function startSafe(Request $request, ?System $system = null): ResponseInterface {
-        $ip = $this->getSystemIp($system);
-        if ($ip === null) {
+        $gateway = $this->getGateway($system);
+        if ($gateway === null) {
             return $this->respond(new ErrorResponse('LaserMaxx IP is not defined'), 500);
         }
         $start = microtime(true);
         $this->metrics->add('control_start', 1);
         try {
-            $response = LMXController::getStatus($ip);
+            $response = $gateway->status();
         } catch (ConnectionException $e) {
             return $this->lmxControlConnectionError($e);
         }
@@ -166,14 +171,14 @@ class GameControl extends Controller
                 );
             }
             try {
-                $response = LMXController::loadStart($ip, $modeName);
+                $response = $gateway->loadStart($modeName);
             } catch (ConnectionException $e) {
                 return $this->lmxControlConnectionError($e);
             }
             $this->metrics->set('control_time', (microtime(true) - $start) * 1000, ['loadStart']);
         } else {
             try {
-                $response = LMXController::start($ip);
+                $response = $gateway->start();
             } catch (ConnectionException $e) {
                 return $this->lmxControlConnectionError($e);
             }
@@ -186,14 +191,14 @@ class GameControl extends Controller
     }
 
     public function start(?System $system = null): ResponseInterface {
-        $ip = $this->getSystemIp($system);
-        if ($ip === null) {
+        $gateway = $this->getGateway($system);
+        if ($gateway === null) {
             return $this->respond(new ErrorResponse('LaserMaxx IP is not defined'), 500);
         }
         $start = microtime(true);
         $this->metrics->add('control_start', 1);
         try {
-            $response = LMXController::start($ip);
+            $response = $gateway->start();
         } catch (ConnectionException $e) {
             return $this->lmxControlConnectionError($e);
         }
@@ -205,14 +210,14 @@ class GameControl extends Controller
     }
 
     public function stop(?System $system = null): ResponseInterface {
-        $ip = $this->getSystemIp($system);
-        if ($ip === null) {
+        $gateway = $this->getGateway($system);
+        if ($gateway === null) {
             return $this->respond(new ErrorResponse('LaserMaxx IP is not defined'), 500);
         }
         $start = microtime(true);
         $this->metrics->add('control_stop', 1);
         try {
-            $response = LMXController::end($ip);
+            $response = $gateway->end();
         } catch (ConnectionException $e) {
             return $this->lmxControlConnectionError($e);
         }
@@ -224,13 +229,13 @@ class GameControl extends Controller
     }
 
     public function retryDownload(?System $system = null): ResponseInterface {
-        $ip = $this->getSystemIp($system);
-        if ($ip === null) {
+        $gateway = $this->getGateway($system);
+        if ($gateway === null) {
             return $this->respond(new ErrorResponse('LaserMaxx IP is not defined'), 500);
         }
         $start = microtime(true);
         try {
-            $response = LMXController::retryDownload($ip);
+            $response = $gateway->retryDownload();
         } catch (ConnectionException $e) {
             return $this->lmxControlConnectionError($e);
         }
@@ -242,13 +247,13 @@ class GameControl extends Controller
     }
 
     public function cancelDownload(?System $system = null): ResponseInterface {
-        $ip = $this->getSystemIp($system);
-        if ($ip === null) {
+        $gateway = $this->getGateway($system);
+        if ($gateway === null) {
             return $this->respond(new ErrorResponse('LaserMaxx IP is not defined'), 500);
         }
         $start = microtime(true);
         try {
-            $response = LMXController::cancelDownload($ip);
+            $response = $gateway->cancelDownload();
         } catch (ConnectionException $e) {
             return $this->lmxControlConnectionError($e);
         }

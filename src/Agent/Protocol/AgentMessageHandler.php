@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Agent\Protocol;
 
 use App\Agent\AgentSystems;
+use App\Agent\Commands\AgentCommandQueue;
+use App\Agent\Commands\AgentReply;
 use App\Agent\State\AgentConnection;
 use App\Agent\State\AgentStateStore;
 use App\Devices\Device;
@@ -42,8 +44,32 @@ readonly class AgentMessageHandler
         private AgentSystems    $systems,
         private ClockInterface  $clock,
         private LockFactory     $locks,
+        private AgentCommandQueue $commands,
         private int             $heartbeatSeconds = 15,
     ) {
+    }
+
+    /**
+     * Whether the device has said `hello` lately.
+     */
+    public function hasSession(Device $device): bool {
+        return $device->systemId !== null && $this->store->connection($device->id) !== null;
+    }
+
+    /**
+     * An empty request (the agent's long poll) is a sign of life.
+     */
+    public function touch(Device $device): void {
+        $lock = $this->locks->createLock('agent-messages-' . $device->id, self::LOCK_TTL_SECONDS);
+        $lock->acquire(true);
+        try {
+            $connection = $this->store->connection($device->id);
+            if ($connection !== null) {
+                $this->store->saveConnection($device->id, $connection->withSeen($this->clock->now()));
+            }
+        } finally {
+            $lock->release();
+        }
     }
 
     public function heartbeatSeconds(): int {
@@ -126,11 +152,18 @@ readonly class AgentMessageHandler
                     $result === null ? $connection->withSeen($now) : $connection->withResult($result, $now),
                 );
                 return [];
+            case 'reply':
+                // The caller of the command waits for it.
+                $reply = AgentReply::fromMessage($message);
+                if ($reply !== null) {
+                    $this->commands->saveReply($reply);
+                }
+                $this->store->saveConnection($device->id, $connection->withSeen($now));
+                return [];
             case 'error':
             case 'pong':
-            case 'reply':
             case 'liveEvent':
-                // Counted as a sign of life; replies and live events have their own intake.
+                // Counted as a sign of life; live events have their own intake.
                 $this->store->saveConnection($device->id, $connection->withSeen($now));
                 return [];
             default:
@@ -157,6 +190,10 @@ readonly class AgentMessageHandler
         ) {
             return $this->error(AgentErrorCode::INVALID, 'This token does not belong to that system.');
         }
+
+        // A new session never gets the commands of the old one: a stale `start` must not be replayed. LAC's own
+        // timeout of a command covers the one that was waiting.
+        $this->commands->clear($device->id);
 
         $now = $this->clock->now();
         $session = 's-' . bin2hex(random_bytes(6));

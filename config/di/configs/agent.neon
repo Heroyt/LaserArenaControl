@@ -12,3 +12,7 @@ services:
 	agent.resultChecker: App\Agent\Results\ParserResultFileChecker
 	agent.resultImport: App\Agent\Results\CommandBusResultImportDispatcher
 	agent.resultUploader: App\Agent\Results\AgentResultUploader
+	agent.commands.queue: App\Agent\Commands\RedisAgentCommandQueue
+	agent.commands: App\Agent\Commands\AgentCommandService
+	console.gameLoadFile: App\Tools\Console\GameLoadFileReader
+	console.gateways: App\Tools\Console\ConsoleGatewayFactory

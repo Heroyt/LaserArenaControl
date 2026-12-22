@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api;
 
+use App\Agent\Commands\AgentCommandQueue;
+use App\Agent\Protocol\AgentErrorCode;
 use App\Agent\Protocol\AgentMessageHandler;
 use App\Agent\Results\AgentResultUploader;
 use App\Devices\Device;
@@ -28,11 +30,14 @@ class AgentEndpoint extends ApiController
     public const string TOKEN_HEADER = 'X-Device-Token';
     /** A body of agent messages: a few events, a state, replies; one line is at most 1 MiB. */
     public const int MAX_MESSAGES_BYTES = 8388608;
+    /** The longest a request is held for commands; a proxy in front must allow 60 s of idle. */
+    public const int MAX_WAIT_SECONDS = 50;
 
     public function __construct(
         private readonly DeviceRegistry      $registry,
         private readonly AgentMessageHandler $messages,
         private readonly AgentResultUploader $uploader,
+        private readonly AgentCommandQueue $commands,
     ) {
     }
 
@@ -46,10 +51,27 @@ class AgentEndpoint extends ApiController
         if ($body === null) {
             return $this->tooLarge();
         }
+        $wait = min(self::MAX_WAIT_SECONDS, max(0, (int) $request->getGet('wait', 0)));
 
-        $answers = $this->messages->handleBody($device, $body);
+        $answers = [];
+        if (trim($body) !== '') {
+            $answers = $this->messages->handleBody($device, $body);
+        } elseif ($this->messages->hasSession($device)) {
+            $this->messages->touch($device); // an empty request is the agent's long poll: a sign of life
+        } else {
+            $answers[] = ['type' => 'error', 'code' => AgentErrorCode::INVALID->value, 'message' => 'Send hello first.'];
+        }
+
+        // Commands travel in the answer of any request. When there is nothing to answer yet and the agent asked to
+        // wait, the request is held here, in Redis, with no lock of the device held (the agent's other requests
+        // must go through meanwhile); it ends when a command is queued or the time is up.
+        $commands = $this->commands->drain($device->id, $answers === [] && $this->messages->hasSession($device) ? $wait : 0);
+        if ($wait > 0) {
+            $this->messages->touch($device);
+        }
+
         $lines = '';
-        foreach ($answers as $answer) {
+        foreach ([...$answers, ...array_map(static fn ($command): array => $command->toMessage(), $commands)] as $answer) {
             $lines .= json_encode($answer, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n";
         }
         return $this->respond($lines, 200, ['Content-Type' => 'application/x-ndjson']);

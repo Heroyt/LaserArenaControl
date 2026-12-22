@@ -62,6 +62,7 @@ services:
 	task.handleCommand: App\Tasks\HandleCommandTask
 
 	# Cron jobs
+	cron.logFileArchiver: App\Services\LogFileArchiver('-2 days')
 	cron.gamesSync: App\Cron\GamesSyncJob(limit: %gamesSync.limit%, timeout: %gamesSync.timeout%)
 	cron.vestSync: App\Cron\VestSyncJob
 	cron.logArchive: App\Cron\LogArchiveJob

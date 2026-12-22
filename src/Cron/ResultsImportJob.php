@@ -20,13 +20,18 @@ final readonly class ResultsImportJob extends CronJob
 
     public function __construct(
         private CommandBus $commandBus,
-        private Metrics    $metrics,
+        Metrics $metrics,
     ) {
+        parent::__construct($metrics);
         $this->logger = new Logger(LOG_DIR, 'cron');
     }
 
+    protected function metricLabel(): string {
+        return 'results_import';
+    }
+
     protected function execute(): void {
-        $this->metrics->add('cron_job_started', 1, ['results_import']);
+        $this->metrics->add('cron_job_started', 1, [$this->metricLabel()]);
 
         foreach (System::getActive(false) as $system) {
             $resultsDir = $system->resultsDir;
@@ -39,7 +44,7 @@ final readonly class ResultsImportJob extends CronJob
                 $response = $this->commandBus->dispatch(new ScanResultsDirectoryCommand($resultsDir));
             } catch (Throwable $e) {
                 $this->logger->exception($e);
-                $this->metrics->add('cron_job_error', 1, ['results_import']);
+                $this->metrics->add('cron_job_error', 1, [$this->metricLabel()]);
                 continue;
             }
 
@@ -48,7 +53,7 @@ final readonly class ResultsImportJob extends CronJob
                     'Queued ' . $response->queued . '/' . $response->seen . ' changed result files for import.',
                 );
             }
-            $this->metrics->add('cron_job_ok', 1, ['results_import']);
+            $this->metrics->add('cron_job_ok', 1, [$this->metricLabel()]);
         }
     }
 }

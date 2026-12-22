@@ -70,7 +70,7 @@ been heard from for twice the heartbeat. A failed reply (`ok: false`) comes back
   idle (the shipped nginx has `proxy_read_timeout 300`). A caller of a command holds a worker for up to its timeout, as the TCP call did.
 - **`GameControl`** (`/control/*`) drives the console through a `ConsoleGateway`: the TCP control app (`LMXController`, the default) or
   the agent. The agent is used only when `FEATURE_AGENTCONTROL=true` **and** an agent is registered for the system, so the switch is per
-  system; an agent that is registered but offline is a `503`, never a silent fallback. `status` is read from the last `state` while it
+  system; an agent that is registered but offline is a `503` (for `load`, `start`, `stop` and the rest; `/control/status` catches every exception and answers `500` as it did with the TCP app), never a silent fallback. `status` is read from the last `state` while it
   is fresh (within twice the heartbeat) and asked for otherwise.
 - **The `load` payload for now**: `mode` (the profile name) and the content of the load file LAC wrote (`0000.game`, base64 in `game`, the name
   in `gameFile`, read from the same directory the game loader writes it to; left out when the file is missing or over 512 KiB). The profile writing and the new loading flow (LAC-40) come later.

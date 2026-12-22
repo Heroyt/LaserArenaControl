@@ -1,0 +1,14 @@
+parameters:
+	agent:
+		# How often the LaserMaxx PC agent reports (`welcome.heartbeatSeconds`); it is offline after twice as long.
+		heartbeatSeconds: 15
+services:
+	deviceStore: App\Devices\DibiDeviceStore
+	deviceRegistry: App\Devices\DeviceRegistry
+	agent.systems: App\Agent\ModelAgentSystems
+	agent.state: App\Agent\State\RedisAgentStateStore
+	agent.messages: App\Agent\Protocol\AgentMessageHandler(heartbeatSeconds: %agent.heartbeatSeconds%)
+	agent.status: App\Agent\AgentStatusReader(heartbeatSeconds: %agent.heartbeatSeconds%)
+	agent.resultChecker: App\Agent\Results\ParserResultFileChecker
+	agent.resultImport: App\Agent\Results\CommandBusResultImportDispatcher
+	agent.resultUploader: App\Agent\Results\AgentResultUploader

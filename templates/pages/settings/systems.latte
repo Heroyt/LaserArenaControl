@@ -30,7 +30,7 @@
 					class="tab-pane row fade system-tab {if $iterator->first}show active{/if}"
 					id="system-{$system->id}" role="tabpanel" data-id="{$system->id}"
 					aria-labelledby="system-tab-{$system->id}">
-				{include systemSettings, $system, $vests[$system->id], $vestsGrid[$system->id], $columnCounts[$system->id], $rowCounts[$system->id]}
+				{include systemSettings, $system, $vests[$system->id], $vestsGrid[$system->id], $columnCounts[$system->id], $rowCounts[$system->id], $agentStatuses[$system->id]}
 			</div>
 		</div>
 
@@ -77,7 +77,7 @@
 	</div>
 {/block}
 
-{define systemSettings, App\Models\System $system, App\GameModels\Vest[] $vests, App\GameModels\Vest[][] $vestsGrid, int $columnCount, int $rowCount}
+{define systemSettings, App\Models\System $system, App\GameModels\Vest[] $vests, App\GameModels\Vest[][] $vestsGrid, int $columnCount, int $rowCount, App\Agent\AgentStatus $agentStatus}
 	<h3 class="mt-3 mb-4">{_'Nastavení systému %s', context: 'settings', format: [$system->name]}</h3>
 	<div class="row">
 		<aside class="col-12 col-sm-3">
@@ -115,7 +115,7 @@
 		<main class="tab-content col-12 col-sm-9" id="system-tabs-{$system->id}">
 			<div class="tab-pane fade show active" id="system-{$system->id}-general" role="tabpanel"
 				 aria-labelledby="system-tab-{$system->id}-general">
-				{include systemSettingsGeneral, $system}
+				{include systemSettingsGeneral, $system, $agentStatus}
 			</div>
 			<div class="tab-pane fade" id="system-{$system->id}-vests" role="tabpanel"
 				 aria-labelledby="system-tab-{$system->id}-vests">
@@ -129,7 +129,8 @@
 	</div>
 {/define}
 
-{define systemSettingsGeneral, App\Models\System $system}
+{define systemSettingsGeneral, App\Models\System $system, App\Agent\AgentStatus $agentStatus}
+	{include agentStatusLine, $agentStatus}
 	<div class="form-group mb-2">
 		<label class="form-label" for="system-{$system->id}-name">{_'Název systému'}:</label>
 		<input type="text" class="form-control" id="system-{$system->id}-name" name="systems[{$system->id}][name]"
@@ -277,4 +278,26 @@
 			{/for}
 		{/for}
 	</div>
+{/define}
+
+{define agentStatusLine, App\Agent\AgentStatus $agentStatus}
+	{var $connection = $agentStatus->connection}
+	<p class="mb-3 agent-status" data-agent-state="{$agentStatus->state}">
+		<strong>{_'Agent LaserMaxx PC', context: 'settings'}:</strong>
+		{if $agentStatus->state === App\Agent\AgentStatus::ONLINE}
+			<span class="badge text-bg-success">{_'připojen', context: 'settings'}</span>
+			{if $connection !== null}
+				<span class="text-muted">
+					{$connection->agent}{if isset($connection->state['console'])}, {_'konzole', context: 'settings'} {$connection->state['console']}{/if}{if isset($connection->state['phase'])} ({$connection->state['phase']}){/if}
+				</span>
+			{/if}
+		{elseif $agentStatus->state === App\Agent\AgentStatus::OFFLINE}
+			<span class="badge text-bg-danger">{_'nepřipojen', context: 'settings'}</span>
+			<span class="text-muted" n:if="$agentStatus->lastSeenAt !== null">
+				{_'naposledy viděn', context: 'settings'} {$agentStatus->lastSeenAt|date:'j. n. Y H:i:s'}
+			</span>
+		{else}
+			<span class="badge text-bg-secondary">{_'není registrován', context: 'settings'}</span>
+		{/if}
+	</p>
 {/define}

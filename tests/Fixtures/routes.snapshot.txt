@@ -7,6 +7,7 @@ DELETE  /settings/tables/{id} -> App\Arena\Tables\Controllers\SettingsController
 DELETE  /settings/tips/{id} -> App\Http\Controllers\Settings\TipsSettings::remove [] name=
 DELETE  /settings/vests/{id} -> App\Http\Controllers\Settings\SystemsSettings::deleteVest [] name=
 GET     / -> App\Http\Controllers\NewGame::show [] name=dashboard
+GET     /api/agents -> App\Http\Controllers\Api\AgentStatus::list [] name=
 GET     /api/debug/glob -> App\Http\Controllers\Api\Debug::glob [] name=
 GET     /api/debug/pwd -> App\Http\Controllers\Api\Debug::pwd [] name=
 GET     /api/debug/whoami -> App\Http\Controllers\Api\Debug::whoami [] name=
@@ -97,6 +98,8 @@ GET     /tournament/{id}/rozlos -> App\Competition\Controllers\TournamentControl
 GET     /tournament/{id}/rozlos/clear -> App\Competition\Controllers\TournamentController::rozlosClear [] name=
 GET     /tournament/{id}/teams -> App\Competition\Controllers\TournamentController::teams [] name=tournament-teams
 GET     /tournament/{id}/teams/auto -> App\Competition\Controllers\TournamentController::autoTeams [] name=tournament-teams-auto
+POST    /api/agent/v0/messages -> App\Http\Controllers\Api\AgentEndpoint::messages [] name=
+POST    /api/agent/v0/results -> App\Http\Controllers\Api\AgentEndpoint::results [] name=
 POST    /api/build -> App\Http\Controllers\Api\Updater::build [] name=
 POST    /api/cache/clear -> App\Http\Controllers\Api\Cache::clearAll [] name=cache-clear
 POST    /api/cache/clear/config -> App\Http\Controllers\Api\Cache::clearConfig [] name=cache-clear-config

@@ -45,6 +45,8 @@ parameters:
 	db:
 		driver: pdo
 		lazy: true
+		# The scheduler process outlives a database restart; without this its connection stays dead until it is restarted
+		autoReconnect: true
 		host: db
 		port: 3306
 		charset: utf8mb4

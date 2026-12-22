@@ -1,0 +1,159 @@
+@import '../pages/gate/parts';
+
+#gate main .content.live-game-screen {
+	grid-column-gap: 1.5rem;
+	grid-template-areas: 'logo logo live live live live live live live live'
+			                   'info info live live live live live live live live'
+			                   'info info live live live live live live live live'
+			                   'info info live live live live live live live live';
+
+	.live-game {
+		display: contents;
+	}
+
+	.live-info {
+		align-items: center;
+		color: var(--white-forced);
+		display: flex;
+		flex-direction: column;
+		gap: 1.5rem;
+		grid-area: info;
+		justify-content: center;
+		text-align: center;
+	}
+
+	.live-phase {
+		background-color: rgba(255, 255, 255, .9);
+		color: var(--bs-dark, #212529);
+		font-size: 1.4rem;
+		padding: .6rem 1.4rem;
+		text-transform: uppercase;
+
+		&[data-phase='playing'] {
+			background-color: var(--bs-success, #198754);
+			color: var(--white-forced);
+		}
+
+		&[data-phase='over'], &[data-phase='results'] {
+			background-color: var(--bs-warning, #ffc107);
+		}
+	}
+
+	.live-clock-label {
+		font-size: 1.5rem;
+		text-transform: uppercase;
+	}
+
+	.live-clock-time {
+		font-size: 6.5rem;
+		font-variant-numeric: tabular-nums;
+		font-weight: bold;
+		line-height: 1;
+		transition: color 300ms ease;
+
+		&.live-clock-low {
+			color: var(--bs-danger, #dc3545);
+		}
+	}
+
+	.live-partial {
+		opacity: .8;
+	}
+
+	.live-ranking-wrapper, .live-hits-wrapper {
+		align-self: stretch;
+		display: flex;
+		flex-direction: column;
+		gap: .8rem;
+		min-height: 0;
+		padding-bottom: 2.5rem;
+	}
+
+	.live-ranking-wrapper {
+		grid-area: live;
+		justify-self: stretch;
+		margin-right: 34%;
+	}
+
+	.live-hits-wrapper {
+		grid-area: live;
+		justify-self: end;
+		width: 31%;
+	}
+
+	.live-title {
+		color: var(--white-forced);
+		font-size: 1.6rem;
+		margin: 0;
+		text-transform: uppercase;
+	}
+
+	.live-ranking, .live-hits {
+		display: flex;
+		flex-direction: column;
+		gap: .35rem;
+		list-style: none;
+		margin: 0;
+		overflow: hidden;
+		padding: 0;
+	}
+
+	.live-rank, .live-hit, .live-empty {
+		align-items: center;
+		background-color: rgba(255, 255, 255, .9);
+		border-radius: .6rem;
+		display: flex;
+		gap: 1rem;
+		padding: .35rem 1rem .35rem .35rem;
+	}
+
+	.live-empty {
+		justify-content: center;
+		padding: 1rem;
+	}
+
+	.live-rank-position {
+		align-items: center;
+		border-radius: .45rem;
+		display: flex;
+		font-size: 1.5rem;
+		font-weight: bold;
+		height: 2.6rem;
+		justify-content: center;
+		width: 3.4rem;
+	}
+
+	.live-rank-name {
+		flex: 1;
+		font-size: 1.5rem;
+		font-weight: bold;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.live-rank-vest {
+		color: var(--grey-text, #6c757d);
+		font-size: 1.1rem;
+	}
+
+	.live-hit {
+		font-size: 1.1rem;
+		gap: .6rem;
+		padding: .4rem .8rem;
+	}
+
+	.live-hit-time {
+		color: var(--grey-text, #6c757d);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.live-hit-player {
+		border-radius: .35rem;
+		font-weight: bold;
+		overflow: hidden;
+		padding: .1rem .5rem;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+}

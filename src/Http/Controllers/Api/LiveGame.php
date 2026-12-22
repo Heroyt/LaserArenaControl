@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api;
 
 use App\Agent\Live\LiveGameState;
+use App\Agent\Live\LiveGameView;
 use App\Agent\Live\LiveStateStore;
 use App\Models\System;
 use Lsr\Core\Controllers\ApiController;
 use Lsr\Core\Requests\Request;
+use Psr\Clock\ClockInterface;
 use Psr\Http\Message\ResponseInterface;
 
 /**
@@ -20,12 +22,14 @@ use Psr\Http\Message\ResponseInterface;
  */
 class LiveGame extends ApiController
 {
-    public function __construct(private readonly LiveStateStore $store) {
+    public function __construct(private readonly LiveStateStore $store, private readonly ClockInterface $clock) {
     }
 
     /**
      * `GET /api/live/{id}`: the current game and the state of the feed. `?events=1` adds the kept events of the game
-     * (without rankings), `after` is the last `seq` the caller has, `limit` at most 500.
+     * (without rankings), `after` is the last `seq` the caller has, `limit` at most 500. `view` is what the screens
+     * draw (LAC-91): the game's phase, the remaining time and the freshness of the feed worked out at the time of the
+     * request, and the ranking reduced to who stands where.
      */
     public function show(Request $request, System $system): ResponseInterface {
         $systemId = (int) $system->id;
@@ -42,6 +46,9 @@ class LiveGame extends ApiController
             'peers'      => $state->peers ?? [],
             'updatedAt'  => $state?->updatedAt,
             'game'       => $game?->toArray(),
+            'view'       => $game instanceof LiveGameState
+                ? LiveGameView::fromState($game, $system->type->value, $this->clock->now())->toArray()
+                : null,
         ];
         if ($state !== null && $game instanceof LiveGameState && $request->getGet('events') !== null) {
             $after = max(0, (int) $request->getGet('after', 0));

@@ -12,6 +12,7 @@ import {lang} from '../../includes/frameworkFunctions';
 import {validateForm} from './validate';
 import {triggerNotificationError} from '../../includes/notifications';
 import {System} from '../../interfaces/system';
+import {initLivePanel} from './livePanel';
 
 declare global {
 	const gameData: GameData;
@@ -79,6 +80,8 @@ export default function initNewGamePage() {
 	if (isFeatureEnabled('gates')) {
 		initGatesControls();
 	}
+
+	initLivePanel();
 
 	// Autosave to local storage
 	form.addEventListener('update', () => {

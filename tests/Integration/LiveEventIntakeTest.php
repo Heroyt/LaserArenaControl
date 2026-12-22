@@ -74,6 +74,11 @@ final class LiveEventIntakeTest extends TestCase
         self::assertSame('playing', $live['game']['phase']);
         self::assertSame(2, $live['game']['hits']);
         self::assertSame('Jana', $live['game']['ranking']['players'][0]['name']);
+        // What the screens draw: worked out by the server at the time of the request.
+        self::assertSame('playing', $live['view']['phase']);
+        self::assertTrue($live['view']['shown']);
+        self::assertSame(900, $live['view']['lengthSeconds']);
+        self::assertSame([['vest' => 3, 'name' => 'Jana', 'team' => 0, 'position' => 1]], $live['view']['players']);
         self::assertSame(['phase', 'hit', 'hit'], array_column($live['events'], 'event'));
 
         $after = self::json($this->full('?events=1&after=2'));
@@ -173,6 +178,7 @@ final class LiveEventIntakeTest extends TestCase
         $live = self::json($this->full(''));
 
         self::assertNull($live['game']);
+        self::assertNull($live['view']);
         self::assertSame([], $live['peers']);
     }
 

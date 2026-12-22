@@ -714,6 +714,10 @@
             "type": "App\\Agent\\Commands\\RedisAgentCommandQueue",
             "tags": []
         },
+        "agent.live.games": {
+            "type": "App\\Agent\\Live\\LiveGames",
+            "tags": []
+        },
         "agent.live.intake": {
             "type": "App\\Agent\\Live\\LiveEventIntake",
             "tags": []
@@ -724,6 +728,10 @@
         },
         "agent.live.store": {
             "type": "App\\Agent\\Live\\RedisLiveStateStore",
+            "tags": []
+        },
+        "agent.live.systems": {
+            "type": "App\\Agent\\Live\\ModelLiveSystemDirectory",
             "tags": []
         },
         "agent.messages": {
@@ -1012,6 +1020,10 @@
         },
         "gate.screens.image": {
             "type": "App\\Gate\\Screens\\ImageScreen",
+            "tags": []
+        },
+        "gate.screens.live_game": {
+            "type": "App\\Gate\\Screens\\LiveGameScreen",
             "tags": []
         },
         "gate.screens.music": {
@@ -1888,9 +1900,24 @@
                 "agent.live.publisher"
             ]
         ],
+        "App\\Agent\\Live\\LiveGames": [
+            [
+                "agent.live.games"
+            ]
+        ],
         "App\\Agent\\Live\\LiveStateStore": [
             [
                 "agent.live.store"
+            ]
+        ],
+        "App\\Agent\\Live\\LiveSystemDirectory": [
+            [
+                "agent.live.systems"
+            ]
+        ],
+        "App\\Agent\\Live\\ModelLiveSystemDirectory": [
+            [
+                "agent.live.systems"
             ]
         ],
         "App\\Agent\\Live\\RedisLiveStateStore": [
@@ -2435,6 +2462,7 @@
                 "gate.screens.idle.stats",
                 "gate.screens.idle.stats_cameras",
                 "gate.screens.image",
+                "gate.screens.live_game",
                 "gate.screens.music",
                 "gate.screens.results",
                 "gate.screens.results.hidden",
@@ -2457,6 +2485,11 @@
         "App\\Gate\\Screens\\ImageScreen": [
             [
                 "gate.screens.image"
+            ]
+        ],
+        "App\\Gate\\Screens\\LiveGameScreen": [
+            [
+                "gate.screens.live_game"
             ]
         ],
         "App\\Gate\\Screens\\MonthStats\\GeneralStatsScreen": [

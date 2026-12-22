@@ -101,7 +101,8 @@ readonly class ResultsPrecacheService
                 $template ?? ((string)Info::get('default_print_template', 'default')),
             );
         } catch (TemplateDoesNotExistException $e) {
-            App::getInstance()->getLogger()->exception($e);
+            App::getInstance()->getLogger()->error('Thrown Exception (' . $e->getCode() . '): ' . $e->getMessage());
+            App::getInstance()->getLogger()->debug($e->getTraceAsString());
             return false;
         }
         return file_exists($file);

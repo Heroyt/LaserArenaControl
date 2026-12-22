@@ -14,15 +14,15 @@ commands, console commands, modules, Docker/RoadRunner runtime, validation, and 
 
 ## Main Map
 
-- HTTP routes: `routes/web.php`, `routes/api.php`, `routes/public.php`, `routes/settings.php`.
+- HTTP routes: `routes/00-health.php`, `routes/10-public.php`, `routes/20-web.php`, `routes/30-settings.php`, `routes/40-api.php`.
 - Controllers: `src/Http/Controllers/`.
 - Services: `src/Services/`.
-- DI/config: `config/services*.neon`, `config/services.php`, `config/symfony.*`, `config/cqrs.neon`.
+- DI/config: `config/services.php`, `config/di/` (`extensions/`, `configs/`, `environment.php`).
 - CQRS: `src/CQRS/Commands/`, `src/CQRS/CommandHandlers/`, `src/CQRS/Queries/`.
 - Console: `src/Cli/Commands/`, entrypoint `bin/console`.
-- Scheduled/background: `src/Cron/`, `src/Tasks/`, `config/jobs.neon`.
-- Modules: `modules/Tables/`, `modules/Tournament/`, `modules/Core/`.
-- Runtime: `.rr.yaml`, `config/roadrunner.neon`, `docker-compose-dev.yml`, `start.sh`.
+- Scheduled/background: `src/Cron/`, `src/Tasks/`, `config/di/extensions/scheduler.neon`, `config/di/configs/jobs.neon`.
+- Feature areas: `src/Arena/Tables/`, `src/Competition/` (tournaments), extension contracts `src/Core/Extensions/`.
+- Runtime: `.rr.yaml`, `config/di/extensions/roadrunner.neon`, `docker-compose-dev.yml`, `start.sh`.
 
 ## Implementation Rules
 

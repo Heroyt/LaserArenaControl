@@ -9,6 +9,7 @@ declare(strict_types=1);
 namespace App\Services\LaserLiga;
 
 use App\Core\App;
+use App\Core\Extensions\LigaApiExtensionInterface;
 use App\Core\Info;
 use App\GameModels\Game\Game;
 use App\GameModels\Vest;
@@ -20,7 +21,6 @@ use GuzzleHttp\Exception\GuzzleException;
 use GuzzleHttp\Psr7\Utils;
 use InvalidArgumentException;
 use JsonException;
-use LAC\Modules\Core\LigaApiExtensionInterface;
 use Lsr\LaserLiga\DataObjects\LigaPlayer\LigaPlayerData;
 use Lsr\LaserLiga\DataObjects\LigaSystem;
 use Lsr\LaserLiga\DataObjects\Vests\LigaVest;
@@ -60,6 +60,22 @@ class LigaApi
 
     private function makeClient(): void {
         $this->client = $this->guzzleFactory->makeClient($this->url, $this->apiKey);
+    }
+
+    /**
+     * Take the API URL and key from the settings again.
+     *
+     * The instance outlives the settings (it is created once per process); a long-lived process (the scheduler) calls
+     * this before it works, so a URL or key saved since is used.
+     */
+    public function reloadSettings(): void {
+        /** @var string $url */
+        $url = Info::get('liga_api_url', '');
+        /** @var string $key */
+        $key = Info::get('liga_api_key', '');
+        $this->url = $url;
+        $this->apiKey = $key;
+        $this->makeClient();
     }
 
     /**

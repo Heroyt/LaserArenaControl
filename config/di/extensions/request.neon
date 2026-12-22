@@ -1,0 +1,4 @@
+extensions:
+	request: Lsr\Core\Requests\DI\RequestExtension
+services:
+	requestValidationMapper: Lsr\Core\Requests\Validation\RequestValidationMapper

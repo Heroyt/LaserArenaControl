@@ -8,6 +8,15 @@ declare(strict_types=1);
 
 namespace App\Install;
 
+use App\Arena\Tables\Models\Table;
+use App\Competition\Models\Game as TournamentGame;
+use App\Competition\Models\Group;
+use App\Competition\Models\League;
+use App\Competition\Models\MultiProgression;
+use App\Competition\Models\Player as TournamentPlayer;
+use App\Competition\Models\Progression;
+use App\Competition\Models\Team as TournamentTeam;
+use App\Competition\Models\Tournament;
 use App\Core\Info;
 use Dibi\Exception;
 use Dibi\Row;
@@ -31,6 +40,27 @@ class DbInstall implements InstallInterface
     /** @var array{definition:string, modifications:array<string,string[]>}[] */
     public const array TABLES = [];
 
+    /**
+     * Model classes the Tables and Tournament migrations were keyed by before those modules were folded into `src/`.
+     *
+     * A table's applied version is stored under its table name, but under the class name if the class could not be
+     * loaded when the version was recorded. Such a stale entry is moved to the table name of the class that replaced it,
+     * so the renamed migration keys do not apply their modifications again.
+     *
+     * @var array<string, class-string>
+     */
+    public const array RENAMED_MIGRATION_KEYS = [
+        'LAC\\Modules\\Tables\\Models\\Table'                  => Table::class,
+        'LAC\\Modules\\Tournament\\Models\\League'             => League::class,
+        'LAC\\Modules\\Tournament\\Models\\Tournament'         => Tournament::class,
+        'LAC\\Modules\\Tournament\\Models\\Group'              => Group::class,
+        'LAC\\Modules\\Tournament\\Models\\Team'               => TournamentTeam::class,
+        'LAC\\Modules\\Tournament\\Models\\Player'             => TournamentPlayer::class,
+        'LAC\\Modules\\Tournament\\Models\\Game'               => TournamentGame::class,
+        'LAC\\Modules\\Tournament\\Models\\Progression'        => Progression::class,
+        'LAC\\Modules\\Tournament\\Models\\MultiProgression'   => MultiProgression::class,
+    ];
+
     /** @var array<class-string, string> */
     protected static array $classTables = [];
 
@@ -47,22 +77,6 @@ class DbInstall implements InstallInterface
         $loader = new MigrationLoader(ROOT . 'config/migrations.neon');
         try {
             $loader->load();
-            $modules = glob(ROOT . 'modules/*/config/migrations.neon');
-            if ($modules !== false) {
-                foreach ($modules as $module) {
-                    self::printInfo(
-                        'Loading migrations for module - ' . str_replace(
-                            [ROOT . 'modules/', '/config/migrations.neon'],
-                            '',
-                            $module,
-                        ),
-                        $output,
-                    );
-                    ['tables' => $tables, 'views' => $views] = $loader->loadFile($module);
-                    $loader->migrations = $loader::merge($loader->migrations, $tables);
-                    $loader->views = array_merge($loader->views, $views);
-                }
-            }
         } catch (CyclicDependencyException | FileException | \Nette\Neon\Exception | AssertionException $e) {
             self::printException($e, $output);
             return false;
@@ -109,7 +123,7 @@ class DbInstall implements InstallInterface
             if ( ! $fresh) {
                 self::printInfo('Updating tables', $output);
                 /** @var array<string,string> $tableVersions */
-                $tableVersions = (array) Info::get('db_version', []);
+                $tableVersions = self::renameVersionKeys((array) Info::get('db_version', []));
 
                 // Update all tables if there have been any changes to the tables
                 foreach ($tables as $tableName => $info) {
@@ -313,6 +327,30 @@ class DbInstall implements InstallInterface
 
         self::printInfo('Database installed', $output);
         return true;
+    }
+
+    /**
+     * Move table versions recorded under a renamed migration class (see {@see self::RENAMED_MIGRATION_KEYS}) to the
+     * table name of the class that replaced it. Keeps the higher version if the table already has one.
+     *
+     * @param  array<string,string>  $tableVersions
+     *
+     * @return array<string,string>
+     */
+    public static function renameVersionKeys(array $tableVersions): array {
+        foreach (self::RENAMED_MIGRATION_KEYS as $oldKey => $newClass) {
+            if ( ! array_key_exists($oldKey, $tableVersions)) {
+                continue;
+            }
+            $version = (string) $tableVersions[$oldKey];
+            unset($tableVersions[$oldKey]);
+
+            $tableName = static::getTableNameFromClass($newClass) ?? $newClass;
+            if ( ! isset($tableVersions[$tableName]) || version_compare((string) $tableVersions[$tableName], $version) < 0) {
+                $tableVersions[$tableName] = $version;
+            }
+        }
+        return $tableVersions;
     }
 
     /**

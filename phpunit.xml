@@ -10,6 +10,7 @@
   <testsuites>
     <testsuite name="Unit">
       <directory>tests/Unit</directory>
+      <directory>src/GameModels/tests</directory>
     </testsuite>
   </testsuites>
   <source>
@@ -22,5 +23,7 @@
   </source>
   <php>
     <env name="APP_ENV" value="test" force="true"/>
+    <!-- An install must never point the tests at the live LaserLiga; port 9 refuses connections. -->
+    <env name="LIGA_API_URL" value="http://127.0.0.1:9/" force="true"/>
   </php>
 </phpunit>

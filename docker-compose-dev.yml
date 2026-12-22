@@ -28,8 +28,10 @@ services:
     build:
       context: .
       dockerfile: ./docker/Dockerfile
+      args:
+        PHP_VERSION: "8.6"
       tags:
-        - heroyt/laser-arena-control:latest
+        - heroyt/laser-arena-control:dev
       secrets:
         - RT_TOKEN
     working_dir: /var/www/
@@ -69,6 +71,8 @@ services:
       FEATURE_GATES: false
       FEATURE_TABLES: true
       FEATURE_GROUPS: true
+      # Never seed the live LaserLiga into a development install (see Seeder::resolveLigaApiUrl())
+      LIGA_API_URL: "http://127.0.0.1:9/"
       PHP_IDE_CONFIG: serverName=docker
   nginx_exporter:
     restart: unless-stopped

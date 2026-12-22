@@ -9,10 +9,6 @@
     {
       "type": "composer",
       "url": "https://packages.laserliga.cz"
-    },
-    {
-      "type": "path",
-      "url": "./modules/*"
     }
   ],
   "scripts": {
@@ -27,7 +23,7 @@
     "docker-arm": "docker buildx build --platform linux/arm64 . --file docker/Dockerfile --tag heroyt/laser-arena-control:roadrunner-latest --tag heroyt/laser-arena-control:roadrunner --tag heroyt/laser-arena-control:latest --push --secret type=env,id=RT_TOKEN --build-arg \"BUILD_TIME=$(date +%FT%T%z)\"",
     "docker-amd": "docker buildx build --platform linux/amd64 . --file docker/Dockerfile --tag heroyt/laser-arena-control:roadrunner-latest --tag heroyt/laser-arena-control:roadrunner --tag heroyt/laser-arena-control:latest --push --secret type=env,id=RT_TOKEN --build-arg \"BUILD_TIME=$(date +%FT%T%z)\"",
     "docker": "docker buildx build --platform linux/arm64,linux/amd64 . --file docker/Dockerfile --tag heroyt/laser-arena-control:roadrunner-latest --tag heroyt/laser-arena-control:roadrunner --tag heroyt/laser-arena-control:latest --push --secret type=env,id=RT_TOKEN --build-arg \"BUILD_TIME=$(date +%FT%T%z)\"",
-    "swagger": "./vendor/bin/openapi src vendor/lsr/request/src modules -o docs/swagger.yaml",
+    "swagger": "./vendor/bin/openapi src vendor/lsr/request/src -o docs/swagger.yaml",
     "phpstan": "./vendor/bin/phpstan --memory-limit=1G",
     "cs:fix": "./vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php",
     "cbf": "@cs:fix",
@@ -47,20 +43,22 @@
     "ext-gd": "*",
     "ext-pcntl": "*",
     "ext-redis": "*",
-    "lsr/interfaces": "^0.3",
-    "lsr/helpers": "^0.3",
-    "lsr/core": "^0.3",
-    "lsr/routing": "^0.3.11",
-    "lsr/logging": "^0.3",
-    "lsr/request": "^0.3",
-    "lsr/cache": "^0.3.1",
-    "lsr/db": "^0.3",
+    "lsr/interfaces": "^0.3.22",
+    "lsr/helpers": "^0.3.3",
+    "lsr/core": "^0.7.4",
+    "lsr/routing": "^0.6.1",
+    "lsr/logging": "^0.3.4",
+    "lsr/request": "^0.3.12",
+    "lsr/caching": "^0.3.8",
+    "lsr/db": "^0.3.20",
     "lsr/laser-liga-api": "^0.1.5",
-    "lsr/lg-result-parsing": "dev-master",
-    "lsr/roadrunner": "^0.1",
-    "lsr/cqrs": "^0.1",
-    "laser-arena-control/tables_module": "@dev",
-    "laser-arena-control/tournament_module": "@dev",
+    "lsr/lg-result-parsing": "^0.1.6",
+    "lsr/roadrunner": "^0.1.23",
+    "lsr/orm": "^0.4.3",
+    "lsr/object-validation": "^0.3.11",
+    "lsr/serializer": "^0.3.7",
+    "lsr/cqrs": "^0.1.9",
+    "heroyt/tournament-generator": "^0.6.0-alpha",
     "spiral/roadrunner": "^2025.1",
     "spiral/roadrunner-worker": "^3.6",
     "spiral/roadrunner-http": "^4.1",
@@ -86,11 +84,11 @@
     "symfony/property-access": "^8",
     "phpstan/phpdoc-parser": "^2.3",
     "phpdocumentor/reflection-docblock": "^6.0",
-    "orisai/scheduler": "^2.3",
-    "orisai/utils": "^1.0",
-    "orisai/nette-scheduler": "^1.3",
-    "orisai/nette-console": "^1.4",
-    "symfony/property-info": "^7.3"
+    "symfony/property-info": "^7.3",
+    "lsr/console": "^0.2.1",
+    "lsr/scheduler": "^0.1.4",
+    "symfony/process": "^7",
+    "nette/neon": "^3.4"
   },
   "require-dev": {
     "roave/security-advisories": "dev-latest",
@@ -108,7 +106,8 @@
       "App\\": "src/"
     },
     "files": [
-      "include/functions.php"
+      "include/functions.php",
+      "include/gameModelsAliases.php"
     ]
   },
   "autoload-dev": {
@@ -128,6 +127,9 @@
     "allow-plugins": {
       "phpstan/extension-installer": true,
       "diego-ninja/composer-preload": true
+    },
+    "platform": {
+      "php": "8.6.1"
     }
   },
   "extra": {

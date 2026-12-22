@@ -38,16 +38,16 @@ if [ "$LAC_VERSION" != "dev" ]; then
     eval "$(ssh-agent -s)" >/dev/null 2>&1
     if ssh-add "$SSH_KEY"; then
       echo "Setting SSH remote URL for GitHub..."
-      git remote set-url origin git@github.com:Heroyt/LaserArenaControl.git
+      git remote set-url origin git@github.com:eSoul-cz/LaserArenaControl.git
       mkdir -p /etc/ssh/ssh_config.d
       echo -e "Host github.com\n    User git\n    Hostname github.com\n    IdentityFile $SSH_KEY\n" > /etc/ssh/ssh_config.d/github.conf
     else
       echo "Failed to add SSH key. Falling back to HTTPS."
-      git remote set-url origin https://github.com/Heroyt/LaserArenaControl.git
+      git remote set-url origin https://github.com/eSoul-cz/LaserArenaControl.git
     fi
   else
     echo "No SSH key provided or file does not exist. Using HTTPS remote URL for GitHub."
-    git remote set-url origin https://github.com/Heroyt/LaserArenaControl.git
+    git remote set-url origin https://github.com/eSoul-cz/LaserArenaControl.git
   fi
 fi
 
@@ -165,13 +165,13 @@ run_step "console install" 300 /usr/local/bin/php -d opcache.enable_cli=0 ./bin/
 # Clear DI, model and info cache - this is critical for proper operation
 run_step "cache clean" 120 /usr/local/bin/php -d opcache.enable_cli=0 ./bin/console cache:clean -dmic
 
+# Compile the route table (temp/routes.php) so the first request does not build it
+run_step "routes cache compile" 120 /usr/local/bin/php -d opcache.enable_cli=0 ./bin/console routes:cache:compile
+
 # Cleanup restart.txt if not correctly removed to prevent immediate restart of container
 if [ -f ./temp/restart.txt ]; then
   rm -f ./temp/restart.txt
 fi
-
-# Start cron service
-crond
 
 # Start optional setup tasks in background
 run_optional_setup &

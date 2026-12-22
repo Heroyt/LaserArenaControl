@@ -1,0 +1,9 @@
+services:
+	templating.latte.lac:
+		create: App\Latte\LacExtension
+		tags:
+			- templating
+
+	templating.latte.engine:
+		setup:
+			- addExtension(@templating.latte.lac)

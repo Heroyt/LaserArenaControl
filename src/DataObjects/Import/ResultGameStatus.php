@@ -48,4 +48,22 @@ readonly class ResultGameStatus
     public static function unknown(string $system): self {
         return new self($system, state: ResultGameStatusState::UNKNOWN);
     }
+
+    /**
+     * The file has a GAME record and every one of its dates (GAME load and download, TIMING play start, play end and
+     * real end) is either empty or on 2000-01-01 (any time of that day), i.e. the console clock was never set. A game
+     * with at least one real date, such as a merely loaded game with a real load date, is not affected.
+     */
+    public function hasUnsetClock(): bool {
+        return $this->fileNumber !== null
+            && self::isUnsetDate($this->loadedAt)
+            && self::isUnsetDate($this->importedAt)
+            && self::isUnsetDate($this->playStartedAt)
+            && self::isUnsetDate($this->playEndedAt)
+            && self::isUnsetDate($this->realEndedAt);
+    }
+
+    private static function isUnsetDate(?DateTimeInterface $date): bool {
+        return $date === null || $date->format('Ymd') === '20000101';
+    }
 }

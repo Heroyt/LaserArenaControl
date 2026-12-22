@@ -5,14 +5,14 @@ agent or editor being used.
 
 ## Project Shape
 
-LaserArenaControl is a PHP 8.4 application for LaserGame arena control, result import, game management, gates/screens,
-printing, and LaserLiga integration.
+LaserArenaControl is a PHP application for LaserGame arena control, result import, game management, gates/screens,
+printing, and LaserLiga integration. The dev image and the composer platform (`config.platform.php`) are PHP 8.6; the production image and CI are still PHP 8.4, so keep the code and the tests valid on both.
 
 - Main app namespace: `App\`, mapped to `src/`.
-- Local module namespaces live under `modules/`, especially `LAC\Modules\Tables\` and `LAC\Modules\Tournament\`.
+- Optional feature areas live in `src/Arena/Tables` (`App\Arena\Tables\`) and `src/Competition` (`App\Competition\`); extension contracts are in `src/Core/Extensions`. There is no module loader: their services are in `config/di/configs/tables.neon` and `config/di/configs/competition.neon`, routes in `routes/arena` and `routes/competition`, templates in `templates/arena` and `templates/competition`, assets in `assets/*/tables` and `assets/*/tournament`.
 - Runtime stack: RoadRunner, Nginx, MariaDB, Redis/KeyDB, Gotenberg, Prometheus/Grafana in Docker.
 - Backend framework pieces: LSR packages, Nette DI, LSR routing, Dibi ORM/database access, Latte templates, Symfony
-  Console/Serializer/Lock, Orisai scheduler.
+  Console/Serializer/Lock, `lsr/console` and `lsr/scheduler` (the scheduler runs as a RoadRunner `service`, see `.rr.yaml`).
 - Frontend stack: TypeScript, SCSS, Bootstrap 5, Font Awesome subsets, esbuild, pnpm.
 - Tests use basic PHPUnit. Static analysis uses PHPStan level 8. Formatting uses PHPCS with the repository `phpcs.xml`.
 
@@ -20,8 +20,9 @@ printing, and LaserLiga integration.
 
 Before changing behavior, inspect the relevant nearby files and config:
 
-- Routes: `routes/web.php`, `routes/api.php`, `routes/public.php`, `routes/settings.php`.
-- Services and DI: `config/services*.neon`, `config/services.php`, `config/symfony.*`, `config/cqrs.neon`.
+- Routes: `routes/00-health.php`, `routes/10-public.php`, `routes/20-web.php`, `routes/30-settings.php`, `routes/40-api.php`.
+  Route files load in file-name order; the optional areas add theirs in `config/di/configs/tables.neon` and `config/di/configs/competition.neon`.
+- Services and DI: `config/services.php` (load order), `config/di/` (`extensions/<package>.neon` one per package extension, `configs/*.neon` one per concern, `services*.neon`, `environment.php`, `constants.php`; see the README section Configuration).
 - Console commands: `src/Cli/Commands/` and `bin/console`.
 - Async/background work: `src/Cron/`, `src/Tasks/`, `src/CQRS/`.
 - Game model behavior: `src/GameModels/` is a nested Git checkout/submodule-like tree; treat it as a separate ownership
@@ -52,7 +53,7 @@ Before changing behavior, inspect the relevant nearby files and config:
 
 Run the smallest useful check for the change, then broaden if the touched area is shared.
 
-- Tests: `composer test` (unit suite, no database needed), or a specific test file such as `vendor/bin/phpunit tests/Unit/FairTeamsTest.php`. Database-backed tests live in `tests/Integration`: `composer test:integration`. Coverage: `composer test:coverage`.
+- Tests: `composer test` (unit suite, no database needed), or a specific test file such as `vendor/bin/phpunit tests/Unit/FairTeamsTest.php`. Database-backed tests live in `tests/Integration`: `composer test:integration`. The FUNSPACE prepared-game contract (`tests/Integration/PreparedGamesContractTest.php`) is one of them; its fixtures and how to start the MariaDB and Redis it needs are in `tests/Fixtures/PreparedGames/README.md`. Coverage: `composer test:coverage`.
 - Golden files (`tests/Golden/`): the parsed result, recalculated scores, skill, trophies and the LaserLiga payload of sanitised
   result files are compared with `*.golden.json`. If a change of results is intended, run `composer golden:update` and
   review the diff in the PR; add result files with `composer golden:add -- <file.game>` (never copy raw files). See

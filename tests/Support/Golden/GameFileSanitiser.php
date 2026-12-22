@@ -15,7 +15,8 @@ use Nette\Utils\Strings;
  *  - custom team names in `TEAM` / `TEAMS` (the console's default colour names stay),
  *  - free-text group titles in `GAME` / `GROUP` (the console's generated "<date> - N players" titles stay),
  *  - the `GROUP` metadata blob (`base64(deflate(deflate(json)))`) written by LAC: `pNn` player names, `pNu`
- *    LaserLiga user codes and `tNn` team names (its integrity `hash` is recomputed from the fake names),
+ *    LaserLiga user codes, `tNn` team names and the `groupName` (its integrity `hash` is recomputed from the fake
+ *    names),
  *  - the result-link code in `PACKX` (`https://my.lasermaxx.com/<code>`).
  *
  * Everything else is left byte-identical. Replacements are deterministic: a fake value only depends on the order in
@@ -155,6 +156,8 @@ final class GameFileSanitiser
                             $check('meta ' . $key, (string) $value, self::USER_CODE_PATTERN);
                         } elseif (preg_match('/^t\d+n$/', (string) $key) === 1) {
                             $this->checkTeamName((string) $value, $findings, $tag . ' meta ' . $key);
+                        } elseif ((string) $key === 'groupName') {
+                            $check('meta ' . $key, (string) $value, self::GROUP_TITLE_PATTERN);
                         }
                     }
                     break;
@@ -282,6 +285,8 @@ final class GameFileSanitiser
                 $new = $this->isDefaultTeamName($value)
                     ? $value
                     : $this->colorTeams[(int) $m[1]] ?? $this->fakeTeamName($value);
+            } elseif ($key === 'groupName') {
+                $new = $this->fakeGroupTitle($value);
             } else {
                 continue;
             }

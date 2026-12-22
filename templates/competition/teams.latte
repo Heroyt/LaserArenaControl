@@ -1,0 +1,163 @@
+{layout '../@layout.latte'}
+
+{varType App\Competition\Models\Tournament $tournament}
+
+{block content}
+    <p>
+        <a href="{link 'tournament', (string) $tournament->id}" class="btn btn-warning">
+            {faSolid 'caret-left'} {_'Zpět'}
+        </a>
+    </p>
+    <h2>{_'Týmy', domain: 'tournament'} - {$tournament->name}</h2>
+
+    <p>
+        <a href="{link 'tournament', (string) $tournament->id, 'teams', 'auto'}" class="btn btn-info">
+            {faSolid 'wand-magic'} {_'Automatické týmy', domain: 'tournament'}
+        </a>
+    </p>
+
+    <form action="" id="tournament-teams-form" method="post">
+        <div id="teams">
+			<div n:foreach="$tournament->teams as $team" class="team card">
+                <div class="card-body">
+                    <div class="form-floating">
+                        <input type="text" id="team-name-{$team->id}" class="form-control" required
+                               name="teams[{$team->id}][name]" value="{$team->name}" placeholder="{_'Název týmu', domain: 'tournament'}">
+                        <label for="team-name-{$team->id}">{_'Název týmu', domain: 'tournament'}</label>
+                    </div>
+
+                    <div class="team-players">
+					<div n:foreach="$team->players as $player" class="input-group player">
+                        <input type="hidden" class="player-code" name="teams[{$team->id}][players][{$player->id}][code]"
+                               value="{$player->user?->getCode()}">
+                        <div class="form-floating">
+                            <input type="text" id="team-player-name-{$team->id}-{$player->id}" class="form-control"
+                                   name="teams[{$team->id}][players][{$player->id}][name]" value="{$player->name}"
+                                   placeholder="{_'Jméno', domain: 'tournament', context: 'team.player'}">
+                            <label for="team-player-name-{$team->id}-{$player->id}">{_'Jméno', domain: 'tournament', context: 'team.player'}</label>
+                        </div>
+                        <div class="form-floating">
+                            <input type="text" id="team-player-surname-{$team->id}-{$player->id}" class="form-control"
+                                   name="teams[{$team->id}][players][{$player->id}][surname]" value="{$player->surname}"
+                                   placeholder="{_'Příjmení', domain: 'tournament', context: 'team.player'}">
+                            <label for="team-player-surname-{$team->id}-{$player->id}">{_'Příjmení', domain: 'tournament', context: 'team.player'}</label>
+                        </div>
+                        <div class="form-floating">
+                            <input type="text"
+                                   id="team-player-nickname-{$team->id}-{$player->id}" n:class="form-control, player-nickname, isset($player->user) ? fw-bold"
+                                   name="teams[{$team->id}][players][{$player->id}][nickname]"
+                                   value="{$player->nickname}" placeholder="{_'Přezdívka', domain: 'tournament', context: 'team.player'}">
+                            <label for="team-player-nickname-{$team->id}-{$player->id}">{_'Přezdívka', domain: 'tournament', context: 'team.player'}</label>
+                        </div>
+                        <div class="input-group-text">
+                            <div class="form-check">
+                                <input type="checkbox" value="1" class="form-check-input"
+                                       id="team-player-sub-{$team->id}-{$player->id}"
+                                       name="teams[{$team->id}][players][{$player->id}][sub]" n:attr="checked: $player->sub">
+                                <label for="team-player-sub-{$team->id}-{$player->id}">{_'Náhradník', domain: 'tournament', context: 'team.player'}</label>
+                            </div>
+                        </div>
+                    </div>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-outline-primary mt-3 add-player"
+                            data-team="{$team->id}">
+                        {faSolid 'plus'} {_'Přidat hráče', domain: 'tournament'}
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <p class="mt-3 mb-5">
+            <button id="addTeam" type="button" class="btn btn-primary btn-lg">
+                {faSolid 'plus'} {_'Přidat tým', domain: 'tournament'}
+            </button>
+        </p>
+        <p class="mt-3 mb-5">
+            <button type="submit" class="btn btn-success btn-lg">{faSolid 'save'} {_'Uložit'}
+            </button>
+        </p>
+
+
+    </form>
+
+    <template id="team-card-template">
+        <div class="team card">
+            <div class="card-body">
+                <div class="form-floating">
+                    <input type="text" id="team-name-#" class="form-control"
+                           name="teams[#][name]" value="" placeholder="{_'Název týmu', domain: 'tournament'}">
+                    <label for="team-name-#">{_'Název týmu', domain: 'tournament'}</label>
+                </div>
+
+                <div class="team-players">
+                <div n:for="$i = 0; $i < $tournament->teamSize + $tournament->subCount; $i++"
+                        class="input-group player">
+                    <input type="hidden" class="player-code" name="teams[#][players][n{$i}][code]" value="">
+                    <div class="form-floating">
+                        <input type="text" id="team-player-name-#-n{$i}" class="form-control"
+                               name="teams[#][players][n{$i}][name]" value=""
+                               placeholder="{_'Jméno', domain: 'tournament', context: 'team.player'}">
+                        <label for="team-player-name-#-n{$i}">{_'Jméno', domain: 'tournament', context: 'team.player'}</label>
+                    </div>
+                    <div class="form-floating">
+                        <input type="text" id="team-player-surname-#-n{$i}" class="form-control"
+                               name="teams[#][players][n{$i}][surname]" value=""
+                               placeholder="{_'Příjmení', domain: 'tournament', context: 'team.player'}">
+                        <label for="team-player-surname-#-n{$i}">{_'Příjmení', domain: 'tournament', context: 'team.player'}</label>
+                    </div>
+                    <div class="form-floating">
+                        <input type="text" id="team-player-nickname-#-n{$i}" class="form-control player-nickname"
+                               name="teams[#][players][n{$i}][nickname]"
+                               value="" placeholder="{_'Přezdívka', domain: 'tournament', context: 'team.player'}" required>
+                        <label for="team-player-nickname-#-n{$i}">{_'Přezdívka', domain: 'tournament', context: 'team.player'}</label>
+                    </div>
+                    <div class="input-group-text">
+                        <div class="form-check">
+                            <input type="checkbox" value="1" class="form-check-input"
+                                    n:attr="checked: $i >= $tournament->teamSize"
+                                   id="team-player-sub-#-n{$i}"
+                                   name="teams[#][players][n{$i}][sub]">
+                            <label for="team-player-sub-#-n{$i}">{_'Náhradník', domain: 'tournament', context: 'team.player'}</label>
+                        </div>
+                    </div>
+                </div>
+                </div>
+                <button type="button" class="btn btn-sm btn-outline-primary mt-3 add-player" data-team="#">
+                    {faSolid 'plus'} {_'Přidat hráče', domain: 'tournament'}
+                </button>
+            </div>
+        </div>
+    </template>
+
+    <template id="team-player-template">
+        <div class="input-group player">
+            <input type="hidden" class="player-code" name="teams[#team#][players][#player#][code]" value="">
+            <div class="form-floating">
+                <input type="text" id="team-player-name-#team#-#player#" class="form-control"
+                       name="teams[#team#][players][#player#][name]" value=""
+                       placeholder="{_'Jméno', domain: 'tournament', context: 'team.player'}">
+                <label for="team-player-name-#team#-#player#">{_'Jméno', domain: 'tournament', context: 'team.player'}</label>
+            </div>
+            <div class="form-floating">
+                <input type="text" id="team-player-surname-#team#-#player#" class="form-control"
+                       name="teams[#team#][players][#player#][surname]" value=""
+                       placeholder="{_'Příjmení', domain: 'tournament', context: 'team.player'}">
+                <label for="team-player-surname-#team#-#player#">{_'Příjmení', domain: 'tournament', context: 'team.player'}</label>
+            </div>
+            <div class="form-floating">
+                <input type="text" id="team-player-nickname-#team#-#player#" class="form-control player-nickname"
+                       name="teams[#team#][players][#player#][nickname]"
+                       value="" placeholder="{_'Přezdívka', domain: 'tournament', context: 'team.player'}" required>
+                <label for="team-player-nickname-#team#-#player#">{_'Přezdívka', domain: 'tournament', context: 'team.player'}</label>
+            </div>
+            <div class="input-group-text">
+                <div class="form-check">
+                    <input type="checkbox" value="1" class="form-check-input"
+                           id="team-player-sub-#team#-#player#"
+                           name="teams[#team#][players][#player#][sub]">
+                    <label for="team-player-sub-#team#-#player#">{_'Náhradník', domain: 'tournament', context: 'team.player'}</label>
+                </div>
+            </div>
+        </div>
+    </template>
+{/block}

@@ -8,10 +8,10 @@ declare(strict_types=1);
  */
 
 use App\Core\App;
+use App\Core\Extensions\MenuExtensionInterface;
 use App\Gate\Models\GateType;
 use App\Services\FeatureConfig;
 use App\Services\FontAwesomeManager;
-use LAC\Modules\Core\MenuExtensionInterface;
 
 $fontawesome = App::getService('fontawesome');
 assert($fontawesome instanceof FontAwesomeManager, 'Invalid service type from DI');

@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Core\App;
+use App\Core\Extensions\ControllerDecoratorInterface;
 use App\DataObjects\NewGame\HookedTemplates;
+use App\Exceptions\NoActiveSystemsException;
 use App\GameModels\Vest;
 use App\Gate\Models\MusicGroupDto;
 use App\Http\Templates\NewGame\NewGameParams;
@@ -13,12 +15,10 @@ use App\Models\Playlist;
 use App\Models\PriceGroup;
 use App\Models\System;
 use App\Services\FeatureConfig;
-use LAC\Modules\Core\ControllerDecoratorInterface;
 use Lsr\Core\Requests\Request;
 use Lsr\Interfaces\RequestInterface;
 use Lsr\Interfaces\SessionInterface;
 use Lsr\Orm\Exceptions\ModelNotFoundException;
-use RuntimeException;
 
 /**
  * @property NewGameParams $params
@@ -93,7 +93,7 @@ trait NewGameTrait
             $this->params->system = first($this->params->systems);
         }
         if ($this->params->system === null) {
-            throw new RuntimeException('No active systems found');
+            throw new NoActiveSystemsException('No active systems found');
         }
         $this->session->set('active_lg_system', $this->params->system->id);
 

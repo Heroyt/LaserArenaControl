@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Unit;
 
 use App\Core\App;
-use App\Core\PreviousRequestState;
 use App\Core\RedisSession;
+use Lsr\Core\PreviousRequestState;
 use Lsr\Interfaces\RequestFactoryInterface;
 use Lsr\Interfaces\RequestInterface;
 use Nyholm\Psr7\Factory\Psr17Factory;
@@ -16,7 +16,7 @@ use Redis;
 /**
  * RedisSession inside a long-running RoadRunner worker: one object serves many requests of different browsers.
  *
- * The worker loop (lsr/roadrunner HttpWorker::handleRequest) is: setRequest(), init() unless isInitialized(),
+ * The worker loop (lsr/roadrunner HttpWorker::handleRequest) is: setRequest(), init(), restore the redirect state,
  * handle the request, close().
  */
 class RedisSessionTest extends TestCase
@@ -138,7 +138,7 @@ class RedisSessionTest extends TestCase
         $saving = $this->startRequest($session, ['SESSID' => self::STORED_ID]);
         $saving->addPassError('Validation failed');
         $saving->addPassNotice('Music saved');
-        $session->flash(PreviousRequestState::FLASH_KEY, serialize($saving));
+        $session->flash(PreviousRequestState::FLASH_KEY, PreviousRequestState::capture($saving));
         $session->close();
 
         // Request B renders the redirect target and shows them.
@@ -163,9 +163,7 @@ class RedisSessionTest extends TestCase
      */
     private function startRequest(RedisSession $session, array $cookies): RequestInterface {
         $request = $this->setRequest($cookies);
-        if ( ! $session->isInitialized()) {
-            $session->init();
-        }
+        $session->init();
         return $request;
     }
 

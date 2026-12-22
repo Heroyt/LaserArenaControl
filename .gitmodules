@@ -1,20 +1,8 @@
 [submodule "src/GameModels"]
 	path = src/GameModels
-	url = https://github.com/Heroyt/LACModels
-	branch = master
-[submodule "modules/Core"]
-	path = modules/Core
-	url = https://github.com/LaserLiga/lac_modules_core
-	branch = master
-[submodule "modules/Tables"]
-	path = modules/Tables
-	url = https://github.com/LaserLiga/lac_module_tables
-	branch = master
-[submodule "modules/Tournament"]
-	path = modules/Tournament
-	url = https://github.com/LaserLiga/lac_modules_tournaments
+	url = https://github.com/eSoul-cz/LACModels
 	branch = master
 [submodule "languages"]
 	path = languages
-	url = https://github.com/Heroyt/LACTranslations
+	url = https://github.com/eSoul-cz/LACTranslations
 	branch = master

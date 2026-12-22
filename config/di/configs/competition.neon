@@ -1,0 +1,44 @@
+routing:
+	routeFiles:
+		- %constants.appDir%routes/competition/tournament.php
+services:
+	tournament.gameData:
+		type: App\Competition\Services\GameDataExtension
+		tags:
+			- gameDataExtension
+	tournament.teamData:
+		type: App\Competition\Services\TeamDataExtension
+		tags:
+			- teamDataExtension
+	tournament.playerData:
+		type: App\Competition\Services\PlayerDataExtension
+		tags:
+			- playerDataExtension
+	tournament.resultParser:
+		type: App\Competition\Services\ResultParserExtension
+		tags:
+			- resultParserExtension
+	tournament.menuExtension:
+		type: App\Competition\Services\MenuExtension
+		tags:
+			- menuExtension
+	tournament.ligaExtension:
+		type: App\Competition\Services\LigaApiExtension
+		tags:
+			- ligaApiExtension
+	tournamentProvider: App\Competition\Services\TournamentProvider
+	randomTeamNames: App\Competition\Services\RandomTeamNames
+
+	gate.tournament.results: App\Competition\Gate\Screens\TournamentResultsScreen
+	gate.tournament.games: App\Competition\Gate\Screens\TournamentGamesScreen
+	gate.tournament.standings: App\Competition\Gate\Screens\TournamentStandingsScreen
+	gate.tournament.players: App\Competition\Gate\Screens\TournamentPlayersScreen
+search:
+	tournament.controllers:
+		in: %constants.appDir%src/Competition/Controllers
+		extends:
+			- Lsr\Core\Controllers\Controller
+			- Lsr\Core\Controllers\ApiController
+			- Lsr\Core\Controllers\CliController
+		tags:
+			- controllers

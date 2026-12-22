@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+use App\Arena\Tables\Models\Table;
+use App\Competition\Models\Tournament;
 use App\Install\DbInstall;
+use Lsr\Core\Migrations\MigrationLoader;
+use Lsr\Orm\Model;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -26,5 +30,88 @@ final class DbInstallTest extends TestCase
     #[DataProvider('versions')]
     public function a_modification_runs_only_while_the_table_version_is_lower(string $current, string|int $version, bool $pending): void {
         self::assertSame($pending, DbInstall::isModificationPending($current, $version));
+    }
+
+    #[Test]
+    public function a_version_recorded_under_a_pre_fold_class_name_moves_to_the_table_name(): void {
+        $versions = DbInstall::renameVersionKeys([
+            'LAC\\Modules\\Tournament\\Models\\Tournament' => '0.3',
+            'LAC\\Modules\\Tables\\Models\\Table' => '0.1',
+            'evo5_games' => '0.2',
+        ]);
+
+        ksort($versions);
+        self::assertSame(['evo5_games' => '0.2', Table::TABLE => '0.1', Tournament::TABLE => '0.3'], $versions);
+    }
+
+    #[Test]
+    public function a_stale_class_key_never_lowers_the_version_of_the_table(): void {
+        $versions = DbInstall::renameVersionKeys([
+            'LAC\\Modules\\Tournament\\Models\\Tournament' => '0.1',
+            Tournament::TABLE => '0.3',
+        ]);
+
+        self::assertSame([Tournament::TABLE => '0.3'], $versions);
+    }
+
+    #[Test]
+    public function versions_keyed_by_table_name_are_left_alone(): void {
+        $versions = [Tournament::TABLE => '0.3', Table::TABLE => '0.0', 'page_info' => '1.2'];
+
+        self::assertSame($versions, DbInstall::renameVersionKeys($versions));
+    }
+
+    #[Test]
+    public function an_installation_with_pre_fold_class_keys_applies_no_tournament_modification_again(): void {
+        $migrations = MigrationLoader::transformToDto(self::loadMigrations());
+        $migration = $migrations[Tournament::class] ?? null;
+        self::assertNotNull($migration);
+        self::assertSame(['0.1', '0.2', '0.3'], array_map('strval', array_keys($migration->modifications)));
+
+        $versions = DbInstall::renameVersionKeys(['LAC\\Modules\\Tournament\\Models\\Tournament' => '0.3']);
+        $applied = $versions[Tournament::TABLE] ?? '0.0';
+
+        foreach (array_keys($migration->modifications) as $version) {
+            self::assertFalse(DbInstall::isModificationPending($applied, $version), 'Version ' . $version);
+        }
+    }
+
+    #[Test]
+    public function every_class_keyed_migration_is_a_loadable_model(): void {
+        $migrations = self::loadMigrations();
+
+        $missing = [];
+        foreach (array_keys($migrations) as $key) {
+            if (str_contains((string) $key, '\\') && ! is_subclass_of($key, Model::class)) {
+                $missing[] = $key;
+            }
+        }
+
+        self::assertSame([], $missing, 'Migration keys naming a class that is not a Model are treated as table names.');
+        self::assertArrayHasKey(Tournament::class, $migrations);
+        self::assertArrayHasKey(Table::class, $migrations);
+    }
+
+    #[Test]
+    public function every_renamed_key_points_to_a_migration_of_the_current_class(): void {
+        $migrations = self::loadMigrations();
+
+        foreach (DbInstall::RENAMED_MIGRATION_KEYS as $oldKey => $class) {
+            self::assertFalse(class_exists($oldKey), $oldKey . ' still exists');
+            self::assertArrayHasKey($class, $migrations);
+        }
+    }
+
+    /** @return array<string, array<mixed>> The application's migrations, as DbInstall::install() loads them. */
+    private static function loadMigrations(): array {
+        $cwd = getcwd();
+        chdir(ROOT);
+        try {
+            $loader = new MigrationLoader(ROOT . 'config/migrations.neon');
+            $loader->load();
+        } finally {
+            chdir($cwd);
+        }
+        return $loader->migrations;
     }
 }

@@ -391,6 +391,18 @@ parameters:
 			path: src/Competition/Controllers/TournamentController.php
 
 		-
+			rawMessage: Possibly invalid array key type int|null.
+			identifier: offsetAccess.invalidOffset
+			count: 18
+			path: src/Competition/Controllers/TournamentController.php
+
+		-
+			rawMessage: Possibly invalid array key type string|null.
+			identifier: offsetAccess.invalidOffset
+			count: 1
+			path: src/Competition/Controllers/TournamentController.php
+
+		-
 			rawMessage: 'Property App\Competition\Templates\TournamentPlayTemplate::$gateActions (array<string, string>) does not accept array<string, string|null>.'
 			identifier: assign.propertyType
 			count: 1
@@ -538,6 +550,12 @@ parameters:
 			rawMessage: 'Parameter &$stats by-ref type of method App\Competition\Gate\Screens\TournamentStandingsScreen::addGameStats() expects array<int, array{played: int, wins: int, seconds: int, thirds: int, draws: int, losses: int}>, non-empty-array<''''|int, array{played: int, wins?: int, seconds?: int, thirds?: int, draws?: int, losses?: int}> given.'
 			identifier: parameterByRef.type
 			count: 1
+			path: src/Competition/Gate/Screens/TournamentStandingsScreen.php
+
+		-
+			rawMessage: Possibly invalid array key type int|null.
+			identifier: offsetAccess.invalidOffset
+			count: 7
 			path: src/Competition/Gate/Screens/TournamentStandingsScreen.php
 
 		-
@@ -789,6 +807,12 @@ parameters:
 		-
 			rawMessage: 'Method App\Competition\Services\LigaApiExtension::processGameBeforeSync() has parameter $game with generic class App\GameModels\Game\Game but does not specify its types: T, P'
 			identifier: missingType.generics
+			count: 1
+			path: src/Competition/Services/LigaApiExtension.php
+
+		-
+			rawMessage: Possibly invalid array key type int|null.
+			identifier: offsetAccess.invalidOffset
 			count: 1
 			path: src/Competition/Services/LigaApiExtension.php
 
@@ -1210,6 +1234,18 @@ parameters:
 			rawMessage: 'Parameter #4 $progression of class TournamentGenerator\BlankTeam constructor expects TournamentGenerator\Progression, TournamentGenerator\Interfaces\ProgressionInterface given.'
 			identifier: argument.type
 			count: 1
+			path: src/Competition/Services/TournamentProvider.php
+
+		-
+			rawMessage: Possibly invalid array key type int|null.
+			identifier: offsetAccess.invalidOffset
+			count: 30
+			path: src/Competition/Services/TournamentProvider.php
+
+		-
+			rawMessage: Possibly invalid array key type string|null.
+			identifier: offsetAccess.invalidOffset
+			count: 3
 			path: src/Competition/Services/TournamentProvider.php
 
 		-

@@ -197,9 +197,11 @@ class TournamentProvider
     }
 
     /**
-     * @return bool
-     * @throws JsonException
-     * @throws ValidationException
+     * Synchronize the games of every upcoming tournament that has any.
+     *
+     * A tournament that fails (no public ID, an API error or an exception) is logged and never stops the others.
+     *
+     * @return bool False when at least one tournament could not be synchronized.
      */
     public function syncUpcomingGames(): bool {
         $tournamentsWithGames = Tournament::query()->where(
@@ -207,11 +209,27 @@ class TournamentProvider
             DB::select(Game::TABLE, '[id_tournament]')->fluent,
         )->get();
 
-        $success = true;
+        $failed = [];
         foreach ($tournamentsWithGames as $tournament) {
-            $success = $success && $this->syncGames($tournament);
+            try {
+                $synced = $this->syncGames($tournament);
+            } catch (Throwable $e) {
+                $this->logger->exception($e);
+                $synced = false;
+            }
+            if ( ! $synced) {
+                $failed[] = $tournament->id;
+            }
         }
-        return $success;
+
+        if ($failed !== []) {
+            $this->logger->warning(
+                'Game synchronization failed for ' . count($failed) . ' of ' . count($tournamentsWithGames)
+                . ' tournaments: #' . implode(', #', $failed),
+            );
+        }
+
+        return $failed === [];
     }
 
     /**

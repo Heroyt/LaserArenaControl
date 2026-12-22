@@ -11,6 +11,8 @@ use App\Agent\Commands\AgentCommandService;
 use App\Agent\Commands\AgentCommandType;
 use App\Agent\Commands\AgentReply;
 use App\Agent\Commands\AgentUnavailableException;
+use App\Agent\Live\InProcessLiveEventPublisher;
+use App\Agent\Live\LiveEventIntake;
 use App\Agent\Protocol\AgentMessageHandler;
 use App\Devices\Device;
 use App\Devices\DeviceRegistry;
@@ -25,6 +27,7 @@ use Tests\Support\Agent\FixedAgentSystems;
 use Tests\Support\Agent\InMemoryAgentCommandQueue;
 use Tests\Support\Agent\InMemoryAgentStateStore;
 use Tests\Support\Agent\InMemoryDeviceStore;
+use Tests\Support\Agent\InMemoryLiveStateStore;
 
 final class AgentCommandServiceTest extends TestCase
 {
@@ -46,6 +49,7 @@ final class AgentCommandServiceTest extends TestCase
             $registry,
             new AgentStatusReader($registry, $this->state, $this->clock, 15),
             $this->queue,
+            new LiveEventIntake(new InMemoryLiveStateStore(), new InProcessLiveEventPublisher(), $this->clock, new LockFactory(new InMemoryStore())),
         );
         $this->handler = new AgentMessageHandler(
             $this->state,
@@ -53,6 +57,7 @@ final class AgentCommandServiceTest extends TestCase
             $this->clock,
             new LockFactory(new InMemoryStore()),
             $this->queue,
+            new LiveEventIntake(new InMemoryLiveStateStore(), new InProcessLiveEventPublisher(), $this->clock, new LockFactory(new InMemoryStore())),
         );
         $this->device = $registry->register(DeviceType::AGENT, 'Písek', 3)->device;
     }

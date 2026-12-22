@@ -7,6 +7,9 @@ services:
 	deviceRegistry: App\Devices\DeviceRegistry
 	agent.systems: App\Agent\ModelAgentSystems
 	agent.state: App\Agent\State\RedisAgentStateStore
+	agent.live.store: App\Agent\Live\RedisLiveStateStore
+	agent.live.publisher: App\Agent\Live\InProcessLiveEventPublisher
+	agent.live.intake: App\Agent\Live\LiveEventIntake
 	agent.messages: App\Agent\Protocol\AgentMessageHandler(heartbeatSeconds: %agent.heartbeatSeconds%)
 	agent.status: App\Agent\AgentStatusReader(heartbeatSeconds: %agent.heartbeatSeconds%)
 	agent.resultChecker: App\Agent\Results\ParserResultFileChecker

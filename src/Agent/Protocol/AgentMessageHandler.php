@@ -7,6 +7,8 @@ namespace App\Agent\Protocol;
 use App\Agent\AgentSystems;
 use App\Agent\Commands\AgentCommandQueue;
 use App\Agent\Commands\AgentReply;
+use App\Agent\Live\LiveEvent;
+use App\Agent\Live\LiveEventIntake;
 use App\Agent\State\AgentConnection;
 use App\Agent\State\AgentStateStore;
 use App\Devices\Device;
@@ -45,6 +47,7 @@ readonly class AgentMessageHandler
         private ClockInterface  $clock,
         private LockFactory     $locks,
         private AgentCommandQueue $commands,
+        private LiveEventIntake $live,
         private int             $heartbeatSeconds = 15,
     ) {
     }
@@ -105,6 +108,8 @@ readonly class AgentMessageHandler
      */
     private function handleLines(Device $device, string $body): array {
         $answers = [];
+        /** @var list<array<string, mixed>> $liveEvents */
+        $liveEvents = [];
         foreach (preg_split('/\r?\n/', $body) ?: [] as $line) {
             if (trim($line) === '') {
                 continue; // a blank line is a keep-alive
@@ -114,7 +119,7 @@ readonly class AgentMessageHandler
                 continue;
             }
             try {
-                $message = json_decode($line, true, 32, JSON_THROW_ON_ERROR);
+                $message = json_decode($line, true, LiveEvent::JSON_DEPTH, JSON_THROW_ON_ERROR);
             } catch (JsonException) {
                 $answers[] = $this->error(AgentErrorCode::INVALID, 'The message is not JSON.');
                 continue;
@@ -124,7 +129,19 @@ readonly class AgentMessageHandler
                 continue;
             }
             /** @var array<string, mixed> $message */
+            if ($message['type'] === 'liveEvent') {
+                $liveEvents[] = $message;
+                continue;
+            }
+            if ($message['type'] === 'hello' && $liveEvents !== []) {
+                // The events before a new `hello` belong to the run that sent them, not to the one it opens.
+                array_push($answers, ...$this->handleLiveEvents($device, $liveEvents));
+                $liveEvents = [];
+            }
             array_push($answers, ...$this->handle($device, $message));
+        }
+        if ($liveEvents !== []) {
+            array_push($answers, ...$this->handleLiveEvents($device, $liveEvents));
         }
         return $answers;
     }
@@ -167,16 +184,40 @@ readonly class AgentMessageHandler
                 }
                 $this->store->saveConnection($device->id, $connection->withSeen($now));
                 return [];
+            case 'liveEvent':
+                return $this->handleLiveEvents($device, [$message]);
             case 'error':
             case 'pong':
-            case 'liveEvent':
-                // Counted as a sign of life; live events have their own intake.
+                // Counted as a sign of life.
                 $this->store->saveConnection($device->id, $connection->withSeen($now));
                 return [];
             default:
                 // A message of an unknown type is skipped, so a newer agent does not break this LAC.
                 return [];
         }
+    }
+
+    /**
+     * The live events of one body go to the intake together: one read and one write of the game state.
+     *
+     * @param list<array<string, mixed>> $messages
+     * @return list<array<string, mixed>>
+     */
+    private function handleLiveEvents(Device $device, array $messages): array {
+        $connection = $device->systemId === null ? null : $this->store->connection($device->id);
+        if ($device->systemId === null || $connection === null) {
+            return [$this->error(AgentErrorCode::INVALID, 'Send hello first.')];
+        }
+        $events = [];
+        foreach ($messages as $message) {
+            $event = LiveEvent::fromMessage($message);
+            if ($event !== null) {
+                $events[] = $event;
+            }
+        }
+        $this->live->accept($device->systemId, $connection->run, $events);
+        $this->store->saveConnection($device->id, $connection->withSeen($this->clock->now()));
+        return [];
     }
 
     /**

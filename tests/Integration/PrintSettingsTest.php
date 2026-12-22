@@ -124,6 +124,24 @@ final class PrintSettingsTest extends TestCase
     }
 
     #[Test]
+    public function the_default_style_is_matched_by_its_saved_id(): void {
+        $response = self::post([
+            'default-template' => 'default',
+            'default-style'    => 7,
+            'styles'           => [
+                '5'  => self::style('Spring'),
+                '07' => self::style('Summer'),
+            ],
+        ]);
+
+        self::assertSame(200, $response->getStatusCode(), (string) $response->getBody());
+        self::assertSame(
+            [7],
+            DB::select(PrintStyle::TABLE, '[id_style]')->where('[default] = 1')->fetchPairs(null, 'id_style', false),
+        );
+    }
+
+    #[Test]
     public function a_date_range_is_saved_from_the_first_date_to_the_second(): void {
         $response = self::post([
             'default-template' => 'default',

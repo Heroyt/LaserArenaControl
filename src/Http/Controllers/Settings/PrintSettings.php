@@ -86,8 +86,10 @@ class PrintSettings extends Controller
                 $post = $request->getPost('styles', []);
                 // No submitted style is marked as the default: the first one becomes the default.
                 $defaultStyleId = (int) $request->getPost('default-style', 0);
-                if ( ! array_key_exists($defaultStyleId, $post)) {
-                    $defaultStyleId = (int) array_key_first($post);
+                // The ids are compared as they are saved (`(int) $key`), so the keys `5` and `"07"` are the ids 5 and 7.
+                $styleIds = array_map(static fn ($key) => (int) $key, array_keys($post));
+                if ( ! in_array($defaultStyleId, $styleIds, true)) {
+                    $defaultStyleId = $styleIds[0] ?? 0;
                 }
                 foreach ($post as $key => $info) {
                     $style = new PrintStyle();

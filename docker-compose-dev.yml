@@ -28,8 +28,10 @@ services:
     build:
       context: .
       dockerfile: ./docker/Dockerfile
+      args:
+        PHP_VERSION: "8.6"
       tags:
-        - heroyt/laser-arena-control:latest
+        - heroyt/laser-arena-control:dev
       secrets:
         - RT_TOKEN
     working_dir: /var/www/

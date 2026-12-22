@@ -199,6 +199,23 @@ final class AgentCommandsTest extends TestCase
     }
 
     #[Test]
+    public function a_command_is_dropped_in_the_second_its_caller_gave_up(): void {
+        $clock = new MockClock('2026-12-22 10:00:00.900');
+        $queue = new RedisAgentCommandQueue($this->redis, $clock);
+        $id = $this->agent->device->id;
+        $queue->push($id, 's', new AgentCommand('c-edge', AgentCommandType::START), 30);
+
+        // The caller waited until 10:00:30.900. At 10:00:30.950 it has gone, though the whole second (30) equals `until`.
+        $clock->sleep(30.05);
+
+        self::assertSame([], $queue->drain($id, 's'));
+
+        $queue->push($id, 's', new AgentCommand('c-fresh', AgentCommandType::START), 30);
+        $clock->sleep(28.0);
+        self::assertSame(['c-fresh'], array_map(static fn (AgentCommand $c): string => $c->id, $queue->drain($id, 's')), 'one still waited for is handed out');
+    }
+
+    #[Test]
     public function a_waiting_poll_wakes_when_a_command_is_queued(): void {
         $id = $this->agent->device->id;
         $queue = new RedisAgentCommandQueue($this->redis, App::getServiceByType(ClockInterface::class));

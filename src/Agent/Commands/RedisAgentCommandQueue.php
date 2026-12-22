@@ -108,8 +108,10 @@ readonly class RedisAgentCommandQueue implements AgentCommandQueue
         } catch (JsonException) {
             return null;
         }
-        if ( ! is_array($data) || ! is_int($data['until'] ?? null) || $data['until'] < $now || ! is_array($data['message'] ?? null)) {
-            return null; // nobody waits for it any more
+        if ( ! is_array($data) || ! is_int($data['until'] ?? null) || $data['until'] <= $now || ! is_array($data['message'] ?? null)) {
+            // Nobody waits for it any more. `until` is a whole second, the caller waits up to a fraction of a second past it:
+            // at the second itself the command may already be too late, so it is dropped (`<=`, not `<`).
+            return null;
         }
         $message = $data['message'];
         $type = is_string($message['type'] ?? null) ? AgentCommandType::tryFrom($message['type']) : null;

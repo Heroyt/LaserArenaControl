@@ -9,6 +9,8 @@ services:
 	agent.state: App\Agent\State\RedisAgentStateStore
 	agent.live.store: App\Agent\Live\RedisLiveStateStore
 	agent.live.publisher: App\Agent\Live\InProcessLiveEventPublisher
+	agent.live.systems: App\Agent\Live\ModelLiveSystemDirectory
+	agent.live.games: App\Agent\Live\LiveGames
 	agent.live.intake: App\Agent\Live\LiveEventIntake
 	agent.messages: App\Agent\Protocol\AgentMessageHandler(heartbeatSeconds: %agent.heartbeatSeconds%)
 	agent.status: App\Agent\AgentStatusReader(heartbeatSeconds: %agent.heartbeatSeconds%)

@@ -20,6 +20,7 @@ use App\Gate\Models\GateScreenModel;
 use App\Gate\Models\GateType;
 use App\Gate\Screens\DayStats\GeneralStatsScreen;
 use App\Gate\Screens\DayStats\HighlightsScreen;
+use App\Gate\Screens\LiveGameScreen;
 use App\Gate\Screens\MonthStats\TopPlayersScreen;
 use App\Gate\Screens\MusicModesScreen;
 use App\Gate\Screens\Results\ResultsScreen;
@@ -897,6 +898,16 @@ class Seeder implements InstallInterface
             $vestsScreen->trigger = ScreenTriggerType::GAME_LOADED;
             $vestsScreen->setSettings(new VestsSettings());
             $vestsScreen->screenSerialized = VestsScreen::getDiKey();
+
+            // The live screen of a running game (LAC-91). Only when nothing is set for a running game: a gate that was
+            // configured by hand keeps its screens. Without an agent feeding it, it is never active.
+            if ($defaultGate->getScreensForTrigger(ScreenTriggerType::GAME_PLAYING) === []) {
+                $liveScreen = new GateScreenModel();
+                $defaultGate->addScreenModel($liveScreen);
+                $liveScreen->order = 10;
+                $liveScreen->trigger = ScreenTriggerType::GAME_PLAYING;
+                $liveScreen->screenSerialized = LiveGameScreen::getDiKey();
+            }
 
             $resultsScreens = $defaultGate->getScreensForTrigger(ScreenTriggerType::GAME_ENDED);
 

@@ -1,0 +1,96 @@
+// The operator panel of a live game (LAC-91): a card floating over the corner of the control page.
+#live-game-panel {
+	bottom: 1rem;
+	max-height: calc(100vh - 2rem);
+	overflow: auto;
+	position: fixed;
+	right: 1rem;
+	width: 21rem;
+	z-index: 1030;
+
+	[data-live='toggle'] {
+		align-items: center;
+		background: none;
+		border: 0;
+		display: flex;
+		font-weight: bold;
+		justify-content: space-between;
+		padding: 0;
+		width: 100%;
+	}
+
+	[data-live='agent-state'] {
+		background-color: var(--bs-secondary);
+		border-radius: 1rem;
+		color: var(--bs-white);
+		font-size: .8rem;
+		padding: .2rem .6rem;
+
+		&[data-state='online'] {
+			background-color: var(--bs-success);
+		}
+
+		&[data-state='offline'], &[data-state='failed'] {
+			background-color: var(--bs-danger);
+		}
+	}
+
+	[data-live='phase'] {
+		background-color: var(--bs-secondary);
+		border-radius: .5rem;
+		color: var(--bs-white);
+		padding: .2rem .6rem;
+
+		&[data-phase='playing'] {
+			background-color: var(--bs-success);
+		}
+	}
+
+	[data-live='clock'] {
+		font-size: 2rem;
+		font-variant-numeric: tabular-nums;
+		font-weight: bold;
+		line-height: 1;
+	}
+
+	.live-ranking {
+		display: flex;
+		flex-direction: column;
+		gap: .2rem;
+		list-style: none;
+		margin: 0;
+		max-height: 14rem;
+		overflow: auto;
+		padding: 0;
+	}
+
+	.live-rank, .live-empty {
+		align-items: center;
+		display: flex;
+		gap: .5rem;
+	}
+
+	.live-empty {
+		color: var(--bs-secondary-color);
+		font-size: .85rem;
+	}
+
+	.live-rank-position {
+		border-radius: .3rem;
+		font-weight: bold;
+		min-width: 1.8rem;
+		text-align: center;
+	}
+
+	.live-rank-name {
+		flex: 1;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.live-rank-vest {
+		color: var(--bs-secondary-color);
+		font-size: .8rem;
+	}
+}

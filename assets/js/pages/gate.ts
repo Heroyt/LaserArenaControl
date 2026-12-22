@@ -17,6 +17,11 @@ export default function initGate() {
 		loadContent(window.location.pathname + window.location.search, reloadTimeout);
 	});
 
+	// A screen that knows it is out of date (the live screen of a game that is over) asks for a reload itself.
+	document.addEventListener('gate-reload-request', () => {
+		loadContent(window.location.pathname + window.location.search, reloadTimeout);
+	});
+
 	const content = document.querySelector<HTMLDivElement>('main .content');
 	if (content) {
 		initContent(content);

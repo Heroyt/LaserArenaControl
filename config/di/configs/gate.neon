@@ -9,6 +9,7 @@ services:
 	gate.screens.rtsp: App\Gate\Screens\RtspScreen
 	gate.screens.vest_gun_after_game: App\Gate\Screens\VestGunAfterGameScreen
 	gate.screens.game_status: App\Gate\Screens\GameStatusScreen
+	gate.screens.live_game: App\Gate\Screens\LiveGameScreen
 
 	gate.screens.idle.stats: App\Gate\Screens\DayStats\GeneralStatsScreen
 	gate.screens.idle.stats_cameras: App\Gate\Screens\DayStats\WithRtsp\GeneralStatsWithRtspScreen

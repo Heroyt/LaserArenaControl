@@ -9,6 +9,7 @@
 {import 'helpers/help.latte'}
 {import 'helpers/groups.latte'}
 {import 'helpers/preparedGames.latte'}
+{import 'helpers/livePanel.latte'}
 {import '../../components/control/scoreDownload.latte'}
 {foreach $addedTemplates->import as $import}
     {import $import}
@@ -73,6 +74,7 @@
     {include gameGroupModal, $priceGroups, $priceGroupsAll}
     {include 'helpers/musicModesDisplay.latte', $musicGroups}
     {include help}
+    {include livePanel, (int) $system->id}
     {var int $order = 0}
     {if $featureConfig->isFeatureEnabled('preparedGames')}
         {include preparedGames, $order}

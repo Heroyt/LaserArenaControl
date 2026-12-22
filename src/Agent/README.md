@@ -111,6 +111,24 @@ been heard from for twice the heartbeat. A failed reply (`ok: false`) comes back
 
 The bus delivers 90 to 97 % of the hits, so the live feed is a view; the score is always the result file.
 
+## Live screens (LAC-91)
+
+Two screens draw the live state; both poll `GET /api/live/{system id}` (`PollingLiveSource` in `assets/js/includes/liveFeed.ts`, the
+only place that knows the transport: a Mercure source replaces it later without touching the screens).
+
+- **`view`** in the answer of `/api/live/{id}` is `App\Agent\Live\LiveGameView`: the phase, the remaining time (to the planned end of the
+  console, else from the last `remaining` checkpoint), the seconds to the start while the players enter, whether the feed is stale (nothing
+  heard for 10 minutes) and the ranking reduced to vest, name, team and position. The bus carries positions, never scores, so there are no
+  team scores: the result file stays the score. Console times are local and zoneless and are read in LAC's time zone.
+- **Gate screen** `gate.screens.live_game` (`LiveGameScreen`, `templates/gate/screens/liveGame.latte`, `assets/js/gate/liveGame.ts`): phase,
+  clock, positions by team colour and the last hits. It is assigned to a trigger like any gate screen (the installer adds it to the default
+  gate under *game playing* when nothing is set there) and is active only while `LiveGames::current()` finds a game in the phases `entry`,
+  `playing`, `over` or `results` on a system of the gate that is not stale. After the import the gate's own trigger moves to *game ended*
+  and the results screen follows; when the feed reports the game over (the console idle again) the screen asks the gate to reload itself.
+- **Operator panel** on the control page (`templates/pages/new-game/helpers/livePanel.latte`, `assets/js/pages/newGame/livePanel.ts`): the
+  connection state of the system's agent (`GET /api/agents`), phase, clock, ranking and the lost, dropped and merged event counters. It
+  starts polling only for a system that has an agent and folds its body away while no game is in the arena.
+
 ## Result upload
 
 `POST /api/agent/v0/results` with the raw `.game` file as the body and the headers `X-Device-Token`, `X-Result-File`,

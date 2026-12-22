@@ -9,6 +9,7 @@ use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Yaml\Yaml;
 use Tests\Support\ContainerSnapshot;
 
 /**
@@ -80,16 +81,69 @@ final class ContainerSnapshotTest extends TestCase
         }
     }
 
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function composeFiles(): array {
+        return [
+            'docker-compose-template.yml' => [__DIR__ . '/../../docker-compose-template.yml'],
+            'docker-compose-dev.yml'      => [__DIR__ . '/../../docker-compose-dev.yml'],
+        ];
+    }
+
+    /**
+     * The compose files set DB_* (never read by the app) and FEATURE_*: with their environment the container must
+     * stay the one the defaults produce, i.e. the committed snapshot.
+     */
+    #[Test]
+    #[DataProvider('composeFiles')]
+    public function the_environment_of_the_shipped_compose_files_changes_nothing(string $file): void {
+        $compose = Yaml::parseFile($file);
+        self::assertIsArray($compose);
+        $environment = $compose['services']['php']['environment'] ?? null;
+        self::assertIsArray($environment);
+        self::assertArrayHasKey('DB_HOST', $environment, 'The app service of ' . basename($file) . ' no longer sets DB_*');
+
+        $names = [];
+        foreach ($environment as $name => $value) {
+            $name = (string) $name;
+            $names[] = $name;
+            $this->environment[$name] ??= getenv($name) === false ? null : (string) getenv($name);
+            $this->setEnvironment($name, is_bool($value) ? ($value ? 'true' : 'false') : (string) $value);
+        }
+
+        $actual = json_encode(
+            ContainerSnapshot::describe(ContainerSnapshot::compile(ContainerSnapshot::configFiles(true))),
+            JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR,
+        ) . "\n";
+
+        self::assertStringEqualsFile(self::SNAPSHOT, $actual);
+    }
+
+    #[Test]
+    public function the_database_variables_of_the_compose_files_stay_ignored_whatever_their_value(): void {
+        foreach (['DB_HOST' => 'elsewhere', 'DB_PORT' => '3307', 'DB_DATABASE' => 'other', 'DB_USER' => 'someone', 'DB_PASSWORD' => 'secret', 'DB_CHARSET' => 'latin1'] as $name => $value) {
+            $this->environment[$name] ??= getenv($name) === false ? null : (string) getenv($name);
+            $this->setEnvironment($name, $value);
+        }
+
+        $parameters = ContainerSnapshot::describe(ContainerSnapshot::compile(ContainerSnapshot::configFiles(true)))['parameters'];
+
+        $expected = json_decode((string) file_get_contents(self::SNAPSHOT), true, flags: JSON_THROW_ON_ERROR);
+        self::assertIsArray($expected);
+        self::assertSame($expected['parameters']['db'], $parameters['db']);
+    }
+
     #[Test]
     public function environment_variables_override_only_the_parameters_they_name(): void {
-        $this->setEnvironment('DB_HOST', 'mariadb.internal');
-        $this->setEnvironment('DB_PORT', '3307');
+        $this->setEnvironment('REDIS_HOST', 'keydb.internal');
+        $this->setEnvironment('GOTENBERG_PORT', '3001');
         $this->setEnvironment('GAMES_SYNC_TIMEOUT', '7.5');
         $this->setEnvironment('RR_MEMORY_GUARD', '0.5');
 
         $default = ContainerSnapshot::describe(ContainerSnapshot::compile(ContainerSnapshot::configFiles(true)));
-        self::assertSame('mariadb.internal', $default['parameters']['db']['host']);
-        self::assertSame(3307, $default['parameters']['db']['port']);
+        self::assertSame('keydb.internal', $default['parameters']['redis']['host']);
+        self::assertSame(3001, $default['parameters']['gotenberg']['port']);
         self::assertSame(7.5, $default['parameters']['gamesSync']['timeout']);
         self::assertSame(0.5, $default['parameters']['rrMemoryGuard']);
 
@@ -97,17 +151,17 @@ final class ContainerSnapshotTest extends TestCase
         $expected = json_decode((string) file_get_contents(self::SNAPSHOT), true, flags: JSON_THROW_ON_ERROR);
         self::assertIsArray($expected);
         self::assertSame($expected['services'], $default['services']);
-        self::assertSame($expected['parameters']['db']['database'], $default['parameters']['db']['database']);
+        self::assertSame($expected['parameters']['db'], $default['parameters']['db']);
         self::assertSame($expected['parameters']['gamesSync']['limit'], $default['parameters']['gamesSync']['limit']);
-        self::assertSame($expected['parameters']['redis'], $default['parameters']['redis']);
+        self::assertSame($expected['parameters']['gotenberg']['host'], $default['parameters']['gotenberg']['host']);
     }
 
     #[Test]
     public function a_variable_is_ignored_when_it_is_missing_or_empty(): void {
-        $values = ['DB_HOST' => '', 'DB_PORT' => '3307'];
+        $values = ['REDIS_HOST' => '', 'GOTENBERG_PORT' => '3001'];
 
         self::assertSame(
-            ['db' => ['port' => 3307]],
+            ['gotenberg' => ['port' => 3001]],
             EnvironmentParameters::collect(static fn (string $name): ?string => $values[$name] ?? null),
         );
         self::assertSame([], EnvironmentParameters::collect(static fn (string $name): ?string => null));
@@ -118,7 +172,7 @@ final class ContainerSnapshotTest extends TestCase
      */
     public static function invalidValues(): array {
         return [
-            'text as a port'          => ['DB_PORT', 'mysql'],
+            'text as a port'          => ['GOTENBERG_PORT', 'mysql'],
             'a float as an integer'   => ['GAMES_SYNC_LIMIT', '1.5'],
             'text as a number'        => ['RR_MEMORY_GUARD', 'high'],
         ];

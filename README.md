@@ -59,18 +59,12 @@ The DI container is configured by the files listed in `config/services.php`. Lat
 ### Environment variables
 
 Every variable is optional. A variable that is not set (or is empty) leaves the default of the parameter, so an
-installation without them behaves as before. A value of the wrong type (e.g. `DB_PORT=mysql`) stops the container from
+installation without them behaves as before. A value of the wrong type (e.g. `GOTENBERG_PORT=web`) stops the container from
 compiling. The values are read when the container is compiled; after changing them run `bin/console cache:clean -d`
 (`start.sh` cleans the container on every start).
 
 | Variable | Parameter | Type | Default |
 |---|---|---|---|
-| `DB_HOST` | `db.host` | string | `db` |
-| `DB_PORT` | `db.port` | int | `3306` |
-| `DB_DATABASE` | `db.database` | string | `lac` |
-| `DB_USER` | `db.user` | string | `root` |
-| `DB_PASSWORD` | `db.password` | string | `laser-arena-control` |
-| `DB_CHARSET` | `db.charset` | string | `utf8mb4` |
 | `REDIS_HOST` | `redis.host` | string | `redis` |
 | `GOTENBERG_HOST` | `gotenberg.host` | string | `gotenberg` |
 | `GOTENBERG_PORT` | `gotenberg.port` | int | `3000` |
@@ -80,7 +74,10 @@ compiling. The values are read when the container is compiled; after changing th
 | `FAIR_TEAMS_MAX_ITERATIONS_WITHOUT_IMPROVEMENT` | `fairTeams.maxIterationsWithoutImprovement` | int | `100` |
 | `RR_MEMORY_GUARD` | `rrMemoryGuard` | float (share of `memory_limit`) | `0.8` |
 
-The mapping lives in `App\Core\Di\EnvironmentParameters::MAP`.
+The mapping lives in `App\Core\Di\EnvironmentParameters::MAP`. The database connection is deliberately not in it:
+the compose files set `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USER` and `DB_PASSWORD`, but they have never been read
+(the connection comes from the `db.*` defaults or `private/config.neon`), so they stay ignored until it is decided to
+honour them.
 
 These variables were already read at runtime (through `Lsr\Core\Config`) and are unchanged: `FEATURE_<NAME>`
 (`liga`, `tournaments`, `preparedgames`, `event_server`, `control`, `gates`, `groups`, `tables`, `rtsp`), `EVENT_URL`,

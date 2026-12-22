@@ -82,6 +82,9 @@ final class LogFileArchiverTest extends TestCase
 
     #[Test]
     public function an_unreadable_file_is_kept_when_it_cannot_be_archived(): void {
+        if (posix_geteuid() === 0) {
+            self::markTestSkipped('root reads any file, so a file cannot be made unreadable.');
+        }
         $this->log('cron-2027-01-10.log', 'unreadable');
         chmod($this->dir . 'cron-2027-01-10.log', 0000);
 
@@ -90,6 +93,34 @@ final class LogFileArchiverTest extends TestCase
         chmod($this->dir . 'cron-2027-01-10.log', 0644);
         self::assertNotSame([], $errors);
         self::assertFileExists($this->dir . 'cron-2027-01-10.log');
+    }
+
+    #[Test]
+    public function a_directory_or_a_broken_link_named_like_a_log_is_left_alone(): void {
+        mkdir($this->dir . 'cron-2027-01-10.log');
+        symlink($this->dir . 'missing', $this->dir . 'cron-2027-01-09.log');
+        $this->log('cron-2027-01-08.log', 'a real log');
+
+        $errors = (new LogFileArchiver('-2 days'))->archive($this->dir, $this->dir . 'archive/', self::NOW);
+
+        self::assertSame([], $errors);
+        self::assertDirectoryExists($this->dir . 'cron-2027-01-10.log');
+        self::assertTrue(is_link($this->dir . 'cron-2027-01-09.log'));
+        self::assertFileDoesNotExist($this->dir . 'cron-2027-01-08.log');
+        self::assertSame(['cron-2027-01-08.log' => 'a real log'], $this->zipContents($this->zip('cron', '2027-01-08')));
+    }
+
+    #[Test]
+    public function an_empty_archive_left_by_an_interrupted_run_is_replaced(): void {
+        $this->log('cron-2027-01-10.log', 'old');
+        mkdir($this->dir . 'archive');
+        touch($this->zip('cron', '2027-01-10'));
+
+        $errors = (new LogFileArchiver('-2 days'))->archive($this->dir, $this->dir . 'archive/', self::NOW);
+
+        self::assertSame([], $errors);
+        self::assertFileDoesNotExist($this->dir . 'cron-2027-01-10.log');
+        self::assertSame(['cron-2027-01-10.log' => 'old'], $this->zipContents($this->zip('cron', '2027-01-10')));
     }
 
     /**

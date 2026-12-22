@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit;
 
 use App\GameModels\Game\Lasermaxx\Evo6\Game;
+use App\GameModels\Game\Lasermaxx\Evo6\GameModes\SensorTag;
 use Generator;
 use Lsr\Lg\Results\Enums\GameModeType;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -160,6 +161,56 @@ final class Evo6ScoreRecalculationTest extends TestCase
             $restAfter[$player->vest] = $player->ammoRest;
         }
         $this->assertSame($ammo, $restAfter);
+    }
+
+    public function test_survival_then_another_mode_then_survival_earns_the_bonus_back(): void {
+        $game = $this->import(self::SURVIVAL);
+        $imported = $this->scores($game);
+
+        $game->mode = new GoldenGameModes()->find('01-S-DM', GameModeType::SOLO, 'evo6');
+        $game->dropScoreBonus();
+        $game->recalculateScores();
+        $this->assertSame(
+            0,
+            array_sum(array_map(static fn ($player) => $player->scoreBonus, $game->players->getAll())),
+        );
+
+        $game->mode = new GoldenGameModes()->find('04-S-SURVIVAL-BM', GameModeType::SOLO, 'evo6');
+        $game->dropScoreBonus();
+        $game->recalculateScores();
+        $game->recalculateScores();
+
+        $this->assertSame($imported, $this->scores($game));
+    }
+
+    public function test_a_switch_between_survival_and_sensor_tag_awards_the_bonus_of_the_new_mode(): void {
+        $game = $this->import(self::TEAM_SURVIVAL);
+        $imported = $this->scores($game);
+        $alive = 0;
+        $survivors = 0;
+        foreach ($game->players->getAll() as $player) {
+            $alive += $player->getRemainingLives() > 0 ? 1 : 0;
+            $survivors += $player->scoreBonus > 0 ? 1 : 0;
+        }
+        $this->assertGreaterThan($survivors, $alive, 'The fixture has a player with lives but without ammo.');
+
+        $sensorTag = new SensorTag();
+        $sensorTag->type = GameModeType::TEAM;
+        $game->mode = $sensorTag;
+        $game->dropScoreBonus();
+        $game->recalculateScores();
+
+        $this->assertSame(
+            $alive * 1000,
+            array_sum(array_map(static fn ($player) => $player->scoreBonus, $game->players->getAll())),
+        );
+        $this->assertTeamsScoreTheirPlayers($game, 'the switch to Sensor Tag');
+
+        $game->mode = new GoldenGameModes()->find('04-T-SURVIVAL-BM', GameModeType::TEAM, 'evo6');
+        $game->dropScoreBonus();
+        $game->recalculateScores();
+
+        $this->assertSame($imported, $this->scores($game));
     }
 
     private function assertTeamsScoreTheirPlayers(Game $game, string $when): void {

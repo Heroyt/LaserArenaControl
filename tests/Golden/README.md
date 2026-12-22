@@ -154,9 +154,9 @@ are the parsed counts.
 | `evo5-0504011-1741_error-3-team-chra-vip.game` | `lmx/results/1741_error.game` | 0504011 | - | - | error: Invalid argument count in HITS |
 | `evo5-0504013-0571-0-team-default.game` | `lmx/results/0571.game` | 0504013 | Team deathmatch (team) | 2/0 | short game (61 s of 900 s); 0 hits |
 | `evo5-0504013-0953_archive-3-team-tma.game` | `lmx/results/0953_archive.game` | 0504013 | TMA (team) | 11/3 | bonuses |
-| `evo5-0504013-0954_archive-3-solo-survival.game` | `lmx/results/0954_archive.game` | 0504013 | Survival (solo) | 11/1 | short game (829 s of 1800 s); bonuses; pod hits; recalculation changes scores |
+| `evo5-0504013-0954_archive-3-solo-survival.game` | `lmx/results/0954_archive.game` | 0504013 | Survival (solo) | 11/1 | short game (829 s of 1800 s); bonuses; pod hits |
 | `evo5-0504013-0957_archive-3-team-zakladny.game` | `lmx/results/0957_archive.game` | 0504013 | Základny (team) | 8/2 | bonuses; recalculation changes scores |
-| `evo5-0504014-0022_archive-3-solo-survivalbm.game` | `results-test/0022_archive.game` | 0504014 | Survival (solo) | 9/1 | bonuses; GROUP metadata; recalculation changes scores |
+| `evo5-0504014-0022_archive-3-solo-survivalbm.game` | `results-test/0022_archive.game` | 0504014 | Survival (solo) | 9/1 | bonuses; GROUP metadata |
 | `evo5-0504014-0025_archive-3-team-zakladny-mz.game` | `results-test/0025_archive.game` | 0504014 | Základny (team) | 6/2 | bonuses; GROUP metadata; recalculation changes scores |
 | `evo5-0504014-0836_archive-9-t-dmbm.game` | `lmx/results/0836_archive.game` | 0504014 | Team deathmatch (team) | 10/2 | GROUP metadata |
 | `evo5-0504014-0856_archive-9-s-dm7.game` | `lmx/results/0856_archive.game` | 0504014 | Deathmatch (solo) | 7/1 | short game (67 s of 900 s) |
@@ -253,16 +253,21 @@ mode. The `recalculated` section of an EVO-6 golden file therefore equals its `p
   player (`bonuses`, `penaltyCount`), not from the EVO-5 `bonus` object.
 * **Survival, Team survival and Sensor Tag** award +1000 to the surviving players (`ModifyScoresMode::modifyResults()`).
   The bonus is part of the imported score (and of the team score), is stored in the player's `scoreBonus` and is kept by
-  a recalculation. A player that has it is not given it again. A mode without such a bonus resets it.
+  a recalculation. A player that has it is not given it again. A mode without such a bonus resets it. A game switched
+  to another game mode loses the bonus of the previous one (`Game::dropScoreBonus()`, called when the mode is
+  assigned) and the next recalculation awards the bonus of the new mode from the saved data of the game.
 * A team's score is the sum of its players' scores, after the import and after a recalculation.
 
 Two fixtures differ on purpose: `evo6-0602016-0003-1-solo-action` and `evo6-0602016-0021_archive-1-solo-action` (a
 corrupted download): vest 1 has no `PACKY` record and the parsed score is 25 above the console's `PACKX` score; the
 recalculated score is the console's.
 
-EVO-5 is not changed: its recalculation still reads the `bonus` object, drops the Survival bonus and leaves team
-scores as the console reports them (`evo5-0504013-0954_archive-3-solo-survival`,
-`evo5-0504014-0022_archive-3-solo-survivalbm` recalculate to 1000 less for the survivors).
+EVO-5 follows the same rules for Survival (owner's decision, 22 Dec 2026): the bonus is kept by the recalculation and
+the team score is the sum of its players' scores (`evo5-0504013-0954_archive-3-solo-survival`,
+`evo5-0504014-0022_archive-3-solo-survivalbm`). The rest of the EVO-5 recalculation is unchanged: it reads the `bonus`
+object, so for the other EVO-5 modes team scores are the console's after the import and the sum of the players after a
+recalculation. The survival ammo of an EVO-5 player is the ammo the game was given less the shots; EVO-6 keeps the ammo
+the console reports (`ammoRest`) instead of overwriting it.
 
 #### Clock-2000 fixtures
 

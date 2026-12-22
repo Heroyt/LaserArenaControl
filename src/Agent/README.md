@@ -75,6 +75,42 @@ been heard from for twice the heartbeat. A failed reply (`ok: false`) comes back
 - **The `load` payload for now**: `mode` (the profile name) and the content of the load file LAC wrote (`0000.game`, base64 in `game`, the name
   in `gameFile`, read from the same directory the game loader writes it to; left out when the file is missing or over 512 KiB). The profile writing and the new loading flow (LAC-40) come later.
 
+## Live events (LAC-90, ADR-P19)
+
+`liveEvent` messages (`seq`, `at`, `gameSeq`, `game`, `event`, `data`; events `phase`, `remaining`, `hit`, `ranking`,
+`peers`, `scores`, later `podHit`, `card`) are taken by `App\Agent\Live\LiveEventIntake`, one batch per request:
+
+- The envelope is the one of AG-30 (`lac-agent` `docs/protocol.md`, branch `feat/ag30-live-feed`): `seq`, `at` (when the agent
+  *observed* the event), `gameSeq`, `game`, `gameStart`, `partial`, `dropped`, `merged`, `event`, `data` (at most 64 KiB).
+- `seq` numbers the events of one run of the agent (`hello.run`). An event at or below the last `seq` is a repeat (the agent
+  resends a batch whose answer got lost) and is ignored; a jump is a gap and is counted in `lostEvents` of the system and
+  of the game. The first event LAC sees of a run is never a gap. `dropped` (events the agent discarded unsent, the only way a hit is lost
+  without a broken connection) and `merged` (snapshots replaced by a newer one, harmless) are running totals, kept at their
+  highest value per run and shown at `/api/live/{id}`.
+- An event that arrives more than 10 s after the agent observed it is a replay of the agent's buffer; the published update says
+  `replayed`. `game` and `gameStart` of the game state match it to the result file imported later; `partial` says the feed
+  joined a game late.
+- The **state per game** (`LiveGameState`: phase, start, planned end, remaining seconds, hit count, the last ranking, scores
+  time, lost events) is rebuilt from the events and kept in Redis per system, run and `gameSeq`. The newest `gameSeq` is the
+  current game. A `results` or `idle` phase marks a game ended.
+- The **last 1000 events** of a game (without rankings, which are as large as a player list) are kept in a Redis list.
+  Every live key expires after 6 hours, so nothing grows without bound.
+- `GET /api/live/{system id}` returns the state of the feed (run, last `seq`, lost, dropped and merged events, the bus peers) and of
+  the current game including the last ranking; `?events=1&after=<seq>&limit=` adds the kept events. It is public like the gate
+  screens: the owner decided (D-118) that names, LaserLiga codes, ranking and game information are public everywhere and the
+  internal identifiers it carries are not secret. The ranking is stored for 6 hours only and never logged.
+- **Publishing**: every new event, also `peers` and one that cannot be placed in a game (then `gameSeq` is null), goes to a `LiveEventPublisher` (topic `lac/live/<system id>`, envelope `type`, `system`,
+  `run`, `gameSeq`, `event`). Mercure (LAC-23) is not in `next` yet, so the only implementation is
+  `InProcessLiveEventPublisher`, which calls listeners in the same PHP process; it reaches no browser and no other worker.
+  Screens read the state above until the Mercure publisher replaces it (one class and one line in `config/di/configs/agent.neon`).
+- No static state: the intake, the store and the publisher are stateless services over Redis, safe in a RoadRunner worker. A resend
+  can arrive while the first request still runs on another worker, so a batch is read, decided and written under a lock per
+  system (`symfony.lock.factory`), and the system state, the game states and the event lists are written in one Redis
+  transaction, the system state last. Events observed before a new `hello` are handled before it, as part of the old run.
+- Times LAC stores (`updatedAt`) are UTC with a `Z`.
+
+The bus delivers 90 to 97 % of the hits, so the live feed is a view; the score is always the result file.
+
 ## Result upload
 
 `POST /api/agent/v0/results` with the raw `.game` file as the body and the headers `X-Device-Token`, `X-Result-File`,

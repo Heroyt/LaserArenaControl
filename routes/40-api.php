@@ -18,6 +18,7 @@ use App\Http\Controllers\Api\Games;
 use App\Http\Controllers\Api\Gates;
 use App\Http\Controllers\Api\Helpers;
 use App\Http\Controllers\Api\LaserLiga;
+use App\Http\Controllers\Api\LiveGame;
 use App\Http\Controllers\Api\Logs;
 use App\Http\Controllers\Api\Mount;
 use App\Http\Controllers\Api\PriceGroups;
@@ -44,6 +45,7 @@ $agentGroup = $apiGroup->group('agent')->group('v0');
 $agentGroup->post('messages', [AgentEndpoint::class, 'messages']);
 $agentGroup->post('results', [AgentEndpoint::class, 'results']);
 $apiGroup->get('agents', [AgentStatus::class, 'list']);
+$apiGroup->get('live/{id}', [LiveGame::class, 'show']);
 
 $gitGroup = $apiGroup->group('git')
     ->post('pull', [Updater::class, 'pull'])

@@ -18,6 +18,7 @@ GET     /api/games/{code} -> App\Http\Controllers\Api\Games::getGame [] name=
 GET     /api/games/{code}/highlights -> App\Http\Controllers\Api\Games::getHighlights [] name=
 GET     /api/helpers/translate -> App\Http\Controllers\Api\Helpers::translate [] name=
 GET     /api/laserliga/games/{code}/highlights -> App\Http\Controllers\Api\LaserLiga::highlights [] name=
+GET     /api/live/{id} -> App\Http\Controllers\Api\LiveGame::show [] name=
 GET     /api/logs -> App\Http\Controllers\Api\Logs::show [] name=
 GET     /api/logs/download -> App\Http\Controllers\Api\Logs::download [] name=
 GET     /api/pricegroups -> App\Http\Controllers\Api\PriceGroups::list [] name=api-price-groups

@@ -333,6 +333,13 @@
                 "nette.inject": true
             }
         },
+        "#App\\Http\\Controllers\\Api\\LiveGame": {
+            "type": "App\\Http\\Controllers\\Api\\LiveGame",
+            "tags": {
+                "controllers": true,
+                "nette.inject": true
+            }
+        },
         "#App\\Http\\Controllers\\Api\\Logs": {
             "type": "App\\Http\\Controllers\\Api\\Logs",
             "tags": {
@@ -705,6 +712,18 @@
         },
         "agent.commands.queue": {
             "type": "App\\Agent\\Commands\\RedisAgentCommandQueue",
+            "tags": []
+        },
+        "agent.live.intake": {
+            "type": "App\\Agent\\Live\\LiveEventIntake",
+            "tags": []
+        },
+        "agent.live.publisher": {
+            "type": "App\\Agent\\Live\\InProcessLiveEventPublisher",
+            "tags": []
+        },
+        "agent.live.store": {
+            "type": "App\\Agent\\Live\\RedisLiveStateStore",
             "tags": []
         },
         "agent.messages": {
@@ -1854,6 +1873,31 @@
                 "agent.commands.queue"
             ]
         ],
+        "App\\Agent\\Live\\InProcessLiveEventPublisher": [
+            [
+                "agent.live.publisher"
+            ]
+        ],
+        "App\\Agent\\Live\\LiveEventIntake": [
+            [
+                "agent.live.intake"
+            ]
+        ],
+        "App\\Agent\\Live\\LiveEventPublisher": [
+            [
+                "agent.live.publisher"
+            ]
+        ],
+        "App\\Agent\\Live\\LiveStateStore": [
+            [
+                "agent.live.store"
+            ]
+        ],
+        "App\\Agent\\Live\\RedisLiveStateStore": [
+            [
+                "agent.live.store"
+            ]
+        ],
         "App\\Agent\\ModelAgentSystems": [
             [
                 "agent.systems"
@@ -2636,6 +2680,11 @@
                 "#App\\Http\\Controllers\\Api\\LaserLiga"
             ]
         ],
+        "App\\Http\\Controllers\\Api\\LiveGame": [
+            [
+                "#App\\Http\\Controllers\\Api\\LiveGame"
+            ]
+        ],
         "App\\Http\\Controllers\\Api\\Logs": [
             [
                 "#App\\Http\\Controllers\\Api\\Logs"
@@ -3205,6 +3254,7 @@
                 "#App\\Http\\Controllers\\Api\\Games",
                 "#App\\Http\\Controllers\\Api\\Gates",
                 "#App\\Http\\Controllers\\Api\\Helpers",
+                "#App\\Http\\Controllers\\Api\\LiveGame",
                 "#App\\Http\\Controllers\\Api\\Logs",
                 "#App\\Http\\Controllers\\Api\\Mount",
                 "#App\\Http\\Controllers\\Api\\PriceGroups",
@@ -3232,6 +3282,7 @@
                 "#App\\Http\\Controllers\\Api\\Gates",
                 "#App\\Http\\Controllers\\Api\\Helpers",
                 "#App\\Http\\Controllers\\Api\\LaserLiga",
+                "#App\\Http\\Controllers\\Api\\LiveGame",
                 "#App\\Http\\Controllers\\Api\\Logs",
                 "#App\\Http\\Controllers\\Api\\Mount",
                 "#App\\Http\\Controllers\\Api\\PriceGroups",
@@ -3403,6 +3454,7 @@
                 "#App\\Http\\Controllers\\Api\\Gates",
                 "#App\\Http\\Controllers\\Api\\Helpers",
                 "#App\\Http\\Controllers\\Api\\LaserLiga",
+                "#App\\Http\\Controllers\\Api\\LiveGame",
                 "#App\\Http\\Controllers\\Api\\Logs",
                 "#App\\Http\\Controllers\\Api\\Mount",
                 "#App\\Http\\Controllers\\Api\\PriceGroups",

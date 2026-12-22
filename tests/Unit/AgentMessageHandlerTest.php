@@ -9,6 +9,8 @@ use App\Agent\AgentStatusReader;
 use App\Agent\AgentSystem;
 use App\Agent\Commands\AgentCommand;
 use App\Agent\Commands\AgentCommandType;
+use App\Agent\Live\InProcessLiveEventPublisher;
+use App\Agent\Live\LiveEventIntake;
 use App\Agent\Protocol\AgentMessageHandler;
 use App\Devices\Device;
 use App\Devices\DeviceRegistry;
@@ -22,6 +24,7 @@ use Tests\Support\Agent\FixedAgentSystems;
 use Tests\Support\Agent\InMemoryAgentCommandQueue;
 use Tests\Support\Agent\InMemoryAgentStateStore;
 use Tests\Support\Agent\InMemoryDeviceStore;
+use Tests\Support\Agent\InMemoryLiveStateStore;
 
 final class AgentMessageHandlerTest extends TestCase
 {
@@ -31,18 +34,21 @@ final class AgentMessageHandlerTest extends TestCase
     private Device $device;
     private InMemoryDeviceStore $devices;
     private InMemoryAgentCommandQueue $queue;
+    private InMemoryLiveStateStore $live;
 
     protected function setUp(): void {
         $this->store = new InMemoryAgentStateStore();
         $this->clock = new MockClock('2026-12-22 10:00:00');
         $this->devices = new InMemoryDeviceStore();
         $this->queue = new InMemoryAgentCommandQueue();
+        $this->live = new InMemoryLiveStateStore();
         $this->handler = new AgentMessageHandler(
             $this->store,
             new FixedAgentSystems([3 => new AgentSystem(3, 'Písek', 'evo6', '')]),
             $this->clock,
             new LockFactory(new InMemoryStore()),
             $this->queue,
+            new LiveEventIntake($this->live, new InProcessLiveEventPublisher(), $this->clock, new LockFactory(new InMemoryStore())),
             heartbeatSeconds: 15,
         );
         $this->device = (new DeviceRegistry($this->devices, $this->clock))
@@ -207,6 +213,49 @@ final class AgentMessageHandlerTest extends TestCase
         $this->handler->touch($this->device);
 
         self::assertSame('2026-12-22 10:00:20', $this->store->connection($this->device->id)?->lastSeenAt->format('Y-m-d H:i:s'));
+    }
+
+    #[Test]
+    public function live_events_of_a_body_reach_the_game_state_of_the_run_of_the_hello(): void {
+        $this->hello();
+
+        $answers = $this->handler->handleBody(
+            $this->device,
+            self::line(['type' => 'liveEvent', 'seq' => 1, 'gameSeq' => 1, 'game' => '0259.game', 'event' => 'phase', 'data' => ['phase' => 'playing']])
+            . self::line(['type' => 'liveEvent', 'seq' => 2, 'gameSeq' => 1, 'event' => 'hit', 'data' => ['t' => 4]])
+            . self::line(['type' => 'liveEvent', 'seq' => 3, 'event' => 'sparkles', 'data' => []])
+            . self::line(['type' => 'ping', 'at' => 'x']),
+        );
+
+        self::assertSame(['pong'], array_column($answers, 'type'));
+        $game = $this->live->game(3, '6f1c', 1);
+        self::assertSame('playing', $game?->phase);
+        self::assertSame(1, $game?->hits);
+    }
+
+    #[Test]
+    public function live_events_before_a_new_hello_belong_to_the_run_that_sent_them(): void {
+        $this->hello();
+
+        $this->handler->handleBody(
+            $this->device,
+            self::line(['type' => 'liveEvent', 'seq' => 1, 'gameSeq' => 1, 'event' => 'hit', 'data' => ['t' => 4]])
+            . self::line(['type' => 'hello', 'v' => 0, 'system' => 'Písek', 'run' => 'second-run']),
+        );
+
+        self::assertSame(1, $this->live->game(3, '6f1c', 1)?->hits);
+        self::assertNull($this->live->game(3, 'second-run', 1));
+    }
+
+    #[Test]
+    public function live_events_before_hello_are_refused(): void {
+        $answers = $this->handler->handleBody(
+            $this->device,
+            self::line(['type' => 'liveEvent', 'seq' => 1, 'gameSeq' => 1, 'event' => 'hit', 'data' => ['t' => 4]]),
+        );
+
+        self::assertSame('invalid', $answers[0]['code']);
+        self::assertNull($this->live->system(3));
     }
 
     #[Test]

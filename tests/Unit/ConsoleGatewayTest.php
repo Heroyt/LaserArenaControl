@@ -9,6 +9,8 @@ use App\Agent\AgentSystem;
 use App\Agent\Commands\AgentCommand;
 use App\Agent\Commands\AgentCommandService;
 use App\Agent\Commands\AgentReply;
+use App\Agent\Live\InProcessLiveEventPublisher;
+use App\Agent\Live\LiveEventIntake;
 use App\Agent\Protocol\AgentMessageHandler;
 use App\Devices\Device;
 use App\Devices\DeviceRegistry;
@@ -30,6 +32,7 @@ use Tests\Support\Agent\FixedAgentSystems;
 use Tests\Support\Agent\InMemoryAgentCommandQueue;
 use Tests\Support\Agent\InMemoryAgentStateStore;
 use Tests\Support\Agent\InMemoryDeviceStore;
+use Tests\Support\Agent\InMemoryLiveStateStore;
 
 final class ConsoleGatewayTest extends TestCase
 {
@@ -55,6 +58,7 @@ final class ConsoleGatewayTest extends TestCase
             $this->clock,
             new LockFactory(new InMemoryStore()),
             $this->queue,
+            new LiveEventIntake(new InMemoryLiveStateStore(), new InProcessLiveEventPublisher(), $this->clock, new LockFactory(new InMemoryStore())),
         );
         $this->system = new System();
         $this->system->id = 3;

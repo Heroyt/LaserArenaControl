@@ -1,0 +1,163 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Integration;
+
+use App\Agent\Live\LiveStateStore;
+use App\Agent\Live\RedisLiveStateStore;
+use App\Core\App;
+use App\Devices\DeviceRegistry;
+use App\Devices\DeviceType;
+use App\Devices\IssuedToken;
+use App\Models\System;
+use Lsr\Db\DB;
+use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\TestCase;
+use Psr\Http\Message\ResponseInterface;
+use Redis;
+use Tests\Support\InProcessClient;
+
+/**
+ * The live feed (LAC-90) through the real application and Redis: the agent's `liveEvent` messages arrive over the
+ * agent endpoint, the state of the game is stored, and the screens read it at `GET /api/live/{id}`.
+ *
+ * Needs the database installed (`bin/console install`) and Redis; run with `composer test:integration`.
+ */
+final class LiveEventIntakeTest extends TestCase
+{
+    private const int SYSTEM_ID = 1;
+
+    private IssuedToken $agent;
+    private Redis $redis;
+
+    protected function setUp(): void {
+        System::get(self::SYSTEM_ID);
+        $registry = App::getServiceByType(DeviceRegistry::class);
+        self::assertInstanceOf(DeviceRegistry::class, $registry);
+        $redis = App::getServiceByType(Redis::class);
+        self::assertInstanceOf(Redis::class, $redis);
+        $this->redis = $redis;
+        $this->agent = $registry->register(DeviceType::AGENT, 'live test', self::SYSTEM_ID);
+        $this->clearLive();
+        $this->send(['type' => 'hello', 'v' => 0, 'system' => '1', 'run' => 'run-a']);
+    }
+
+    protected function tearDown(): void {
+        $this->clearLive();
+        $this->redis->del('lac:agent:' . $this->agent->device->id . ':connection');
+        DB::delete('devices', ['id_device = %i', $this->agent->device->id]);
+    }
+
+    #[Test]
+    public function live_events_become_the_state_the_screens_read(): void {
+        $body = [
+            ['type' => 'liveEvent', 'seq' => 1, 'gameSeq' => 1, 'game' => '0259.game', 'event' => 'phase', 'data' => ['phase' => 'playing', 'start' => '2026-12-22T19:00:00', 'plannedEnd' => '2026-12-22T19:15:00']],
+            ['type' => 'liveEvent', 'seq' => 2, 'gameSeq' => 1, 'event' => 'hit', 'data' => ['t' => 5, 'shooter' => 3, 'target' => 5, 'targetTeam' => 1]],
+            ['type' => 'liveEvent', 'seq' => 4, 'gameSeq' => 1, 'event' => 'hit', 'data' => ['t' => 8, 'shooter' => 5, 'target' => 3, 'targetTeam' => 0]],
+            ['type' => 'liveEvent', 'seq' => 5, 'gameSeq' => 1, 'event' => 'ranking', 'data' => ['ranking' => ['mode' => 'solo', 'players' => [['vest' => 3, 'name' => 'Jana', 'position' => 1]]]]],
+            ['type' => 'liveEvent', 'seq' => 6, 'event' => 'peers', 'data' => ['peers' => ['LMXCONSOLE']]],
+        ];
+        self::assertSame(200, $this->send(...$body)->getStatusCode());
+        // The same batch again, as the agent sends it when it never saw the answer.
+        self::assertSame(200, $this->send(...$body)->getStatusCode());
+
+        $live = self::json($this->full('?events=1'));
+        self::assertSame('run-a', $live['run']);
+        self::assertSame(6, $live['lastSeq']);
+        self::assertSame(1, $live['lostEvents']);
+        self::assertSame(['LMXCONSOLE'], $live['peers']);
+        self::assertSame('0259.game', $live['game']['game']);
+        self::assertSame('playing', $live['game']['phase']);
+        self::assertSame(2, $live['game']['hits']);
+        self::assertSame('Jana', $live['game']['ranking']['players'][0]['name']);
+        self::assertSame(['phase', 'hit', 'hit'], array_column($live['events'], 'event'));
+
+        $after = self::json($this->full('?events=1&after=2'));
+        self::assertSame([4], array_column($after['events'], 'seq'));
+    }
+
+    #[Test]
+    public function the_event_list_is_clipped_by_after_and_limit(): void {
+        $messages = array_map(
+            static fn (int $seq): array => ['type' => 'liveEvent', 'seq' => $seq, 'gameSeq' => 1, 'event' => 'hit', 'data' => ['t' => $seq]],
+            range(1, 10),
+        );
+        $this->send(...$messages);
+
+        self::assertSame([4, 5, 6], array_column(self::json($this->full('?events=1&after=3&limit=3'))['events'], 'seq'));
+        self::assertSame([10], array_column(self::json($this->full('?events=1&after=9&limit=0'))['events'], 'seq'), 'limit is at least 1');
+        self::assertSame([], self::json($this->full('?events=1&after=10'))['events']);
+        self::assertArrayNotHasKey('events', self::json($this->full('')));
+    }
+
+    #[Test]
+    public function the_event_list_of_a_game_and_every_live_key_are_bounded(): void {
+        $batches = array_chunk(
+            array_map(
+                static fn (int $seq): array => ['type' => 'liveEvent', 'seq' => $seq, 'gameSeq' => 1, 'event' => 'hit', 'data' => ['t' => $seq]],
+                range(1, LiveStateStore::MAX_EVENTS_PER_GAME + 200),
+            ),
+            300,
+        );
+        foreach ($batches as $batch) {
+            self::assertSame(200, $this->send(...$batch)->getStatusCode());
+        }
+
+        $live = self::json($this->full('?events=1'));
+        self::assertSame(LiveStateStore::MAX_EVENTS_PER_GAME + 200, $live['game']['hits'], 'the count is of every hit');
+        self::assertCount(500, $live['events'], 'a read returns at most 500');
+
+        $keys = $this->redis->keys('lac:live:*');
+        self::assertIsArray($keys);
+        self::assertCount(3, $keys, 'system, game state and the event list: nothing else');
+        foreach ($keys as $key) {
+            $ttl = $this->redis->ttl($key);
+            self::assertGreaterThan(0, $ttl, $key . ' expires');
+            self::assertLessThanOrEqual(RedisLiveStateStore::TTL_SECONDS, $ttl);
+        }
+        $listKey = array_values(array_filter($keys, static fn (string $k): bool => str_ends_with($k, ':events')))[0];
+        self::assertSame(LiveStateStore::MAX_EVENTS_PER_GAME, $this->redis->lLen($listKey));
+    }
+
+    #[Test]
+    public function a_system_without_live_events_has_an_empty_state(): void {
+        $live = self::json($this->full(''));
+
+        self::assertNull($live['game']);
+        self::assertSame([], $live['peers']);
+    }
+
+    private function full(string $query): ResponseInterface {
+        return InProcessClient::send('GET', '/api/live/' . self::SYSTEM_ID . $query);
+    }
+
+    private function clearLive(): void {
+        $keys = $this->redis->keys('lac:live:' . self::SYSTEM_ID . ':*');
+        if (is_array($keys) && $keys !== []) {
+            $this->redis->del($keys);
+        }
+    }
+
+    /**
+     * @param array<string, mixed> ...$messages
+     */
+    private function send(array ...$messages): ResponseInterface {
+        return InProcessClient::send(
+            'POST',
+            '/api/agent/v0/messages',
+            implode('', array_map(static fn (array $m): string => json_encode($m, JSON_THROW_ON_ERROR) . "\n", $messages)),
+            ['X-Device-Token' => $this->agent->token, 'Content-Type' => 'application/x-ndjson'],
+        );
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private static function json(ResponseInterface $response): array {
+        self::assertSame(200, $response->getStatusCode(), (string) $response->getBody());
+        $data = json_decode((string) $response->getBody(), true, flags: JSON_THROW_ON_ERROR);
+        self::assertIsArray($data);
+        return $data;
+    }
+}

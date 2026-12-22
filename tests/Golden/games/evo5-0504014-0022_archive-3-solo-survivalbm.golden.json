@@ -481,7 +481,7 @@
                     11
                 ],
                 "position": 0,
-                "score": 13200
+                "score": 15200
             }
         ],
         "timing": {
@@ -660,7 +660,7 @@
             },
             {
                 "position": 1,
-                "score": 4550,
+                "score": 5550,
                 "skill": 764,
                 "skillParts": {
                     "accuracy": 185.0,
@@ -716,7 +716,7 @@
             },
             {
                 "position": 8,
-                "score": 350,
+                "score": 1350,
                 "skill": 382,
                 "skillParts": {
                     "accuracy": 80.0,
@@ -733,7 +733,7 @@
             {
                 "color": 5,
                 "position": 0,
-                "score": 13200
+                "score": 15200
             }
         ]
     },
@@ -961,7 +961,7 @@
                             "playerClass": "App\\GameModels\\Game\\Lasermaxx\\Evo5\\Player",
                             "playerCount": 9,
                             "position": 0,
-                            "score": 13200
+                            "score": 15200
                         },
                         "teamNum": 5,
                         "user": null,
@@ -1085,7 +1085,7 @@
                             "playerClass": "App\\GameModels\\Game\\Lasermaxx\\Evo5\\Player",
                             "playerCount": 9,
                             "position": 0,
-                            "score": 13200
+                            "score": 15200
                         },
                         "teamNum": 5,
                         "user": null,
@@ -1209,7 +1209,7 @@
                             "playerClass": "App\\GameModels\\Game\\Lasermaxx\\Evo5\\Player",
                             "playerCount": 9,
                             "position": 0,
-                            "score": 13200
+                            "score": 15200
                         },
                         "teamNum": 5,
                         "user": null,
@@ -1333,7 +1333,7 @@
                             "playerClass": "App\\GameModels\\Game\\Lasermaxx\\Evo5\\Player",
                             "playerCount": 9,
                             "position": 0,
-                            "score": 13200
+                            "score": 15200
                         },
                         "teamNum": 5,
                         "user": null,
@@ -1457,7 +1457,7 @@
                             "playerClass": "App\\GameModels\\Game\\Lasermaxx\\Evo5\\Player",
                             "playerCount": 9,
                             "position": 0,
-                            "score": 13200
+                            "score": 15200
                         },
                         "teamNum": 5,
                         "user": null,
@@ -1581,7 +1581,7 @@
                             "playerClass": "App\\GameModels\\Game\\Lasermaxx\\Evo5\\Player",
                             "playerCount": 9,
                             "position": 0,
-                            "score": 13200
+                            "score": 15200
                         },
                         "teamNum": 5,
                         "user": null,
@@ -1705,7 +1705,7 @@
                             "playerClass": "App\\GameModels\\Game\\Lasermaxx\\Evo5\\Player",
                             "playerCount": 9,
                             "position": 0,
-                            "score": 13200
+                            "score": 15200
                         },
                         "teamNum": 5,
                         "user": null,
@@ -1829,7 +1829,7 @@
                             "playerClass": "App\\GameModels\\Game\\Lasermaxx\\Evo5\\Player",
                             "playerCount": 9,
                             "position": 0,
-                            "score": 13200
+                            "score": 15200
                         },
                         "teamNum": 5,
                         "user": null,
@@ -1953,7 +1953,7 @@
                             "playerClass": "App\\GameModels\\Game\\Lasermaxx\\Evo5\\Player",
                             "playerCount": 9,
                             "position": 0,
-                            "score": 13200
+                            "score": 15200
                         },
                         "teamNum": 5,
                         "user": null,
@@ -1997,7 +1997,7 @@
                         "playerClass": "App\\GameModels\\Game\\Lasermaxx\\Evo5\\Player",
                         "playerCount": 9,
                         "position": 0,
-                        "score": 13200
+                        "score": 15200
                     }
                 },
                 "timing": {

@@ -10,6 +10,7 @@ use App\CQRS\Commands\RecalculateScoresCommand;
 use App\CQRS\Commands\RecalculateSkillsCommand;
 use App\Exceptions\GameModeNotFoundException;
 use App\GameModels\Factory\GameModeFactory;
+use App\GameModels\Game\Lasermaxx\Game as LaserMaxxGame;
 use App\Models\System;
 use Lsr\CQRS\CommandBus;
 use Lsr\CQRS\CommandHandlerInterface;
@@ -38,6 +39,7 @@ final readonly class AssignGameModeCommandHandler implements CommandHandlerInter
         }
 
         $previousGameType = $game->gameType;
+        $previousModeId = $game->mode?->id;
 
         if ($command->mode !== null) {
             // Validate game mode system
@@ -82,6 +84,13 @@ final readonly class AssignGameModeCommandHandler implements CommandHandlerInter
             }
         }
 
+        // The score bonus of the previous game mode does not carry over: the recalculation below leaves it out and
+        // awards the bonus of the new game mode (decided from the saved data of the game).
+        $mode = $game->mode;
+        if ($game instanceof LaserMaxxGame && $mode->id !== $previousModeId) {
+            $game->dropScoreBonus();
+        }
+
         try {
             if ( ! $game->save()) {
                 return new AssignGameModeCommandResponse(false, 'Game save failed');
@@ -100,6 +109,6 @@ final readonly class AssignGameModeCommandHandler implements CommandHandlerInter
 
         $this->commandBus->dispatchAsync(new RecalculateSkillsCommand($game));
 
-        return new AssignGameModeCommandResponse(game: $game, mode: $game->mode);
+        return new AssignGameModeCommandResponse(game: $game, mode: $mode);
     }
 }

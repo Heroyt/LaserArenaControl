@@ -61,7 +61,7 @@
             {
                 "accuracy": 22,
                 "activity": 20,
-                "ammoRest": 0,
+                "ammoRest": 6,
                 "birthday": false,
                 "bonuses": 0,
                 "calories": 24,
@@ -106,7 +106,7 @@
             {
                 "accuracy": 9,
                 "activity": 18,
-                "ammoRest": 0,
+                "ammoRest": 5,
                 "birthday": false,
                 "bonuses": 0,
                 "calories": 22,
@@ -197,7 +197,7 @@
             {
                 "accuracy": 17,
                 "activity": 36,
-                "ammoRest": 0,
+                "ammoRest": 7,
                 "birthday": false,
                 "bonuses": 0,
                 "calories": 44,
@@ -242,7 +242,7 @@
             {
                 "accuracy": 13,
                 "activity": 25,
-                "ammoRest": 0,
+                "ammoRest": 5,
                 "birthday": false,
                 "bonuses": 0,
                 "calories": 31,
@@ -285,7 +285,7 @@
             {
                 "accuracy": 22,
                 "activity": 16,
-                "ammoRest": 0,
+                "ammoRest": 10,
                 "birthday": false,
                 "bonuses": 0,
                 "calories": 20,
@@ -329,7 +329,7 @@
             {
                 "accuracy": 19,
                 "activity": 28,
-                "ammoRest": 0,
+                "ammoRest": 6,
                 "birthday": false,
                 "bonuses": 0,
                 "calories": 34,
@@ -374,7 +374,7 @@
             {
                 "accuracy": 20,
                 "activity": 18,
-                "ammoRest": 0,
+                "ammoRest": 4,
                 "birthday": false,
                 "bonuses": 0,
                 "calories": 22,
@@ -875,7 +875,7 @@
                     "1": {
                         "accuracy": 22,
                         "activity": 20,
-                        "ammoRest": 0,
+                        "ammoRest": 6,
                         "avgSkill": 635,
                         "birthday": false,
                         "bonuses": 0,
@@ -990,7 +990,7 @@
                     "2": {
                         "accuracy": 9,
                         "activity": 18,
-                        "ammoRest": 0,
+                        "ammoRest": 5,
                         "avgSkill": 409,
                         "birthday": false,
                         "bonuses": 0,
@@ -1220,7 +1220,7 @@
                     "4": {
                         "accuracy": 17,
                         "activity": 36,
-                        "ammoRest": 0,
+                        "ammoRest": 7,
                         "avgSkill": 181,
                         "birthday": false,
                         "bonuses": 0,
@@ -1335,7 +1335,7 @@
                     "6": {
                         "accuracy": 13,
                         "activity": 25,
-                        "ammoRest": 0,
+                        "ammoRest": 5,
                         "avgSkill": 335,
                         "birthday": false,
                         "bonuses": 0,
@@ -1450,7 +1450,7 @@
                     "7": {
                         "accuracy": 22,
                         "activity": 16,
-                        "ammoRest": 0,
+                        "ammoRest": 10,
                         "avgSkill": 499,
                         "birthday": false,
                         "bonuses": 0,
@@ -1565,7 +1565,7 @@
                     "8": {
                         "accuracy": 19,
                         "activity": 28,
-                        "ammoRest": 0,
+                        "ammoRest": 6,
                         "avgSkill": 419,
                         "birthday": false,
                         "bonuses": 0,
@@ -1680,7 +1680,7 @@
                     "9": {
                         "accuracy": 20,
                         "activity": 18,
-                        "ammoRest": 0,
+                        "ammoRest": 4,
                         "avgSkill": 609,
                         "birthday": false,
                         "bonuses": 0,

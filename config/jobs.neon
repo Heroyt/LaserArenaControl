@@ -34,7 +34,9 @@ scheduler:
 			callback: [@cron.clearGroups, 'run']
 services:
 	# Core scheduler
-	scheduler.logger: Lsr\Logging\Logger(%logger.dir%, 'scheduler')
+	scheduler.logger:
+		create: Lsr\Logging\Logger(%logger.dir%, 'scheduler')
+		autowired: false
 	scheduler.scheduler:
 		arguments:
 			logger: @scheduler.logger

@@ -1,0 +1,21 @@
+{layout '../@layout.latte'}
+
+{varType \Throwable|null $exception}
+
+{define addHead}
+    <style>
+        body,
+        html {
+            height: 100%;
+        }
+    </style>
+{/define}
+
+{define containerClasses}d-flex justify-content-center align-items-center h-100{/define}
+
+{define content}
+    <div class="col-md-12 text-center">
+        <h1>405</h1>
+        <h2>{_'metoda není povolena', context: 'errors'}</h2>
+    </div>
+{/define}

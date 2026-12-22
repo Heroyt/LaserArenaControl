@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * @file   web.php
+ * @file   20-web.php
  * @brief  web route definitions
  * @author Tomáš Vojík <xvojik00@stud.fit.vutbr.cz>, <vojik@wboy.cz>
  */
@@ -13,7 +13,6 @@ use App\Http\Controllers\GameControl;
 use App\Http\Controllers\GameGroups;
 use App\Http\Controllers\GamesList;
 use App\Http\Controllers\Gate\GateController;
-use App\Http\Controllers\Health;
 use App\Http\Controllers\Lang;
 use App\Http\Controllers\NewGame;
 use App\Http\Controllers\Players;
@@ -31,8 +30,6 @@ use Lsr\Core\Routing\Router;
 $featureConfig = App::getService('features');
 
 $this->get('/lang/{lang}', [Lang::class, 'setLang']);
-
-$this->get('/health', [Health::class, 'check'])->name('health');
 
 $this->get('/', [NewGame::class, 'show'])->name('dashboard');
 

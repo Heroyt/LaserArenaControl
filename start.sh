@@ -165,6 +165,9 @@ run_step "console install" 300 /usr/local/bin/php -d opcache.enable_cli=0 ./bin/
 # Clear DI, model and info cache - this is critical for proper operation
 run_step "cache clean" 120 /usr/local/bin/php -d opcache.enable_cli=0 ./bin/console cache:clean -dmic
 
+# Compile the route table (temp/routes.php) so the first request does not build it
+run_step "routes cache compile" 120 /usr/local/bin/php -d opcache.enable_cli=0 ./bin/console routes:cache:compile
+
 # Cleanup restart.txt if not correctly removed to prevent immediate restart of container
 if [ -f ./temp/restart.txt ]; then
   rm -f ./temp/restart.txt

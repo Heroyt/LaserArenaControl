@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * @file  api.php
+ * @file  40-api.php
  * @brief API route definitions
  */
 

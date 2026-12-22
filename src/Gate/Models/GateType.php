@@ -189,7 +189,7 @@ class GateType extends BaseModel
     }
 
     public function getUrl(): string {
-        return App::getLink($this->getPath());
+        return App::getLink($this->getPath(), true);
     }
 
     /**

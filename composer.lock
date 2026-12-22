@@ -4,7 +4,7 @@
     "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
     "This file is @generated automatically"
   ],
-  "content-hash": "6f36f6abedc3c3e489efccb35a45bd4b",
+  "content-hash": "8f4c7f7774e1996b8c172a3a2b0cd3f5",
   "packages": [
     {
       "name": "ayesh/php-timer",
@@ -227,20 +227,20 @@
     },
     {
       "name": "dibi/dibi",
-      "version": "v5.1.1",
+      "version": "v5.1.2",
       "source": {
         "type": "git",
-        "url": "https://github.com/dg/dibi.git",
-        "reference": "a94470268345395377be8a52b9260587d56d9d7a"
+        "url": "https://github.com/dibi/dibi.git",
+        "reference": "5cce5a094f0993c72a6828751035a635ee27b543"
       },
       "dist": {
         "type": "zip",
-        "url": "https://api.github.com/repos/dg/dibi/zipball/a94470268345395377be8a52b9260587d56d9d7a",
-        "reference": "a94470268345395377be8a52b9260587d56d9d7a",
+        "url": "https://api.github.com/repos/dibi/dibi/zipball/5cce5a094f0993c72a6828751035a635ee27b543",
+        "reference": "5cce5a094f0993c72a6828751035a635ee27b543",
         "shasum": ""
       },
       "require": {
-        "php": "8.2 - 8.5"
+        "php": "8.2 - 8.6"
       },
       "replace": {
         "dg/dibi": "*"
@@ -280,10 +280,9 @@
           "homepage": "https://davidgrudl.com"
         }
       ],
-      "description": "Dibi is Database Abstraction Library for PHP",
-      "homepage": "https://dibi.nette.org",
+      "description": "💽 Dibi: smart database layer for PHP. You write SQL, and placeholders turn arrays into conditions or rows and escape values and identifiers correctly for MySQL, PostgreSQL, SQLite, SQL Server, Oracle and more.",
+      "homepage": "https://dibi.deegee.dev",
       "keywords": [
-        "access",
         "database",
         "dbal",
         "mssql",
@@ -292,14 +291,16 @@
         "oracle",
         "pdo",
         "postgresql",
-        "sqlite",
-        "sqlsrv"
+        "query builder",
+        "sql",
+        "sqlite"
       ],
       "support": {
-        "issues": "https://github.com/dg/dibi/issues",
-        "source": "https://github.com/dg/dibi/tree/v5.1.1"
+        "issues": "https://github.com/dibi/dibi/issues",
+        "source": "https://github.com/dibi/dibi/tree/v5.1.2"
       },
-      "time": "2026-02-22T20:46:57+00:00"
+      "time": "2026-11-10T23:16:38+00:00",
+      "published-time": "2026-11-10T23:18:35+00:00"
     },
     {
       "name": "diego-ninja/composer-preload",
@@ -686,7 +687,8 @@
           "type": "github"
         }
       ],
-      "time": "2026-02-23T14:05:50+00:00"
+      "time": "2026-02-23T14:05:50+00:00",
+      "published-time": "2026-02-23T14:07:59+00:00"
     },
     {
       "name": "google/protobuf",
@@ -734,24 +736,24 @@
     },
     {
       "name": "graham-campbell/result-type",
-      "version": "v1.1.4",
+      "version": "v1.2.0",
       "source": {
         "type": "git",
         "url": "https://github.com/GrahamCampbell/Result-Type.git",
-        "reference": "e01f4a821471308ba86aa202fed6698b6b695e3b"
+        "reference": "adccca3324eece92ca35463648c12b9e6293c05b"
       },
       "dist": {
         "type": "zip",
-        "url": "https://api.github.com/repos/GrahamCampbell/Result-Type/zipball/e01f4a821471308ba86aa202fed6698b6b695e3b",
-        "reference": "e01f4a821471308ba86aa202fed6698b6b695e3b",
+        "url": "https://api.github.com/repos/GrahamCampbell/Result-Type/zipball/adccca3324eece92ca35463648c12b9e6293c05b",
+        "reference": "adccca3324eece92ca35463648c12b9e6293c05b",
         "shasum": ""
       },
       "require": {
         "php": "^7.2.5 || ^8.0",
-        "phpoption/phpoption": "^1.9.5"
+        "phpoption/phpoption": "^1.10"
       },
       "require-dev": {
-        "phpunit/phpunit": "^8.5.41 || ^9.6.22 || ^10.5.45 || ^11.5.7"
+        "phpunit/phpunit": "^8.5.52 || ^9.6.34 || ^10.5.63 || ^11.5.55 || ^12.5.14"
       },
       "type": "library",
       "autoload": {
@@ -780,7 +782,7 @@
       ],
       "support": {
         "issues": "https://github.com/GrahamCampbell/Result-Type/issues",
-        "source": "https://github.com/GrahamCampbell/Result-Type/tree/v1.1.4"
+        "source": "https://github.com/GrahamCampbell/Result-Type/tree/v1.2.0"
       },
       "funding": [
         {
@@ -792,7 +794,8 @@
           "type": "tidelift"
         }
       ],
-      "time": "2025-12-27T19:43:20+00:00"
+      "time": "2026-08-24T09:06:52+00:00",
+      "published-time": "2026-08-24T09:07:57+00:00"
     },
     {
       "name": "guzzlehttp/guzzle",
@@ -1187,16 +1190,16 @@
     },
     {
       "name": "laravel/serializable-closure",
-      "version": "v2.0.13",
+      "version": "v2.2.0",
       "source": {
         "type": "git",
         "url": "https://github.com/laravel/serializable-closure.git",
-        "reference": "b566ee0dd251f3c4078bed003a7ce015f5ea6dce"
+        "reference": "2bfb44e8af009b553ed2c060c94b0bc3c67b4769"
       },
       "dist": {
         "type": "zip",
-        "url": "https://api.github.com/repos/laravel/serializable-closure/zipball/b566ee0dd251f3c4078bed003a7ce015f5ea6dce",
-        "reference": "b566ee0dd251f3c4078bed003a7ce015f5ea6dce",
+        "url": "https://api.github.com/repos/laravel/serializable-closure/zipball/2bfb44e8af009b553ed2c060c94b0bc3c67b4769",
+        "reference": "2bfb44e8af009b553ed2c060c94b0bc3c67b4769",
         "shasum": ""
       },
       "require": {
@@ -1244,7 +1247,8 @@
         "issues": "https://github.com/laravel/serializable-closure/issues",
         "source": "https://github.com/laravel/serializable-closure"
       },
-      "time": "2026-04-16T14:03:50+00:00"
+      "time": "2026-10-14T21:20:29+00:00",
+      "published-time": "2026-11-10T16:11:08+00:00"
     },
     {
       "name": "latte/latte",
@@ -1338,17 +1342,17 @@
       "time": "2026-04-23T06:30:25+00:00"
     },
     {
-      "name": "lsr/cache",
-      "version": "0.3.2",
+      "name": "lsr/caching",
+      "version": "0.3.8",
       "source": {
         "type": "git",
         "url": "https://github.com/Heroyt/lsr-cache.git",
-        "reference": "22cae3297063539ddb8627e2bfae7100670fa70d"
+        "reference": "a3c9d650840f47288a6e090c3a10836673d027fc"
       },
       "dist": {
         "type": "zip",
-        "url": "https://api.github.com/repos/Heroyt/lsr-cache/zipball/22cae3297063539ddb8627e2bfae7100670fa70d",
-        "reference": "22cae3297063539ddb8627e2bfae7100670fa70d",
+        "url": "https://api.github.com/repos/Heroyt/lsr-cache/zipball/a3c9d650840f47288a6e090c3a10836673d027fc",
+        "reference": "a3c9d650840f47288a6e090c3a10836673d027fc",
         "shasum": ""
       },
       "require": {
@@ -1359,12 +1363,19 @@
         "php": ">=8.4",
         "tracy/tracy": "^2.10"
       },
+      "replace": {
+        "lsr/cache": "self.version"
+      },
       "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.95",
         "phpstan/extension-installer": "^1.2",
         "phpstan/phpstan": "^2.0",
-        "phpunit/phpunit": "^11",
+        "phpunit/phpunit": "^12",
         "roave/security-advisories": "dev-latest",
-        "squizlabs/php_codesniffer": "^3.11"
+        "symfony/console": "^8|^7"
+      },
+      "suggest": {
+        "lsr/console": "Loads the cache:clean command into the framework console."
       },
       "type": "library",
       "extra": {
@@ -1392,13 +1403,19 @@
         "phpstan": [
           "./vendor/bin/phpstan"
         ],
-        "phpcs": [
-          "./vendor/bin/phpcs"
+        "cs:fix": [
+          "./vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php"
         ],
-        "phpcbf": [
-          "./vendor/bin/phpcbf"
+        "cbf": [
+          "@cs:fix"
+        ],
+        "cs": [
+          "./vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php --dry-run --diff"
         ]
       },
+      "license": [
+        "MIT"
+      ],
       "authors": [
         {
           "name": "Tomáš Vojík",
@@ -1407,23 +1424,23 @@
       ],
       "description": "Laser framework core - Cache",
       "support": {
-        "source": "https://github.com/Heroyt/lsr-cache/tree/v0.3.2",
+        "source": "https://github.com/Heroyt/lsr-cache/tree/v0.3.8",
         "issues": "https://github.com/Heroyt/lsr-cache/issues"
       },
-      "time": "2025-01-01T18:01:59+00:00"
+      "time": "2026-12-21T23:12:46+00:00"
     },
     {
       "name": "lsr/core",
-      "version": "0.3.34",
+      "version": "0.7.4",
       "source": {
         "type": "git",
         "url": "https://github.com/Heroyt/lsr-core.git",
-        "reference": "dbdfee606e96d39e5c20b11ad98ff0abf88e26c5"
+        "reference": "55459a068f0eb595dc9f35c1fe3e721e7037e5dc"
       },
       "dist": {
         "type": "zip",
-        "url": "https://api.github.com/repos/Heroyt/lsr-core/zipball/dbdfee606e96d39e5c20b11ad98ff0abf88e26c5",
-        "reference": "dbdfee606e96d39e5c20b11ad98ff0abf88e26c5",
+        "url": "https://api.github.com/repos/Heroyt/lsr-core/zipball/55459a068f0eb595dc9f35c1fe3e721e7037e5dc",
+        "reference": "55459a068f0eb595dc9f35c1fe3e721e7037e5dc",
         "shasum": ""
       },
       "require": {
@@ -1434,27 +1451,29 @@
         "ext-pdo_sqlite": "*",
         "ext-simplexml": "*",
         "latte/latte": "^3.0",
-        "lsr/cache": "^0.3",
+        "lsr/caching": "^0.3",
         "lsr/db": "^0.3",
         "lsr/interfaces": "^0.3.16",
         "lsr/logging": "^0.3",
-        "lsr/orm": "^0.3",
+        "lsr/orm": "^0.3 || ^0.4",
         "lsr/request": "^0.3",
-        "lsr/routing": "^0.3",
+        "lsr/routing": "^0.5 || ^0.6",
         "lsr/serializer": "^0.3",
-        "nette/di": "^3.2",
+        "lsr/translations": "^0.1 || ^0.2",
+        "nette/di": "^3.2.4",
         "nette/php-generator": "^4.1",
         "php": ">=8.4",
+        "psr/log": "^1.0 || ^2.0 || ^3.0",
         "vlucas/phpdotenv": "^5.6"
       },
       "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.95",
         "phpstan/extension-installer": "^1.2",
         "phpstan/phpstan": "^2.0",
         "phpstan/phpstan-dibi": "^2.0",
         "phpstan/phpstan-nette": "^2.0",
         "phpunit/phpunit": "^12",
-        "roave/security-advisories": "dev-latest",
-        "squizlabs/php_codesniffer": "^4.0"
+        "roave/security-advisories": "dev-latest"
       },
       "type": "library",
       "extra": {
@@ -1485,8 +1504,20 @@
         ],
         "phpstan": [
           "./vendor/bin/phpstan"
+        ],
+        "cs:fix": [
+          "./vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php"
+        ],
+        "cbf": [
+          "@cs:fix"
+        ],
+        "cs": [
+          "./vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php --dry-run --diff"
         ]
       },
+      "license": [
+        "MIT"
+      ],
       "authors": [
         {
           "name": "Tomáš Vojík",
@@ -1495,27 +1526,27 @@
       ],
       "description": "Laser framework core.",
       "support": {
-        "source": "https://github.com/Heroyt/lsr-core/tree/v0.3.34",
+        "source": "https://github.com/Heroyt/lsr-core/tree/v0.7.4",
         "issues": "https://github.com/Heroyt/lsr-core/issues"
       },
-      "time": "2026-02-01T11:51:46+00:00"
+      "time": "2026-12-15T21:58:54+00:00"
     },
     {
       "name": "lsr/cqrs",
-      "version": "0.1.2",
+      "version": "0.1.9",
       "source": {
         "type": "git",
         "url": "https://github.com/Heroyt/lsr-cqrs.git",
-        "reference": "f3b958d7c4806d8709bd0c7f203a71ee3b35e4e5"
+        "reference": "19f07a0580926baa305d7fe052cac2b196748828"
       },
       "dist": {
         "type": "zip",
-        "url": "https://api.github.com/repos/Heroyt/lsr-cqrs/zipball/f3b958d7c4806d8709bd0c7f203a71ee3b35e4e5",
-        "reference": "f3b958d7c4806d8709bd0c7f203a71ee3b35e4e5",
+        "url": "https://api.github.com/repos/Heroyt/lsr-cqrs/zipball/19f07a0580926baa305d7fe052cac2b196748828",
+        "reference": "19f07a0580926baa305d7fe052cac2b196748828",
         "shasum": ""
       },
       "require": {
-        "lsr/core": "^0.3",
+        "lsr/core": "^0.3 || ^0.4 || ^0.5 || ^0.6 || ^0.7",
         "lsr/interfaces": "^0.3",
         "lsr/logging": "^0.3",
         "lsr/serializer": "^0.3",
@@ -1523,12 +1554,12 @@
         "php": ">=8.4"
       },
       "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.95",
         "phpstan/extension-installer": "^1.2",
         "phpstan/phpstan": "^2.0",
         "phpstan/phpstan-nette": "^2.0",
-        "phpunit/phpunit": "^11",
-        "roave/security-advisories": "dev-latest",
-        "squizlabs/php_codesniffer": "^3.11"
+        "phpunit/phpunit": "^12",
+        "roave/security-advisories": "dev-latest"
       },
       "type": "library",
       "extra": {
@@ -1555,8 +1586,20 @@
         ],
         "phpstan": [
           "./vendor/bin/phpstan"
+        ],
+        "cs:fix": [
+          "./vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php"
+        ],
+        "cbf": [
+          "@cs:fix"
+        ],
+        "cs": [
+          "./vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php --dry-run --diff"
         ]
       },
+      "license": [
+        "MIT"
+      ],
       "authors": [
         {
           "name": "Tomáš Vojík",
@@ -1565,33 +1608,37 @@
       ],
       "description": "Laser framework CQRS implementation.",
       "support": {
-        "source": "https://github.com/Heroyt/lsr-cqrs/tree/v0.1.2",
+        "source": "https://github.com/Heroyt/lsr-cqrs/tree/v0.1.9",
         "issues": "https://github.com/Heroyt/lsr-cqrs/issues"
       },
-      "time": "2025-03-12T14:53:46+00:00"
+      "time": "2026-10-19T11:25:14+00:00"
     },
     {
       "name": "lsr/db",
-      "version": "0.3.11",
+      "version": "0.3.20",
       "source": {
         "type": "git",
         "url": "https://github.com/Heroyt/lsr-db.git",
-        "reference": "6db290e1037952307a62d18dd96276ec2bce4c23"
+        "reference": "153c7228d1f82016ff2ccdbb2e4ff9f0eeff7bb5"
       },
       "dist": {
         "type": "zip",
-        "url": "https://api.github.com/repos/Heroyt/lsr-db/zipball/6db290e1037952307a62d18dd96276ec2bce4c23",
-        "reference": "6db290e1037952307a62d18dd96276ec2bce4c23",
+        "url": "https://api.github.com/repos/Heroyt/lsr-db/zipball/153c7228d1f82016ff2ccdbb2e4ff9f0eeff7bb5",
+        "reference": "153c7228d1f82016ff2ccdbb2e4ff9f0eeff7bb5",
         "shasum": ""
       },
       "require": {
-        "dibi/dibi": "^5",
-        "lsr/cache": "^0.3",
+        "dibi/dibi": "^5.1.2",
+        "lsr/caching": "^0.3",
         "lsr/logging": "^0.3",
         "lsr/serializer": "^0.3",
-        "php": ">= 8.4"
+        "nette/di": "^3.2.4",
+        "nette/schema": "^1.2.5",
+        "php": ">= 8.4",
+        "psr/log": "^1.0 || ^2.0 || ^3.0"
       },
       "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.95",
         "jetbrains/phpstorm-attributes": "^1.2",
         "phpstan/extension-installer": "^1.2",
         "phpstan/phpstan": "^2.0",
@@ -1617,6 +1664,15 @@
         }
       },
       "scripts": {
+        "cs:fix": [
+          "./vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php"
+        ],
+        "cbf": [
+          "@cs:fix"
+        ],
+        "cs": [
+          "./vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php --dry-run --diff"
+        ],
         "test": [
           "XDEBUG_MODE=coverage ./vendor/bin/phpunit"
         ],
@@ -1627,6 +1683,9 @@
           "./vendor/bin/phpstan"
         ]
       },
+      "license": [
+        "MIT"
+      ],
       "authors": [
         {
           "name": "Tomáš Vojík",
@@ -1635,23 +1694,23 @@
       ],
       "description": "Laser framework core - DB",
       "support": {
-        "source": "https://github.com/Heroyt/lsr-db/tree/v0.3.11",
+        "source": "https://github.com/Heroyt/lsr-db/tree/v0.3.20",
         "issues": "https://github.com/Heroyt/lsr-db/issues"
       },
-      "time": "2026-06-17T11:38:33+00:00"
+      "time": "2026-12-21T23:12:50+00:00"
     },
     {
       "name": "lsr/helpers",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "source": {
         "type": "git",
         "url": "https://github.com/Heroyt/lsr-helpers.git",
-        "reference": "db0cafc8aa3112341c07c535f4c7c65187c1b546"
+        "reference": "f01d051f33b1ab8ab1aebe8d434192c721b0f9ef"
       },
       "dist": {
         "type": "zip",
-        "url": "https://api.github.com/repos/Heroyt/lsr-helpers/zipball/db0cafc8aa3112341c07c535f4c7c65187c1b546",
-        "reference": "db0cafc8aa3112341c07c535f4c7c65187c1b546",
+        "url": "https://api.github.com/repos/Heroyt/lsr-helpers/zipball/f01d051f33b1ab8ab1aebe8d434192c721b0f9ef",
+        "reference": "f01d051f33b1ab8ab1aebe8d434192c721b0f9ef",
         "shasum": ""
       },
       "require": {
@@ -1663,11 +1722,12 @@
         "tracy/tracy": "^2.9"
       },
       "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.95",
         "phpstan/extension-installer": "^1",
         "phpstan/phpstan": "^2",
         "phpstan/phpstan-dibi": "^2",
         "phpstan/phpstan-nette": "^2",
-        "phpunit/phpunit": "^11.5",
+        "phpunit/phpunit": "^12",
         "roave/security-advisories": "dev-latest"
       },
       "type": "library",
@@ -1680,14 +1740,22 @@
       },
       "autoload": {
         "psr-4": {
-          "Lsr\\Helpers\\": "src/",
-          "Lsr\\Exceptions\\": "Exceptions/"
+          "Lsr\\Helpers\\": "src/"
         },
         "files": [
           "includes/functions.php"
         ]
       },
       "scripts": {
+        "cs:fix": [
+          "./vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php"
+        ],
+        "cbf": [
+          "@cs:fix"
+        ],
+        "cs": [
+          "./vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php --dry-run --diff"
+        ],
         "analyze": [
           "vendor/bin/phpstan analyze"
         ],
@@ -1695,6 +1763,9 @@
           "vendor/bin/phpunit"
         ]
       },
+      "license": [
+        "MIT"
+      ],
       "authors": [
         {
           "name": "Tomáš Vojík",
@@ -1703,23 +1774,23 @@
       ],
       "description": "Laser framework core - Helpers.",
       "support": {
-        "source": "https://github.com/Heroyt/lsr-helpers/tree/v0.3.2",
+        "source": "https://github.com/Heroyt/lsr-helpers/tree/v0.3.3",
         "issues": "https://github.com/Heroyt/lsr-helpers/issues"
       },
-      "time": "2026-01-31T16:52:32+00:00"
+      "time": "2026-09-08T12:18:57+00:00"
     },
     {
       "name": "lsr/interfaces",
-      "version": "0.3.19",
+      "version": "0.3.23",
       "source": {
         "type": "git",
         "url": "https://github.com/Heroyt/lsr-interfaces.git",
-        "reference": "7b38e11a5e8b43bcde9509c93a8facc35ae54ef0"
+        "reference": "b9a8a0fc01cd6089a69ba3cfc5b557461d097582"
       },
       "dist": {
         "type": "zip",
-        "url": "https://api.github.com/repos/Heroyt/lsr-interfaces/zipball/7b38e11a5e8b43bcde9509c93a8facc35ae54ef0",
-        "reference": "7b38e11a5e8b43bcde9509c93a8facc35ae54ef0",
+        "url": "https://api.github.com/repos/Heroyt/lsr-interfaces/zipball/b9a8a0fc01cd6089a69ba3cfc5b557461d097582",
+        "reference": "b9a8a0fc01cd6089a69ba3cfc5b557461d097582",
         "shasum": ""
       },
       "require": {
@@ -1728,10 +1799,12 @@
         "psr/http-server-handler": "^1.0"
       },
       "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.95",
+        "lsr/routing": "^0.4.2 || ^0.5 || ^0.6",
+        "nyholm/psr7-server": "^1.1",
         "phpstan/phpstan": "^2",
         "phpunit/phpunit": "^12",
-        "roave/security-advisories": "dev-latest",
-        "squizlabs/php_codesniffer": "^4"
+        "roave/security-advisories": "dev-latest"
       },
       "type": "library",
       "extra": {
@@ -1744,6 +1817,20 @@
           "Lsr\\": "src/"
         }
       },
+      "scripts": {
+        "cs:fix": [
+          "./vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php"
+        ],
+        "cbf": [
+          "@cs:fix"
+        ],
+        "cs": [
+          "./vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php --dry-run --diff"
+        ]
+      },
+      "license": [
+        "MIT"
+      ],
       "authors": [
         {
           "name": "Tomáš Vojík",
@@ -1752,37 +1839,37 @@
       ],
       "description": "Laser framework core - Interfaces.",
       "support": {
-        "source": "https://github.com/Heroyt/lsr-interfaces/tree/v0.3.19",
+        "source": "https://github.com/Heroyt/lsr-interfaces/tree/v0.3.23",
         "issues": "https://github.com/Heroyt/lsr-interfaces/issues"
       },
-      "time": "2026-03-27T19:56:00+00:00"
+      "time": "2026-12-15T21:49:22+00:00"
     },
     {
       "name": "lsr/laser-liga-api",
-      "version": "0.1.5",
+      "version": "0.1.7",
       "source": {
         "type": "git",
         "url": "https://github.com/Heroyt/lsr-laserliga-api.git",
-        "reference": "0d9480054272ebca4d867c3e84f0131b94b882fa"
+        "reference": "f4d811593b4c2737498743fec87a8c4ed39dcf54"
       },
       "dist": {
         "type": "zip",
-        "url": "https://api.github.com/repos/Heroyt/lsr-laserliga-api/zipball/0d9480054272ebca4d867c3e84f0131b94b882fa",
-        "reference": "0d9480054272ebca4d867c3e84f0131b94b882fa",
+        "url": "https://api.github.com/repos/Heroyt/lsr-laserliga-api/zipball/f4d811593b4c2737498743fec87a8c4ed39dcf54",
+        "reference": "f4d811593b4c2737498743fec87a8c4ed39dcf54",
         "shasum": ""
       },
       "require": {
-        "lsr/orm": "^0.3.8",
+        "lsr/orm": "^0.3.8 || ^0.4",
         "php": "^8.4",
         "psr/http-message": "^2",
         "zircote/swagger-php": "^5.0"
       },
       "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.95",
         "phpstan/extension-installer": "^1.4",
         "phpstan/phpstan": "^2.0",
         "phpunit/phpunit": "^12",
-        "roave/security-advisories": "dev-latest",
-        "squizlabs/php_codesniffer": "^3.0"
+        "roave/security-advisories": "dev-latest"
       },
       "type": "library",
       "autoload": {
@@ -1794,8 +1881,14 @@
         "phpstan": [
           "./vendor/bin/phpstan"
         ],
-        "phpcbf": [
-          "./vendor/bin/phpcbf"
+        "cs:fix": [
+          "./vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php"
+        ],
+        "cbf": [
+          "@cs:fix"
+        ],
+        "cs": [
+          "./vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php --dry-run --diff"
         ]
       },
       "license": [
@@ -1809,23 +1902,23 @@
       ],
       "description": "Connection to the Laser Liga API",
       "support": {
-        "source": "https://github.com/Heroyt/lsr-laserliga-api/tree/v0.1.5",
+        "source": "https://github.com/Heroyt/lsr-laserliga-api/tree/v0.1.7",
         "issues": "https://github.com/Heroyt/lsr-laserliga-api/issues"
       },
-      "time": "2025-04-13T09:41:32+00:00"
+      "time": "2026-12-11T15:13:01+00:00"
     },
     {
       "name": "lsr/lg-result-parsing",
-      "version": "dev-master",
+      "version": "0.1.6",
       "source": {
         "type": "git",
         "url": "https://github.com/Heroyt/lsr-lg-result-parsing.git",
-        "reference": "f3a4a59397566f836ddddecd9fc4f09aa0aa2e68"
+        "reference": "040165fa2766cdf8a51dd68cd0337b9e8183467c"
       },
       "dist": {
         "type": "zip",
-        "url": "https://api.github.com/repos/Heroyt/lsr-lg-result-parsing/zipball/f3a4a59397566f836ddddecd9fc4f09aa0aa2e68",
-        "reference": "f3a4a59397566f836ddddecd9fc4f09aa0aa2e68",
+        "url": "https://api.github.com/repos/Heroyt/lsr-lg-result-parsing/zipball/040165fa2766cdf8a51dd68cd0337b9e8183467c",
+        "reference": "040165fa2766cdf8a51dd68cd0337b9e8183467c",
         "shasum": ""
       },
       "require": {
@@ -1833,17 +1926,16 @@
         "lsr/helpers": "^0.3.0",
         "lsr/laser-liga-api": "^0.1",
         "lsr/logging": "^0.3.0",
-        "lsr/orm": "^0.3.7",
+        "lsr/orm": "^0.3.7 || ^0.4",
         "php": "^8.4"
       },
       "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.95",
         "phpstan/extension-installer": "^1.4",
         "phpstan/phpstan": "^2.0",
         "phpunit/phpunit": "^11",
-        "roave/security-advisories": "dev-latest",
-        "squizlabs/php_codesniffer": "^3.0"
+        "roave/security-advisories": "dev-latest"
       },
-      "default-branch": true,
       "type": "library",
       "autoload": {
         "psr-4": {
@@ -1857,8 +1949,14 @@
         "phpstan": [
           "./vendor/bin/phpstan"
         ],
-        "phpcbf": [
-          "./vendor/bin/phpcbf"
+        "cs:fix": [
+          "./vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php"
+        ],
+        "cbf": [
+          "@cs:fix"
+        ],
+        "cs": [
+          "./vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php --dry-run --diff"
         ]
       },
       "license": [
@@ -1872,23 +1970,23 @@
       ],
       "description": "Result parsing for laser game - LaserMaxx Evo5, Evo6, Laserforce",
       "support": {
-        "source": "https://github.com/Heroyt/lsr-lg-result-parsing/tree/master",
+        "source": "https://github.com/Heroyt/lsr-lg-result-parsing/tree/v0.1.6",
         "issues": "https://github.com/Heroyt/lsr-lg-result-parsing/issues"
       },
-      "time": "2026-06-16T11:35:51+00:00"
+      "time": "2026-12-11T15:13:43+00:00"
     },
     {
       "name": "lsr/logging",
-      "version": "0.3.1",
+      "version": "0.3.4",
       "source": {
         "type": "git",
         "url": "https://github.com/Heroyt/lsr-logging.git",
-        "reference": "148ba24eee9d421e6304729db5973ff779a6e690"
+        "reference": "73b93a4ffa4c4d980fa4943422056f81663f950c"
       },
       "dist": {
         "type": "zip",
-        "url": "https://api.github.com/repos/Heroyt/lsr-logging/zipball/148ba24eee9d421e6304729db5973ff779a6e690",
-        "reference": "148ba24eee9d421e6304729db5973ff779a6e690",
+        "url": "https://api.github.com/repos/Heroyt/lsr-logging/zipball/73b93a4ffa4c4d980fa4943422056f81663f950c",
+        "reference": "73b93a4ffa4c4d980fa4943422056f81663f950c",
         "shasum": ""
       },
       "require": {
@@ -1896,18 +1994,26 @@
         "ext-zip": "*",
         "lsr/helpers": "^0.3",
         "php": ">=8.4",
+        "psr/clock": "^1.0",
         "psr/log": "*"
       },
+      "conflict": {
+        "nette/di": "<3.2"
+      },
       "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.95",
+        "nette/di": "^3.2",
         "phpstan/phpstan": "^2.0",
-        "phpunit/phpunit": "^11",
-        "roave/security-advisories": "dev-latest",
-        "squizlabs/php_codesniffer": "^3.11"
+        "phpunit/phpunit": "^12",
+        "roave/security-advisories": "dev-latest"
+      },
+      "suggest": {
+        "nette/di": "Required for LoggerExtension and the services.neon compatibility wrapper (^3.2)."
       },
       "type": "library",
       "extra": {
         "branch-alias": {
-          "v0.2": "0.2.x-dev"
+          "dev-master": "0.3.x-dev"
         }
       },
       "autoload": {
@@ -1925,13 +2031,19 @@
         "phpstan": [
           "./vendor/bin/phpstan"
         ],
-        "phpcs": [
-          "./vendor/bin/phpcs"
+        "cs:fix": [
+          "./vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php"
         ],
-        "phpcbf": [
-          "./vendor/bin/phpcbf"
+        "cbf": [
+          "@cs:fix"
+        ],
+        "cs": [
+          "./vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php --dry-run --diff"
         ]
       },
+      "license": [
+        "MIT"
+      ],
       "authors": [
         {
           "name": "Tomáš Vojík",
@@ -1940,23 +2052,23 @@
       ],
       "description": "Laser framework core - Logging",
       "support": {
-        "source": "https://github.com/Heroyt/lsr-logging/tree/v0.3.1",
+        "source": "https://github.com/Heroyt/lsr-logging/tree/v0.3.4",
         "issues": "https://github.com/Heroyt/lsr-logging/issues"
       },
-      "time": "2025-04-12T16:45:52+00:00"
+      "time": "2026-09-11T12:18:20+00:00"
     },
     {
       "name": "lsr/object-validation",
-      "version": "0.3.9",
+      "version": "0.3.11",
       "source": {
         "type": "git",
         "url": "https://github.com/Heroyt/lsr-object-validation.git",
-        "reference": "cb41641140fac7adad219ca074e70e2554ce75fd"
+        "reference": "d933a7f5ef1ccfe7c9d82341aed8b54d9be98d57"
       },
       "dist": {
         "type": "zip",
-        "url": "https://api.github.com/repos/Heroyt/lsr-object-validation/zipball/cb41641140fac7adad219ca074e70e2554ce75fd",
-        "reference": "cb41641140fac7adad219ca074e70e2554ce75fd",
+        "url": "https://api.github.com/repos/Heroyt/lsr-object-validation/zipball/d933a7f5ef1ccfe7c9d82341aed8b54d9be98d57",
+        "reference": "d933a7f5ef1ccfe7c9d82341aed8b54d9be98d57",
         "shasum": ""
       },
       "require": {
@@ -1965,14 +2077,14 @@
         "php": ">= 8.4"
       },
       "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.95",
         "jetbrains/phpstorm-attributes": "^1.2",
         "phpstan/extension-installer": "^1.2",
         "phpstan/phpstan": "^2.0",
         "phpstan/phpstan-dibi": "^2.0",
         "phpstan/phpstan-nette": "^2.0",
-        "phpunit/phpunit": "^11",
-        "roave/security-advisories": "dev-latest",
-        "squizlabs/php_codesniffer": "^3.11"
+        "phpunit/phpunit": "^12",
+        "roave/security-advisories": "dev-latest"
       },
       "type": "library",
       "extra": {
@@ -2001,13 +2113,19 @@
         "phpstan": [
           "./vendor/bin/phpstan"
         ],
-        "phpcs": [
-          "./vendor/bin/phpcs"
+        "cs:fix": [
+          "./vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php"
         ],
-        "phpcbf": [
-          "./vendor/bin/phpcbf"
+        "cbf": [
+          "@cs:fix"
+        ],
+        "cs": [
+          "./vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php --dry-run --diff"
         ]
       },
+      "license": [
+        "MIT"
+      ],
       "authors": [
         {
           "name": "Tomáš Vojík",
@@ -2016,35 +2134,38 @@
       ],
       "description": "Laser framework core - Object validation",
       "support": {
-        "source": "https://github.com/Heroyt/lsr-object-validation/tree/v0.3.9",
+        "source": "https://github.com/Heroyt/lsr-object-validation/tree/v0.3.11",
         "issues": "https://github.com/Heroyt/lsr-object-validation/issues"
       },
-      "time": "2025-08-28T10:41:41+00:00"
+      "time": "2026-12-11T14:58:08+00:00"
     },
     {
       "name": "lsr/orm",
-      "version": "0.3.17",
+      "version": "0.4.3",
       "source": {
         "type": "git",
         "url": "https://github.com/Heroyt/lsr-orm.git",
-        "reference": "000c7ca4e804c8e198515454e996896dd149d548"
+        "reference": "554f8d85f9166a7bbc49d199d6705f758791e3e9"
       },
       "dist": {
         "type": "zip",
-        "url": "https://api.github.com/repos/Heroyt/lsr-orm/zipball/000c7ca4e804c8e198515454e996896dd149d548",
-        "reference": "000c7ca4e804c8e198515454e996896dd149d548",
+        "url": "https://api.github.com/repos/Heroyt/lsr-orm/zipball/554f8d85f9166a7bbc49d199d6705f758791e3e9",
+        "reference": "554f8d85f9166a7bbc49d199d6705f758791e3e9",
         "shasum": ""
       },
       "require": {
-        "lsr/cache": "^0.3",
+        "lsr/caching": "^0.3",
         "lsr/db": "^0.3.1",
-        "lsr/logging": "^0.3",
+        "lsr/logging": "^0.3.2",
         "lsr/object-validation": "^0.3.4",
         "lsr/serializer": "^0.3",
-        "php": ">=8.4"
+        "nette/di": "^3.2",
+        "php": ">=8.4",
+        "psr/log": "^1.0 || ^2.0 || ^3.0"
       },
       "require-dev": {
         "fakerphp/faker": "^1.24",
+        "friendsofphp/php-cs-fixer": "^3.95",
         "jetbrains/phpstorm-attributes": "^1.2",
         "phpstan/extension-installer": "^1.2",
         "phpstan/phpstan": "^2.0",
@@ -2052,7 +2173,10 @@
         "phpstan/phpstan-nette": "^2.0",
         "phpunit/phpunit": "^12",
         "roave/security-advisories": "dev-latest",
-        "squizlabs/php_codesniffer": "^4"
+        "symfony/console": "^8|^7"
+      },
+      "suggest": {
+        "lsr/console": "Loads the orm:cache:clean command into the framework console."
       },
       "type": "library",
       "extra": {
@@ -2081,13 +2205,19 @@
         "phpstan": [
           "./vendor/bin/phpstan"
         ],
-        "phpcs": [
-          "./vendor/bin/phpcs"
+        "cs:fix": [
+          "./vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php"
         ],
-        "phpcbf": [
-          "./vendor/bin/phpcbf"
+        "cbf": [
+          "@cs:fix"
+        ],
+        "cs": [
+          "./vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php --dry-run --diff"
         ]
       },
+      "license": [
+        "MIT"
+      ],
       "authors": [
         {
           "name": "Tomáš Vojík",
@@ -2096,28 +2226,28 @@
       ],
       "description": "Laser framework core - ORM",
       "support": {
-        "source": "https://github.com/Heroyt/lsr-orm/tree/v0.3.17",
+        "source": "https://github.com/Heroyt/lsr-orm/tree/v0.4.3",
         "issues": "https://github.com/Heroyt/lsr-orm/issues"
       },
-      "time": "2026-05-05T13:42:07+00:00"
+      "time": "2026-12-11T15:04:27+00:00"
     },
     {
       "name": "lsr/request",
-      "version": "0.3.9",
+      "version": "0.3.12",
       "source": {
         "type": "git",
         "url": "https://github.com/Heroyt/lsr-requests.git",
-        "reference": "7fc2a0a893a14212106aa2dff1a072149f0822f1"
+        "reference": "7d5fd16a815e1183c8cd18d92a49ff4da2430d6e"
       },
       "dist": {
         "type": "zip",
-        "url": "https://api.github.com/repos/Heroyt/lsr-requests/zipball/7fc2a0a893a14212106aa2dff1a072149f0822f1",
-        "reference": "7fc2a0a893a14212106aa2dff1a072149f0822f1",
+        "url": "https://api.github.com/repos/Heroyt/lsr-requests/zipball/7d5fd16a815e1183c8cd18d92a49ff4da2430d6e",
+        "reference": "7d5fd16a815e1183c8cd18d92a49ff4da2430d6e",
         "shasum": ""
       },
       "require": {
         "lsr/helpers": "^0.3",
-        "lsr/interfaces": "^0.3.1",
+        "lsr/interfaces": "^0.3.18",
         "lsr/object-validation": "^0.3.1",
         "nyholm/psr7": "^1.8",
         "nyholm/psr7-server": "^1.1",
@@ -2128,11 +2258,12 @@
         "zircote/swagger-php": "^6|^5"
       },
       "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.95",
+        "lsr/serializer": "^0.3",
         "nette/di": "^3.2",
         "phpstan/phpstan": "^2",
         "phpunit/phpunit": "^12",
-        "roave/security-advisories": "dev-latest",
-        "squizlabs/php_codesniffer": "^4"
+        "roave/security-advisories": "dev-latest"
       },
       "type": "library",
       "extra": {
@@ -2161,13 +2292,19 @@
         "phpstan": [
           "./vendor/bin/phpstan"
         ],
-        "phpcs": [
-          "./vendor/bin/phpcs"
+        "cs:fix": [
+          "./vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php"
         ],
-        "phpcbf": [
-          "./vendor/bin/phpcbf"
+        "cbf": [
+          "@cs:fix"
+        ],
+        "cs": [
+          "./vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php --dry-run --diff"
         ]
       },
+      "license": [
+        "MIT"
+      ],
       "authors": [
         {
           "name": "Tomáš Vojík",
@@ -2176,23 +2313,23 @@
       ],
       "description": "Laser framework core - Requests.",
       "support": {
-        "source": "https://github.com/Heroyt/lsr-requests/tree/v0.3.9",
+        "source": "https://github.com/Heroyt/lsr-requests/tree/v0.3.12",
         "issues": "https://github.com/Heroyt/lsr-requests/issues"
       },
-      "time": "2026-03-28T17:26:35+00:00"
+      "time": "2026-12-11T14:58:08+00:00"
     },
     {
       "name": "lsr/roadrunner",
-      "version": "0.1.8",
+      "version": "0.1.23",
       "source": {
         "type": "git",
         "url": "https://github.com/Heroyt/lsr-roadrunner.git",
-        "reference": "de80c64d246bf851921d01581edf8a7ac423b24c"
+        "reference": "71dcc51a75c698ce5627a7d75c811d3e5089d132"
       },
       "dist": {
         "type": "zip",
-        "url": "https://api.github.com/repos/Heroyt/lsr-roadrunner/zipball/de80c64d246bf851921d01581edf8a7ac423b24c",
-        "reference": "de80c64d246bf851921d01581edf8a7ac423b24c",
+        "url": "https://api.github.com/repos/Heroyt/lsr-roadrunner/zipball/71dcc51a75c698ce5627a7d75c811d3e5089d132",
+        "reference": "71dcc51a75c698ce5627a7d75c811d3e5089d132",
         "shasum": ""
       },
       "require": {
@@ -2203,32 +2340,32 @@
         "ext-pdo_sqlite": "*",
         "ext-simplexml": "*",
         "latte/latte": "^3.0",
-        "lsr/cache": "^0.3",
-        "lsr/core": "^0.3",
+        "lsr/caching": "^0.3",
+        "lsr/core": "^0.7.4",
         "lsr/db": "^0.3",
         "lsr/interfaces": "^0.3.5",
         "lsr/logging": "^0.3",
-        "lsr/orm": "^0.3",
+        "lsr/orm": "^0.3 || ^0.4",
         "lsr/request": "^0.3",
-        "lsr/routing": "^0.3",
+        "lsr/routing": "^0.3 || ^0.4 || ^0.5 || ^0.6",
         "lsr/serializer": "^0.3",
-        "nette/di": "^3.2",
+        "nette/di": "^3.2.4",
         "nette/php-generator": "^4.1",
         "php": ">=8.4",
-        "spiral/roadrunner": "^2025",
+        "psr/log": "^1.0 || ^2.0 || ^3.0",
         "spiral/roadrunner-http": "^4.1",
         "spiral/roadrunner-jobs": "^4.6",
         "spiral/roadrunner-worker": "^3.6",
         "vlucas/phpdotenv": "^5.6"
       },
       "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.95",
         "phpstan/extension-installer": "^1.2",
         "phpstan/phpstan": "^2.0",
         "phpstan/phpstan-dibi": "^2.0",
         "phpstan/phpstan-nette": "^2.0",
         "phpunit/phpunit": "^13",
-        "roave/security-advisories": "dev-latest",
-        "squizlabs/php_codesniffer": "^4.0"
+        "roave/security-advisories": "dev-latest"
       },
       "type": "library",
       "extra": {
@@ -2256,8 +2393,20 @@
         ],
         "phpstan": [
           "./vendor/bin/phpstan"
+        ],
+        "cs:fix": [
+          "./vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php"
+        ],
+        "cbf": [
+          "@cs:fix"
+        ],
+        "cs": [
+          "./vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php --dry-run --diff"
         ]
       },
+      "license": [
+        "MIT"
+      ],
       "authors": [
         {
           "name": "Tomáš Vojík",
@@ -2266,42 +2415,42 @@
       ],
       "description": "Laser framework roadrunner connection.",
       "support": {
-        "source": "https://github.com/Heroyt/lsr-roadrunner/tree/v0.1.8",
+        "source": "https://github.com/Heroyt/lsr-roadrunner/tree/v0.1.23",
         "issues": "https://github.com/Heroyt/lsr-roadrunner/issues"
       },
-      "time": "2026-03-27T21:49:47+00:00"
+      "time": "2026-12-21T21:57:36+00:00"
     },
     {
       "name": "lsr/routing",
-      "version": "0.3.13",
+      "version": "0.6.1",
       "source": {
         "type": "git",
         "url": "https://github.com/Heroyt/lsr-routing.git",
-        "reference": "c72edca0db535e88dd28f3408ac52c98e3656025"
+        "reference": "e152cd3aba4e6a643dec73137a256376fb2b7c0e"
       },
       "dist": {
         "type": "zip",
-        "url": "https://api.github.com/repos/Heroyt/lsr-routing/zipball/c72edca0db535e88dd28f3408ac52c98e3656025",
-        "reference": "c72edca0db535e88dd28f3408ac52c98e3656025",
+        "url": "https://api.github.com/repos/Heroyt/lsr-routing/zipball/e152cd3aba4e6a643dec73137a256376fb2b7c0e",
+        "reference": "e152cd3aba4e6a643dec73137a256376fb2b7c0e",
         "shasum": ""
       },
       "require": {
-        "laravel/serializable-closure": "^2.0",
-        "lsr/cache": "^0.3.0",
+        "laravel/serializable-closure": "^2.1",
         "lsr/helpers": "^0.3.0",
-        "lsr/interfaces": "^0.3.1",
+        "lsr/interfaces": "^0.3.20",
         "lsr/request": "^0.3.0",
+        "nette/di": "^3.2",
         "php": ">= 8.4",
         "psr/http-server-handler": "^1.0",
         "psr/http-server-middleware": "^1.0"
       },
       "require-dev": {
-        "nette/di": "^3.2",
+        "friendsofphp/php-cs-fixer": "^3.95",
         "nyholm/psr7": "^1.8",
         "phpstan/phpstan": "^2",
         "phpunit/phpunit": "^12",
         "roave/security-advisories": "dev-latest",
-        "squizlabs/php_codesniffer": "^4"
+        "symfony/console": "^7.3 || ^8.0"
       },
       "type": "library",
       "extra": {
@@ -2332,13 +2481,19 @@
         "phpstan": [
           "./vendor/bin/phpstan"
         ],
-        "phpcs": [
-          "./vendor/bin/phpcs"
+        "cs:fix": [
+          "./vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php"
         ],
-        "phpcbf": [
-          "./vendor/bin/phpcbf"
+        "cbf": [
+          "@cs:fix"
+        ],
+        "cs": [
+          "./vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php --dry-run --diff"
         ]
       },
+      "license": [
+        "MIT"
+      ],
       "authors": [
         {
           "name": "Tomáš Vojík",
@@ -2347,23 +2502,23 @@
       ],
       "description": "Laser framework core - Routing.",
       "support": {
-        "source": "https://github.com/Heroyt/lsr-routing/tree/v0.3.13",
+        "source": "https://github.com/Heroyt/lsr-routing/tree/v0.6.1",
         "issues": "https://github.com/Heroyt/lsr-routing/issues"
       },
-      "time": "2026-03-27T19:49:35+00:00"
+      "time": "2026-12-11T14:58:08+00:00"
     },
     {
       "name": "lsr/serializer",
-      "version": "0.3.6",
+      "version": "0.3.7",
       "source": {
         "type": "git",
         "url": "https://github.com/Heroyt/lsr-serializer.git",
-        "reference": "2bebc88ad4865500fed20c9860b4f8f3cd30c47b"
+        "reference": "fbb441e6abb1ee87339b4f555510a8e0d3a4e83d"
       },
       "dist": {
         "type": "zip",
-        "url": "https://api.github.com/repos/Heroyt/lsr-serializer/zipball/2bebc88ad4865500fed20c9860b4f8f3cd30c47b",
-        "reference": "2bebc88ad4865500fed20c9860b4f8f3cd30c47b",
+        "url": "https://api.github.com/repos/Heroyt/lsr-serializer/zipball/fbb441e6abb1ee87339b4f555510a8e0d3a4e83d",
+        "reference": "fbb441e6abb1ee87339b4f555510a8e0d3a4e83d",
         "shasum": ""
       },
       "require": {
@@ -2374,14 +2529,14 @@
         "symfony/serializer": "^8|^7"
       },
       "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.95",
         "nette/di": "^3.2",
         "phpstan/extension-installer": "^1.2",
         "phpstan/phpstan": "^2.0",
         "phpstan/phpstan-dibi": "^2.0",
         "phpstan/phpstan-nette": "^2.0",
         "phpunit/phpunit": "^12",
-        "roave/security-advisories": "dev-latest",
-        "squizlabs/php_codesniffer": "^4.0"
+        "roave/security-advisories": "dev-latest"
       },
       "type": "library",
       "extra": {
@@ -2409,13 +2564,19 @@
         "phpstan": [
           "./vendor/bin/phpstan"
         ],
-        "phpcs": [
-          "./vendor/bin/phpcs"
+        "cs:fix": [
+          "./vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php"
         ],
-        "phpcbf": [
-          "./vendor/bin/phpcbf"
+        "cbf": [
+          "@cs:fix"
+        ],
+        "cs": [
+          "./vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php --dry-run --diff"
         ]
       },
+      "license": [
+        "MIT"
+      ],
       "authors": [
         {
           "name": "Tomáš Vojík",
@@ -2424,28 +2585,132 @@
       ],
       "description": "Laser framework core - Serializer",
       "support": {
-        "source": "https://github.com/Heroyt/lsr-serializer/tree/v0.3.6",
+        "source": "https://github.com/Heroyt/lsr-serializer/tree/v0.3.7",
         "issues": "https://github.com/Heroyt/lsr-serializer/issues"
       },
-      "time": "2026-03-27T19:48:54+00:00"
+      "time": "2026-09-08T12:18:57+00:00"
     },
     {
-      "name": "nette/caching",
-      "version": "v3.4.2",
+      "name": "lsr/translations",
+      "version": "0.2.0",
       "source": {
         "type": "git",
-        "url": "https://github.com/nette/caching.git",
-        "reference": "31f4bc6b366e6896998bd4538b26fa88a627bf2b"
+        "url": "https://github.com/Heroyt/lsr-translations.git",
+        "reference": "c5873863c4cceaf981c1af6b9456aefbac37cb3b"
       },
       "dist": {
         "type": "zip",
-        "url": "https://api.github.com/repos/nette/caching/zipball/31f4bc6b366e6896998bd4538b26fa88a627bf2b",
-        "reference": "31f4bc6b366e6896998bd4538b26fa88a627bf2b",
+        "url": "https://api.github.com/repos/Heroyt/lsr-translations/zipball/c5873863c4cceaf981c1af6b9456aefbac37cb3b",
+        "reference": "c5873863c4cceaf981c1af6b9456aefbac37cb3b",
+        "shasum": ""
+      },
+      "require": {
+        "gettext/languages": "^2.10",
+        "php": ">=8.4"
+      },
+      "conflict": {
+        "laravel/framework": "<12.0"
+      },
+      "require-dev": {
+        "ext-gettext": "*",
+        "friendsofphp/php-cs-fixer": "^3.95",
+        "gettext/gettext": "^5.7",
+        "orchestra/testbench": "^10.0 || ^11.0",
+        "phpstan/phpstan": "^2.0",
+        "phpunit/phpunit": "^12.0 || ^13.0",
+        "symfony/console": "^7.4 || ^8.0"
+      },
+      "suggest": {
+        "ext-gettext": "for the native driver (the default); the php driver needs no extension.",
+        "gettext/gettext": "^5.7 to write PHP catalogs (PhpCatalogWriter, CatalogCompiler) and for the translations commands.",
+        "laravel/framework": "^12.0 || ^13.0 for the optional Laravel service provider.",
+        "symfony/console": "^7.4 || ^8.0 for the translations:compile and translations:laravel:extract commands."
+      },
+      "type": "library",
+      "extra": {
+        "laravel": {
+          "providers": [
+            "Lsr\\Translations\\Laravel\\TranslationsServiceProvider"
+          ]
+        }
+      },
+      "autoload": {
+        "psr-4": {
+          "Lsr\\Translations\\": "src/"
+        }
+      },
+      "autoload-dev": {
+        "psr-4": {
+          "Tests\\": "tests/"
+        }
+      },
+      "archive": {
+        "exclude": [
+          "/vendor",
+          "/composer.lock",
+          "/temp",
+          "/build",
+          "/.phpunit.cache",
+          "/.phpunit.result.cache",
+          "/.php-cs-fixer.cache",
+          "/.idea",
+          "/.vscode",
+          "/.env*",
+          "/**/.DS_Store",
+          "/.DS_Store"
+        ]
+      },
+      "scripts": {
+        "cs:fix": [
+          "./vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php"
+        ],
+        "cbf": [
+          "@cs:fix"
+        ],
+        "cs": [
+          "./vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php --dry-run --diff"
+        ],
+        "phpstan": [
+          "./vendor/bin/phpstan analyse"
+        ],
+        "test": [
+          "./vendor/bin/phpunit"
+        ]
+      },
+      "license": [
+        "MIT"
+      ],
+      "authors": [
+        {
+          "name": "Tomáš Vojík",
+          "email": "vojik@wboy.cz"
+        }
+      ],
+      "description": "Framework-neutral gettext localization runtime (native gettext or compiled PHP catalogs) with optional Laravel integration.",
+      "homepage": "https://github.com/Heroyt/lsr-translations",
+      "support": {
+        "source": "https://github.com/Heroyt/lsr-translations",
+        "issues": "https://github.com/Heroyt/lsr-translations/issues"
+      },
+      "time": "2026-12-01T09:19:46+00:00"
+    },
+    {
+      "name": "nette/caching",
+      "version": "v3.4.3",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/nette/caching.git",
+        "reference": "03619feb69580472ab0ba44c7730d4e74e68e86c"
+      },
+      "dist": {
+        "type": "zip",
+        "url": "https://api.github.com/repos/nette/caching/zipball/03619feb69580472ab0ba44c7730d4e74e68e86c",
+        "reference": "03619feb69580472ab0ba44c7730d4e74e68e86c",
         "shasum": ""
       },
       "require": {
         "nette/utils": "^4.0",
-        "php": "8.1 - 8.5"
+        "php": "8.1 - 8.6"
       },
       "conflict": {
         "latte/latte": "<3.0.12"
@@ -2487,26 +2752,25 @@
         {
           "name": "David Grudl",
           "homepage": "https://davidgrudl.com"
-        },
-        {
-          "name": "Nette Community",
-          "homepage": "https://nette.org/contributors"
         }
       ],
-      "description": "⏱ Nette Caching: library with easy-to-use API and many cache backends.",
-      "homepage": "https://nette.org",
+      "description": "⚡ Nette Caching: a cache with an easy API and smart invalidation by expiration, tags, priorities or file changes. Storages for files, SQLite, Memcached and memory.",
+      "homepage": "https://doc.nette.org/caching",
       "keywords": [
         "cache",
-        "journal",
+        "cache invalidation",
+        "caching",
         "memcached",
         "nette",
+        "psr-16",
         "sqlite"
       ],
       "support": {
         "issues": "https://github.com/nette/caching/issues",
-        "source": "https://github.com/nette/caching/tree/v3.4.2"
+        "source": "https://github.com/nette/caching/tree/v3.4.3"
       },
-      "time": "2026-05-12T01:08:42+00:00"
+      "time": "2026-10-27T18:39:00+00:00",
+      "published-time": "2026-10-27T18:40:58+00:00"
     },
     {
       "name": "nette/di",
@@ -2745,21 +3009,21 @@
     },
     {
       "name": "nette/php-generator",
-      "version": "v4.2.2",
+      "version": "v4.2.5",
       "source": {
         "type": "git",
         "url": "https://github.com/nette/php-generator.git",
-        "reference": "0d7060926f5c3e8c488b9b9ced42d857f12a34b5"
+        "reference": "b12e0c7a10124c8695dc5bb5d5714403df62567b"
       },
       "dist": {
         "type": "zip",
-        "url": "https://api.github.com/repos/nette/php-generator/zipball/0d7060926f5c3e8c488b9b9ced42d857f12a34b5",
-        "reference": "0d7060926f5c3e8c488b9b9ced42d857f12a34b5",
+        "url": "https://api.github.com/repos/nette/php-generator/zipball/b12e0c7a10124c8695dc5bb5d5714403df62567b",
+        "reference": "b12e0c7a10124c8695dc5bb5d5714403df62567b",
         "shasum": ""
       },
       "require": {
         "nette/utils": "^4.0.6",
-        "php": "8.1 - 8.5"
+        "php": "8.1 - 8.6"
       },
       "require-dev": {
         "jetbrains/phpstorm-attributes": "^1.2",
@@ -2797,25 +3061,23 @@
         {
           "name": "David Grudl",
           "homepage": "https://davidgrudl.com"
-        },
-        {
-          "name": "Nette Community",
-          "homepage": "https://nette.org/contributors"
         }
       ],
-      "description": "🐘 Nette PHP Generator: generates neat PHP code for you. Supports new PHP 8.5 features.",
-      "homepage": "https://nette.org",
+      "description": "🐘 Nette PHP Generator: generates PHP code from objects. Classes, enums, functions and whole files, with namespaces resolved for you, and always up to date with the latest PHP.",
+      "homepage": "https://doc.nette.org/php-generator",
       "keywords": [
-        "code",
+        "code generation",
+        "code generator",
+        "codegen",
         "nette",
-        "php",
         "scaffolding"
       ],
       "support": {
         "issues": "https://github.com/nette/php-generator/issues",
-        "source": "https://github.com/nette/php-generator/tree/v4.2.2"
+        "source": "https://github.com/nette/php-generator/tree/v4.2.5"
       },
-      "time": "2026-02-26T00:58:33+00:00"
+      "time": "2026-12-16T17:34:06+00:00",
+      "published-time": "2026-12-16T17:35:22+00:00"
     },
     {
       "name": "nette/robot-loader",
@@ -2890,33 +3152,33 @@
     },
     {
       "name": "nette/schema",
-      "version": "v1.3.5",
+      "version": "v1.4.0",
       "source": {
         "type": "git",
         "url": "https://github.com/nette/schema.git",
-        "reference": "f0ab1a3cda782dbc5da270d28545236aa80c4002"
+        "reference": "af9fa8a86bfca9b02b10346220db26e62ef942ec"
       },
       "dist": {
         "type": "zip",
-        "url": "https://api.github.com/repos/nette/schema/zipball/f0ab1a3cda782dbc5da270d28545236aa80c4002",
-        "reference": "f0ab1a3cda782dbc5da270d28545236aa80c4002",
+        "url": "https://api.github.com/repos/nette/schema/zipball/af9fa8a86bfca9b02b10346220db26e62ef942ec",
+        "reference": "af9fa8a86bfca9b02b10346220db26e62ef942ec",
         "shasum": ""
       },
       "require": {
         "nette/utils": "^4.0",
-        "php": "8.1 - 8.5"
+        "php": "8.1 - 8.6"
       },
       "require-dev": {
-        "nette/phpstan-rules": "^1.0",
+        "nette/phpstan-rules": "^1.0.7",
         "nette/tester": "^2.6",
         "phpstan/extension-installer": "^1.4@stable",
-        "phpstan/phpstan": "^2.1.39@stable",
+        "phpstan/phpstan": "^2.3@stable",
         "tracy/tracy": "^2.8"
       },
       "type": "library",
       "extra": {
         "branch-alias": {
-          "dev-master": "1.3-dev"
+          "dev-master": "1.4-dev"
         }
       },
       "autoload": {
@@ -2937,23 +3199,24 @@
         {
           "name": "David Grudl",
           "homepage": "https://davidgrudl.com"
-        },
-        {
-          "name": "Nette Community",
-          "homepage": "https://nette.org/contributors"
         }
       ],
-      "description": "📐 Nette Schema: validating data structures against a given Schema.",
-      "homepage": "https://nette.org",
+      "description": "📐 Nette Schema: validates and normalizes data such as configuration or API input against a schema described in a few readable lines of PHP, with precise error messages.",
+      "homepage": "https://doc.nette.org/schema",
       "keywords": [
-        "config",
-        "nette"
+        "configuration",
+        "data validation",
+        "nette",
+        "normalization",
+        "schema",
+        "validation"
       ],
       "support": {
         "issues": "https://github.com/nette/schema/issues",
-        "source": "https://github.com/nette/schema/tree/v1.3.5"
+        "source": "https://github.com/nette/schema/tree/v1.4.0"
       },
-      "time": "2026-02-23T03:47:12+00:00"
+      "time": "2026-10-22T02:12:50+00:00",
+      "published-time": "2026-10-22T02:14:45+00:00"
     },
     {
       "name": "nette/security",
@@ -3182,16 +3445,16 @@
     },
     {
       "name": "nyholm/psr7",
-      "version": "1.8.2",
+      "version": "1.8.3",
       "source": {
         "type": "git",
         "url": "https://github.com/Nyholm/psr7.git",
-        "reference": "a71f2b11690f4b24d099d6b16690a90ae14fc6f3"
+        "reference": "26c1581611614447a5ff753a450390a23f3e323e"
       },
       "dist": {
         "type": "zip",
-        "url": "https://api.github.com/repos/Nyholm/psr7/zipball/a71f2b11690f4b24d099d6b16690a90ae14fc6f3",
-        "reference": "a71f2b11690f4b24d099d6b16690a90ae14fc6f3",
+        "url": "https://api.github.com/repos/Nyholm/psr7/zipball/26c1581611614447a5ff753a450390a23f3e323e",
+        "reference": "26c1581611614447a5ff753a450390a23f3e323e",
         "shasum": ""
       },
       "require": {
@@ -3244,7 +3507,7 @@
       ],
       "support": {
         "issues": "https://github.com/Nyholm/psr7/issues",
-        "source": "https://github.com/Nyholm/psr7/tree/1.8.2"
+        "source": "https://github.com/Nyholm/psr7/tree/1.8.3"
       },
       "funding": [
         {
@@ -3256,7 +3519,8 @@
           "type": "github"
         }
       ],
-      "time": "2024-09-09T07:06:30+00:00"
+      "time": "2026-11-26T08:19:16+00:00",
+      "published-time": "2026-11-26T08:20:50+00:00"
     },
     {
       "name": "nyholm/psr7-server",
@@ -3322,7 +3586,8 @@
           "type": "github"
         }
       ],
-      "time": "2023-11-08T09:30:43+00:00"
+      "time": "2023-11-08T09:30:43+00:00",
+      "published-time": "2023-11-08T09:33:01+00:00"
     },
     {
       "name": "orisai/clock",
@@ -4067,16 +4332,16 @@
     },
     {
       "name": "phpoption/phpoption",
-      "version": "1.9.5",
+      "version": "1.10.0",
       "source": {
         "type": "git",
         "url": "https://github.com/schmittjoh/php-option.git",
-        "reference": "75365b91986c2405cf5e1e012c5595cd487a98be"
+        "reference": "67b192b6a42ec03944b972d6e633ddec78ad2c6d"
       },
       "dist": {
         "type": "zip",
-        "url": "https://api.github.com/repos/schmittjoh/php-option/zipball/75365b91986c2405cf5e1e012c5595cd487a98be",
-        "reference": "75365b91986c2405cf5e1e012c5595cd487a98be",
+        "url": "https://api.github.com/repos/schmittjoh/php-option/zipball/67b192b6a42ec03944b972d6e633ddec78ad2c6d",
+        "reference": "67b192b6a42ec03944b972d6e633ddec78ad2c6d",
         "shasum": ""
       },
       "require": {
@@ -4084,7 +4349,7 @@
       },
       "require-dev": {
         "bamarni/composer-bin-plugin": "^1.8.2",
-        "phpunit/phpunit": "^8.5.44 || ^9.6.25 || ^10.5.53 || ^11.5.34"
+        "phpunit/phpunit": "^8.5.54 || ^9.6.36 || ^10.5.64 || ^11.5.56 || ^12.5.33"
       },
       "type": "library",
       "extra": {
@@ -4126,7 +4391,7 @@
       ],
       "support": {
         "issues": "https://github.com/schmittjoh/php-option/issues",
-        "source": "https://github.com/schmittjoh/php-option/tree/1.9.5"
+        "source": "https://github.com/schmittjoh/php-option/tree/1.10.0"
       },
       "funding": [
         {
@@ -4138,7 +4403,8 @@
           "type": "tidelift"
         }
       ],
-      "time": "2025-12-27T19:41:33+00:00"
+      "time": "2026-08-24T00:54:40+00:00",
+      "published-time": "2026-08-24T01:09:05+00:00"
     },
     {
       "name": "phpstan/phpdoc-parser",
@@ -4233,7 +4499,8 @@
         "issues": "https://github.com/php-fig/clock/issues",
         "source": "https://github.com/php-fig/clock/tree/1.0.0"
       },
-      "time": "2022-11-25T14:36:26+00:00"
+      "time": "2022-11-25T14:36:26+00:00",
+      "published-time": "2022-11-25T14:59:22+00:00"
     },
     {
       "name": "psr/container",
@@ -4393,7 +4660,8 @@
       "support": {
         "source": "https://github.com/php-fig/http-factory"
       },
-      "time": "2024-04-15T12:06:14+00:00"
+      "time": "2024-04-15T12:06:14+00:00",
+      "published-time": "2024-05-10T07:32:19+00:00"
     },
     {
       "name": "psr/http-message",
@@ -4446,7 +4714,8 @@
       "support": {
         "source": "https://github.com/php-fig/http-message/tree/2.0"
       },
-      "time": "2023-04-04T09:54:51+00:00"
+      "time": "2023-04-04T09:54:51+00:00",
+      "published-time": "2023-04-04T09:55:35+00:00"
     },
     {
       "name": "psr/http-server-handler",
@@ -4502,7 +4771,8 @@
       "support": {
         "source": "https://github.com/php-fig/http-server-handler/tree/1.0.2"
       },
-      "time": "2023-04-10T20:06:20+00:00"
+      "time": "2023-04-10T20:06:20+00:00",
+      "published-time": "2023-04-10T20:07:30+00:00"
     },
     {
       "name": "psr/http-server-middleware",
@@ -4559,7 +4829,8 @@
         "issues": "https://github.com/php-fig/http-server-middleware/issues",
         "source": "https://github.com/php-fig/http-server-middleware/tree/1.0.2"
       },
-      "time": "2023-04-11T06:14:47+00:00"
+      "time": "2023-04-11T06:14:47+00:00",
+      "published-time": "2023-04-11T06:15:22+00:00"
     },
     {
       "name": "psr/log",
@@ -5918,7 +6189,8 @@
           "type": "tidelift"
         }
       ],
-      "time": "2026-04-10T16:19:22+00:00"
+      "time": "2026-04-10T16:19:22+00:00",
+      "published-time": "2026-04-26T14:44:50+00:00"
     },
     {
       "name": "symfony/polyfill-intl-grapheme",
@@ -6089,16 +6361,16 @@
     },
     {
       "name": "symfony/polyfill-mbstring",
-      "version": "v1.38.2",
+      "version": "v1.44.1",
       "source": {
         "type": "git",
         "url": "https://github.com/symfony/polyfill-mbstring.git",
-        "reference": "d3d318bad5e7a1bfbd026009c8bfb8d8f99ae6b6"
+        "reference": "405fab322b57b5de45db8af1b1ef00d2190c8637"
       },
       "dist": {
         "type": "zip",
-        "url": "https://api.github.com/repos/symfony/polyfill-mbstring/zipball/d3d318bad5e7a1bfbd026009c8bfb8d8f99ae6b6",
-        "reference": "d3d318bad5e7a1bfbd026009c8bfb8d8f99ae6b6",
+        "url": "https://api.github.com/repos/symfony/polyfill-mbstring/zipball/405fab322b57b5de45db8af1b1ef00d2190c8637",
+        "reference": "405fab322b57b5de45db8af1b1ef00d2190c8637",
         "shasum": ""
       },
       "require": {
@@ -6150,7 +6422,7 @@
         "shim"
       ],
       "support": {
-        "source": "https://github.com/symfony/polyfill-mbstring/tree/v1.38.2"
+        "source": "https://github.com/symfony/polyfill-mbstring/tree/v1.44.1"
       },
       "funding": [
         {
@@ -6170,20 +6442,21 @@
           "type": "tidelift"
         }
       ],
-      "time": "2026-05-27T06:59:30+00:00"
+      "time": "2026-12-05T12:29:41+00:00",
+      "published-time": "2026-12-05T15:40:28+00:00"
     },
     {
       "name": "symfony/polyfill-php80",
-      "version": "v1.37.0",
+      "version": "v1.43.0",
       "source": {
         "type": "git",
         "url": "https://github.com/symfony/polyfill-php80.git",
-        "reference": "dfb55726c3a76ea3b6459fcfda1ec2d80a682411"
+        "reference": "9c6a5d6b01ca51d486c813e9a9c0ed55f208bb74"
       },
       "dist": {
         "type": "zip",
-        "url": "https://api.github.com/repos/symfony/polyfill-php80/zipball/dfb55726c3a76ea3b6459fcfda1ec2d80a682411",
-        "reference": "dfb55726c3a76ea3b6459fcfda1ec2d80a682411",
+        "url": "https://api.github.com/repos/symfony/polyfill-php80/zipball/9c6a5d6b01ca51d486c813e9a9c0ed55f208bb74",
+        "reference": "9c6a5d6b01ca51d486c813e9a9c0ed55f208bb74",
         "shasum": ""
       },
       "require": {
@@ -6234,7 +6507,7 @@
         "shim"
       ],
       "support": {
-        "source": "https://github.com/symfony/polyfill-php80/tree/v1.37.0"
+        "source": "https://github.com/symfony/polyfill-php80/tree/v1.43.0"
       },
       "funding": [
         {
@@ -6254,7 +6527,8 @@
           "type": "tidelift"
         }
       ],
-      "time": "2026-04-10T16:19:22+00:00"
+      "time": "2026-09-25T15:50:05+00:00",
+      "published-time": "2026-09-30T10:23:35+00:00"
     },
     {
       "name": "symfony/polyfill-php83",
@@ -7088,23 +7362,23 @@
     },
     {
       "name": "vlucas/phpdotenv",
-      "version": "v5.6.3",
+      "version": "v5.8.1",
       "source": {
         "type": "git",
-        "url": "https://github.com/vlucas/phpdotenv.git",
-        "reference": "955e7815d677a3eaa7075231212f2110983adecc"
+        "url": "https://github.com/phpdotenv/phpdotenv.git",
+        "reference": "ba37876e98122ca15151247ce1187d20ee8bf4e0"
       },
       "dist": {
         "type": "zip",
-        "url": "https://api.github.com/repos/vlucas/phpdotenv/zipball/955e7815d677a3eaa7075231212f2110983adecc",
-        "reference": "955e7815d677a3eaa7075231212f2110983adecc",
+        "url": "https://api.github.com/repos/phpdotenv/phpdotenv/zipball/ba37876e98122ca15151247ce1187d20ee8bf4e0",
+        "reference": "ba37876e98122ca15151247ce1187d20ee8bf4e0",
         "shasum": ""
       },
       "require": {
         "ext-pcre": "*",
-        "graham-campbell/result-type": "^1.1.4",
+        "graham-campbell/result-type": "^1.2",
         "php": "^7.2.5 || ^8.0",
-        "phpoption/phpoption": "^1.9.5",
+        "phpoption/phpoption": "^1.10",
         "symfony/polyfill-ctype": "^1.26",
         "symfony/polyfill-mbstring": "^1.26",
         "symfony/polyfill-php80": "^1.26"
@@ -7124,7 +7398,7 @@
           "forward-command": false
         },
         "branch-alias": {
-          "dev-master": "5.6-dev"
+          "dev-master": "5.8-dev"
         }
       },
       "autoload": {
@@ -7148,15 +7422,15 @@
           "homepage": "https://github.com/vlucas"
         }
       ],
-      "description": "Loads environment variables from `.env` to `getenv()`, `$_ENV` and `$_SERVER` automagically.",
+      "description": "Loads environment variables from `.env` to `$_ENV` and `$_SERVER` automagically, and optionally to `getenv()`.",
       "keywords": [
         "dotenv",
         "env",
         "environment"
       ],
       "support": {
-        "issues": "https://github.com/vlucas/phpdotenv/issues",
-        "source": "https://github.com/vlucas/phpdotenv/tree/v5.6.3"
+        "issues": "https://github.com/phpdotenv/phpdotenv/issues",
+        "source": "https://github.com/phpdotenv/phpdotenv/tree/v5.8.1"
       },
       "funding": [
         {
@@ -7168,7 +7442,8 @@
           "type": "tidelift"
         }
       ],
-      "time": "2025-12-27T19:49:13+00:00"
+      "time": "2026-11-23T00:53:11+00:00",
+      "published-time": "2026-11-23T00:53:39+00:00"
     },
     {
       "name": "webmozart/assert",
@@ -12252,7 +12527,6 @@
   "aliases": [],
   "minimum-stability": "dev",
   "stability-flags": {
-    "lsr/lg-result-parsing": 20,
     "roave/security-advisories": 20
   },
   "prefer-stable": true,
@@ -12273,5 +12547,5 @@
     "ext-redis": "*"
   },
   "platform-dev": {},
-  "plugin-api-version": "2.9.0"
+  "plugin-api-version": "2.11.0"
 }

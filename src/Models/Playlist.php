@@ -95,7 +95,8 @@ class Playlist extends BaseModel
             }
             DB::getConnection()->commit();
         } catch (DriverException | Exception $e) {
-            $this->getLogger()->exception($e);
+            $this->getLogger()->error('Thrown Exception (' . $e->getCode() . '): ' . $e->getMessage());
+            $this->getLogger()->debug($e->getTraceAsString());
             DB::getConnection()->rollback();
             return false;
         }

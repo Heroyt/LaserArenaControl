@@ -14,7 +14,7 @@ commands, console commands, modules, Docker/RoadRunner runtime, validation, and 
 
 ## Main Map
 
-- HTTP routes: `routes/web.php`, `routes/api.php`, `routes/public.php`, `routes/settings.php`.
+- HTTP routes: `routes/00-health.php`, `routes/10-public.php`, `routes/20-web.php`, `routes/30-settings.php`, `routes/40-api.php`.
 - Controllers: `src/Http/Controllers/`.
 - Services: `src/Services/`.
 - DI/config: `config/services*.neon`, `config/services.php`, `config/symfony.*`, `config/cqrs.neon`.

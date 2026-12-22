@@ -145,7 +145,8 @@ readonly class PlayerProvider implements PlayerProviderInterface
             try {
                 $player->save();
             } catch (\Lsr\Orm\Exceptions\ValidationException $e) {
-                App::getInstance()->getLogger()->exception($e);
+                App::getInstance()->getLogger()->error('Thrown Exception (' . $e->getCode() . '): ' . $e->getMessage());
+                App::getInstance()->getLogger()->debug($e->getTraceAsString());
             }
         }
         return $player;

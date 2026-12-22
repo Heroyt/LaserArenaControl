@@ -271,19 +271,23 @@ tables:
 	tournament_game_teams:
 		definition: '''
 		(
+          `id_game_team` int(11) unsigned NOT NULL AUTO_INCREMENT,
           `id_game` int(11) unsigned NOT NULL,
           `key` int(10) unsigned NOT NULL DEFAULT '0',
           `id_team` int(11) unsigned DEFAULT NULL,
           `position` int(10) unsigned DEFAULT NULL,
           `score` int(11) DEFAULT NULL,
           `points` int(11) DEFAULT NULL,
-          PRIMARY KEY (`id_game`,`key`),
+          PRIMARY KEY (`id_game_team`),
           KEY `id_team` (`id_team`),
           KEY `id_game` (`id_game`),
           CONSTRAINT `tournament_game_teams_ibfk_1` FOREIGN KEY (`id_game`) REFERENCES `tournament_games` (`id_game`) ON DELETE CASCADE ON UPDATE CASCADE,
           CONSTRAINT `tournament_game_teams_ibfk_2` FOREIGN KEY (`id_team`) REFERENCES `tournament_teams` (`id_team`) ON DELETE CASCADE ON UPDATE CASCADE
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 		'''
+		modifications:
+			0.1:
+				- 'ADD `id_game_team` int(11) unsigned NOT NULL AUTO_INCREMENT FIRST, DROP PRIMARY KEY, ADD PRIMARY KEY (`id_game_team`)'
 		indexes:
 			-
 				name: 'id_team'

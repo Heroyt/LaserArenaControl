@@ -5,6 +5,14 @@ declare(strict_types=1);
 namespace Tests\Unit;
 
 use App\Arena\Tables\Models\Table;
+use App\Competition\Models\Game;
+use App\Competition\Models\GameTeam;
+use App\Competition\Models\Group;
+use App\Competition\Models\League;
+use App\Competition\Models\MultiProgression;
+use App\Competition\Models\Player;
+use App\Competition\Models\Progression;
+use App\Competition\Models\Team;
 use App\Competition\Models\Tournament;
 use App\Install\DbInstall;
 use Lsr\Core\Migrations\MigrationLoader;
@@ -132,6 +140,27 @@ final class DbInstallTest extends TestCase
         }
 
         self::assertSame([], $dropped, 'Indexes the installer drops again: declare them under `indexes`.');
+    }
+
+    /** The ORM selects the primary-key column of the model: a table without it cannot be loaded at all. */
+    #[Test]
+    #[DataProvider('competitionModels')]
+    public function a_competition_table_has_the_primary_key_of_its_model(string $model): void {
+        $migrations = self::loadMigrations();
+        $migration = $migrations[$model] ?? $migrations[$model::TABLE] ?? null;
+
+        self::assertNotNull($migration, 'No migration of ' . $model);
+        self::assertStringContainsString(
+            'PRIMARY KEY (`' . $model::getPrimaryKey() . '`)',
+            (string) $migration['definition'],
+        );
+    }
+
+    /** @return iterable<string, array{class-string<Model>}> */
+    public static function competitionModels(): iterable {
+        foreach ([League::class, Tournament::class, Group::class, Team::class, Player::class, Game::class, GameTeam::class, Progression::class, MultiProgression::class] as $model) {
+            yield $model => [$model];
+        }
     }
 
     /** @return array<string, array<mixed>> The application's migrations, as DbInstall::install() loads them. */

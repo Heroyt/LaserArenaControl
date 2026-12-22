@@ -10,6 +10,7 @@
   <testsuites>
     <testsuite name="Unit">
       <directory>tests/Unit</directory>
+      <directory>src/GameModels/tests</directory>
     </testsuite>
   </testsuites>
   <source>

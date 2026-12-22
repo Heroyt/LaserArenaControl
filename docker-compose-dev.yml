@@ -66,8 +66,8 @@ services:
       DB_USER: "root"
       DB_PASSWORD: "laser-arena-control"
       FEATURE_EVENT_SERVER: true
-      FEATURE_LEAGUE: true
-      FEATURE_CONTROL: true
+      FEATURE_LEAGUE: ${FEATURE_LEAGUE:-true}
+      FEATURE_CONTROL: ${FEATURE_CONTROL:-true}
       FEATURE_GATES: false
       FEATURE_TABLES: true
       FEATURE_GROUPS: true

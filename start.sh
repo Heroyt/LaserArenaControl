@@ -173,9 +173,6 @@ if [ -f ./temp/restart.txt ]; then
   rm -f ./temp/restart.txt
 fi
 
-# Start cron service
-crond
-
 # Start optional setup tasks in background
 run_optional_setup &
 OPTIONAL_SETUP_PID=$!

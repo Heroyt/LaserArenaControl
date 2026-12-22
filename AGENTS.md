@@ -12,7 +12,7 @@ printing, and LaserLiga integration.
 - Optional feature areas live in `src/Arena/Tables` (`App\Arena\Tables\`) and `src/Competition` (`App\Competition\`); extension contracts are in `src/Core/Extensions`. There is no module loader: their services are in `config/tables.neon` and `config/competition.neon`, routes in `routes/arena` and `routes/competition`, templates in `templates/arena` and `templates/competition`, assets in `assets/*/tables` and `assets/*/tournament`.
 - Runtime stack: RoadRunner, Nginx, MariaDB, Redis/KeyDB, Gotenberg, Prometheus/Grafana in Docker.
 - Backend framework pieces: LSR packages, Nette DI, LSR routing, Dibi ORM/database access, Latte templates, Symfony
-  Console/Serializer/Lock, Orisai scheduler.
+  Console/Serializer/Lock, `lsr/console` and `lsr/scheduler` (the scheduler runs as a RoadRunner `service`, see `.rr.yaml`).
 - Frontend stack: TypeScript, SCSS, Bootstrap 5, Font Awesome subsets, esbuild, pnpm.
 - Tests use basic PHPUnit. Static analysis uses PHPStan level 8. Formatting uses PHPCS with the repository `phpcs.xml`.
 

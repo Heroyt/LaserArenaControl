@@ -63,6 +63,22 @@ class LigaApi
     }
 
     /**
+     * Take the API URL and key from the settings again.
+     *
+     * The instance outlives the settings (it is created once per process); a long-lived process (the scheduler) calls
+     * this before it works, so a URL or key saved since is used.
+     */
+    public function reloadSettings(): void {
+        /** @var string $url */
+        $url = Info::get('liga_api_url', '');
+        /** @var string $key */
+        $key = Info::get('liga_api_key', '');
+        $this->url = $url;
+        $this->apiKey = $key;
+        $this->makeClient();
+    }
+
+    /**
      * @param  Metrics  $metrics
      * @param  Serializer  $serializer
      * @param  GuzzleFactory  $guzzleFactory

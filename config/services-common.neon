@@ -45,6 +45,8 @@ parameters:
 	db:
 		driver: pdo
 		lazy: true
+		# The scheduler process outlives a database restart; without this its connection stays dead until it is restarted
+		autoReconnect: true
 		host: db
 		port: 3306
 		charset: utf8mb4
@@ -174,6 +176,8 @@ services:
 
 cache:
 	cacheDir: %constants.tempDir%
+	# The application has its own cache:clean (CleanCacheCommand, with the -d/-m/-i/-c switches start.sh uses)
+	commands: false
 routing:
 	routeFiles:
 		- %constants.appDir%routes

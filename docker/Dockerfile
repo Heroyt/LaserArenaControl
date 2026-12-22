@@ -30,8 +30,7 @@ RUN apk add --no-cache \
         imagemagick \
         openssh-client \
         tzdata \
-        nodejs npm \
-        cronie
+        nodejs npm
 
 COPY docker/core/php.ini "$PHP_INI_DIR/php.ini"
 COPY docker/core/php-staging.ini "$PHP_INI_DIR/php-staging.ini"
@@ -118,9 +117,6 @@ ENV COMPOSER_ALLOW_SUPERUSER=1
 # Copy shell scripts
 COPY start.sh /usr/local/bin/start.sh
 RUN chmod +x /usr/local/bin/start.sh
-
-# Initialize crontab
-RUN crontab -l | { cat; echo "* * * * * /usr/local/bin/php /var/www/bin/scheduler.php >> /var/www/logs/cron.log 2>&1"; } | crontab -
 
 RUN chmod 0777 -R logs
 RUN chmod 0777 -R temp

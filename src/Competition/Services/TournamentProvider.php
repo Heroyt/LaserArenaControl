@@ -197,9 +197,11 @@ class TournamentProvider
     }
 
     /**
-     * @return bool
-     * @throws JsonException
-     * @throws ValidationException
+     * Synchronize the games of every upcoming tournament that has any.
+     *
+     * A tournament that fails (no public ID, an API error or an exception) is logged and never stops the others.
+     *
+     * @return bool False when at least one tournament could not be synchronized.
      */
     public function syncUpcomingGames(): bool {
         $tournamentsWithGames = Tournament::query()->where(
@@ -207,11 +209,27 @@ class TournamentProvider
             DB::select(Game::TABLE, '[id_tournament]')->fluent,
         )->get();
 
-        $success = true;
+        $failed = [];
         foreach ($tournamentsWithGames as $tournament) {
-            $success = $success && $this->syncGames($tournament);
+            try {
+                $synced = $this->syncGames($tournament);
+            } catch (Throwable $e) {
+                $this->logger->exception($e);
+                $synced = false;
+            }
+            if ( ! $synced) {
+                $failed[] = $tournament->id;
+            }
         }
-        return $success;
+
+        if ($failed !== []) {
+            $this->logger->warning(
+                'Game synchronization failed for ' . count($failed) . ' of ' . count($tournamentsWithGames)
+                . ' tournaments: #' . implode(', #', $failed),
+            );
+        }
+
+        return $failed === [];
     }
 
     /**
@@ -419,27 +437,12 @@ class TournamentProvider
             throw new RuntimeException(lang('Cílová turnajová hra už má výsledky', domain: 'tournament'));
         }
 
-        $targetSlots = [];
-        foreach ($targetGame->teams as $slot) {
-            $targetSlots[$slot->id] = $slot;
-        }
+        // Resolve and check every pairing before the first write, so a conflict never leaves a partial result.
+        $teamPairs = $this->resolveImportedTeamPairs($targetGame, $sourceGame, $teamMap, $overwrite);
+        $playerPairs = $this->resolveImportedPlayerPairs($tournament, $sourceGame, $playerMap);
 
         $updatedTeams = 0;
-        /** @var AppGameTeam $sourceTeam */
-        foreach ($sourceGame->teams as $sourceTeam) {
-            $sourceTeamId = $sourceTeam->id ?? null;
-            if ( ! isset($sourceTeamId, $teamMap[$sourceTeamId]) || ! is_numeric($teamMap[$sourceTeamId])) {
-                continue;
-            }
-            $slotId = (int)$teamMap[$sourceTeamId];
-            if ( ! isset($targetSlots[$slotId])) {
-                throw new RuntimeException(lang('Neplatné přiřazení týmu', domain: 'tournament'));
-            }
-            $slot = $targetSlots[$slotId];
-            if ( ! isset($slot->team)) {
-                throw new RuntimeException(lang('Cílový slot nemá turnajový tým', domain: 'tournament'));
-            }
-
+        foreach ($teamPairs as [$sourceTeam, $slot, $sourceTeamId]) {
             $sourceTeam->tournamentTeam = $slot->team;
             $sourceTeam->score = is_numeric($scores[$sourceTeamId] ?? null)
                 ? (int)$scores[$sourceTeamId]
@@ -457,20 +460,8 @@ class TournamentProvider
         }
 
         $updatedPlayers = 0;
-        /** @var AppGamePlayer $sourcePlayer */
-        foreach ($sourceGame->players as $sourcePlayer) {
-            $sourcePlayerId = $sourcePlayer->id ?? null;
-            if ( ! isset($sourcePlayerId, $playerMap[$sourcePlayerId]) || ! is_numeric($playerMap[$sourcePlayerId])) {
-                continue;
-            }
-            try {
-                $sourcePlayer->tournamentPlayer = Player::get((int)$playerMap[$sourcePlayerId]);
-            } catch (ModelNotFoundException) {
-                continue;
-            }
-            if ($sourcePlayer->tournamentPlayer->tournament->id !== $tournament->id) {
-                continue;
-            }
+        foreach ($playerPairs as [$sourcePlayer, $player]) {
+            $sourcePlayer->tournamentPlayer = $player;
             $sourcePlayer->save();
             $updatedPlayers++;
         }
@@ -494,6 +485,102 @@ class TournamentProvider
         );
 
         return ['teams' => $updatedTeams, 'players' => $updatedPlayers, 'game' => $targetGame->id];
+    }
+
+    /**
+     * Pair each imported team with the tournament game slot picked for it.
+     *
+     * A slot takes one imported team only (two teams on one slot would overwrite each other's result), a slot that
+     * already holds a result and a team already paired with another tournament team are conflicts unless the caller
+     * allows the overwrite.
+     *
+     * @param array<int|string,int|string> $teamMap Source game team id => tournament game team id
+     *
+     * @param AppGame<*, *> $sourceGame
+     *
+     * @return list<array{0:AppGameTeam<*, *>,1:GameTeam,2:int}> Imported team, slot and the id of the imported team
+     * @throws RuntimeException On an invalid or conflicting pairing.
+     */
+    private function resolveImportedTeamPairs(Game $targetGame, AppGame $sourceGame, array $teamMap, bool $overwrite): array {
+        $targetSlots = [];
+        foreach ($targetGame->teams as $slot) {
+            $targetSlots[$slot->id] = $slot;
+        }
+
+        $pairs = [];
+        $claimedSlots = [];
+        /** @var AppGameTeam $sourceTeam */
+        foreach ($sourceGame->teams as $sourceTeam) {
+            $sourceTeamId = $sourceTeam->id ?? null;
+            if ( ! isset($sourceTeamId, $teamMap[$sourceTeamId]) || ! is_numeric($teamMap[$sourceTeamId])) {
+                continue;
+            }
+            $slotId = (int)$teamMap[$sourceTeamId];
+            if ( ! isset($targetSlots[$slotId])) {
+                throw new RuntimeException(lang('Neplatné přiřazení týmu', domain: 'tournament'));
+            }
+            $slot = $targetSlots[$slotId];
+            if ( ! isset($slot->team)) {
+                throw new RuntimeException(lang('Cílový slot nemá turnajový tým', domain: 'tournament'));
+            }
+            if (isset($claimedSlots[$slotId])) {
+                throw new RuntimeException(lang('Dva týmy importované hry jsou přiřazeny na stejný slot', domain: 'tournament'));
+            }
+            if ( ! $overwrite) {
+                if ($slot->score !== null || $slot->position !== null || $slot->points !== null) {
+                    throw new RuntimeException(lang('Cílový slot už má výsledek', domain: 'tournament'));
+                }
+                if (isset($sourceTeam->tournamentTeam) && $sourceTeam->tournamentTeam->id !== $slot->team->id) {
+                    throw new RuntimeException(lang('Tým importované hry je už spárován s jiným turnajovým týmem', domain: 'tournament'));
+                }
+            }
+
+            $claimedSlots[$slotId] = true;
+            $pairs[] = [$sourceTeam, $slot, $sourceTeamId];
+        }
+
+        return $pairs;
+    }
+
+    /**
+     * Pair each imported player with the picked tournament player of this tournament.
+     *
+     * Unknown players and players of another tournament are skipped; two imported players on one tournament player
+     * are a conflict.
+     *
+     * @param array<int|string,int|string> $playerMap Source game player id => tournament player id
+     *
+     * @param AppGame<*, *> $sourceGame
+     *
+     * @return list<array{0:AppGamePlayer<*, *>,1:Player}>
+     * @throws RuntimeException On two imported players paired with the same tournament player.
+     */
+    private function resolveImportedPlayerPairs(Tournament $tournament, AppGame $sourceGame, array $playerMap): array {
+        $pairs = [];
+        $claimedPlayers = [];
+        /** @var AppGamePlayer $sourcePlayer */
+        foreach ($sourceGame->players as $sourcePlayer) {
+            $sourcePlayerId = $sourcePlayer->id ?? null;
+            if ( ! isset($sourcePlayerId, $playerMap[$sourcePlayerId]) || ! is_numeric($playerMap[$sourcePlayerId])) {
+                continue;
+            }
+            try {
+                $player = Player::get((int)$playerMap[$sourcePlayerId]);
+            } catch (ModelNotFoundException) {
+                continue;
+            }
+            if ($player->tournament->id !== $tournament->id) {
+                continue;
+            }
+            if (in_array($player->id, $claimedPlayers, true)) {
+                throw new RuntimeException(lang('Dva hráči importované hry jsou přiřazeni ke stejnému turnajovému hráči', domain: 'tournament'));
+            }
+
+            $claimedPlayers[] = $player->id;
+            $pairs[] = [$sourcePlayer, $player];
+        }
+
+        return $pairs;
     }
 
     /**

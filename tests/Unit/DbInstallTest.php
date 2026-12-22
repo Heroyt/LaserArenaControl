@@ -5,6 +5,14 @@ declare(strict_types=1);
 namespace Tests\Unit;
 
 use App\Arena\Tables\Models\Table;
+use App\Competition\Models\Game;
+use App\Competition\Models\GameTeam;
+use App\Competition\Models\Group;
+use App\Competition\Models\League;
+use App\Competition\Models\MultiProgression;
+use App\Competition\Models\Player;
+use App\Competition\Models\Progression;
+use App\Competition\Models\Team;
 use App\Competition\Models\Tournament;
 use App\Install\DbInstall;
 use Lsr\Core\Migrations\MigrationLoader;
@@ -99,6 +107,59 @@ final class DbInstallTest extends TestCase
         foreach (DbInstall::RENAMED_MIGRATION_KEYS as $oldKey => $class) {
             self::assertFalse(class_exists($oldKey), $oldKey . ' still exists');
             self::assertArrayHasKey($class, $migrations);
+        }
+    }
+
+    /**
+     * The installer drops every non-primary index that is neither declared in `indexes` nor named after a foreign-key
+     * column, on every run (also on a fresh install), so an index written only into the inline definition is lost.
+     */
+    #[Test]
+    public function every_index_of_a_table_definition_is_declared_so_the_installer_keeps_it(): void {
+        $dropped = [];
+        foreach (self::loadMigrations() as $table => $migration) {
+            if ( ! str_starts_with($table, 'App\\Competition\\') && ! str_starts_with($table, 'App\\Arena\\Tables\\') && ! str_starts_with($table, 'tournament_')) {
+                continue; // Only the competition and tables migrations are covered here.
+            }
+            $definition = (string) ($migration['definition'] ?? '');
+            if ($definition === '' || ! preg_match_all('/^\s*(?:UNIQUE\s+)?KEY\s+`([^`]+)`/mi', $definition, $matches)) {
+                continue;
+            }
+
+            $kept = [];
+            foreach ($migration['indexes'] ?? [] as $index) {
+                $kept[] = $index['name'];
+            }
+            foreach ($migration['foreignKeys'] ?? [] as $foreignKey) {
+                $kept[] = $foreignKey['column'];
+            }
+
+            foreach (array_diff($matches[1], $kept) as $name) {
+                $dropped[] = $table . '.' . $name;
+            }
+        }
+
+        self::assertSame([], $dropped, 'Indexes the installer drops again: declare them under `indexes`.');
+    }
+
+    /** The ORM selects the primary-key column of the model: a table without it cannot be loaded at all. */
+    #[Test]
+    #[DataProvider('competitionModels')]
+    public function a_competition_table_has_the_primary_key_of_its_model(string $model): void {
+        $migrations = self::loadMigrations();
+        $migration = $migrations[$model] ?? $migrations[$model::TABLE] ?? null;
+
+        self::assertNotNull($migration, 'No migration of ' . $model);
+        self::assertStringContainsString(
+            'PRIMARY KEY (`' . $model::getPrimaryKey() . '`)',
+            (string) $migration['definition'],
+        );
+    }
+
+    /** @return iterable<string, array{class-string<Model>}> */
+    public static function competitionModels(): iterable {
+        foreach ([League::class, Tournament::class, Group::class, Team::class, Player::class, Game::class, GameTeam::class, Progression::class, MultiProgression::class] as $model) {
+            yield $model => [$model];
         }
     }
 

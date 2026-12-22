@@ -51,6 +51,10 @@ tables:
           KEY `id_public` (`id_public`)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 		'''
+		indexes:
+			-
+				name: 'id_public'
+				columns: ['id_public']
 	App\Competition\Models\Tournament:
 		definition: '''
 		(
@@ -97,6 +101,12 @@ tables:
 			-
 				name: 'id_public'
 				columns: ['id_public']
+			-
+				name: 'id_league'
+				columns: ['id_league']
+			-
+				name: 'id_group'
+				columns: ['id_group']
 		foreignKeys:
 			-
 				column: 'id_league'
@@ -123,6 +133,9 @@ tables:
 			-
 				name: 'id_public'
 				columns: ['id_public']
+			-
+				name: 'id_tournament'
+				columns: ['id_tournament']
 		foreignKeys:
 			-
 				column: 'id_tournament'
@@ -149,6 +162,9 @@ tables:
 			-
 				name: 'id_public'
 				columns: ['id_public']
+			-
+				name: 'id_tournament'
+				columns: ['id_tournament']
 		foreignKeys:
 			-
 				column: 'id_tournament'
@@ -188,6 +204,15 @@ tables:
 			-
 				name: 'id_public'
 				columns: ['id_public']
+			-
+				name: 'id_tournament'
+				columns: ['id_tournament']
+			-
+				name: 'id_team'
+				columns: ['id_team']
+			-
+				name: 'id_user'
+				columns: ['id_user']
 		foreignKeys:
 			-
 				column: 'id_tournament'
@@ -227,6 +252,12 @@ tables:
 			-
 				name: 'code'
 				columns: ['code']
+			-
+				name: 'id_tournament'
+				columns: ['id_tournament']
+			-
+				name: 'id_group'
+				columns: ['id_group']
 		foreignKeys:
 			-
 				column: 'id_tournament'
@@ -240,19 +271,30 @@ tables:
 	tournament_game_teams:
 		definition: '''
 		(
+          `id_game_team` int(11) unsigned NOT NULL AUTO_INCREMENT,
           `id_game` int(11) unsigned NOT NULL,
           `key` int(10) unsigned NOT NULL DEFAULT '0',
           `id_team` int(11) unsigned DEFAULT NULL,
           `position` int(10) unsigned DEFAULT NULL,
           `score` int(11) DEFAULT NULL,
           `points` int(11) DEFAULT NULL,
-          PRIMARY KEY (`id_game`,`key`),
+          PRIMARY KEY (`id_game_team`),
           KEY `id_team` (`id_team`),
           KEY `id_game` (`id_game`),
           CONSTRAINT `tournament_game_teams_ibfk_1` FOREIGN KEY (`id_game`) REFERENCES `tournament_games` (`id_game`) ON DELETE CASCADE ON UPDATE CASCADE,
           CONSTRAINT `tournament_game_teams_ibfk_2` FOREIGN KEY (`id_team`) REFERENCES `tournament_teams` (`id_team`) ON DELETE CASCADE ON UPDATE CASCADE
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 		'''
+		modifications:
+			0.1:
+				- 'ADD `id_game_team` int(11) unsigned NOT NULL AUTO_INCREMENT FIRST, DROP PRIMARY KEY, ADD PRIMARY KEY (`id_game_team`)'
+		indexes:
+			-
+				name: 'id_team'
+				columns: ['id_team']
+			-
+				name: 'id_game'
+				columns: ['id_game']
 		foreignKeys:
 			-
 				column: 'id_game'
@@ -278,6 +320,13 @@ tables:
           CONSTRAINT `tournament_game_players_ibfk_2` FOREIGN KEY (`id_player`) REFERENCES `tournament_players` (`id_player`) ON DELETE CASCADE ON UPDATE CASCADE
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 		'''
+		indexes:
+			-
+				name: 'id_player'
+				columns: ['id_player']
+			-
+				name: 'id_game'
+				columns: ['id_game']
 		foreignKeys:
 			-
 				column: 'id_game'
@@ -309,6 +358,16 @@ tables:
           CONSTRAINT `tournament_progressions_ibfk_3` FOREIGN KEY (`id_group_to`) REFERENCES `tournament_groups` (`id_group`) ON DELETE CASCADE ON UPDATE CASCADE
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 		'''
+		indexes:
+			-
+				name: 'id_tournament'
+				columns: ['id_tournament']
+			-
+				name: 'id_group_from'
+				columns: ['id_group_from']
+			-
+				name: 'id_group_to'
+				columns: ['id_group_to']
 		foreignKeys:
 			-
 				column: 'id_tournament'
@@ -343,6 +402,13 @@ tables:
           CONSTRAINT `tournament_multi_progressions_ibfk_3` FOREIGN KEY (`id_group_to`) REFERENCES `tournament_groups` (`id_group`) ON DELETE CASCADE ON UPDATE CASCADE
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 		'''
+		indexes:
+			-
+				name: 'id_tournament'
+				columns: ['id_tournament']
+			-
+				name: 'id_group_to'
+				columns: ['id_group_to']
 		foreignKeys:
 			-
 				column: 'id_tournament'
@@ -364,6 +430,13 @@ tables:
           CONSTRAINT `tournament_multi_progressions_from_ibfk_2` FOREIGN KEY (`id_group`) REFERENCES `tournament_groups` (`id_group`) ON DELETE CASCADE ON UPDATE CASCADE
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 		'''
+		indexes:
+			-
+				name: 'id_progression'
+				columns: ['id_progression']
+			-
+				name: 'id_group'
+				columns: ['id_group']
 		foreignKeys:
 			-
 				column: 'id_progression'

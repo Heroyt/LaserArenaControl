@@ -46,11 +46,9 @@ class Team extends BaseModel
     public int $score {
         get {
             if ( ! isset($this->score)) {
-                $this->score = DB::select(GameTeam::TABLE, 'SUM([score])')
+                $this->score = (int) (DB::select(GameTeam::TABLE, 'SUM([score])')
                     ->where('[id_team] = %i', $this->id)
-                    ->fetchSingle(
-                        false,
-                    ) ?? 0;
+                    ->fetchSingle(false) ?? 0);
             }
             return $this->score;
         }
@@ -59,11 +57,11 @@ class Team extends BaseModel
     public int $wins {
         get {
             if ( ! isset($this->wins)) {
-                $this->wins = DB::select(GameTeam::TABLE, 'COUNT(*)')->where(
+                $this->wins = (int) (DB::select(GameTeam::TABLE, 'COUNT(*)')->where(
                     '[id_team] = %i AND [points] = %i',
                     $this->id,
                     $this->tournament->points->win,
-                )->fetchSingle(false) ?? 0;
+                )->fetchSingle(false) ?? 0);
             }
             return $this->wins;
         }
@@ -72,11 +70,11 @@ class Team extends BaseModel
     public int $draws {
         get {
             if ( ! isset($this->draws)) {
-                $this->draws = DB::select(GameTeam::TABLE, 'COUNT(*)')->where(
+                $this->draws = (int) (DB::select(GameTeam::TABLE, 'COUNT(*)')->where(
                     '[id_team] = %i AND [points] = %i',
                     $this->id,
                     $this->tournament->points->draw,
-                )->fetchSingle(false) ?? 0;
+                )->fetchSingle(false) ?? 0);
             }
             return $this->draws;
         }
@@ -86,11 +84,11 @@ class Team extends BaseModel
     public int $losses {
         get {
             if ( ! isset($this->losses)) {
-                $this->losses = DB::select(GameTeam::TABLE, 'COUNT(*)')->where(
+                $this->losses = (int) (DB::select(GameTeam::TABLE, 'COUNT(*)')->where(
                     '[id_team] = %i AND [points] = %i',
                     $this->id,
                     $this->tournament->points->loss,
-                )->fetchSingle(false) ?? 0;
+                )->fetchSingle(false) ?? 0);
             }
             return $this->losses;
         }

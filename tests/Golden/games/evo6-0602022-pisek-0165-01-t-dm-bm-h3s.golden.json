@@ -542,7 +542,7 @@
         "players": [
             {
                 "position": 6,
-                "score": 100,
+                "score": 325,
                 "skill": 328,
                 "skillParts": {
                     "accuracy": 30.0,
@@ -556,7 +556,7 @@
             },
             {
                 "position": 2,
-                "score": 2650,
+                "score": 3475,
                 "skill": 554,
                 "skillParts": {
                     "accuracy": 35.0,
@@ -570,7 +570,7 @@
             },
             {
                 "position": 4,
-                "score": 1625,
+                "score": 1925,
                 "skill": 465,
                 "skillParts": {
                     "accuracy": 45.0,
@@ -584,7 +584,7 @@
             },
             {
                 "position": 5,
-                "score": 700,
+                "score": 1150,
                 "skill": 406,
                 "skillParts": {
                     "accuracy": 50.0,
@@ -598,7 +598,7 @@
             },
             {
                 "position": 7,
-                "score": -50,
+                "score": 25,
                 "skill": 387,
                 "skillParts": {
                     "accuracy": 70.0,
@@ -612,7 +612,7 @@
             },
             {
                 "position": 3,
-                "score": 2225,
+                "score": 2675,
                 "skill": 542,
                 "skillParts": {
                     "accuracy": 70.0,
@@ -626,7 +626,7 @@
             },
             {
                 "position": 1,
-                "score": 6825,
+                "score": 8025,
                 "skill": 807,
                 "skillParts": {
                     "accuracy": 75.0,
@@ -643,12 +643,12 @@
             {
                 "color": 1,
                 "position": 1,
-                "score": 10675
+                "score": 12625
             },
             {
                 "color": 2,
                 "position": 2,
-                "score": 3400
+                "score": 4975
             }
         ]
     },
@@ -1609,11 +1609,5 @@
             }
         ],
         "system": "evo6"
-    },
-    "warnings": [
-        "Attempt to read property \"agent\" on null",
-        "Attempt to read property \"shield\" on null",
-        "Attempt to read property \"invisibility\" on null",
-        "Attempt to read property \"machineGun\" on null"
-    ]
+    }
 }

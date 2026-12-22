@@ -2,7 +2,7 @@
 {import '../symbols.latte'}
 {import '../loader.latte'}
 
-{default App\GameModels\Game\PrintStyle $style = App\GameModels\Game\PrintStyle::getActiveStyle()}
+{default ?App\GameModels\Game\PrintStyle $style = App\GameModels\Game\PrintStyle::getActiveStyle()}
 {varType App\GameModels\Game\Game $game}
 
 {default int $reloadTimer = -1}
@@ -68,7 +68,7 @@
                 --gate-background: url('{\App\Services\GateStyleService::getGateBackgroundUrl()|noescape}');
             }
         </style>
-        {$style->getCssClasses()|noescape}
+        {$style?->getCssClasses()|noescape}
     </head>
     <body id="gate">
     <main class="container-fluid">

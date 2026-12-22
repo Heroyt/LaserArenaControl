@@ -21,6 +21,7 @@ use LogicException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\NullLogger;
 use Symfony\Component\Clock\MockClock;
 use Tests\Support\Agent\FixedAgentSystems;
 
@@ -55,6 +56,7 @@ final class AgentResultUploaderTest extends TestCase
                 }
             },
             new MockClock('2026-12-22 10:00:00'),
+            new NullLogger(),
         );
     }
 
@@ -70,6 +72,7 @@ final class AgentResultUploaderTest extends TestCase
         yield 'a path in the name' => ['../0259.game', self::BODY, 400];
         yield 'the load input' => ['0000.game', self::BODY, 400];
         yield 'empty body' => ['0259.game', '', 400];
+        yield 'a console error file' => ['0259_error-2.game', self::BODY, 422];
         yield 'too large' => ['0259.game', str_repeat('x', AgentResultUploader::MAX_BYTES + 1), 413];
     }
 

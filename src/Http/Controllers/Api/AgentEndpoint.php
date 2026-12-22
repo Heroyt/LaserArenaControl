@@ -26,6 +26,8 @@ use Psr\Http\Message\ResponseInterface;
 class AgentEndpoint extends ApiController
 {
     public const string TOKEN_HEADER = 'X-Device-Token';
+    /** A body of agent messages: a few events, a state, replies; one line is at most 1 MiB. */
+    public const int MAX_MESSAGES_BYTES = 8388608;
 
     public function __construct(
         private readonly DeviceRegistry      $registry,
@@ -40,7 +42,12 @@ class AgentEndpoint extends ApiController
             return $this->unauthorized();
         }
 
-        $answers = $this->messages->handleBody($device, (string) $request->getBody());
+        $body = $this->readBody($request, self::MAX_MESSAGES_BYTES);
+        if ($body === null) {
+            return $this->tooLarge();
+        }
+
+        $answers = $this->messages->handleBody($device, $body);
         $lines = '';
         foreach ($answers as $answer) {
             $lines .= json_encode($answer, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n";
@@ -54,15 +61,43 @@ class AgentEndpoint extends ApiController
             return $this->unauthorized();
         }
 
+        $body = $this->readBody($request, AgentResultUploader::MAX_BYTES);
+        if ($body === null) {
+            return $this->tooLarge();
+        }
+
         $hash = $request->getHeaderLine('X-Result-Hash');
         $outcome = $this->uploader->upload(
             $device,
             $request->getHeaderLine('X-Result-File'),
             $hash === '' ? null : $hash,
-            (string) $request->getBody(),
+            $body,
             sync: $request->getGet('process') === 'sync',
         );
         return $this->respond($outcome->body, $outcome->status);
+    }
+
+    /**
+     * The body, unless it is larger than the limit; the size is checked before it is turned into a string.
+     */
+    private function readBody(Request $request, int $limit): ?string {
+        $declared = $request->getHeaderLine('Content-Length');
+        $stream = $request->getBody();
+        if (($declared !== '' && (int) $declared > $limit) || ($stream->getSize() ?? 0) > $limit) {
+            return null;
+        }
+        if ($stream->isSeekable()) {
+            $stream->rewind();
+        }
+        $data = '';
+        while ( ! $stream->eof() && strlen($data) <= $limit) {
+            $data .= $stream->read(65536);
+        }
+        return strlen($data) > $limit ? null : $data;
+    }
+
+    private function tooLarge(): ResponseInterface {
+        return $this->respond(new ErrorResponse('The request body is too large.', ErrorType::VALIDATION), 413);
     }
 
     private function authenticate(Request $request): ?Device {

@@ -421,6 +421,10 @@ readonly class ResultsDirectoryScanner
         }
 
         if ($state->seenVersion !== $version->version) {
+            if ($this->isSameContentAlreadyDone($state, $version)) {
+                // Same bytes, only the modification time differs (an agent upload has no mtime of the share): nothing to import.
+                return $this->decision($version, $state, ResultFileScanAction::SKIP, 'unchanged-content');
+            }
             return $this->decision($version, $state, ResultFileScanAction::QUEUE, 'changed-version-requeued');
         }
 
@@ -429,6 +433,14 @@ readonly class ResultsDirectoryScanner
         }
 
         return $this->decision($version, $state, ResultFileScanAction::QUEUE, $this->sameVersionRequeueReason($state, $now));
+    }
+
+    /**
+     * A file whose content was already imported (or read and skipped) is not imported again because its version differs.
+     */
+    private function isSameContentAlreadyDone(ResultFileImportState $state, ResultFileVersion $version): bool {
+        return $state->seenHash === $version->contentHash
+            && in_array($state->status, [ResultFileImportStatus::IMPORTED, ResultFileImportStatus::SKIPPED], true);
     }
 
     private function sameVersionSkipReason(ResultFileImportState $state): string {

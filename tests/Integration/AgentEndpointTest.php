@@ -10,7 +10,12 @@ use App\Agent\Results\ResultFileChecker;
 use App\Agent\Results\ResultImportDispatcher;
 use App\Core\App;
 use App\Core\Info;
+use App\CQRS\Commands\ImportResultFileCommand;
+use App\DataObjects\Import\ImportResultFileCommandResult;
+use App\DataObjects\Import\ResultFileImportStatus;
 use App\Devices\DeviceRegistry;
+use App\Devices\DeviceRegistryException;
+use App\Devices\DeviceStore;
 use App\Devices\DeviceType;
 use App\Devices\IssuedToken;
 use App\GameModels\Factory\GameFactory;
@@ -22,6 +27,7 @@ use App\Services\ResultFileVersionFactory;
 use App\Services\ResultPrintService;
 use App\Services\ResultsPrecacheService;
 use App\Tools\ResultParsing\Evo5\ResultsParser;
+use DateTimeImmutable;
 use Lsr\Db\DB;
 use Lsr\Orm\Exceptions\ModelNotFoundException;
 use Lsr\Roadrunner\Tasks\TaskProducer;
@@ -29,7 +35,9 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Psr\Clock\ClockInterface;
 use Psr\Http\Message\ResponseInterface;
+use Psr\Log\LoggerInterface;
 use Redis;
+use RuntimeException;
 use Tests\Support\Agent\RecordingResultImportDispatcher;
 use Tests\Support\InProcessClient;
 
@@ -213,6 +221,104 @@ final class AgentEndpointTest extends TestCase
     }
 
     #[Test]
+    public function a_failed_queueing_is_retried_and_never_answered_as_a_duplicate(): void {
+        $body = $this->golden(self::PLAYED);
+        $this->paths[] = $this->pathOf('0615.game');
+        $this->useDispatcher(new class implements ResultImportDispatcher {
+            public function queue(ImportResultFileCommand $command): void {
+                throw new RuntimeException('SQLSTATE[HY000] the queue is down');
+            }
+
+            public function runNow(ImportResultFileCommand $command): ImportResultFileCommandResult {
+                throw new RuntimeException('not used');
+            }
+        });
+
+        $failed = $this->post('/api/agent/v0/results', $body, $this->auth() + ['X-Result-File' => '0615.game']);
+
+        self::assertSame(500, $failed->getStatusCode());
+        self::assertStringNotContainsString('SQLSTATE', (string) $failed->getBody(), 'the agent is not told what went wrong inside');
+        $state = DB::select(ResultFileImportStateRepository::TABLE, '*')->where('path_hash = %s', sha1($this->pathOf('0615.game')))->fetch(false);
+        self::assertSame('failed', $state['status'] ?? null, 'a file nobody is going to import is not left QUEUED');
+
+        // The agent's retry, with the queue back, is queued: not a "duplicate" of a job that never existed.
+        $dispatcher = $this->recordQueue();
+        $retry = $this->post('/api/agent/v0/results', $body, $this->auth() + ['X-Result-File' => '0615.game']);
+        self::assertSame(202, $retry->getStatusCode());
+        self::assertCount(1, $dispatcher->queued);
+    }
+
+    #[Test]
+    public function a_file_whose_import_did_not_run_here_is_not_answered_as_accepted(): void {
+        $body = $this->golden(self::PLAYED);
+        $this->paths[] = $this->pathOf('0615.game');
+        foreach ([ResultFileImportStatus::SKIPPED, ResultFileImportStatus::STALE] as $status) {
+            // The scripted dispatcher does not touch the row, which the real import would.
+            DB::delete(ResultFileImportStateRepository::TABLE, ['path_hash = %s', sha1($this->pathOf('0615.game'))]);
+            $this->useDispatcher(new class ($status) implements ResultImportDispatcher {
+                public function __construct(private readonly ResultFileImportStatus $status) {
+                }
+
+                public function queue(ImportResultFileCommand $command): void {
+                }
+
+                public function runNow(ImportResultFileCommand $command): ImportResultFileCommandResult {
+                    return new ImportResultFileCommandResult(
+                        $command->path,
+                        $command->version,
+                        $this->status,
+                        event: $this->status === ResultFileImportStatus::SKIPPED ? 'locked' : 'stale',
+                    );
+                }
+            });
+
+            $response = $this->post('/api/agent/v0/results?process=sync', $body, $this->auth() + ['X-Result-File' => '0615.game']);
+
+            self::assertSame(503, $response->getStatusCode(), $status->value . ' means another import holds the file: try again');
+        }
+    }
+
+    #[Test]
+    public function the_same_content_under_another_name_is_not_imported_again(): void {
+        $body = $this->golden(self::PLAYED);
+        $first = self::json($this->upload('0615.game', $body));
+        $this->importedCodes[] = $first['game'];
+
+        $copy = $this->upload('0615-copy.game', $body);
+
+        self::assertSame(200, $copy->getStatusCode());
+        self::assertSame('duplicate', self::json($copy)['status']);
+        self::assertSame(1, DB::select('evo5_games', 'COUNT(*)')->where('code = %s', $first['game'])->fetchSingle(false));
+    }
+
+    #[Test]
+    public function a_body_over_the_limit_is_refused_before_it_is_read(): void {
+        $big = str_repeat('x', AgentResultUploader::MAX_BYTES + 1);
+        self::assertSame(413, $this->post('/api/agent/v0/results', $big, $this->auth() + ['X-Result-File' => '0001.game'])->getStatusCode());
+        self::assertSame(413, $this->post('/api/agent/v0/messages', str_repeat(' ', AgentEndpoint::MAX_MESSAGES_BYTES + 1), $this->auth())->getStatusCode());
+    }
+
+    #[Test]
+    public function a_system_cannot_get_two_active_agents_even_in_a_race(): void {
+        $store = App::getServiceByType(DeviceStore::class);
+        self::assertInstanceOf(DeviceStore::class, $store);
+
+        // The check of the registry is skipped here: the database itself refuses the second active agent.
+        try {
+            $store->insert(DeviceType::AGENT, 'second', self::SYSTEM_ID, str_repeat('0', 64), new DateTimeImmutable());
+            self::fail('A second active agent was stored.');
+        } catch (DeviceRegistryException) {
+        }
+
+        $registry = App::getServiceByType(DeviceRegistry::class);
+        self::assertInstanceOf(DeviceRegistry::class, $registry);
+        $registry->revoke($this->agent->device->id);
+        $replacement = $registry->register(DeviceType::AGENT, 'replacement', self::SYSTEM_ID);
+        self::assertSame($replacement->device->id, $registry->agentForSystem(self::SYSTEM_ID)?->id);
+        DB::delete('devices', ['id_device = %i', $replacement->device->id]);
+    }
+
+    #[Test]
     public function a_wrong_hash_or_an_unreadable_file_is_not_imported(): void {
         $body = $this->golden(self::PLAYED);
 
@@ -248,11 +354,16 @@ final class AgentEndpointTest extends TestCase
     }
 
     private function recordQueue(): RecordingResultImportDispatcher {
-        $container = App::getContainer();
         $inner = App::getServiceByType(ResultImportDispatcher::class);
         self::assertInstanceOf(ResultImportDispatcher::class, $inner);
         $dispatcher = new RecordingResultImportDispatcher($inner);
-        $this->restore['agent.resultUploader'] = App::getService('agent.resultUploader');
+        $this->useDispatcher($dispatcher);
+        return $dispatcher;
+    }
+
+    private function useDispatcher(ResultImportDispatcher $dispatcher): void {
+        $container = App::getContainer();
+        $this->restore['agent.resultUploader'] ??= App::getService('agent.resultUploader');
         $uploader = new AgentResultUploader(
             App::getServiceByType(AgentSystems::class),
             App::getServiceByType(ResultFileChecker::class),
@@ -260,15 +371,15 @@ final class AgentEndpointTest extends TestCase
             App::getServiceByType(ResultFileImportStateRepository::class),
             $dispatcher,
             App::getServiceByType(ClockInterface::class),
+            App::getServiceByType(LoggerInterface::class),
         );
         $container->removeService('agent.resultUploader');
         $container->addService('agent.resultUploader', $uploader);
         // The controller keeps the uploader it was built with: let it be built again.
         foreach ($container->findByType(AgentEndpoint::class) as $name) {
-            $this->restore[$name] = $container->getService($name);
+            $this->restore[$name] ??= $container->getService($name);
             $container->removeService($name);
         }
-        return $dispatcher;
     }
 
     private function pathOf(string $file): string {

@@ -7,6 +7,7 @@ namespace App\Devices;
 use DateTimeImmutable;
 use DateTimeInterface;
 use Dibi\Row;
+use Dibi\UniqueConstraintViolationException;
 use Lsr\Db\DB;
 use RuntimeException;
 
@@ -21,16 +22,21 @@ readonly class DibiDeviceStore implements DeviceStore
         string            $tokenHash,
         DateTimeImmutable $now,
     ): Device {
-        DB::insert(
-            self::TABLE,
-            [
-                'type'       => $type->value,
-                'name'       => $name,
-                'id_system'  => $systemId,
-                'token_hash' => $tokenHash,
-                'created_at' => $now,
-            ],
-        );
+        try {
+            DB::insert(
+                self::TABLE,
+                [
+                    'type'       => $type->value,
+                    'name'       => $name,
+                    'id_system'  => $systemId,
+                    'token_hash' => $tokenHash,
+                    'created_at' => $now,
+                ],
+            );
+        } catch (UniqueConstraintViolationException $e) {
+            // The unique index over the active agent of a system: another registration won the race.
+            throw new DeviceRegistryException(sprintf('System %d already has an active agent.', $systemId ?? 0), previous: $e);
+        }
         $device = $this->find(DB::getInsertId());
         if ($device === null) {
             throw new RuntimeException('Failed to load the registered device.');

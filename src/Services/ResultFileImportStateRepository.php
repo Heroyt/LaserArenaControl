@@ -34,6 +34,25 @@ readonly class ResultFileImportStateRepository
         return $row === null ? null : ResultFileImportState::fromRow($row);
     }
 
+    /**
+     * A file of the system with this content that was imported or read and skipped, whatever its path.
+     *
+     * @throws Exception
+     */
+    public function findDoneByContentHash(string $system, string $contentHash): ?ResultFileImportState {
+        $row = DB::select(self::TABLE, '*')
+            ->where(
+                '[seen_hash] = %s AND [system] = %s AND [status] IN %in',
+                $contentHash,
+                $system,
+                [ResultFileImportStatus::IMPORTED->value, ResultFileImportStatus::SKIPPED->value],
+            )
+            ->orderBy('id_result_file_import')
+            ->fetch(cache: false);
+
+        return $row === null ? null : ResultFileImportState::fromRow($row);
+    }
+
     private function pathHash(string $path): string {
         $realPath = realpath($path);
         return sha1($realPath === false ? $path : $realPath);

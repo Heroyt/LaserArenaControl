@@ -7,7 +7,8 @@ in `src/Agent/` (protocol, state, result upload) and `src/Devices/` (the device 
 
 Every external device is a row of `devices` (`type`, `name`, `id_system`, `token_hash`, `created_at`, `rotated_at`,
 `revoked_at`, `last_seen_at`). `type` is `agent` today; the kiosk and NFC tablets and the vest readers (LAC-37) are
-further types of the same registry. An agent is registered for exactly one system, and a system has one active agent.
+further types of the same registry. An agent is registered for exactly one system, and a system has one active agent (a unique index over a generated column of the
+non-revoked agents, so two registrations racing cannot both succeed).
 
 A token is `<device id>.<43 base64url characters>` (256 random bits) and travels in `X-Device-Token`. Only the SHA-256
 of the secret part is stored; the token is printed once, when it is issued. Rotating replaces the hash (the old token
@@ -41,7 +42,8 @@ is `application/x-ndjson`: LAC's messages for them, in order.
 | a line that is not JSON or has no `type` | `error` `invalid`; the other lines are still handled |
 | an unknown `type` | nothing (skipped) |
 
-A call with a missing, malformed, rotated-away or revoked token gets `401`. The agent posts a batch (its `state` and a
+The messages of one device are handled one body at a time (a lock per device), so a slow worker cannot overwrite a newer
+state with an older one. A call with a missing, malformed, rotated-away or revoked token gets `401`. The agent posts a batch (its `state` and a
 `ping`) every `heartbeatSeconds`; there is no connection to close. LAC counts every message as a sign of life and shows
 the agent offline when it was silent for twice the heartbeat (`agent.heartbeatSeconds`, default 15).
 
@@ -56,19 +58,23 @@ types are accepted and only count as a sign of life.
 The file takes the same path as one the directory scan found: a `result_file_imports` row for
 `<results dir of the system>/<file>` (`agent://<system id>/<file>` while the system has no results directory) and an
 `ImportResultFileCommand` with the content inline, queued as a job. `?process=sync` imports before answering.
-When the share is scanned too, both paths meet in the same row, so a game is not imported twice.
+When the share is scanned too, both paths meet in the same row; the scanner treats a file whose content is already imported
+(or read and skipped) as unchanged even though its modification time differs from the upload's (`unchanged-content`), so a game
+is not imported twice. The identity of an upload is its content: the same bytes already done under another file name are a
+`duplicate` too.
 
 | Answer | Meaning | Agent |
 |---|---|---|
 | `202` `queued` | accepted, import queued | uploaded |
 | `201` `imported` (`game` code, only with `process=sync`) | imported | uploaded |
-| `200` `duplicate` | the same bytes are imported, or queued less than 5 minutes ago | uploaded |
+| `200` `duplicate` | the same bytes are imported (under any name), or queued less than 5 minutes ago | uploaded |
 | `200` `skipped` + `event` (`process=sync`) | read and not stored: `empty`, ... | uploaded |
 | `400` | not a result file name, empty body, or the load input `0000.game` | rejected for good |
-| `413` | over 512 KiB | rejected for good |
-| `422` | the parser of the system cannot read it (for example the `*_error-*` files) | rejected for good |
+| `413` | over 512 KiB (checked before the body is read; messages: 8 MiB) | rejected for good |
+| `422` | the name has `_error` in it (the console's error dumps), or the parser of the system cannot read it | rejected for good |
+| `503` | another worker holds the file's import lock, or a newer version took the row: not imported by this call (`process=sync`) | retried |
 | `412` | the body does not match `X-Result-Hash` (damaged in transit) | retried |
-| `401`, `403`, `5xx` | no valid token, device without system, import error | retried |
+| `401`, `403`, `500` | no valid token, device without system, import or queue error (the agent gets a generic message; the detail is in the log, and the row is marked failed so the retry is queued again) | retried |
 
 **A game with no downloaded packs is accepted (D-105).** It is a finished game, so it ends the running game state: the
 importer clears `<system>-game-started` and `<system>-game-loaded` when they hold that file, and triggers `game-imported`

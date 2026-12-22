@@ -43,7 +43,7 @@ class AgentListCommand extends Command
             $console = '-';
             $lastSeen = $device->lastSeenAt;
             if ( ! $device->isRevoked() && $device->systemId !== null) {
-                $status = $this->status->forSystem($device->systemId);
+                $status = $this->status->forDevice($device);
                 $state = $status->state;
                 $agent = $status->connection->agent ?? '-';
                 $console = $status->connection->state['console'] ?? '-';

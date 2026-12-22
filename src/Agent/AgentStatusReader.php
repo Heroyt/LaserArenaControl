@@ -6,6 +6,7 @@ namespace App\Agent;
 
 use App\Agent\Protocol\AgentMessageHandler;
 use App\Agent\State\AgentStateStore;
+use App\Devices\Device;
 use App\Devices\DeviceRegistry;
 use Psr\Clock\ClockInterface;
 
@@ -25,6 +26,13 @@ readonly class AgentStatusReader
             return new AgentStatus(AgentStatus::NONE);
         }
 
+        return $this->forDevice($device);
+    }
+
+    /**
+     * The state of this very device, also when it is not the system's active agent any more.
+     */
+    public function forDevice(Device $device): AgentStatus {
         $connection = $this->store->connection($device->id);
         $lastSeen = $connection?->lastSeenAt;
         $online = $lastSeen !== null

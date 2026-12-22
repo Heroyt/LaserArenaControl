@@ -14,6 +14,8 @@ use App\Services\ResultFileImportStateRepository;
 use App\Services\ResultFileVersionFactory;
 use DateTimeImmutable;
 use Psr\Clock\ClockInterface;
+use Psr\Log\LoggerInterface;
+use RuntimeException;
 use Throwable;
 
 /**
@@ -41,6 +43,7 @@ readonly class AgentResultUploader
         private ResultFileImportStateRepository  $stateRepository,
         private ResultImportDispatcher           $dispatcher,
         private ClockInterface                   $clock,
+        private LoggerInterface                  $logger,
     ) {
     }
 
@@ -68,6 +71,10 @@ readonly class AgentResultUploader
             // The bytes are not the ones the agent hashed: damaged in transit. Not a refusal of the file, so it is retried.
             return $this->refuse(412, 'The hash of the body differs from X-Result-Hash.');
         }
+        if (preg_match('/_error/i', $fileName) === 1) {
+            // The console's own error dumps are not results, even when they look like one.
+            return $this->refuse(422, 'This is an error file of the console, not a result.');
+        }
         if ( ! $this->checker->accepts($system->type, $fileName, $body)) {
             return $this->refuse(422, 'LAC cannot read this file as a ' . $system->type . ' result.');
         }
@@ -78,13 +85,26 @@ readonly class AgentResultUploader
             : trailingSlashIt($this->resolveDir($system->resultsDir))) . $fileName;
         $version = $this->versionFactory->fromMetadata($path, $now->getTimestamp(), $size, $hash);
 
-        $state = $this->stateRepository->findByPathHash($version->pathHash);
-        if ($state !== null && self::isKnown($state, $hash, $now)) {
+        try {
+            $state = $this->stateRepository->findByPathHash($version->pathHash);
+            // Identity is the content: the same bytes that are already done under another name (a renamed or
+            // re-copied file) are not imported a second time either.
+            $sameContent = $state !== null && $state->seenHash === $hash
+                ? null
+                : $this->stateRepository->findDoneByContentHash($system->type, $hash);
+        } catch (Throwable $e) {
+            return $this->failed($e, $fileName);
+        }
+        if ($sameContent !== null || ($state !== null && self::isKnown($state, $hash, $now))) {
             return new UploadOutcome(200, ['status' => 'duplicate', 'file' => $fileName, 'hash' => $hash]);
         }
 
         try {
             $this->stateRepository->saveSeen($version, $system->type, ResultFileImportStatus::QUEUED, $now);
+        } catch (Throwable $e) {
+            return $this->failed($e, $fileName);
+        }
+        try {
             $command = ImportResultFileCommand::fromQueuedFile(
                 QueuedResultFileImport::fromVersion($version, $system->type, $body),
             );
@@ -94,8 +114,12 @@ readonly class AgentResultUploader
             }
             $result = $this->dispatcher->runNow($command);
         } catch (Throwable $e) {
-            // Not the agent's fault: it keeps the file and tries again.
-            return $this->refuse(500, 'The import failed: ' . $e->getMessage());
+            // The row says QUEUED but no job exists: without this the agent's retry would be told "duplicate".
+            try {
+                $this->stateRepository->markFailed($version, 'Upload could not be queued: ' . $e->getMessage());
+            } catch (Throwable) {
+            }
+            return $this->failed($e, $fileName);
         }
 
         return match ($result->status) {
@@ -103,12 +127,28 @@ readonly class AgentResultUploader
                 201,
                 ['status' => 'imported', 'file' => $fileName, 'hash' => $hash, 'game' => $result->gameCode],
             ),
-            ResultFileImportStatus::FAILED => $this->refuse(500, 'The import failed: ' . ($result->error ?? 'unknown error')),
-            default => new UploadOutcome(
-                200,
-                ['status' => $result->status->value, 'event' => $result->event, 'file' => $fileName, 'hash' => $hash],
-            ),
+            ResultFileImportStatus::FAILED => $this->failed(new RuntimeException($result->error ?? 'unknown error'), $fileName),
+            // Another worker holds the file's import lock, or a newer version took the row: not imported by this
+            // call, so the agent must send it again instead of counting it as uploaded.
+            ResultFileImportStatus::STALE => $this->retry($fileName, 'a newer version of the file is being handled'),
+            default => $result->event === 'locked'
+                ? $this->retry($fileName, 'the file is being imported by another worker')
+                : new UploadOutcome(
+                    200,
+                    ['status' => $result->status->value, 'event' => $result->event, 'file' => $fileName, 'hash' => $hash],
+                ),
         };
+    }
+
+    private function retry(string $fileName, string $why): UploadOutcome {
+        $this->logger->warning('Agent result upload not imported, the agent is asked to retry.', ['file' => $fileName, 'why' => $why]);
+        return $this->refuse(503, 'The file could not be imported now, try again.');
+    }
+
+    private function failed(Throwable $e, string $fileName): UploadOutcome {
+        // The detail (it may hold SQL) stays in the log; the agent only learns that it should try again.
+        $this->logger->error('Agent result upload failed.', ['file' => $fileName, 'exception' => $e]);
+        return $this->refuse(500, 'The import failed, try again.');
     }
 
     /**

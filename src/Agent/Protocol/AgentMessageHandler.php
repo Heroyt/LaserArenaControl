@@ -13,6 +13,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use JsonException;
 use Psr\Clock\ClockInterface;
+use Symfony\Component\Lock\LockFactory;
 
 /**
  * LAC's side of the agent protocol (`docs/protocol.md` of lac-agent, version 0): the messages an agent sends and what
@@ -28,6 +29,8 @@ readonly class AgentMessageHandler
     /** An agent that was not heard from for this many heartbeats is considered offline. */
     public const int OFFLINE_AFTER_HEARTBEATS = 2;
     public const int MAX_LINE_BYTES = 1048576;
+    /** The lock of a device's body is released by then even when the worker dies holding it. */
+    public const float LOCK_TTL_SECONDS = 30.0;
 
     private const int MAX_TEXT = 200;
     private const array CONSOLE_STATES = ['STANDBY', 'ARMED', 'PLAYING', 'DOWNLOAD', 'UNKNOWN'];
@@ -38,6 +41,7 @@ readonly class AgentMessageHandler
         private AgentStateStore $store,
         private AgentSystems    $systems,
         private ClockInterface  $clock,
+        private LockFactory     $locks,
         private int             $heartbeatSeconds = 15,
     ) {
     }
@@ -52,6 +56,21 @@ readonly class AgentMessageHandler
      * @return list<array<string, mixed>> The messages LAC sends back, in order
      */
     public function handleBody(Device $device, string $body): array {
+        // One body of a device at a time: every message reads the connection record and writes it back, so two
+        // bodies running on two workers would let an older snapshot overwrite a newer one.
+        $lock = $this->locks->createLock('agent-messages-' . $device->id, self::LOCK_TTL_SECONDS);
+        $lock->acquire(true);
+        try {
+            return $this->handleLines($device, $body);
+        } finally {
+            $lock->release();
+        }
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private function handleLines(Device $device, string $body): array {
         $answers = [];
         foreach (preg_split('/\r?\n/', $body) ?: [] as $line) {
             if (trim($line) === '') {
@@ -81,7 +100,7 @@ readonly class AgentMessageHandler
      * @param array<string, mixed> $message
      * @return list<array<string, mixed>>
      */
-    public function handle(Device $device, array $message): array {
+    private function handle(Device $device, array $message): array {
         $type = $message['type'] ?? null;
         if ($type === 'hello') {
             return [$this->hello($device, $message)];

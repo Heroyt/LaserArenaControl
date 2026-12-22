@@ -14,6 +14,8 @@ use App\Devices\DeviceType;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
+use Symfony\Component\Lock\LockFactory;
+use Symfony\Component\Lock\Store\InMemoryStore;
 use Tests\Support\Agent\FixedAgentSystems;
 use Tests\Support\Agent\InMemoryAgentStateStore;
 use Tests\Support\Agent\InMemoryDeviceStore;
@@ -34,6 +36,7 @@ final class AgentMessageHandlerTest extends TestCase
             $this->store,
             new FixedAgentSystems([3 => new AgentSystem(3, 'Písek', 'evo6', '')]),
             $this->clock,
+            new LockFactory(new InMemoryStore()),
             heartbeatSeconds: 15,
         );
         $this->device = (new DeviceRegistry($this->devices, $this->clock))

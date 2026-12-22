@@ -59,8 +59,15 @@ class AgentRegisterCommand extends Command
     }
 
     private function findSystem(string $reference): ?System {
-        foreach (System::getAll() as $system) {
-            if ((string) $system->id === $reference || strcasecmp($system->name, $reference) === 0) {
+        $systems = System::getAll();
+        // An exact id wins over a system that happens to be named like a number.
+        foreach ($systems as $system) {
+            if ((string) $system->id === $reference) {
+                return $system;
+            }
+        }
+        foreach ($systems as $system) {
+            if (strcasecmp($system->name, $reference) === 0) {
                 return $system;
             }
         }

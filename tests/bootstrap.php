@@ -1,6 +1,9 @@
 <?php
 
 declare(strict_types=1);
+use Lsr\Caching\Cache;
+use Lsr\Core\App;
+use Nette\Caching\Storages\DevNullStorage;
 
 define('ROOT', dirname(__DIR__) . '/');
 const INDEX = true;
@@ -22,3 +25,11 @@ if ( ! file_exists(ROOT . 'private/config.ini')) {
 }
 
 require_once ROOT . 'include/load.php';
+
+// Unit tests never talk to Redis either: the application cache stores nothing instead of connecting to the `redis`
+// host of the DI configuration (a CI container has none, and the connection warning ends up in the output of the code
+// under test). A test that needs Redis passes its own double, like RedisSessionTest.
+$container = App::getContainer();
+$container->removeService('cache');
+$container->addService('cache', new Cache(new DevNullStorage(), null, false));
+unset($container);

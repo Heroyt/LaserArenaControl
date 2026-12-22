@@ -19,7 +19,7 @@ start/stop controls, and related Latte, TypeScript, SCSS, routes, services, and 
   `WithReloadTimer.php`, and `Results/`.
 - Settings DTOs: `src/Gate/Settings/`.
 - Widgets: `src/Gate/Widgets/`, `templates/gate/widgets/`.
-- DI registration: `config/gate.neon`, included from `config/services-common.neon`.
+- DI registration: `config/di/configs/gate.neon`, included from `config/di/services-common.neon`.
 - Gate templates and settings partials: `templates/gate/@layout.latte`, `templates/gate/screens/`,
   `templates/gate/settings/`, `templates/components/settings/gate*.latte`, `templates/pages/settings/gate.latte`.
 - Gate frontend lifecycle: `assets/js/pages/gate.ts`, `assets/js/components/gate.ts`, `assets/js/gate/gateScreen.ts`,
@@ -33,7 +33,7 @@ start/stop controls, and related Latte, TypeScript, SCSS, routes, services, and 
 - `Gate::getCurrentScreen()` chooses by `ScreenTriggerType`: custom event, active/loaded/started/finished game, manual
   results, or default idle screen.
 - Screen models persist the DI key and serialized settings. New screen types need a stable `getDiKey()` and a
-  `config/gate.neon` service entry.
+  `config/di/configs/gate.neon` service entry.
 - `GateScreen::view()` injects reload headers, trigger headers, `addJs`, and `reloadTimer`; gate frontend code depends
   on
   those headers and metadata.
@@ -47,7 +47,7 @@ start/stop controls, and related Latte, TypeScript, SCSS, routes, services, and 
   active game behavior before changing state selection.
 - For a new screen, add the PHP screen class, settings DTO/form only if needed, Latte screen template, TypeScript screen
   module when behavior differs from `defaultScreen`, SCSS file if styles are screen-specific, and a DI entry in
-  `config/gate.neon`.
+  `config/di/configs/gate.neon`.
 - Keep screen settings serializable with igbinary. Do not store request objects, services, closures, or non-portable
   runtime resources in `GateSettings`.
 - If a screen has a finite duration, implement `ReloadTimerInterface` and reuse `WithReloadTimer` when it fits.
@@ -65,7 +65,7 @@ start/stop controls, and related Latte, TypeScript, SCSS, routes, services, and 
 
 For a new or changed gate screen:
 
-1. Register or update the screen in `config/gate.neon`.
+1. Register or update the screen in `config/di/configs/gate.neon`.
 2. Keep the screen DI key, settings form path, JS asset name, and CSS asset name aligned.
 3. Verify settings save/load through `Settings\Gate` and `GateScreenModel`.
 4. Check trigger behavior for default, custom event, game loaded, game playing, game ended, and manual results as

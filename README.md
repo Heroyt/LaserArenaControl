@@ -38,6 +38,54 @@ $ composer serve
 
 *(You don't have to start the server if you have Apache setup already)*
 
+## Configuration
+
+The DI container is configured by the files listed in `config/services.php`. Later files override the earlier ones:
+
+1. `config/di/constants.php` – paths and the debug flag (`constants.*` parameters).
+2. `config/di/services.neon` (production) or `config/di/servicesDebug.neon` (debug), both only include
+   `config/di/services-common.neon`, which lists the rest:
+   - `config/di/extensions/<package>.neon` – one file per package extension (`lsr`, `routing`, `scheduler`,
+     `roadrunner`, …) with the extension's options;
+   - `config/di/configs/*.neon` – one file per concern (database, Redis, results, gate, jobs, …) with its services and
+     the default parameters.
+3. `config/di/environment.php` – the environment variables from the table below.
+4. `config/di/services.local.neon` – optional, git-ignored, machine-local overrides.
+5. `private/config.neon` – optional, git-ignored, machine-local overrides (DB connection, …). It is read last, so it
+   wins over the environment variables.
+
+`private/config.ini` (the `General` section: debug mode, translations, …) is read as before.
+
+### Environment variables
+
+Every variable is optional. A variable that is not set (or is empty) leaves the default of the parameter, so an
+installation without them behaves as before. A value of the wrong type (e.g. `DB_PORT=mysql`) stops the container from
+compiling. The values are read when the container is compiled; after changing them run `bin/console cache:clean -d`
+(`start.sh` cleans the container on every start).
+
+| Variable | Parameter | Type | Default |
+|---|---|---|---|
+| `DB_HOST` | `db.host` | string | `db` |
+| `DB_PORT` | `db.port` | int | `3306` |
+| `DB_DATABASE` | `db.database` | string | `lac` |
+| `DB_USER` | `db.user` | string | `root` |
+| `DB_PASSWORD` | `db.password` | string | `laser-arena-control` |
+| `DB_CHARSET` | `db.charset` | string | `utf8mb4` |
+| `REDIS_HOST` | `redis.host` | string | `redis` |
+| `GOTENBERG_HOST` | `gotenberg.host` | string | `gotenberg` |
+| `GOTENBERG_PORT` | `gotenberg.port` | int | `3000` |
+| `GAMES_SYNC_LIMIT` | `gamesSync.limit` | int | `200` |
+| `GAMES_SYNC_TIMEOUT` | `gamesSync.timeout` | float (seconds) | `20.0` |
+| `FAIR_TEAMS_MAX_ITERATIONS` | `fairTeams.maxIterations` | int | `1000` |
+| `FAIR_TEAMS_MAX_ITERATIONS_WITHOUT_IMPROVEMENT` | `fairTeams.maxIterationsWithoutImprovement` | int | `100` |
+| `RR_MEMORY_GUARD` | `rrMemoryGuard` | float (share of `memory_limit`) | `0.8` |
+
+The mapping lives in `App\Core\Di\EnvironmentParameters::MAP`.
+
+These variables were already read at runtime (through `Lsr\Core\Config`) and are unchanged: `FEATURE_<NAME>`
+(`liga`, `tournaments`, `preparedgames`, `event_server`, `control`, `gates`, `groups`, `tables`, `rtsp`), `EVENT_URL`,
+`EVENT_SERVER_PORT`, `RESULT_IMPORT_PROCESSING_TTL`, `RESULT_IMPORT_QUEUED_TTL`, `MUSIC_LOAD_ASYNC`.
+
 ## Useful commands
 
 ```shell

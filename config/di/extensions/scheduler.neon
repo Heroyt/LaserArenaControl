@@ -50,23 +50,3 @@ scheduler:
 			timezone: Europe/Prague
 			task: @cron.clearGroups
 			group: maintenance
-services:
-	# Jobs tasks
-	task.gamesPrecache: App\Tasks\GamePrecacheTask
-	task.gamesHighlights: App\Tasks\GameHighlightsTask
-	task.gamesImport: App\Tasks\GameImportTask
-	task.musicTrimPreview: App\Tasks\MusicTrimPreviewTask
-	task.musicSync: App\Tasks\MusicSyncTask
-	task.musicLoad: App\Tasks\MusicLoadTask
-	task.ligaPlayersSync: App\Tasks\PlayersSyncTask
-	task.handleCommand: App\Tasks\HandleCommandTask
-
-	# Cron jobs
-	cron.logFileArchiver: App\Services\LogFileArchiver('-2 days')
-	cron.gamesSync: App\Cron\GamesSyncJob(limit: %gamesSync.limit%, timeout: %gamesSync.timeout%)
-	cron.vestSync: App\Cron\VestSyncJob
-	cron.logArchive: App\Cron\LogArchiveJob
-	cron.gamesPrecache: App\Cron\GamesPrecacheJob
-	cron.resultsImport: App\Cron\ResultsImportJob
-	cron.ligaPlayerSync: App\Cron\PlayersSyncJob
-	cron.clearGroups: App\Cron\ClearGroupsJob

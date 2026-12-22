@@ -1,5 +1,4 @@
 extensions:
-	search: Nette\DI\Extensions\SearchExtension(%constants.tempDir%)
 	console: Lsr\Console\Di\ConsoleExtension
 console:
 	name: 'Laser arena Control'

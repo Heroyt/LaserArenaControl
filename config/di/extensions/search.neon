@@ -1,0 +1,3 @@
+# The search extension is registered once; every concern keeps its own `search:` rules next to its services
+extensions:
+	search: Nette\DI\Extensions\SearchExtension(%constants.tempDir%)

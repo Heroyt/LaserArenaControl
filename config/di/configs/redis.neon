@@ -1,0 +1,16 @@
+parameters:
+	redis:
+		host: redis
+services:
+	redis:
+		create: \Redis
+		setup:
+			- connect(%redis.host%, 6379, 2.0)
+
+#	cache.journal: Lsr\Caching\Redis\RedisJournal(@redis)
+	cache.storage: Lsr\Caching\Redis\RedisStorage(@redis, '', @cache.journal)
+
+	session:
+		create: App\Core\RedisSession(@redis)
+		setup:
+			- init()

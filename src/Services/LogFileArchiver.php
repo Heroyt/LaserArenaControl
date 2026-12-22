@@ -75,7 +75,10 @@ final readonly class LogFileArchiver
         $it = new RegexIterator($it, '/.*-\d{4}-\d{2}-\d{2}\.log$/');
         $files = [];
         foreach ($it as $file) {
-            $files[] = (string) $file;
+            // Only regular files: a directory (or a broken link) that happens to be named like a log is left alone.
+            if (is_file((string) $file)) {
+                $files[] = (string) $file;
+            }
         }
         sort($files);
         return $files;
@@ -90,6 +93,14 @@ final readonly class LogFileArchiver
         }
         $zipPath = $archiveDir . $key . '.zip';
 
+        if (is_dir($zipPath)) {
+            throw new RuntimeException('The archive path is a directory.');
+        }
+        if (is_file($zipPath) && filesize($zipPath) === 0) {
+            // What an interrupted run leaves behind; ZipArchive would deprecate opening an empty file.
+            unlink($zipPath);
+        }
+
         $zip = new ZipArchive();
         $code = $zip->open($zipPath, ZipArchive::CREATE);
         if ($code !== true) {
@@ -101,7 +112,7 @@ final readonly class LogFileArchiver
         $prefix = rtrim($logDir, '/') . '/';
         foreach ($files as $file) {
             $entry = str_starts_with($file, $prefix) ? substr($file, strlen($prefix)) : basename($file);
-            if ( ! $zip->addFile($file, $entry)) {
+            if ( ! @$zip->addFile($file, $entry)) {
                 $zip->unchangeAll();
                 $zip->close();
                 throw new RuntimeException('Cannot add ' . basename($file) . ' to the archive.');

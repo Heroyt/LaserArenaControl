@@ -43,7 +43,7 @@ final class PublicNewGameTest extends TestCase
         $body = (string) $response->getBody();
 
         self::assertSame(200, $response->getStatusCode());
-        self::assertStringContainsString('Nebyly odehrány žádné hry.', $body);
+        self::assertStringContainsString('Zatím zde nejsou žádné hry.', $body);
         self::assertStringContainsString('alert-warning', $body);
         self::assertStringNotContainsString('id="new-game-content"', $body);
         // A transient empty state must not be cached by the browser.

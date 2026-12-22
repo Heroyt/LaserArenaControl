@@ -1,0 +1,27 @@
+services:
+	version: App\Services\VersionService
+	regression: App\Services\RegressionCalculator
+
+	image: App\Services\ImageService([1000,600,250])
+
+	events: App\Services\EventService
+	features:
+		create: App\Services\FeatureConfig
+		arguments:
+			config: @config
+			default:
+				liga: true
+				tournaments: true
+				preparedgames: true
+				event_server: true
+				control: false
+				gates: false
+				groups: true
+				tables: true
+				rtsp: true
+
+	fontawesome: App\Services\FontAwesomeManager
+
+	theme:
+		type: App\DataObjects\Theme
+		create: App\DataObjects\Theme::get()

@@ -1,0 +1,8 @@
+parameters:
+	gotenberg:
+		host: gotenberg
+		port: 3000
+services:
+	gotenberg: App\Services\GotenbergService(%gotenberg.host%, %gotenberg.port%)
+	resultPrint: App\Services\ResultPrintService
+	resultPrecache: App\Services\ResultsPrecacheService(mode: 'queue')

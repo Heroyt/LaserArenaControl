@@ -1,0 +1,18 @@
+parameters:
+	db:
+		driver: pdo
+		lazy: true
+		# The scheduler process outlives a database restart; without this its connection stays dead until it is restarted
+		autoReconnect: true
+		host: db
+		port: 3306
+		charset: utf8mb4
+		database: lac
+		user: root
+		password: 'laser-arena-control'
+services:
+	# The database log keeps its own daily file (logs/db-*.log) instead of the autowired application logger
+	db.logger:
+		create: Lsr\Logging\Logger(%logger.dir%, 'db')
+		autowired: false
+	db.connection: Lsr\Db\Connection(config: %db%, logger: @db.logger)

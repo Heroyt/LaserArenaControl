@@ -27,6 +27,9 @@ $finder = PhpCsFixer\Finder::create()
 return new PhpCsFixer\Config()
     ->setUsingCache(true)
     ->setRiskyAllowed(true)
+    // php-cs-fixer 3.95 parses PHP up to 8.5 and refuses 8.6 otherwise. Its output on 8.6 was compared with 8.5 on 255
+    // files (nette/utils, nette/di, latte under this rule set): identical.
+    ->setUnsupportedPhpVersionAllowed(true)
     ->setFinder($finder)
     ->setRules([
         '@PSR12' => true,

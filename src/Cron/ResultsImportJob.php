@@ -8,33 +8,31 @@ use App\CQRS\Commands\ScanResultsDirectoryCommand;
 use App\Models\System;
 use Lsr\CQRS\CommandBus;
 use Lsr\Logging\Logger;
-use Orisai\Scheduler\Job\Job;
-use Orisai\Scheduler\Job\JobLock;
 use Spiral\RoadRunner\Metrics\Metrics;
 use Throwable;
 
 /**
  * Fallback results import. Results should be imported automatically using the API.
  */
-final readonly class ResultsImportJob implements Job
+final readonly class ResultsImportJob extends CronJob
 {
     private Logger $logger;
 
     public function __construct(
         private CommandBus $commandBus,
-        private Metrics    $metrics,
+        Metrics $metrics,
     ) {
+        parent::__construct($metrics);
         $this->logger = new Logger(LOG_DIR, 'cron');
     }
 
-    public function getName(): string {
-        return 'Import results';
+    protected function metricLabel(): string {
+        return 'results_import';
     }
 
-    public function run(JobLock $lock): void {
-        $this->metrics->add('cron_job_started', 1, ['results_import']);
+    protected function execute(): void {
+        $this->metrics->add('cron_job_started', 1, [$this->metricLabel()]);
 
-        $lock->refresh(30.0);
         foreach (System::getActive(false) as $system) {
             $resultsDir = $system->resultsDir;
             if (empty($resultsDir) || ! file_exists($resultsDir)) {
@@ -46,7 +44,7 @@ final readonly class ResultsImportJob implements Job
                 $response = $this->commandBus->dispatch(new ScanResultsDirectoryCommand($resultsDir));
             } catch (Throwable $e) {
                 $this->logger->exception($e);
-                $this->metrics->add('cron_job_error', 1, ['results_import']);
+                $this->metrics->add('cron_job_error', 1, [$this->metricLabel()]);
                 continue;
             }
 
@@ -55,7 +53,7 @@ final readonly class ResultsImportJob implements Job
                     'Queued ' . $response->queued . '/' . $response->seen . ' changed result files for import.',
                 );
             }
-            $this->metrics->add('cron_job_ok', 1, ['results_import']);
+            $this->metrics->add('cron_job_ok', 1, [$this->metricLabel()]);
         }
     }
 }

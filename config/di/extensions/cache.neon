@@ -1,0 +1,6 @@
+extensions:
+	cache: Lsr\Caching\DI\CacheExtension
+cache:
+	cacheDir: %constants.tempDir%
+	# The application has its own cache:clean (CleanCacheCommand, with the -d/-m/-i/-c switches start.sh uses)
+	commands: false

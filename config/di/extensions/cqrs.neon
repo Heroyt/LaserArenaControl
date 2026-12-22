@@ -1,6 +1,5 @@
 extensions:
 	cqrs: Lsr\CQRS\DI\CqrsExtension
-	search: Nette\DI\Extensions\SearchExtension(%constants.tempDir%)
 cqrs:
 	asyncBus: @cqrs.asyncBus
 services:

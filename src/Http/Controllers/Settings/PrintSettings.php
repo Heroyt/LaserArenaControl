@@ -84,6 +84,13 @@ class PrintSettings extends Controller
 
                 /** @var array<numeric,array{name:string,primary:string,dark:string,light:string,original-background?:string,original-background-landscape?:string}> $post */
                 $post = $request->getPost('styles', []);
+                // No submitted style is marked as the default: the first one becomes the default.
+                $defaultStyleId = (int) $request->getPost('default-style', 0);
+                // The ids are compared as they are saved (`(int) $key`), so the keys `5` and `"07"` are the ids 5 and 7.
+                $styleIds = array_map(static fn ($key) => (int) $key, array_keys($post));
+                if ( ! in_array($defaultStyleId, $styleIds, true)) {
+                    $defaultStyleId = $styleIds[0] ?? 0;
+                }
                 foreach ($post as $key => $info) {
                     $style = new PrintStyle();
                     $style->id = (int) $key;
@@ -106,7 +113,7 @@ class PrintSettings extends Controller
                             true,
                         );
                     }
-                    $style->default = $style->id === (int) ($request->getPost('default-style', 0));
+                    $style->default = $style->id === $defaultStyleId;
                     // Keep the submitted id: dates, saved links and the default style refer to it. Model::insert() skips
                     // models with an id, so insert the row directly (an error rolls the whole save back).
                     DB::insert(PrintStyle::TABLE, [PrintStyle::getPrimaryKey() => $style->id] + $style->getQueryData(false));
@@ -116,8 +123,8 @@ class PrintSettings extends Controller
                 $post = $request->getPost('dateRange', []);
                 foreach ($post as $info) {
                     preg_match_all('/(\d{2}\.\d{2}\.\d{4})/', $info['dates'], $matches);
-                    $dateFrom = new DateTimeImmutable($matches[0][1] ?? '');
-                    $dateTo = new DateTimeImmutable($matches[1][1] ?? '');
+                    $dateFrom = new DateTimeImmutable($matches[0][0] ?? '');
+                    $dateTo = new DateTimeImmutable($matches[0][1] ?? '');
                     DB::insert(
                         PrintStyle::TABLE . '_dates',
                         [

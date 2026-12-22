@@ -6,36 +6,26 @@ namespace App\Cron;
 
 use App\Services\ResultsPrecacheService;
 use Lsr\Logging\Logger;
-use Orisai\Scheduler\Job\Job;
-use Orisai\Scheduler\Job\JobLock;
 use Spiral\RoadRunner\Metrics\Metrics;
-use Throwable;
 
-final readonly class GamesPrecacheJob implements Job
+final readonly class GamesPrecacheJob extends CronJob
 {
     public function __construct(
         private ResultsPrecacheService $precacheService,
-        private Metrics                $metrics,
+        Metrics $metrics,
     ) {
+        parent::__construct($metrics);
     }
 
-    /**
-     * @param  JobLock  $lock
-     *
-     * @return void
-     * @throws Throwable
-     */
-    public function run(JobLock $lock): void {
-        $this->metrics->add('cron_job_started', 1, ['game_precache']);
-        // Lock should expire after all timeouts + 1 minute
-        $lock->refresh(120.0);
+    protected function metricLabel(): string {
+        return 'game_precache';
+    }
+
+    protected function execute(): void {
+        $this->metrics->add('cron_job_started', 1, [$this->metricLabel()]);
         if ($this->precacheService->precacheNextGame()) {
             (new Logger(LOG_DIR, 'cron'))->debug('Precached game results');
         }
-        $this->metrics->add('cron_job_ok', 1, ['game_precache']);
-    }
-
-    public function getName(): string {
-        return 'Games Precache';
+        $this->metrics->add('cron_job_ok', 1, [$this->metricLabel()]);
     }
 }

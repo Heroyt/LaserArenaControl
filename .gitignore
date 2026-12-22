@@ -61,3 +61,5 @@ lac
 .pnpm-store
 assets/fonts/fa*
 assets/images/optimized
+# Optional machine-local DI overrides (see config/services.php)
+/config/di/services.local.neon

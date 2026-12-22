@@ -1,0 +1,12 @@
+services:
+	# Health checks (/health endpoint, app:smoke-test command)
+	health.probe.database:
+		create: App\Services\Health\DatabaseProbe
+		autowired: self
+	health.probe.redis:
+		create: App\Services\Health\RedisProbe
+		autowired: self
+	health.probe.pageRender:
+		create: App\Services\Health\PageRenderProbe
+		autowired: App\Services\Health\SmokeProbe
+	health: App\Services\HealthCheck([@health.probe.database, @health.probe.redis])

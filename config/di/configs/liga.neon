@@ -1,0 +1,9 @@
+parameters:
+	gamesSync:
+		limit: 200
+		timeout: 20.0
+services:
+	guzzle: App\Services\GuzzleFactory
+	liga: App\Services\LaserLiga\LigaApi::getInstance(@metrics, @symfony.serializer, @guzzle)
+	playersProvider: App\Services\LaserLiga\PlayerProvider
+	playersSynchronization: App\Services\LaserLiga\PlayerSynchronizationService

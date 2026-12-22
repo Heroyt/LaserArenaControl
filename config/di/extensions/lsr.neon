@@ -1,0 +1,29 @@
+extensions:
+	lsr: Lsr\Core\DI\LsrExtension
+lsr:
+	appDir: %constants.appDir%
+	tempDir: %constants.tempDir%
+	latte:
+		tempDir: %constants.tempDir%latte/
+	translations:
+		defaultLang: cs_CZ
+		supportedLanguages:
+			- 'cs_CZ'
+			- 'en_US'
+			- 'de_DE'
+			- 'fr_FR'
+			- 'sk_SK'
+			- 'es_ES'
+			- 'uk_UA'
+		domains:
+			- 'results'
+			- 'gate'
+			- 'highlights'
+			- 'gameModes'
+			- 'music'
+			- 'titles'
+			- 'achievements'
+			- 'tournament'
+			- 'highlights'
+services:
+	lsr.app: App\Core\App

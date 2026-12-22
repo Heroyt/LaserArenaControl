@@ -12,15 +12,20 @@ final readonly class GamesPrecacheJob extends CronJob
 {
     public function __construct(
         private ResultsPrecacheService $precacheService,
-        private Metrics                $metrics,
+        Metrics $metrics,
     ) {
+        parent::__construct($metrics);
+    }
+
+    protected function metricLabel(): string {
+        return 'game_precache';
     }
 
     protected function execute(): void {
-        $this->metrics->add('cron_job_started', 1, ['game_precache']);
+        $this->metrics->add('cron_job_started', 1, [$this->metricLabel()]);
         if ($this->precacheService->precacheNextGame()) {
             (new Logger(LOG_DIR, 'cron'))->debug('Precached game results');
         }
-        $this->metrics->add('cron_job_ok', 1, ['game_precache']);
+        $this->metrics->add('cron_job_ok', 1, [$this->metricLabel()]);
     }
 }

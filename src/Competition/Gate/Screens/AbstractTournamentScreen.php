@@ -97,11 +97,9 @@ abstract class AbstractTournamentScreen extends GateScreen
      */
     private function getTournamentPlayerIds(Tournament $tournament): array {
         $playerIds = [];
-        foreach ($tournament->teams as $team) {
-            foreach ($team->players as $player) {
-                if (isset($player->id)) {
-                    $playerIds[] = $player->id;
-                }
+        foreach ($tournament->players as $player) {
+            if (isset($player->id)) {
+                $playerIds[] = $player->id;
             }
         }
 

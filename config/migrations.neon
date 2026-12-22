@@ -6,6 +6,7 @@ includes:
 	- config/migrations/music.neon
 	- config/migrations/resultImports.neon
 	- config/migrations/users.neon
+	- config/migrations/devices.neon
 	- config/migrations/tables.neon
 	- config/migrations/competition.neon
 tables:

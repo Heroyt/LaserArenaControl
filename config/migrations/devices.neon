@@ -1,0 +1,27 @@
+tables:
+	devices:
+		order: 1
+		definition: '''
+		(
+			`id_device` int(11) unsigned NOT NULL AUTO_INCREMENT,
+			`type` varchar(30) NOT NULL,
+			`name` varchar(100) NOT NULL,
+			`id_system` int(11) unsigned DEFAULT NULL,
+			`token_hash` char(64) NOT NULL,
+			`created_at` datetime NOT NULL DEFAULT current_timestamp(),
+			`rotated_at` datetime DEFAULT NULL,
+			`revoked_at` datetime DEFAULT NULL,
+			`last_seen_at` datetime DEFAULT NULL,
+			PRIMARY KEY (`id_device`)
+		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+		'''
+		indexes:
+			-
+				name: 'type_system'
+				columns: ['type', 'id_system']
+		foreignKeys:
+			-
+				column: id_system
+				refTable: App\Models\System
+				refColumn: id_system
+				onDelete: 'SET NULL'

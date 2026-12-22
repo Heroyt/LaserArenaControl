@@ -89,6 +89,59 @@ final class PrintSettingsTest extends TestCase
     }
 
     #[Test]
+    public function the_first_style_becomes_the_default_when_none_is_marked(): void {
+        $response = self::post([
+            'default-template' => 'default',
+            'styles'           => [
+                5 => self::style('Autumn'),
+                2 => self::style('Winter'),
+            ],
+        ]);
+
+        self::assertSame(200, $response->getStatusCode(), (string) $response->getBody());
+        self::assertSame(
+            [5],
+            DB::select(PrintStyle::TABLE, '[id_style]')->where('[default] = 1')->fetchPairs(null, 'id_style', false),
+        );
+    }
+
+    #[Test]
+    public function the_first_style_becomes_the_default_when_the_marked_one_is_not_sent(): void {
+        $response = self::post([
+            'default-template' => 'default',
+            'default-style'    => 99,
+            'styles'           => [
+                4 => self::style('Spring'),
+                8 => self::style('Summer'),
+            ],
+        ]);
+
+        self::assertSame(200, $response->getStatusCode(), (string) $response->getBody());
+        self::assertSame(
+            [4],
+            DB::select(PrintStyle::TABLE, '[id_style]')->where('[default] = 1')->fetchPairs(null, 'id_style', false),
+        );
+    }
+
+    #[Test]
+    public function a_date_range_is_saved_from_the_first_date_to_the_second(): void {
+        $response = self::post([
+            'default-template' => 'default',
+            'default-style'    => 7,
+            'styles'           => [7 => self::style('Summer')],
+            'dateRange'        => [
+                ['style' => 7, 'dates' => '01.06.2026 - 31.08.2026'],
+            ],
+        ]);
+
+        self::assertSame(200, $response->getStatusCode(), (string) $response->getBody());
+        $row = DB::select(self::DATES_TABLE, '[date_from], [date_to]')->where('[id_style] = %i', 7)->fetch(false);
+        self::assertNotNull($row);
+        self::assertSame('2026-06-01', substr((string) $row->date_from, 0, 10));
+        self::assertSame('2026-08-31', substr((string) $row->date_to, 0, 10));
+    }
+
+    #[Test]
     public function a_failure_leaves_the_previous_settings_untouched(): void {
         $stylesBefore = DB::select(PrintStyle::TABLE, '*')->orderBy('id_style')->fetchAll(cache: false);
         self::assertNotEmpty($stylesBefore, 'The installer seeds a default print style.');

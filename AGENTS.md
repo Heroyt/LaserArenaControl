@@ -5,8 +5,8 @@ agent or editor being used.
 
 ## Project Shape
 
-LaserArenaControl is a PHP 8.4 application for LaserGame arena control, result import, game management, gates/screens,
-printing, and LaserLiga integration.
+LaserArenaControl is a PHP application for LaserGame arena control, result import, game management, gates/screens,
+printing, and LaserLiga integration. The dev image and the composer platform (`config.platform.php`) are PHP 8.6; the production image and CI are still PHP 8.4, so keep the code and the tests valid on both.
 
 - Main app namespace: `App\`, mapped to `src/`.
 - Optional feature areas live in `src/Arena/Tables` (`App\Arena\Tables\`) and `src/Competition` (`App\Competition\`); extension contracts are in `src/Core/Extensions`. There is no module loader: their services are in `config/di/configs/tables.neon` and `config/di/configs/competition.neon`, routes in `routes/arena` and `routes/competition`, templates in `templates/arena` and `templates/competition`, assets in `assets/*/tables` and `assets/*/tournament`.

@@ -4,7 +4,7 @@
     "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
     "This file is @generated automatically"
   ],
-  "content-hash": "ab2ac99fa401a177ed4d7f2467aaf404",
+  "content-hash": "40c934a26e63531ae72c7b398abaf621",
   "packages": [
     {
       "name": "ayesh/php-timer",
@@ -1508,16 +1508,16 @@
     },
     {
       "name": "lsr/core",
-      "version": "0.7.4",
+      "version": "0.7.5",
       "source": {
         "type": "git",
         "url": "https://github.com/Heroyt/lsr-core.git",
-        "reference": "55459a068f0eb595dc9f35c1fe3e721e7037e5dc"
+        "reference": "ec69507df6ab5a4431fe3db1af82e296fb280fc5"
       },
       "dist": {
         "type": "zip",
-        "url": "https://api.github.com/repos/Heroyt/lsr-core/zipball/55459a068f0eb595dc9f35c1fe3e721e7037e5dc",
-        "reference": "55459a068f0eb595dc9f35c1fe3e721e7037e5dc",
+        "url": "https://api.github.com/repos/Heroyt/lsr-core/zipball/ec69507df6ab5a4431fe3db1af82e296fb280fc5",
+        "reference": "ec69507df6ab5a4431fe3db1af82e296fb280fc5",
         "shasum": ""
       },
       "require": {
@@ -1527,7 +1527,7 @@
         "ext-mbstring": "*",
         "ext-pdo_sqlite": "*",
         "ext-simplexml": "*",
-        "latte/latte": "^3.0",
+        "latte/latte": "^3.0.24",
         "lsr/caching": "^0.3",
         "lsr/db": "^0.3",
         "lsr/interfaces": "^0.3.16",
@@ -1603,10 +1603,10 @@
       ],
       "description": "Laser framework core.",
       "support": {
-        "source": "https://github.com/Heroyt/lsr-core/tree/v0.7.4",
+        "source": "https://github.com/Heroyt/lsr-core/tree/v0.7.5",
         "issues": "https://github.com/Heroyt/lsr-core/issues"
       },
-      "time": "2026-12-15T21:58:54+00:00"
+      "time": "2026-12-22T10:27:55+00:00"
     },
     {
       "name": "lsr/cqrs",
@@ -2310,16 +2310,16 @@
     },
     {
       "name": "lsr/request",
-      "version": "0.3.12",
+      "version": "0.3.13",
       "source": {
         "type": "git",
         "url": "https://github.com/Heroyt/lsr-requests.git",
-        "reference": "7d5fd16a815e1183c8cd18d92a49ff4da2430d6e"
+        "reference": "6f72e7eea4cb348d59f61e2f3eac02d691a6e221"
       },
       "dist": {
         "type": "zip",
-        "url": "https://api.github.com/repos/Heroyt/lsr-requests/zipball/7d5fd16a815e1183c8cd18d92a49ff4da2430d6e",
-        "reference": "7d5fd16a815e1183c8cd18d92a49ff4da2430d6e",
+        "url": "https://api.github.com/repos/Heroyt/lsr-requests/zipball/6f72e7eea4cb348d59f61e2f3eac02d691a6e221",
+        "reference": "6f72e7eea4cb348d59f61e2f3eac02d691a6e221",
         "shasum": ""
       },
       "require": {
@@ -2390,10 +2390,10 @@
       ],
       "description": "Laser framework core - Requests.",
       "support": {
-        "source": "https://github.com/Heroyt/lsr-requests/tree/v0.3.12",
+        "source": "https://github.com/Heroyt/lsr-requests/tree/v0.3.13",
         "issues": "https://github.com/Heroyt/lsr-requests/issues"
       },
-      "time": "2026-12-11T14:58:08+00:00"
+      "time": "2026-12-22T10:00:08+00:00"
     },
     {
       "name": "lsr/roadrunner",
@@ -2499,16 +2499,16 @@
     },
     {
       "name": "lsr/routing",
-      "version": "0.6.1",
+      "version": "0.6.2",
       "source": {
         "type": "git",
         "url": "https://github.com/Heroyt/lsr-routing.git",
-        "reference": "e152cd3aba4e6a643dec73137a256376fb2b7c0e"
+        "reference": "4ba931712df4171c3ebbb8a6cd3a923e5f018b54"
       },
       "dist": {
         "type": "zip",
-        "url": "https://api.github.com/repos/Heroyt/lsr-routing/zipball/e152cd3aba4e6a643dec73137a256376fb2b7c0e",
-        "reference": "e152cd3aba4e6a643dec73137a256376fb2b7c0e",
+        "url": "https://api.github.com/repos/Heroyt/lsr-routing/zipball/4ba931712df4171c3ebbb8a6cd3a923e5f018b54",
+        "reference": "4ba931712df4171c3ebbb8a6cd3a923e5f018b54",
         "shasum": ""
       },
       "require": {
@@ -2579,10 +2579,10 @@
       ],
       "description": "Laser framework core - Routing.",
       "support": {
-        "source": "https://github.com/Heroyt/lsr-routing/tree/v0.6.1",
+        "source": "https://github.com/Heroyt/lsr-routing/tree/v0.6.2",
         "issues": "https://github.com/Heroyt/lsr-routing/issues"
       },
-      "time": "2026-12-11T14:58:08+00:00"
+      "time": "2026-12-22T10:28:04+00:00"
     },
     {
       "name": "lsr/scheduler",

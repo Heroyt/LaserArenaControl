@@ -102,6 +102,38 @@ final class DbInstallTest extends TestCase
         }
     }
 
+    /**
+     * The installer drops every non-primary index that is neither declared in `indexes` nor named after a foreign-key
+     * column, on every run (also on a fresh install), so an index written only into the inline definition is lost.
+     */
+    #[Test]
+    public function every_index_of_a_table_definition_is_declared_so_the_installer_keeps_it(): void {
+        $dropped = [];
+        foreach (self::loadMigrations() as $table => $migration) {
+            if ( ! str_starts_with($table, 'App\\Competition\\') && ! str_starts_with($table, 'App\\Arena\\Tables\\') && ! str_starts_with($table, 'tournament_')) {
+                continue; // Only the competition and tables migrations are covered here.
+            }
+            $definition = (string) ($migration['definition'] ?? '');
+            if ($definition === '' || ! preg_match_all('/^\s*(?:UNIQUE\s+)?KEY\s+`([^`]+)`/mi', $definition, $matches)) {
+                continue;
+            }
+
+            $kept = [];
+            foreach ($migration['indexes'] ?? [] as $index) {
+                $kept[] = $index['name'];
+            }
+            foreach ($migration['foreignKeys'] ?? [] as $foreignKey) {
+                $kept[] = $foreignKey['column'];
+            }
+
+            foreach (array_diff($matches[1], $kept) as $name) {
+                $dropped[] = $table . '.' . $name;
+            }
+        }
+
+        self::assertSame([], $dropped, 'Indexes the installer drops again: declare them under `indexes`.');
+    }
+
     /** @return array<string, array<mixed>> The application's migrations, as DbInstall::install() loads them. */
     private static function loadMigrations(): array {
         $cwd = getcwd();

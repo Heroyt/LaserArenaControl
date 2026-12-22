@@ -14,6 +14,10 @@ tables:
           CONSTRAINT `tables_ibfk_1` FOREIGN KEY (`id_group`) REFERENCES `game_groups` (`id_group`) ON DELETE SET NULL ON UPDATE CASCADE
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 		'''
+		indexes:
+			-
+				name: 'id_group'
+				columns: ['id_group']
 		foreignKeys:
 			-
 				column: 'id_group'

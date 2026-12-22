@@ -12,8 +12,8 @@ COPY --from=ghcr.io/php/pie:1.6.1-bin /pie /usr/local/bin/pie
 #
 # On PHP 8.6 the PECL releases of igbinary and redis do not compile yet, so both come from PIE, pinned to the commits that
 # do (switch each to its first release that supports 8.6): igbinary first, so redis is built with its igbinary serializer.
-# The 8.6 base image no longer bundles mbstring, so it is built here too. imagick and apcu are left out there: the
-# application uses neither (the production image keeps them until it moves to 8.6).
+# The 8.6 base image no longer bundles mbstring, so it is built here too. The application uses neither imagick nor
+# apcu (D-107), so no image installs them.
 RUN set -eux; \
     case "$PHP_VERSION" in \
       8.6*) \
@@ -36,9 +36,7 @@ RUN set -eux; \
             intl \
             opcache \
             gd \
-            imagick \
             igbinary \
-            apcu \
             redis; \
         ;; \
     esac
@@ -49,9 +47,8 @@ FROM php:${PHP_VERSION}-cli-alpine AS php
 # Install runtime dependencies only
 RUN apk add --no-cache \
         wget git gettext icu-libs oniguruma zip unzip ffmpeg \
-        freetype libjpeg-turbo libpng libwebp libavif libxpm \
+        freetype libjpeg-turbo libpng libwebp libwebpdemux libavif libxpm \
         libzip libcurl curl lz4-libs nano \
-        imagemagick \
         openssh-client \
         tzdata \
         nodejs npm

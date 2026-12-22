@@ -9,6 +9,7 @@ use App\CQRS\Commands\ImportResultFileCommand;
 use App\DataObjects\Import\QueuedResultFileImport;
 use App\DataObjects\Import\ResultFileImportState;
 use App\DataObjects\Import\ResultFileImportStatus;
+use App\DataObjects\Import\ResultFileVersion;
 use App\Devices\Device;
 use App\Services\ResultFileImportStateRepository;
 use App\Services\ResultFileVersionFactory;
@@ -130,9 +131,9 @@ readonly class AgentResultUploader
             ResultFileImportStatus::FAILED => $this->failed(new RuntimeException($result->error ?? 'unknown error'), $fileName),
             // Another worker holds the file's import lock, or a newer version took the row: not imported by this
             // call, so the agent must send it again instead of counting it as uploaded.
-            ResultFileImportStatus::STALE => $this->retry($fileName, 'a newer version of the file is being handled'),
+            ResultFileImportStatus::STALE => $this->retry($version, $fileName, 'a newer version of the file is being handled'),
             default => $result->event === 'locked'
-                ? $this->retry($fileName, 'the file is being imported by another worker')
+                ? $this->retry($version, $fileName, 'the file is being imported by another worker')
                 : new UploadOutcome(
                     200,
                     ['status' => $result->status->value, 'event' => $result->event, 'file' => $fileName, 'hash' => $hash],
@@ -140,8 +141,13 @@ readonly class AgentResultUploader
         };
     }
 
-    private function retry(string $fileName, string $why): UploadOutcome {
+    private function retry(ResultFileVersion $version, string $fileName, string $why): UploadOutcome {
         $this->logger->warning('Agent result upload not imported, the agent is asked to retry.', ['file' => $fileName, 'why' => $why]);
+        // The row says QUEUED but no job of this version exists: without this the retry would be answered "duplicate".
+        try {
+            $this->stateRepository->markFailed($version, 'Not imported now: ' . $why);
+        } catch (Throwable) {
+        }
         return $this->refuse(503, 'The file could not be imported now, try again.');
     }
 

@@ -275,6 +275,8 @@ final class AgentEndpointTest extends TestCase
             $response = $this->post('/api/agent/v0/results?process=sync', $body, $this->auth() + ['X-Result-File' => '0615.game']);
 
             self::assertSame(503, $response->getStatusCode(), $status->value . ' means another import holds the file: try again');
+            $row = DB::select(ResultFileImportStateRepository::TABLE, '*')->where('path_hash = %s', sha1($this->pathOf('0615.game')))->fetch(false);
+            self::assertSame('failed', $row['status'] ?? null, 'the row is not left QUEUED, or the retry would be answered as a duplicate');
         }
     }
 

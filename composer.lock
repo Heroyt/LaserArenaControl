@@ -4,7 +4,7 @@
     "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
     "This file is @generated automatically"
   ],
-  "content-hash": "8e645f236b4642bde10b7dd5fdcd6a56",
+  "content-hash": "8b01c264e263de33cad2941663480636",
   "packages": [
     {
       "name": "ayesh/php-timer",
@@ -1253,22 +1253,22 @@
     },
     {
       "name": "latte/latte",
-      "version": "v3.1.4",
+      "version": "v3.1.11",
       "source": {
         "type": "git",
         "url": "https://github.com/nette/latte.git",
-        "reference": "14dea9fc32c0d1cf5e9a1bd59556ae8be023c2a6"
+        "reference": "72c91b8558ca0deba79ea6119c3c2d7a1d393983"
       },
       "dist": {
         "type": "zip",
-        "url": "https://api.github.com/repos/nette/latte/zipball/14dea9fc32c0d1cf5e9a1bd59556ae8be023c2a6",
-        "reference": "14dea9fc32c0d1cf5e9a1bd59556ae8be023c2a6",
+        "url": "https://api.github.com/repos/nette/latte/zipball/72c91b8558ca0deba79ea6119c3c2d7a1d393983",
+        "reference": "72c91b8558ca0deba79ea6119c3c2d7a1d393983",
         "shasum": ""
       },
       "require": {
         "ext-json": "*",
         "ext-tokenizer": "*",
-        "php": "8.2 - 8.5"
+        "php": "8.2 - 8.6"
       },
       "conflict": {
         "nette/application": "<3.1.7",
@@ -1318,29 +1318,27 @@
         {
           "name": "David Grudl",
           "homepage": "https://davidgrudl.com"
-        },
-        {
-          "name": "Nette Community",
-          "homepage": "https://nette.org/contributors"
         }
       ],
-      "description": "☕ Latte: the intuitive and fast template engine for those who want the most secure PHP sites. Introduces context-sensitive escaping.",
+      "description": "☕ Latte: the safest template engine for PHP. Context-sensitive escaping stops XSS, tags speak PHP, and n:attributes keep the HTML clean.",
       "homepage": "https://latte.nette.org",
       "keywords": [
+        "blade",
         "context-sensitive",
-        "engine",
         "escaping",
-        "html",
+        "latte",
         "nette",
-        "security",
-        "template",
-        "twig"
+        "template engine",
+        "templating",
+        "twig",
+        "xss"
       ],
       "support": {
         "issues": "https://github.com/nette/latte/issues",
-        "source": "https://github.com/nette/latte/tree/v3.1.4"
+        "source": "https://github.com/nette/latte/tree/v3.1.11"
       },
-      "time": "2026-04-23T06:30:25+00:00"
+      "time": "2026-12-02T15:31:23+00:00",
+      "published-time": "2026-12-02T15:34:09+00:00"
     },
     {
       "name": "lsr/caching",
@@ -2938,33 +2936,34 @@
     },
     {
       "name": "nette/di",
-      "version": "v3.2.6",
+      "version": "v3.2.9",
       "source": {
         "type": "git",
         "url": "https://github.com/nette/di.git",
-        "reference": "481ca2553e792daffa7fcf0ed43f705d80603fa4"
+        "reference": "9421d5d77af9fbe9a8ba39f5edc3f0d14f1ee71c"
       },
       "dist": {
         "type": "zip",
-        "url": "https://api.github.com/repos/nette/di/zipball/481ca2553e792daffa7fcf0ed43f705d80603fa4",
-        "reference": "481ca2553e792daffa7fcf0ed43f705d80603fa4",
+        "url": "https://api.github.com/repos/nette/di/zipball/9421d5d77af9fbe9a8ba39f5edc3f0d14f1ee71c",
+        "reference": "9421d5d77af9fbe9a8ba39f5edc3f0d14f1ee71c",
         "shasum": ""
       },
       "require": {
         "ext-ctype": "*",
         "ext-tokenizer": "*",
-        "nette/neon": "^3.4",
+        "nette/neon": "^3.4 || ^4.0",
         "nette/php-generator": "^4.1.6",
         "nette/robot-loader": "^4.0",
         "nette/schema": "^1.2.5",
-        "nette/utils": "^4.0",
-        "php": "8.1 - 8.5"
+        "nette/utils": "^4.0.6",
+        "php": "8.1 - 8.6"
       },
       "require-dev": {
         "nette/phpstan-rules": "^1.0",
         "nette/tester": "^2.6",
         "phpstan/extension-installer": "^1.4@stable",
         "phpstan/phpstan": "^2.1@stable",
+        "psr/container": "^1.1 || ^2.0",
         "tracy/tracy": "^2.9"
       },
       "type": "library",
@@ -2991,46 +2990,44 @@
         {
           "name": "David Grudl",
           "homepage": "https://davidgrudl.com"
-        },
-        {
-          "name": "Nette Community",
-          "homepage": "https://nette.org/contributors"
         }
       ],
-      "description": "💎 Nette Dependency Injection Container: Flexible, compiled and full-featured DIC with perfectly usable autowiring and support for all new PHP features.",
-      "homepage": "https://nette.org",
+      "description": "💎 Nette DI: a dependency injection container with autowiring, configured in NEON and compiled into readable PHP code. Factories and accessors are generated from an interface alone.",
+      "homepage": "https://doc.nette.org/dependency-injection",
       "keywords": [
-        "compiled",
+        "Autowiring",
+        "container",
+        "dependency injection",
         "di",
         "dic",
-        "factory",
         "ioc",
         "nette",
-        "static"
+        "service container"
       ],
       "support": {
         "issues": "https://github.com/nette/di/issues",
-        "source": "https://github.com/nette/di/tree/v3.2.6"
+        "source": "https://github.com/nette/di/tree/v3.2.9"
       },
-      "time": "2026-05-06T02:17:57+00:00"
+      "time": "2026-11-06T02:57:30+00:00",
+      "published-time": "2026-12-03T04:37:47+00:00"
     },
     {
       "name": "nette/http",
-      "version": "v3.4.0",
+      "version": "v3.4.3",
       "source": {
         "type": "git",
         "url": "https://github.com/nette/http.git",
-        "reference": "de5988d8802e76d9bda85fe5a871d29c794684f4"
+        "reference": "eab2d0fa5ded35bc20d237eff8abd461d5269662"
       },
       "dist": {
         "type": "zip",
-        "url": "https://api.github.com/repos/nette/http/zipball/de5988d8802e76d9bda85fe5a871d29c794684f4",
-        "reference": "de5988d8802e76d9bda85fe5a871d29c794684f4",
+        "url": "https://api.github.com/repos/nette/http/zipball/eab2d0fa5ded35bc20d237eff8abd461d5269662",
+        "reference": "eab2d0fa5ded35bc20d237eff8abd461d5269662",
         "shasum": ""
       },
       "require": {
         "nette/utils": "^4.1",
-        "php": "8.3 - 8.5"
+        "php": "8.3 - 8.6"
       },
       "conflict": {
         "nette/di": "<3.0.3",
@@ -3039,7 +3036,7 @@
       "require-dev": {
         "nette/di": "^3.2",
         "nette/phpstan-rules": "^1.0",
-        "nette/security": "^3.2",
+        "nette/security": "^3.2 || ^4.0",
         "nette/tester": "^2.6",
         "phpstan/extension-installer": "^1.4@stable",
         "phpstan/phpstan": "^2.2@stable",
@@ -3075,48 +3072,45 @@
         {
           "name": "David Grudl",
           "homepage": "https://davidgrudl.com"
-        },
-        {
-          "name": "Nette Community",
-          "homepage": "https://nette.org/contributors"
         }
       ],
-      "description": "🌐 Nette Http: abstraction for HTTP request, response and session. Provides careful data sanitization and utility for URL and cookies manipulation.",
-      "homepage": "https://nette.org",
+      "description": "🌐 Nette HTTP: the request, response, URL, cookies, sessions and file uploads as objects, with sanitized input and same-origin protection against CSRF.",
+      "homepage": "https://doc.nette.org/http",
       "keywords": [
         "cookies",
+        "csrf",
+        "file upload",
         "http",
         "nette",
-        "proxy",
         "request",
         "response",
-        "security",
         "session",
         "url"
       ],
       "support": {
         "issues": "https://github.com/nette/http/issues",
-        "source": "https://github.com/nette/http/tree/v3.4.0"
+        "source": "https://github.com/nette/http/tree/v3.4.3"
       },
-      "time": "2026-06-13T01:04:19+00:00"
+      "time": "2026-12-16T17:16:18+00:00",
+      "published-time": "2026-12-16T17:40:48+00:00"
     },
     {
       "name": "nette/neon",
-      "version": "v3.4.8",
+      "version": "v3.4.10",
       "source": {
         "type": "git",
         "url": "https://github.com/nette/neon.git",
-        "reference": "9009f99ce1396b366a88ca16c90177148352b7d3"
+        "reference": "af5d261a7664b3d6377c8528206cd5a7fe21b982"
       },
       "dist": {
         "type": "zip",
-        "url": "https://api.github.com/repos/nette/neon/zipball/9009f99ce1396b366a88ca16c90177148352b7d3",
-        "reference": "9009f99ce1396b366a88ca16c90177148352b7d3",
+        "url": "https://api.github.com/repos/nette/neon/zipball/af5d261a7664b3d6377c8528206cd5a7fe21b982",
+        "reference": "af5d261a7664b3d6377c8528206cd5a7fe21b982",
         "shasum": ""
       },
       "require": {
         "ext-json": "*",
-        "php": "8.0 - 8.5"
+        "php": "8.0 - 8.6"
       },
       "require-dev": {
         "nette/tester": "^2.4",
@@ -3150,26 +3144,25 @@
         {
           "name": "David Grudl",
           "homepage": "https://davidgrudl.com"
-        },
-        {
-          "name": "Nette Community",
-          "homepage": "https://nette.org/contributors"
         }
       ],
-      "description": "🍸 Nette NEON: encodes and decodes NEON file format.",
+      "description": "🍸 Nette NEON: a human-friendly data format, simpler than YAML and with entities for objects. Comes with a fast encoder and decoder.",
       "homepage": "https://neon.nette.org",
       "keywords": [
-        "export",
-        "import",
+        "config",
+        "configuration",
+        "data format",
         "neon",
         "nette",
+        "parser",
         "yaml"
       ],
       "support": {
         "issues": "https://github.com/nette/neon/issues",
-        "source": "https://github.com/nette/neon/tree/v3.4.8"
+        "source": "https://github.com/nette/neon/tree/v3.4.10"
       },
-      "time": "2026-05-11T21:34:00+00:00"
+      "time": "2026-10-25T22:35:03+00:00",
+      "published-time": "2026-10-25T23:02:33+00:00"
     },
     {
       "name": "nette/php-generator",
@@ -3245,22 +3238,22 @@
     },
     {
       "name": "nette/robot-loader",
-      "version": "v4.1.2",
+      "version": "v4.1.4",
       "source": {
         "type": "git",
         "url": "https://github.com/nette/robot-loader.git",
-        "reference": "ad3f4be7a9cd8a95ccc7596a1c4982a3b103d91e"
+        "reference": "7198a7e9108b6dedb5929c78c68f68b087cbec7e"
       },
       "dist": {
         "type": "zip",
-        "url": "https://api.github.com/repos/nette/robot-loader/zipball/ad3f4be7a9cd8a95ccc7596a1c4982a3b103d91e",
-        "reference": "ad3f4be7a9cd8a95ccc7596a1c4982a3b103d91e",
+        "url": "https://api.github.com/repos/nette/robot-loader/zipball/7198a7e9108b6dedb5929c78c68f68b087cbec7e",
+        "reference": "7198a7e9108b6dedb5929c78c68f68b087cbec7e",
         "shasum": ""
       },
       "require": {
         "ext-tokenizer": "*",
-        "nette/utils": "^4.0",
-        "php": "8.1 - 8.5"
+        "nette/utils": "^4.0.6",
+        "php": "8.1 - 8.6"
       },
       "require-dev": {
         "nette/phpstan-rules": "^1.0",
@@ -3293,26 +3286,23 @@
         {
           "name": "David Grudl",
           "homepage": "https://davidgrudl.com"
-        },
-        {
-          "name": "Nette Community",
-          "homepage": "https://nette.org/contributors"
         }
       ],
-      "description": "🍀 Nette RobotLoader: high performance and comfortable autoloader that will search and autoload classes within your application.",
-      "homepage": "https://nette.org",
+      "description": "🍀 Nette RobotLoader: autoloads every class, interface, trait and enum in your directories, with no PSR-4 and no naming rules, and remembers where it found them.",
+      "homepage": "https://doc.nette.org/robot-loader",
       "keywords": [
         "autoload",
-        "class",
-        "interface",
-        "nette",
-        "trait"
+        "autoloader",
+        "class loader",
+        "classmap",
+        "nette"
       ],
       "support": {
         "issues": "https://github.com/nette/robot-loader/issues",
-        "source": "https://github.com/nette/robot-loader/tree/v4.1.2"
+        "source": "https://github.com/nette/robot-loader/tree/v4.1.4"
       },
-      "time": "2026-02-23T04:18:24+00:00"
+      "time": "2026-10-25T16:47:05+00:00",
+      "published-time": "2026-10-25T16:49:44+00:00"
     },
     {
       "name": "nette/schema",
@@ -3384,21 +3374,21 @@
     },
     {
       "name": "nette/security",
-      "version": "v3.2.5",
+      "version": "v3.2.8",
       "source": {
         "type": "git",
         "url": "https://github.com/nette/security.git",
-        "reference": "50ce3c4b8edd27cb134237cac3af514a84331524"
+        "reference": "3d2c67472fe41fc5c2f1719eae9d5e510bb57921"
       },
       "dist": {
         "type": "zip",
-        "url": "https://api.github.com/repos/nette/security/zipball/50ce3c4b8edd27cb134237cac3af514a84331524",
-        "reference": "50ce3c4b8edd27cb134237cac3af514a84331524",
+        "url": "https://api.github.com/repos/nette/security/zipball/3d2c67472fe41fc5c2f1719eae9d5e510bb57921",
+        "reference": "3d2c67472fe41fc5c2f1719eae9d5e510bb57921",
         "shasum": ""
       },
       "require": {
         "nette/utils": "^4.0",
-        "php": "8.1 - 8.5"
+        "php": "8.1 - 8.6"
       },
       "conflict": {
         "nette/di": "<3.0-stable",
@@ -3438,42 +3428,45 @@
         {
           "name": "David Grudl",
           "homepage": "https://davidgrudl.com"
-        },
-        {
-          "name": "Nette Community",
-          "homepage": "https://nette.org/contributors"
         }
       ],
-      "description": "🔑 Nette Security: provides authentication, authorization and a role-based access control management via ACL (Access Control List)",
-      "homepage": "https://nette.org",
+      "description": "🔑 Nette Security: authentication and authorization. Login and user identity, roles, ACL with resources and assertions, and safe password hashing.",
+      "homepage": "https://doc.nette.org/security",
       "keywords": [
         "Authentication",
         "acl",
         "authorization",
-        "nette"
+        "login",
+        "nette",
+        "password hashing",
+        "permissions",
+        "rbac",
+        "roles",
+        "security"
       ],
       "support": {
         "issues": "https://github.com/nette/security/issues",
-        "source": "https://github.com/nette/security/tree/v3.2.5"
+        "source": "https://github.com/nette/security/tree/v3.2.8"
       },
-      "time": "2026-06-15T05:40:46+00:00"
+      "time": "2026-11-18T23:24:46+00:00",
+      "published-time": "2026-11-18T23:28:17+00:00"
     },
     {
       "name": "nette/utils",
-      "version": "v4.1.4",
+      "version": "v4.1.6",
       "source": {
         "type": "git",
         "url": "https://github.com/nette/utils.git",
-        "reference": "7da6c396d7ebe142bc857c20479d5e70a5e1aac7"
+        "reference": "6bf24518accf32cf845bca305e0b92078700fd01"
       },
       "dist": {
         "type": "zip",
-        "url": "https://api.github.com/repos/nette/utils/zipball/7da6c396d7ebe142bc857c20479d5e70a5e1aac7",
-        "reference": "7da6c396d7ebe142bc857c20479d5e70a5e1aac7",
+        "url": "https://api.github.com/repos/nette/utils/zipball/6bf24518accf32cf845bca305e0b92078700fd01",
+        "reference": "6bf24518accf32cf845bca305e0b92078700fd01",
         "shasum": ""
       },
       "require": {
-        "php": "8.2 - 8.5"
+        "php": "8.2 - 8.6"
       },
       "conflict": {
         "nette/finder": "<3",
@@ -3489,7 +3482,7 @@
       },
       "suggest": {
         "ext-gd": "to use Image",
-        "ext-iconv": "to use Strings::webalize(), toAscii(), chr() and reverse()",
+        "ext-iconv": "to use Strings::chr(), ord() and reverse()",
         "ext-intl": "to use Strings::webalize(), toAscii(), normalize() and compare()",
         "ext-json": "to use Nette\\Utils\\Json",
         "ext-mbstring": "to use Strings::lower() etc...",
@@ -3545,9 +3538,10 @@
       ],
       "support": {
         "issues": "https://github.com/nette/utils/issues",
-        "source": "https://github.com/nette/utils/tree/v4.1.4"
+        "source": "https://github.com/nette/utils/tree/v4.1.6"
       },
-      "time": "2026-05-11T20:49:54+00:00"
+      "time": "2026-10-20T17:07:56+00:00",
+      "published-time": "2026-10-20T17:48:30+00:00"
     },
     {
       "name": "nikic/php-parser",
@@ -6963,36 +6957,36 @@
     },
     {
       "name": "tracy/tracy",
-      "version": "v2.12.0",
+      "version": "v2.12.3",
       "source": {
         "type": "git",
         "url": "https://github.com/nette/tracy.git",
-        "reference": "535eda4871fd04f2756c8d95f6bdfa43706d79be"
+        "reference": "05919f5d793bc7eb938e5a9c1480495bb2385f97"
       },
       "dist": {
         "type": "zip",
-        "url": "https://api.github.com/repos/nette/tracy/zipball/535eda4871fd04f2756c8d95f6bdfa43706d79be",
-        "reference": "535eda4871fd04f2756c8d95f6bdfa43706d79be",
+        "url": "https://api.github.com/repos/nette/tracy/zipball/05919f5d793bc7eb938e5a9c1480495bb2385f97",
+        "reference": "05919f5d793bc7eb938e5a9c1480495bb2385f97",
         "shasum": ""
       },
       "require": {
         "ext-json": "*",
         "ext-session": "*",
-        "php": "8.2 - 8.5"
+        "php": "8.2 - 8.6"
       },
       "conflict": {
         "nette/di": "<3.0"
       },
       "require-dev": {
         "latte/latte": "^2.5 || ^3.0",
-        "nette/di": "^3.0",
+        "nette/di": "^3.1",
         "nette/http": "^3.0",
-        "nette/mail": "^3.0 || ^4.0",
+        "nette/mail": "^3.1 || ^4.0",
         "nette/phpstan-rules": "^1.0",
         "nette/tester": "^2.6",
         "nette/utils": "^3.0 || ^4.0",
         "phpstan/extension-installer": "^1.4@stable",
-        "phpstan/phpstan": "^2.1@stable",
+        "phpstan/phpstan": "^2.3@stable",
         "psr/log": "^1.0 || ^2.0 || ^3.0"
       },
       "type": "library",
@@ -7020,26 +7014,28 @@
         {
           "name": "David Grudl",
           "homepage": "https://davidgrudl.com"
-        },
-        {
-          "name": "Nette Community",
-          "homepage": "https://nette.org/contributors"
         }
       ],
-      "description": "😎  Tracy: the addictive tool to ease debugging PHP code for cool developers. Friendly design, logging, profiler, advanced features like debugging AJAX calls or CLI support. You will love it.",
+      "description": "😎 Tracy: the addictive PHP debugger. Clear error pages with full context, a debug bar, readable dumps, AJAX and CLI support, and logging with e-mail alerts in production.",
       "homepage": "https://tracy.nette.org",
       "keywords": [
-        "Xdebug",
-        "debug",
+        "debug bar",
         "debugger",
+        "debugging",
+        "dump",
+        "error handler",
+        "logging",
         "nette",
-        "profiler"
+        "tracy",
+        "var_dump",
+        "whoops"
       ],
       "support": {
         "issues": "https://github.com/nette/tracy/issues",
-        "source": "https://github.com/nette/tracy/tree/v2.12.0"
+        "source": "https://github.com/nette/tracy/tree/v2.12.3"
       },
-      "time": "2026-05-04T00:23:53+00:00"
+      "time": "2026-12-01T14:14:15+00:00",
+      "published-time": "2026-12-01T14:21:02+00:00"
     },
     {
       "name": "vlucas/phpdotenv",
@@ -12228,5 +12224,8 @@
     "ext-redis": "*"
   },
   "platform-dev": {},
+  "platform-overrides": {
+    "php": "8.6.1"
+  },
   "plugin-api-version": "2.11.0"
 }

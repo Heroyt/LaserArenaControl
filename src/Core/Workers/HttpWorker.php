@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Core\Workers;
 
 use App\Core\Info;
+use App\GameModels\StaticCache;
 use App\Http\Controllers\Health;
 use App\Services\FontAwesomeManager;
 use App\Services\HealthCheck;
@@ -37,18 +38,32 @@ class HttpWorker extends \Lsr\Roadrunner\Workers\HttpWorker
         return parent::setLogger($logger);
     }
 
+    /**
+     * The static caches are dropped before the request (whatever the bootstrap, the health probes or an iteration that
+     * ended abnormally left behind belongs to no request) and after it, so a worker that idles holds none.
+     */
     public function handleRequest(RequestInterface $request): void {
+        $this->clearStaticCaches();
         try {
             if ($request->getMethod() === 'GET' && $request->getUri()->getPath() === Health::PATH) {
                 $this->respondHealth();
                 return;
             }
-            Info::clearStaticCache();
             parent::handleRequest($request);
             $this->fontAwesome->saveIcons();
         } finally {
+            $this->clearStaticCaches();
             $this->logRecycling($request);
         }
+    }
+
+    /**
+     * PHP-FPM starts every request with empty statics, a worker does not: the caches of the application and of the
+     * game models must not outlive the request that filled them.
+     */
+    private function clearStaticCaches(): void {
+        Info::clearStaticCache();
+        StaticCache::clear();
     }
 
     /**

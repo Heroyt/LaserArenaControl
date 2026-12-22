@@ -1,0 +1,6 @@
+parameters:
+	fairTeams:
+		maxIterations: 1000
+		maxIterationsWithoutImprovement: 100
+services:
+	fairteams: App\Services\FairTeams(%fairTeams%)

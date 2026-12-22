@@ -31,7 +31,7 @@ RoadRunner HTTP worker does for a request) and write to the `prepared_games` tab
 schema and Redis (the cache). Only the games the tests create are removed again.
 
 ```shell
-# MariaDB 10.6 and Redis, e.g. in Docker (the Redis port is fixed to 6379 in config/services-common.neon)
+# MariaDB 10.6 and Redis, e.g. in Docker (the Redis port is fixed to 6379 in config/di/configs/redis.neon)
 docker run -d --name lac-test-db -e MARIADB_ROOT_PASSWORD=root -e MARIADB_DATABASE=lac -p 3307:3306 mariadb:10.6
 docker run -d --name lac-test-redis -p 6379:6379 redis:7.4-alpine
 
@@ -45,5 +45,5 @@ composer test:integration                                   # the whole integrat
 LAC_TEST_DB=1 vendor/bin/phpunit tests/Integration/PreparedGamesContractTest.php
 ```
 
-`private/config.neon` is merged over `config/services-common.neon`, so it only names what differs. `LigaApiTest`, the
+`private/config.neon` is merged over the defaults in `config/di/` (and over the environment variables), so it only names what differs. `LigaApiTest`, the
 other integration test, also needs Evo5 vests 1-3 in the database; the contract tests do not.

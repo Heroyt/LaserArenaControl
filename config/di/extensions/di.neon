@@ -1,0 +1,9 @@
+extensions:
+	decorator: Nette\DI\Extensions\DecoratorExtension
+	inject: Nette\DI\Extensions\InjectExtension
+	di: Nette\DI\Extensions\DIExtension
+di:
+	lazy: true
+decorator:
+	Lsr\Core\Controllers\Controller:
+		inject: true

@@ -180,6 +180,8 @@ readonly class ResultFileImporter
         if ($null) {
             $logger->warning('Game is empty');
             $output?->writeln('Game is empty');
+            // The game ended even though nobody played it (D-105), so it is no longer the running game.
+            $this->clearEndedGameState($game, $system, $logger);
             return ResultFileImportResult::empty($game);
         }
 
@@ -242,6 +244,34 @@ readonly class ResultFileImporter
             'Cleared stale ORM model config cache after parser failure; retrying result import parse.',
             ['removedFiles' => $removed],
         );
+    }
+
+    /**
+     * A finished game that is not saved (empty, nobody shot) still ends the running game: forget it as the loaded
+     * and the started game of its system, when it is that game.
+     *
+     * @template G of Game
+     * @param G $game
+     */
+    public function clearEndedGameState(Game $game, string $system, ?Logger $logger = null): void {
+        if ($game->resultsFile === null) {
+            return;
+        }
+        foreach (['-game-started', '-game-loaded'] as $suffix) {
+            $key = $system . $suffix;
+            $runningGame = Info::get($key);
+            if ( ! $runningGame instanceof Game || $game->resultsFile !== $runningGame->resultsFile) {
+                continue;
+            }
+            try {
+                Info::set($key, null);
+            } catch (Exception $e) {
+                $logger?->error(
+                    'Failed to clear running game state after an empty game',
+                    ['key' => $key, 'exception' => $e->getMessage()],
+                );
+            }
+        }
     }
 
     /**

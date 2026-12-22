@@ -22,6 +22,7 @@ use Lsr\Lg\Results\AbstractResultsParser;
 use Lsr\Lg\Results\Interface\GameModeProviderInterface;
 use Lsr\Lg\Results\Interface\Models\GameInterface as ParsedGameInterface;
 use Nette\DI\Container;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 use ReflectionProperty;
@@ -328,6 +329,56 @@ class ResultsDirectoryScannerTest extends TestCase
 
         $this->assertSame(ResultFileScanAction::SKIP, $decision->action);
         $this->assertSame('unchanged-imported', $decision->reason);
+    }
+
+    /**
+     * @return iterable<string, array{ResultFileImportStatus, ResultFileScanAction, string}>
+     */
+    public static function sameContentOtherMtime(): iterable {
+        yield 'imported' => [ResultFileImportStatus::IMPORTED, ResultFileScanAction::SKIP, 'unchanged-content'];
+        yield 'skipped' => [ResultFileImportStatus::SKIPPED, ResultFileScanAction::SKIP, 'unchanged-content'];
+        yield 'failed is tried again' => [ResultFileImportStatus::FAILED, ResultFileScanAction::QUEUE, 'changed-version-requeued'];
+        yield 'queued but not done' => [ResultFileImportStatus::QUEUED, ResultFileScanAction::QUEUE, 'changed-version-requeued'];
+    }
+
+    #[DataProvider('sameContentOtherMtime')]
+    public function test_the_same_content_with_another_mtime_is_not_imported_again(
+        ResultFileImportStatus $status,
+        ResultFileScanAction   $action,
+        string                 $reason,
+    ): void {
+        $uploaded = $this->createState($status, processedVersion: 'v');
+        $onShare = new ResultFileVersion(
+            '/tmp/results/0001.game',
+            sha1('/tmp/results/0001.game'),
+            999,
+            456,
+            str_repeat('a', 64),
+            sha1('/tmp/results/0001.game:999:456:' . str_repeat('a', 64)),
+        );
+        $scanner = $this->createScannerForDecision($onShare, $uploaded);
+
+        $decision = $scanner->describeFileDecision($onShare->path, now: new DateTimeImmutable('@1000'));
+
+        $this->assertSame($action, $decision->action);
+        $this->assertSame($reason, $decision->reason);
+    }
+
+    public function test_other_content_under_the_same_path_is_imported_again(): void {
+        $imported = $this->createState(ResultFileImportStatus::IMPORTED, processedVersion: 'v');
+        $changed = new ResultFileVersion(
+            '/tmp/results/0001.game',
+            sha1('/tmp/results/0001.game'),
+            999,
+            457,
+            str_repeat('b', 64),
+            sha1('/tmp/results/0001.game:999:457:' . str_repeat('b', 64)),
+        );
+        $scanner = $this->createScannerForDecision($changed, $imported);
+
+        $decision = $scanner->describeFileDecision($changed->path, now: new DateTimeImmutable('@1000'));
+
+        $this->assertSame(ResultFileScanAction::QUEUE, $decision->action);
     }
 
     public function test_fresh_queued_decision_is_queued_fresh(): void {

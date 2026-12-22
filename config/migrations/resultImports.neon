@@ -49,6 +49,9 @@ tables:
 				name: 'system_status'
 				columns: ['system', 'status']
 			-
+				name: 'seen_hash'
+				columns: ['seen_hash']
+			-
 				name: 'seen_version'
 				columns: ['seen_version']
 			-

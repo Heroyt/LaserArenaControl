@@ -112,6 +112,22 @@
                 "cqrs.query": true
             }
         },
+        "#App\\Cli\\Commands\\Agent\\AgentListCommand": {
+            "type": "App\\Cli\\Commands\\Agent\\AgentListCommand",
+            "tags": []
+        },
+        "#App\\Cli\\Commands\\Agent\\AgentRegisterCommand": {
+            "type": "App\\Cli\\Commands\\Agent\\AgentRegisterCommand",
+            "tags": []
+        },
+        "#App\\Cli\\Commands\\Agent\\AgentRevokeCommand": {
+            "type": "App\\Cli\\Commands\\Agent\\AgentRevokeCommand",
+            "tags": []
+        },
+        "#App\\Cli\\Commands\\Agent\\AgentRotateCommand": {
+            "type": "App\\Cli\\Commands\\Agent\\AgentRotateCommand",
+            "tags": []
+        },
         "#App\\Cli\\Commands\\Cache\\CleanCacheCommand": {
             "type": "App\\Cli\\Commands\\Cache\\CleanCacheCommand",
             "tags": []
@@ -235,6 +251,20 @@
         },
         "#App\\Competition\\Controllers\\TournamentResults": {
             "type": "App\\Competition\\Controllers\\TournamentResults",
+            "tags": {
+                "controllers": true,
+                "nette.inject": true
+            }
+        },
+        "#App\\Http\\Controllers\\Api\\AgentEndpoint": {
+            "type": "App\\Http\\Controllers\\Api\\AgentEndpoint",
+            "tags": {
+                "controllers": true,
+                "nette.inject": true
+            }
+        },
+        "#App\\Http\\Controllers\\Api\\AgentStatus": {
+            "type": "App\\Http\\Controllers\\Api\\AgentStatus",
             "tags": {
                 "controllers": true,
                 "nette.inject": true
@@ -553,6 +583,22 @@
                 "lsr": true
             }
         },
+        "#console.lazy:agent:list": {
+            "type": "Symfony\\Component\\Console\\Command\\LazyCommand",
+            "tags": []
+        },
+        "#console.lazy:agent:register": {
+            "type": "Symfony\\Component\\Console\\Command\\LazyCommand",
+            "tags": []
+        },
+        "#console.lazy:agent:revoke": {
+            "type": "Symfony\\Component\\Console\\Command\\LazyCommand",
+            "tags": []
+        },
+        "#console.lazy:agent:rotate": {
+            "type": "Symfony\\Component\\Console\\Command\\LazyCommand",
+            "tags": []
+        },
         "#console.lazy:app:smoke-test": {
             "type": "Symfony\\Component\\Console\\Command\\LazyCommand",
             "tags": []
@@ -651,6 +697,34 @@
         },
         "#console.lazy:vests:sync": {
             "type": "Symfony\\Component\\Console\\Command\\LazyCommand",
+            "tags": []
+        },
+        "agent.messages": {
+            "type": "App\\Agent\\Protocol\\AgentMessageHandler",
+            "tags": []
+        },
+        "agent.resultChecker": {
+            "type": "App\\Agent\\Results\\ParserResultFileChecker",
+            "tags": []
+        },
+        "agent.resultImport": {
+            "type": "App\\Agent\\Results\\CommandBusResultImportDispatcher",
+            "tags": []
+        },
+        "agent.resultUploader": {
+            "type": "App\\Agent\\Results\\AgentResultUploader",
+            "tags": []
+        },
+        "agent.state": {
+            "type": "App\\Agent\\State\\RedisAgentStateStore",
+            "tags": []
+        },
+        "agent.status": {
+            "type": "App\\Agent\\AgentStatusReader",
+            "tags": []
+        },
+        "agent.systems": {
+            "type": "App\\Agent\\ModelAgentSystems",
             "tags": []
         },
         "cache": {
@@ -803,6 +877,14 @@
         },
         "db.logger": {
             "type": "Lsr\\Logging\\Logger",
+            "tags": []
+        },
+        "deviceRegistry": {
+            "type": "App\\Devices\\DeviceRegistry",
+            "tags": []
+        },
+        "deviceStore": {
+            "type": "App\\Devices\\DibiDeviceStore",
             "tags": []
         },
         "events": {
@@ -1731,6 +1813,61 @@
         }
     },
     "wiring": {
+        "App\\Agent\\AgentStatusReader": [
+            [
+                "agent.status"
+            ]
+        ],
+        "App\\Agent\\AgentSystems": [
+            [
+                "agent.systems"
+            ]
+        ],
+        "App\\Agent\\ModelAgentSystems": [
+            [
+                "agent.systems"
+            ]
+        ],
+        "App\\Agent\\Protocol\\AgentMessageHandler": [
+            [
+                "agent.messages"
+            ]
+        ],
+        "App\\Agent\\Results\\AgentResultUploader": [
+            [
+                "agent.resultUploader"
+            ]
+        ],
+        "App\\Agent\\Results\\CommandBusResultImportDispatcher": [
+            [
+                "agent.resultImport"
+            ]
+        ],
+        "App\\Agent\\Results\\ParserResultFileChecker": [
+            [
+                "agent.resultChecker"
+            ]
+        ],
+        "App\\Agent\\Results\\ResultFileChecker": [
+            [
+                "agent.resultChecker"
+            ]
+        ],
+        "App\\Agent\\Results\\ResultImportDispatcher": [
+            [
+                "agent.resultImport"
+            ]
+        ],
+        "App\\Agent\\State\\AgentStateStore": [
+            [
+                "agent.state"
+            ]
+        ],
+        "App\\Agent\\State\\RedisAgentStateStore": [
+            [
+                "agent.state"
+            ]
+        ],
         "App\\Arena\\Tables\\Controllers\\SettingsController": [
             [
                 "#App\\Arena\\Tables\\Controllers\\SettingsController"
@@ -1834,6 +1971,26 @@
         "App\\CQRS\\Queries\\Games\\GameRowListQuery": [
             [
                 "#App\\CQRS\\Queries\\Games\\GameRowListQuery"
+            ]
+        ],
+        "App\\Cli\\Commands\\Agent\\AgentListCommand": [
+            [
+                "#App\\Cli\\Commands\\Agent\\AgentListCommand"
+            ]
+        ],
+        "App\\Cli\\Commands\\Agent\\AgentRegisterCommand": [
+            [
+                "#App\\Cli\\Commands\\Agent\\AgentRegisterCommand"
+            ]
+        ],
+        "App\\Cli\\Commands\\Agent\\AgentRevokeCommand": [
+            [
+                "#App\\Cli\\Commands\\Agent\\AgentRevokeCommand"
+            ]
+        ],
+        "App\\Cli\\Commands\\Agent\\AgentRotateCommand": [
+            [
+                "#App\\Cli\\Commands\\Agent\\AgentRotateCommand"
             ]
         ],
         "App\\Cli\\Commands\\Cache\\CleanCacheCommand": [
@@ -2143,6 +2300,21 @@
                 "theme"
             ]
         ],
+        "App\\Devices\\DeviceRegistry": [
+            [
+                "deviceRegistry"
+            ]
+        ],
+        "App\\Devices\\DeviceStore": [
+            [
+                "deviceStore"
+            ]
+        ],
+        "App\\Devices\\DibiDeviceStore": [
+            [
+                "deviceStore"
+            ]
+        ],
         "App\\GameModels\\Tools\\Lasermaxx\\RegressionStatCalculator": [
             [
                 "lasermaxx.regression"
@@ -2376,6 +2548,16 @@
                 "gate.widgets.general_stats",
                 "gate.widgets.music_count",
                 "gate.widgets.top_skills"
+            ]
+        ],
+        "App\\Http\\Controllers\\Api\\AgentEndpoint": [
+            [
+                "#App\\Http\\Controllers\\Api\\AgentEndpoint"
+            ]
+        ],
+        "App\\Http\\Controllers\\Api\\AgentStatus": [
+            [
+                "#App\\Http\\Controllers\\Api\\AgentStatus"
             ]
         ],
         "App\\Http\\Controllers\\Api\\Cache": [
@@ -2973,6 +3155,8 @@
         "Lsr\\Core\\Controllers\\ApiController": [
             [
                 "#App\\Competition\\Controllers\\Api\\Tournaments",
+                "#App\\Http\\Controllers\\Api\\AgentEndpoint",
+                "#App\\Http\\Controllers\\Api\\AgentStatus",
                 "#App\\Http\\Controllers\\Api\\Debug",
                 "#App\\Http\\Controllers\\Api\\Events",
                 "#App\\Http\\Controllers\\Api\\GameHelpers",
@@ -2996,6 +3180,8 @@
                 "#App\\Competition\\Controllers\\SettingsController",
                 "#App\\Competition\\Controllers\\TournamentController",
                 "#App\\Competition\\Controllers\\TournamentResults",
+                "#App\\Http\\Controllers\\Api\\AgentEndpoint",
+                "#App\\Http\\Controllers\\Api\\AgentStatus",
                 "#App\\Http\\Controllers\\Api\\Cache",
                 "#App\\Http\\Controllers\\Api\\Debug",
                 "#App\\Http\\Controllers\\Api\\Events",
@@ -3165,6 +3351,8 @@
                 "#App\\Competition\\Controllers\\SettingsController",
                 "#App\\Competition\\Controllers\\TournamentController",
                 "#App\\Competition\\Controllers\\TournamentResults",
+                "#App\\Http\\Controllers\\Api\\AgentEndpoint",
+                "#App\\Http\\Controllers\\Api\\AgentStatus",
                 "#App\\Http\\Controllers\\Api\\Cache",
                 "#App\\Http\\Controllers\\Api\\Debug",
                 "#App\\Http\\Controllers\\Api\\Events",
@@ -3703,6 +3891,10 @@
         },
         "Symfony\\Component\\Console\\Command\\Command": [
             [
+                "#App\\Cli\\Commands\\Agent\\AgentListCommand",
+                "#App\\Cli\\Commands\\Agent\\AgentRegisterCommand",
+                "#App\\Cli\\Commands\\Agent\\AgentRevokeCommand",
+                "#App\\Cli\\Commands\\Agent\\AgentRotateCommand",
                 "#App\\Cli\\Commands\\Cache\\CleanCacheCommand",
                 "#App\\Cli\\Commands\\Games\\AssignGameModesCommand",
                 "#App\\Cli\\Commands\\Games\\ClearGroupsCommand",
@@ -3728,6 +3920,10 @@
                 "#App\\Cli\\Commands\\Translation\\RemoveCommentsCommand",
                 "#App\\Cli\\Commands\\Translation\\RemoveTranslationsDuplicatesCommand",
                 "#App\\Cli\\Commands\\Vests\\SyncVestsCommand",
+                "#console.lazy:agent:list",
+                "#console.lazy:agent:register",
+                "#console.lazy:agent:revoke",
+                "#console.lazy:agent:rotate",
                 "#console.lazy:app:smoke-test",
                 "#console.lazy:cache:clean",
                 "#console.lazy:games:clear-groups",
@@ -3773,6 +3969,10 @@
         ],
         "Symfony\\Component\\Console\\Command\\LazyCommand": [
             [
+                "#console.lazy:agent:list",
+                "#console.lazy:agent:register",
+                "#console.lazy:agent:revoke",
+                "#console.lazy:agent:rotate",
                 "#console.lazy:app:smoke-test",
                 "#console.lazy:cache:clean",
                 "#console.lazy:games:clear-groups",
@@ -3810,6 +4010,10 @@
         ],
         "Symfony\\Component\\Console\\Command\\SignalableCommandInterface": [
             [
+                "#App\\Cli\\Commands\\Agent\\AgentListCommand",
+                "#App\\Cli\\Commands\\Agent\\AgentRegisterCommand",
+                "#App\\Cli\\Commands\\Agent\\AgentRevokeCommand",
+                "#App\\Cli\\Commands\\Agent\\AgentRotateCommand",
                 "#App\\Cli\\Commands\\Cache\\CleanCacheCommand",
                 "#App\\Cli\\Commands\\Games\\AssignGameModesCommand",
                 "#App\\Cli\\Commands\\Games\\ClearGroupsCommand",
@@ -3835,6 +4039,10 @@
                 "#App\\Cli\\Commands\\Translation\\RemoveCommentsCommand",
                 "#App\\Cli\\Commands\\Translation\\RemoveTranslationsDuplicatesCommand",
                 "#App\\Cli\\Commands\\Vests\\SyncVestsCommand",
+                "#console.lazy:agent:list",
+                "#console.lazy:agent:register",
+                "#console.lazy:agent:revoke",
+                "#console.lazy:agent:rotate",
                 "#console.lazy:app:smoke-test",
                 "#console.lazy:cache:clean",
                 "#console.lazy:games:clear-groups",
@@ -4233,6 +4441,9 @@
         "translations": "lsr.translations"
     },
     "parameters": {
+        "agent": {
+            "heartbeatSeconds": 15
+        },
         "constants": {
             "appDir": "{ROOT}/",
             "tempDir": "{ROOT}/temp/"

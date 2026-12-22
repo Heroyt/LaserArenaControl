@@ -27,7 +27,11 @@ export default function initResultsReload(url: string | null = null): void {
 	EventServerInstance.addEventListener('game-imported', triggerNewGame);
 }
 
-function triggerNewGame() {
+function triggerNewGame(event?: MessageEvent<string>) {
+	// A finished game nobody played ends the running game but stores nothing: no new results to load.
+	if (hasNoImportedGame(event)) {
+		return;
+	}
 	triggerNotification(
 		{
 			title: 'Upozornění',
@@ -44,6 +48,17 @@ function triggerNewGame() {
 				window.location.href = reloadUrl;
 			}
 		}, 10000);
+	}
+}
+
+function hasNoImportedGame(event?: MessageEvent<string>): boolean {
+	if (typeof event?.data !== 'string') {
+		return false;
+	}
+	try {
+		return (JSON.parse(event.data) as { count?: number }).count === 0;
+	} catch {
+		return false;
 	}
 }
 

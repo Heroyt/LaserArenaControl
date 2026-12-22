@@ -31,6 +31,19 @@ readonly class ResultFileImportFinalizer
     }
 
     /**
+     * A finished game with nothing to save ended: the screens that follow the running game reload (they listen to
+     * `game-imported`; `count` is 0 because no game was stored).
+     *
+     * @template T of \App\GameModels\Game\Team
+     * @template P of \App\GameModels\Game\Player
+     * @template G of Game<T,P>
+     * @param G $game
+     */
+    public function triggerEmpty(Game $game): void {
+        $this->eventService->trigger('game-imported', ['count' => 0, 'empty' => true, 'game' => $game->resultsFile]);
+    }
+
+    /**
      * @template T of \App\GameModels\Game\Team
      * @template P of \App\GameModels\Game\Player
      * @template G of Game<T,P>

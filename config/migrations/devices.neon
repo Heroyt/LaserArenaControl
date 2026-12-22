@@ -1,0 +1,35 @@
+tables:
+	devices:
+		order: 1
+		definition: '''
+		(
+			`id_device` int(11) unsigned NOT NULL AUTO_INCREMENT,
+			`type` varchar(30) NOT NULL,
+			`name` varchar(100) NOT NULL,
+			`id_system` int(11) unsigned DEFAULT NULL,
+			`token_hash` char(64) NOT NULL,
+			`created_at` datetime NOT NULL DEFAULT current_timestamp(),
+			`rotated_at` datetime DEFAULT NULL,
+			`revoked_at` datetime DEFAULT NULL,
+			`last_seen_at` datetime DEFAULT NULL,
+			`active_agent_system` int(11) unsigned GENERATED ALWAYS AS (IF(`revoked_at` IS NULL AND `type` = 'agent', `id_system`, NULL)) VIRTUAL,
+			PRIMARY KEY (`id_device`)
+		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+		'''
+		modifications:
+			0.1:
+				- 'ADD `active_agent_system` int(11) unsigned GENERATED ALWAYS AS (IF(`revoked_at` IS NULL AND `type` = ''agent'', `id_system`, NULL)) VIRTUAL'
+		indexes:
+			-
+				name: 'type_system'
+				columns: ['type', 'id_system']
+			-
+				name: 'active_agent_system'
+				columns: ['active_agent_system']
+				unique: true
+		foreignKeys:
+			-
+				column: id_system
+				refTable: App\Models\System
+				refColumn: id_system
+				onDelete: 'SET NULL'

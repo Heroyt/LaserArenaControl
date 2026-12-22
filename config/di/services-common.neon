@@ -15,6 +15,7 @@ includes:
 	- configs/core.neon
 	- configs/liga.neon
 	- configs/results.neon
+	- configs/agent.neon
 	- configs/highlights.neon
 	- configs/printing.neon
 	- configs/fairteams.neon

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Settings;
 
+use App\Agent\AgentStatusReader;
 use App\GameModels\Vest;
 use App\Http\Requests\Settings\CreateSystemData;
 use App\Http\Requests\Settings\SaveSystemsData;
@@ -24,6 +25,7 @@ class SystemsSettings extends Controller
 {
     public function __construct(
         private readonly Mapper $mapper,
+        private readonly AgentStatusReader $agentStatus,
     ) {
     }
 
@@ -38,6 +40,7 @@ class SystemsSettings extends Controller
             $this->params->vestsGrid[$systemId] = [];
             $this->params->columnCounts[$systemId] = $system->columnCount;
             $this->params->rowCounts[$systemId] = $system->rowCount;
+            $this->params->agentStatuses[$systemId] = $this->agentStatus->forSystem($systemId);
         }
 
         foreach (Vest::getAll() as $vest) {

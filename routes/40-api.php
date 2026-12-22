@@ -7,6 +7,8 @@ declare(strict_types=1);
  * @brief API route definitions
  */
 
+use App\Http\Controllers\Api\AgentEndpoint;
+use App\Http\Controllers\Api\AgentStatus;
 use App\Http\Controllers\Api\Cache;
 use App\Http\Controllers\Api\Debug;
 use App\Http\Controllers\Api\Events;
@@ -37,6 +39,11 @@ $resultGroup = $apiGroup->group('results');
 $resultGroup->post('import', [Results::class, 'import']);
 $resultGroup->post('import/{game}', [Results::class, 'importGame']);
 $resultGroup->get('last', [Results::class, 'getLastGameFile']);
+
+$agentGroup = $apiGroup->group('agent')->group('v0');
+$agentGroup->post('messages', [AgentEndpoint::class, 'messages']);
+$agentGroup->post('results', [AgentEndpoint::class, 'results']);
+$apiGroup->get('agents', [AgentStatus::class, 'list']);
 
 $gitGroup = $apiGroup->group('git')
     ->post('pull', [Updater::class, 'pull'])

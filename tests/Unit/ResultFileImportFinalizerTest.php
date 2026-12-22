@@ -27,6 +27,18 @@ class ResultFileImportFinalizerTest extends TestCase
         $this->createFinalizer($eventService)->triggerImported(0);
     }
 
+    public function test_trigger_empty_tells_the_screens_that_no_game_was_stored(): void {
+        $eventService = $this->createEventServiceMock();
+        $eventService
+            ->expects($this->once())
+            ->method('trigger')
+            ->with('game-imported', ['count' => 0, 'empty' => true, 'game' => '0571.game']);
+        $game = new Game();
+        $game->resultsFile = '0571.game';
+
+        $this->createFinalizer($eventService)->triggerEmpty($game);
+    }
+
     /**
      * @return EventService&MockObject
      */

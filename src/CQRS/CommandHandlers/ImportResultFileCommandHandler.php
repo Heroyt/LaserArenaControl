@@ -459,6 +459,9 @@ readonly class ImportResultFileCommandHandler implements CommandHandlerInterface
 
         $event = $result->empty ? 'empty' : 'skipped';
         $this->stateRepository->markSkipped($version, $now, $event);
+        if ($result->empty && $result->game !== null) {
+            $this->finalizer->triggerEmpty($result->game);
+        }
         return new ImportResultFileCommandResult(
             $command->path,
             $command->version,

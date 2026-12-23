@@ -1,0 +1,216 @@
+[
+    {
+        "code": "<other-day>",
+        "keys": [
+            "allowFriendlyFire",
+            "ammo",
+            "antiStalking",
+            "blastShots",
+            "code",
+            "end",
+            "fileNumber",
+            "fileTime",
+            "gameType",
+            "group",
+            "id",
+            "importTime",
+            "lives",
+            "metaData",
+            "mode",
+            "modeName",
+            "music",
+            "playEnd",
+            "playerCount",
+            "players",
+            "realEnd",
+            "reloadClips",
+            "respawn",
+            "resultsFile",
+            "scoring",
+            "start",
+            "switchLives",
+            "switchOn",
+            "sync",
+            "system",
+            "teamCount",
+            "teams",
+            "timing",
+            "tournament",
+            "tournamentGame",
+            "vipSettings",
+            "zombieSettings"
+        ],
+        "players: name, vest, score, position": [
+            [
+                "Player 01",
+                1,
+                600,
+                2
+            ],
+            [
+                "Player 02",
+                2,
+                600,
+                1
+            ],
+            [
+                "Player 03",
+                3,
+                400,
+                3
+            ],
+            [
+                "Player 04",
+                4,
+                250,
+                5
+            ],
+            [
+                "Player 05",
+                5,
+                -200,
+                10
+            ],
+            [
+                "Player 06",
+                6,
+                50,
+                8
+            ],
+            [
+                "Player 07",
+                7,
+                0,
+                9
+            ],
+            [
+                "Player 08",
+                8,
+                50,
+                6
+            ],
+            [
+                "Player 09",
+                9,
+                250,
+                4
+            ],
+            [
+                "Player 10",
+                11,
+                50,
+                7
+            ]
+        ]
+    },
+    {
+        "code": "<tma>",
+        "keys": [
+            "allowFriendlyFire",
+            "ammo",
+            "antiStalking",
+            "blastShots",
+            "code",
+            "end",
+            "fileNumber",
+            "fileTime",
+            "gameType",
+            "group",
+            "id",
+            "importTime",
+            "lives",
+            "metaData",
+            "mode",
+            "modeName",
+            "music",
+            "playEnd",
+            "playerCount",
+            "players",
+            "realEnd",
+            "reloadClips",
+            "respawn",
+            "resultsFile",
+            "scoring",
+            "start",
+            "switchLives",
+            "switchOn",
+            "sync",
+            "system",
+            "teamCount",
+            "teams",
+            "timing",
+            "tournament",
+            "tournamentGame",
+            "vipSettings",
+            "zombieSettings"
+        ],
+        "players: name, vest, score, position": [
+            [
+                "Player 01",
+                1,
+                6900,
+                2
+            ],
+            [
+                "Player 02",
+                2,
+                5625,
+                4
+            ],
+            [
+                "Player 03",
+                3,
+                3425,
+                6
+            ],
+            [
+                "Player 04",
+                4,
+                9000,
+                1
+            ],
+            [
+                "Player 05",
+                5,
+                2200,
+                9
+            ],
+            [
+                "Player 06",
+                6,
+                4300,
+                5
+            ],
+            [
+                "Player 07",
+                7,
+                2275,
+                8
+            ],
+            [
+                "Player 08",
+                8,
+                -1250,
+                11
+            ],
+            [
+                "Player 09",
+                9,
+                2950,
+                7
+            ],
+            [
+                "Player 10",
+                10,
+                6450,
+                3
+            ],
+            [
+                "Player 11",
+                11,
+                0,
+                10
+            ]
+        ]
+    }
+]

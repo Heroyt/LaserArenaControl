@@ -1,0 +1,88 @@
+{
+    "date": "18.09.2022",
+    "games of every day": {
+        "27.05.2020": 1,
+        "18.09.2022": 5
+    },
+    "actions of every row": [
+        "Použít pro novou hru",
+        "Vybrat skupinu",
+        "Výsledky on-line",
+        "Synchronizovat on-line",
+        "Zobrazit na výsledkové tabuli",
+        "Znovu importovat ze souboru",
+        "Zobrazit vesty na výsledkové tabuli",
+        "Znovu spočítat herní úroveň",
+        "Předpřipravit výsledky pro tisk",
+        "Zkontrolovat zajímavosti",
+        "Tisk"
+    ],
+    "rows": [
+        {
+            "game": "<evo6>",
+            "time": "12:00",
+            "mode": "Team deathmatch",
+            "players": [
+                "[team 0] 1. Player 06 | 7 150 skóre | team-evo6-0",
+                "[team 0] 2. Player 08 | 3 300 skóre | team-evo6-0",
+                "[team 0] 3. Player 05 | 3 275 skóre | team-evo6-0",
+                "[team 0] 4. Player 01 | 1 875 skóre | team-evo6-0",
+                "[team 1] 5. Player 02 | 1 850 skóre | team-evo6-1",
+                "[team 1] 6. Player 04 | 25 skóre | team-evo6-1",
+                "[team 1] 7. Player 03 | -700 skóre | team-evo6-1",
+                "[team 1] 8. Player 07 | -2 725 skóre | team-evo6-1"
+            ]
+        },
+        {
+            "game": "<bases>",
+            "time": "11:22",
+            "mode": "Základny",
+            "players": [
+                "[team 2] 1. Player 01 | 725 skóre | team-evo5-2",
+                "[team 3] 2. Player 03 | 600 skóre | team-evo5-3",
+                "[team 3] 3. Player 05 | 400 skóre | team-evo5-3",
+                "[team 3] 4. Player 04 | 250 skóre | team-evo5-3",
+                "[team 3] 5. Player 08 | 200 skóre | team-evo5-3",
+                "[team 2] 6. Player 02 | 175 skóre | team-evo5-2",
+                "[team 2] 7. Player 06 | 75 skóre | team-evo5-2",
+                "[team 2] 8. Player 07 | 25 skóre | team-evo5-2"
+            ]
+        },
+        {
+            "game": "<survival>",
+            "time": "10:55",
+            "mode": "Survival",
+            "players": [
+                "[team 5] 2. Player 01 | 8 900 skóre | team-evo5-5",
+                "[team 5] 1. Player 10 | 8 300 skóre | team-evo5-5",
+                "[team 5] 3. Player 05 | 3 200 skóre | team-evo5-5",
+                "[team 5] 4. Player 06 | 2 800 skóre | team-evo5-5",
+                "[team 5] 5. Player 09 | 2 500 skóre | team-evo5-5",
+                "[team 5] 6. Player 04 | 2 100 skóre | team-evo5-5",
+                "[team 5] 7. Player 07 | 1 600 skóre | team-evo5-5",
+                "[team 5] 8. Player 03 | 800 skóre | team-evo5-5",
+                "[team 5] 10. Player 02 | 200 skóre | team-evo5-5",
+                "[team 5] 9. Player 11 | 200 skóre | team-evo5-5",
+                "[team 5] 11. Player 08 | 0 skóre | team-evo5-5"
+            ]
+        },
+        {
+            "game": "<tma>",
+            "time": "10:34",
+            "mode": "T.M.A",
+            "players": [
+                "[team 3] 1. Player 04 | 9 000 skóre | team-evo5-3",
+                "[team 1] 2. Player 01 | 6 900 skóre | team-evo5-1",
+                "[team 3] 3. Player 10 | 6 450 skóre | team-evo5-3",
+                "[team 3] 4. Player 02 | 5 625 skóre | team-evo5-3",
+                "[team 1] 5. Player 06 | 4 300 skóre | team-evo5-1",
+                "[team 2] 6. Player 03 | 3 425 skóre | team-evo5-2",
+                "[team 1] 7. Player 09 | 2 950 skóre | team-evo5-1",
+                "[team 2] 8. Player 07 | 2 275 skóre | team-evo5-2",
+                "[team 1] 9. Player 05 | 2 200 skóre | team-evo5-1",
+                "[team 2] 10. Player 11 | 0 skóre | team-evo5-2",
+                "[team 2] 11. Player 08 | -1 250 skóre | team-evo5-2"
+            ]
+        }
+    ]
+}

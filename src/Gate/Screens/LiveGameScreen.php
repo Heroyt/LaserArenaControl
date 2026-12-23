@@ -7,6 +7,8 @@ namespace App\Gate\Screens;
 use App\Agent\Live\LiveGames;
 use App\Agent\Live\LiveGameView;
 use App\Agent\Live\LiveLabels;
+use App\Gate\Settings\GateSettings;
+use App\Gate\Settings\LiveGameSettings;
 use Lsr\Core\Templating\Latte;
 use Psr\Http\Message\ResponseInterface;
 
@@ -14,9 +16,13 @@ use Psr\Http\Message\ResponseInterface;
  * The running game as the console reports it (LAC-91): phase, remaining time, positions and the last hits, fed by the
  * agent's live events (LAC-90). It is active only while there is a live game to show; assigned to the `game playing`
  * trigger it hands over to the results screen (`game ended`) when the result file is imported.
+ *
+ * @implements WithSettings<LiveGameSettings>
  */
-class LiveGameScreen extends GateScreen
+class LiveGameScreen extends GateScreen implements WithSettings
 {
+    private LiveGameSettings $settings;
+
     public function __construct(Latte $latte, private readonly LiveGames $games) {
         parent::__construct($latte);
     }
@@ -65,6 +71,28 @@ class LiveGameScreen extends GateScreen
                 'addCss'     => ['gate/liveGame.css'],
             ],
         );
+    }
+
+    public static function getSettingsForm(): string {
+        return 'gate/settings/liveGame.latte';
+    }
+
+    public static function buildSettingsFromForm(array $data): GateSettings {
+        $minutes = $data['hidden-minutes'] ?? '';
+        return new LiveGameSettings(
+            is_numeric($minutes)
+                ? max(0, min(LiveGameSettings::MAX_HIDDEN_MINUTES, (int) $minutes))
+                : LiveGameSettings::DEFAULT_HIDDEN_MINUTES,
+        );
+    }
+
+    public function getSettings(): LiveGameSettings {
+        return $this->settings ?? new LiveGameSettings();
+    }
+
+    public function setSettings(GateSettings $settings): static {
+        $this->settings = $settings;
+        return $this;
     }
 
     private function currentGame(): ?LiveGameView {

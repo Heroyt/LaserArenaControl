@@ -1,0 +1,17 @@
+{parameters
+    string $key,
+    string $name,
+    App\Gate\Settings\LiveGameSettings|null $settings,
+    App\Gate\Models\GateType|null $gate = null,
+    App\Gate\Screens\GateScreen|null $screen = null
+}
+
+<div class="form-group">
+    <label for="{$key}-hidden-minutes" class="form-label">
+        {_'Tajný konec hry v minutách', domain: 'gate', context: 'settings'}:
+    </label>
+    <input type="number" class="form-control" min="0" max="{App\Gate\Settings\LiveGameSettings::MAX_HIDDEN_MINUTES}" step="1"
+           n:attr="value: $settings?->hiddenMinutes ?? App\Gate\Settings\LiveGameSettings::DEFAULT_HIDDEN_MINUTES"
+           id="{$key}-hidden-minutes" name="{$name}[hidden-minutes]">
+    <div class="form-text">{_'V posledních minutách hry obrazovka neukazuje body, pořadí ani zásahy. 0 = vypnuto. Platí nejdelší nastavená doba ze všech živých obrazovek.', domain: 'gate', context: 'settings'}</div>
+</div>

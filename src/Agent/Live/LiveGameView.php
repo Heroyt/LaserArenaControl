@@ -59,11 +59,73 @@ final readonly class LiveGameView
         public ?string $incompleteSince = null,
         public bool    $interrupted = false,
         public ?int    $gameNumber = null,
+        public bool    $hidden = false,
     ) {
     }
 
     /**
-     * @param DateTimeImmutable|null $agentSeenAt When the agent of the system was last heard from, with any message
+     * Seconds to the end of a game as the console's clock says, 0 once it is over, null when unknown.
+     */
+    public static function remaining(LiveGameState $state, DateTimeImmutable $now): ?int {
+        if ($state->phase === 'over' || $state->phase === 'results') {
+            return 0;
+        }
+        if ($state->phase !== 'playing') {
+            return null;
+        }
+        $plannedEnd = self::parse($state->plannedEnd, $now->getTimezone());
+        $remaining = $plannedEnd !== null
+            ? $plannedEnd->getTimestamp() - $now->getTimestamp()
+            : self::remainingFromCheckpoint($state, $now);
+        return $remaining === null ? null : max(0, $remaining);
+    }
+
+    /**
+     * Whether the public sees only the clock and the team names: in the last `$minutes` of a game and after it, until
+     * its results are on the screen. A game without a known remaining time hides nothing.
+     */
+    public static function isSecret(?int $remaining, int $minutes): bool {
+        return $minutes > 0 && $remaining !== null && $remaining <= $minutes * 60;
+    }
+
+    /**
+     * The view without anything the outcome can be told from: no players, no hits, no scores, teams by their number.
+     */
+    public function secret(): self {
+        $teams = array_map(
+            static fn (array $team): array => ['team' => $team['team'], 'name' => $team['name'], 'players' => $team['players'], 'hits' => 0, 'score' => null],
+            $this->teams,
+        );
+        usort($teams, static fn (array $a, array $b): int => $a['team'] <=> $b['team']);
+        return new self(
+            $this->systemId,
+            $this->systemType,
+            $this->run,
+            $this->gameSeq,
+            $this->game,
+            $this->phase,
+            $this->ended,
+            $this->stale,
+            $this->remainingSeconds,
+            $this->startsInSeconds,
+            $this->lengthSeconds,
+            0,
+            $this->mode,
+            false,
+            [],
+            $teams,
+            0,
+            $this->updatedAt,
+            null,
+            null,
+            $this->interrupted,
+            $this->gameNumber,
+            true,
+        );
+    }
+
+    /**
+     * @param DateTimeImmutable|null $agentSeenAt The last heartbeat of the agent of the system
      */
     public static function fromState(
         LiveGameState      $state,
@@ -76,18 +138,8 @@ final readonly class LiveGameView
         $plannedEnd = self::parse($state->plannedEnd, $zone);
         $phase = $state->phase;
 
-        $remaining = null;
-        $startsIn = null;
-        if ($phase === 'playing') {
-            $remaining = $plannedEnd !== null
-                ? $plannedEnd->getTimestamp() - $now->getTimestamp()
-                : self::remainingFromCheckpoint($state, $now);
-            $remaining = $remaining === null ? null : max(0, $remaining);
-        } elseif ($phase === 'over' || $phase === 'results') {
-            $remaining = 0;
-        } elseif ($phase === 'entry' && $start !== null) {
-            $startsIn = max(0, $start->getTimestamp() - $now->getTimestamp());
-        }
+        $remaining = self::remaining($state, $now);
+        $startsIn = $phase === 'entry' && $start !== null ? max(0, $start->getTimestamp() - $now->getTimestamp()) : null;
 
         $updatedAt = self::parse($state->updatedAt, new DateTimeZone('UTC'));
         $stale = $updatedAt === null || $now->getTimestamp() - $updatedAt->getTimestamp() > self::STALE_AFTER_SECONDS;
@@ -176,6 +228,7 @@ final readonly class LiveGameView
             'incompleteSince'  => $this->incompleteSince,
             'interrupted'      => $this->interrupted,
             'gameNumber'       => $this->gameNumber,
+            'hidden'           => $this->hidden,
         ];
     }
 

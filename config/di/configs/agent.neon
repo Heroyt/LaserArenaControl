@@ -11,6 +11,7 @@ services:
 	agent.live.publisher: App\Agent\Live\MercureLiveEventPublisher
 	agent.live.systems: App\Agent\Live\ModelLiveSystemDirectory
 	agent.live.games: App\Agent\Live\LiveGames
+	agent.live.hiddenEnd: App\Gate\Settings\GateLiveHiddenEnd
 	agent.live.rules: App\Agent\Live\ResultFileLiveRules(@result.parser.evo6)
 	agent.live.intake: App\Agent\Live\LiveEventIntake
 	agent.messages: App\Agent\Protocol\AgentMessageHandler(heartbeatSeconds: %agent.heartbeatSeconds%)

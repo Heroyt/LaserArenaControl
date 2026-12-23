@@ -18,6 +18,7 @@ readonly class LiveGames
         private LiveSystemDirectory  $systems,
         private ClockInterface       $clock,
         private ?AgentStatusReader   $agents = null,
+        private ?LiveHiddenEnd       $hiddenEnd = null,
     ) {
     }
 
@@ -35,14 +36,20 @@ readonly class LiveGames
 
     /**
      * A stored game as the screens show it at this moment.
+     *
+     * @param bool $full The staff's view: also the hidden end of the game
      */
-    public function view(LiveGameState $game, string $systemType): LiveGameView {
-        return LiveGameView::fromState(
+    public function view(LiveGameState $game, string $systemType, bool $full = false): LiveGameView {
+        $view = LiveGameView::fromState(
             $game,
             $systemType,
             $this->clock->now(),
-            $this->agents?->forSystem($game->systemId)->lastSeenAt,
+            // The last heartbeat, not the last request: a long poll of a dead agent is answered, and counted, much later.
+            $this->agents?->forSystem($game->systemId)->connection?->stateAt,
         );
+        return ! $full && LiveGameView::isSecret($view->remainingSeconds, $this->hiddenEnd?->minutes() ?? 0)
+            ? $view->secret()
+            : $view;
     }
 
     /**

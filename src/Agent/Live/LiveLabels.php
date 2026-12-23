@@ -41,6 +41,7 @@ final class LiveLabels
             'scoreColumn'     => lang('Body', context: 'live', domain: 'gate'),
             'players'         => lang('Hráči', context: 'live', domain: 'gate'),
             'game'            => lang('Hra', context: 'live', domain: 'gate'),
+            'hidden'          => lang('Konec hry je překvapení, výsledky budou následovat', context: 'live', domain: 'gate'),
             'streak'          => lang('série', context: 'live', domain: 'gate'),
             'streakMessage'   => lang('zásahů bez zasažení', context: 'live', domain: 'gate'),
             'lead'            => lang('náskok', context: 'live', domain: 'gate'),

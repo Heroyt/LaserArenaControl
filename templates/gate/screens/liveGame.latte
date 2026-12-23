@@ -10,7 +10,7 @@
 
 {define content}
 	<meta data-hash="{$screenHash}">
-	<div class="live-game" data-system="{$live?->systemId}" data-labels="{$labels|json}">
+	<div n:class="live-game, $live?->hidden ? live-secret" data-system="{$live?->systemId}" data-labels="{$labels|json}">
 		<div class="live-info">
 			<div class="live-phase badge" data-live="phase" data-phase="{$live?->phase ?? 'none'}">{$labels['phase.' . ($live?->phase ?? 'none')] ?? ''}</div>
 			{var $clock = match ($live?->phase) {'playing' => $live->remainingSeconds, 'entry' => $live->startsInSeconds, default => null}}
@@ -23,9 +23,9 @@
 				<dd data-live="game-number">{$live?->gameNumber ?? '–'}</dd>
 				<dd class="live-facts-mode" data-live="mode">{$live?->mode ?? '–'}</dd>
 				<dt>{$labels['players']}</dt>
-				<dd data-live="player-count">{count($live?->players ?? [])}</dd>
+				<dd data-live="player-count">{$live?->hidden ? '–' : count($live?->players ?? [])}</dd>
 				<dt>{$labels['hitCount']}</dt>
-				<dd data-live="hit-count">{$live?->hits ?? 0}</dd>
+				<dd data-live="hit-count">{$live?->hidden ? '–' : $live?->hits ?? 0}</dd>
 			</dl>
 		</div>
 		<section class="live-ranking-wrapper">
@@ -33,6 +33,7 @@
 			<div data-live="warnings"></div>
 			<div class="live-message" data-live="message" aria-live="polite"></div>
 			<div class="live-teams d-none" data-live="teams"></div>
+			<div class="live-surprise">{$labels['hidden']}</div>
 			<div class="live-columns">
 				<span>{$labels['hitsColumn']}</span><span>{$labels['deathsColumn']}</span><span>{$labels['scoreColumn']}</span>
 			</div>

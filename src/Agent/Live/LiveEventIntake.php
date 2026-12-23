@@ -38,6 +38,7 @@ readonly class LiveEventIntake
         private ClockInterface     $clock,
         private LockFactory        $locks,
         private ?LiveRulesSource   $rules = null,
+        private ?LiveHiddenEnd     $hiddenEnd = null,
     ) {
     }
 
@@ -162,6 +163,17 @@ readonly class LiveEventIntake
             array_values($games),
             $ring,
         );
+
+        $minutes = $this->hiddenEnd?->minutes() ?? 0;
+        if ($minutes > 0) {
+            $at = $this->clock->now();
+            foreach ($updates as $index => $update) {
+                $game = $update->gameSeq === null ? null : $games[$update->gameSeq] ?? null;
+                if ($game !== null && LiveGameView::isSecret(LiveGameView::remaining($game, $at), $minutes)) {
+                    $updates[$index] = new LiveUpdate($systemId, $run, $update->gameSeq, $update->event, $update->replayed, true);
+                }
+            }
+        }
 
         return $updates;
     }

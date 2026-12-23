@@ -31,7 +31,12 @@ function playerNames(view: LiveView): Map<number, { name: string, team: number }
 
 /** A score as the live screens write it: with `~`, because not every hit arrives. */
 export function approximate(score: number | null): string {
-	return score === null ? '' : `~${score.toLocaleString('cs-CZ').replace('-', '−')}`;
+	if (score === null) {
+		return '';
+	}
+	// A minus right after the tilde reads as a second tilde: a thin space keeps them apart.
+	const sign = score < 0 ? '\u202f−' : '';
+	return `~${sign}${Math.abs(score).toLocaleString('cs-CZ')}`;
 }
 
 const LALIGA_USER = 'https://laserliga.cz/user/';
@@ -199,7 +204,7 @@ export function streakMessage(known: Map<number, number>, view: LiveView | null,
 export function renderTeams(box: HTMLElement, view: LiveView | null, labels: LiveLabels): void {
 	const teams = view?.teams ?? [];
 	box.classList.toggle('d-none', teams.length === 0);
-	const signature = `${view?.systemType ?? ''}|${JSON.stringify(teams)}`;
+	const signature = `${view?.systemType ?? ''}|${view?.hidden}|${JSON.stringify(teams)}`;
 	if (box.dataset.signature === signature) {
 		return;
 	}
@@ -223,8 +228,12 @@ export function renderTeams(box: HTMLElement, view: LiveView | null, labels: Liv
 		const item = document.createElement('div');
 		item.className = `live-team text-bg-team-${view?.systemType}-${team.team}`;
 		part(item, 'span', 'live-team-name').textContent = team.name;
+		if (view?.hidden) {
+			return item;
+		}
+		// Without the rules the teams compare by hits, and say so.
 		part(item, 'span', 'live-team-score').textContent = team.score === null
-			? `${team.hits}`
+			? `${labels['hitsColumn'] ?? ''}: ${team.hits}`
 			: approximate(team.score);
 		part(item, 'span', 'live-team-gap').textContent = gap(team, index);
 		part(item, 'span', 'live-team-bar').style.width = `${Math.max(0, value(team) / top * 100)}%`;

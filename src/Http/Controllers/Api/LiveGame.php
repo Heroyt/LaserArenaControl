@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Agent\Live\LiveGames;
 use App\Agent\Live\LiveGameState;
+use App\Agent\Live\LiveHiddenEnd;
 use App\Agent\Live\LiveStateStore;
 use App\Models\System;
 use Lsr\Core\Controllers\ApiController;
@@ -28,12 +29,20 @@ class LiveGame extends ApiController
      * `GET /api/live/{id}`: the current game and the state of the feed. `?events=1` adds the kept events of the game
      * (without rankings), `after` is the last `seq` the caller has, `limit` at most 500. `view` is what the screens
      * draw (LAC-91): the game's phase, the remaining time and the freshness of the feed worked out at the time of the
-     * request, and the players with their hits, deaths and, when the game's rules are known, approximate scores.
+     * request, and the players with their hits, deaths and, when the game's rules are known, approximate scores. In the
+     * hidden end of a game ({@see LiveHiddenEnd}) `view` holds only the clock and the team names, `game`
+     * is null and there are no events, unless the staff panel asks with `?full=1`.
      */
     public function show(Request $request, System $system): ResponseInterface {
         $systemId = (int) $system->id;
         $state = $this->store->system($systemId);
         $game = $state?->currentGameSeq === null ? null : $this->store->game($systemId, $state->run, $state->currentGameSeq);
+
+        // The staff panel of the control page asks for everything; the screens and the public get the hidden end.
+        $view = $game instanceof LiveGameState
+            ? $this->games->view($game, $system->type->value, $request->getGet('full') !== null)
+            : null;
+        $hidden = $view !== null && $view->hidden;
 
         $body = [
             'system'     => ['id' => $systemId, 'name' => $system->name],
@@ -44,12 +53,10 @@ class LiveGame extends ApiController
             'merged'     => $state?->merged,
             'peers'      => $state->peers ?? [],
             'updatedAt'  => $state?->updatedAt,
-            'game'       => $game?->toArray(),
-            'view'       => $game instanceof LiveGameState
-                ? $this->games->view($game, $system->type->value)->toArray()
-                : null,
+            'game'       => $hidden ? null : $game?->toArray(),
+            'view'       => $view?->toArray(),
         ];
-        if ($state !== null && $game instanceof LiveGameState && $request->getGet('events') !== null) {
+        if ( ! $hidden && $state !== null && $game instanceof LiveGameState && $request->getGet('events') !== null) {
             $after = max(0, (int) $request->getGet('after', 0));
             $limit = min(500, max(1, (int) $request->getGet('limit', 500)));
             $body['events'] = array_map(

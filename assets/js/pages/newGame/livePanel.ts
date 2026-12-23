@@ -109,7 +109,7 @@ export function initLivePanel(): void {
 		if (source !== null) {
 			return;
 		}
-		source = new HubLiveSource(systemId, {intervalMs: 2000, withHits: false, pauseWhenHidden: true});
+		source = new HubLiveSource(systemId, {intervalMs: 2000, withHits: false, pauseWhenHidden: true, full: true});
 		source.start(next => {
 			snapshot = next;
 			failed = false;

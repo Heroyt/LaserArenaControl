@@ -726,6 +726,10 @@
             "type": "App\\Agent\\Live\\LiveGames",
             "tags": []
         },
+        "agent.live.hiddenEnd": {
+            "type": "App\\Gate\\Settings\\GateLiveHiddenEnd",
+            "tags": []
+        },
         "agent.live.intake": {
             "type": "App\\Agent\\Live\\LiveEventIntake",
             "tags": []
@@ -2078,6 +2082,11 @@
                 "agent.live.games"
             ]
         ],
+        "App\\Agent\\Live\\LiveHiddenEnd": [
+            [
+                "agent.live.hiddenEnd"
+            ]
+        ],
         "App\\Agent\\Live\\LiveRulesSource": [
             [
                 "agent.live.rules"
@@ -2869,6 +2878,7 @@
                 "gate.screens.idle.highlights_cameras",
                 "gate.screens.idle.stats_cameras",
                 "gate.screens.image",
+                "gate.screens.live_game",
                 "gate.screens.music",
                 "gate.screens.results",
                 "gate.screens.results.hidden",
@@ -2887,6 +2897,11 @@
         "App\\Gate\\Screens\\YoutubeScreen": [
             [
                 "gate.screens.youtube"
+            ]
+        ],
+        "App\\Gate\\Settings\\GateLiveHiddenEnd": [
+            [
+                "agent.live.hiddenEnd"
             ]
         ],
         "App\\Gate\\Widgets\\GeneralStats": [

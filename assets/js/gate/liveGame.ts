@@ -16,7 +16,7 @@ import {
 /** Event that asks the gate (`pages/gate.ts`) to load the screen that fits the state of the game now. */
 const GATE_RELOAD_REQUEST = 'gate-reload-request';
 
-const HITS_SHOWN = 30;
+const HITS_SHOWN = 40;
 /** No answer of LAC for this long: what the screen shows is not live. */
 const SILENCE_MS = 10_000;
 const MESSAGE_MS = 5000;
@@ -68,6 +68,10 @@ export default class LiveGame extends DefaultScreen {
 			return;
 		}
 		this.labels = readLabels(root);
+		// A screen opened by hand (a TV, a tablet) goes full screen on a double click.
+		root.parentElement?.addEventListener('dblclick', () => {
+			void (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.());
+		});
 		this.startedAt = performance.now();
 		this.source = new HubLiveSource(systemId, {intervalMs: 1000, withHits: true});
 		this.source.start(snapshot => {
@@ -98,10 +102,14 @@ export default class LiveGame extends DefaultScreen {
 		if (phase) {
 			renderPhase(phase, snapshot, this.labels);
 		}
+		root.classList.toggle('live-secret', view?.hidden ?? false);
 		const ranking = root.querySelector<HTMLElement>('[data-live="ranking"]');
 		if (ranking) {
 			ranking.classList.toggle('live-crowded', (view?.players.length ?? 0) > 16);
 			renderRanking(ranking, view, this.labels, true);
+		}
+		if (view?.hidden) {
+			root.querySelector('[data-live="message"]')?.classList.remove('live-message-shown');
 		}
 		this.announce(root);
 		const teams = root.querySelector<HTMLElement>('[data-live="teams"]');
@@ -120,8 +128,8 @@ export default class LiveGame extends DefaultScreen {
 		};
 		set('game-number', view?.gameNumber);
 		set('mode', view?.mode);
-		set('player-count', view?.players.length);
-		set('hit-count', view?.hits);
+		set('player-count', view?.hidden ? null : view?.players.length);
+		set('hit-count', view?.hidden ? null : view?.hits);
 		this.renderFreshness(root);
 		this.renderClock(root);
 	}

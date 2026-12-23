@@ -64,6 +64,8 @@ export interface LiveView {
 	/** The agent has not been heard from for a while */
 	interrupted: boolean,
 	gameNumber: number | null,
+	/** The hidden end of the game: only the clock and the team names */
+	hidden: boolean,
 }
 
 export interface LiveHit {
@@ -120,6 +122,8 @@ export interface PollingOptions {
 	withHits?: boolean,
 	/** How many hits to keep */
 	maxHits?: number,
+	/** The staff's view, with the hidden end of a game */
+	full?: boolean,
 	/** Do not poll while the page is hidden */
 	pauseWhenHidden?: boolean,
 }
@@ -138,6 +142,7 @@ const PUSH_TRUSTED_MS = 10_000;
 export class PollingLiveSource implements LiveSource {
 	private readonly intervalMs: number;
 	private readonly withHits: boolean;
+	private readonly full: boolean;
 	private readonly maxHits: number;
 	private readonly pauseWhenHidden: boolean;
 
@@ -161,6 +166,7 @@ export class PollingLiveSource implements LiveSource {
 	constructor(private readonly systemId: number, options: PollingOptions = {}) {
 		this.intervalMs = options.intervalMs ?? 1000;
 		this.withHits = options.withHits ?? false;
+		this.full = options.full ?? false;
 		this.maxHits = options.maxHits ?? 50;
 		this.pauseWhenHidden = options.pauseWhenHidden ?? false;
 	}
@@ -257,6 +263,9 @@ export class PollingLiveSource implements LiveSource {
 				params.set('after', String(this.after));
 				params.set('limit', '500');
 			}
+			if (this.full) {
+				params.set('full', '1');
+			}
 			const query = params.toString();
 			const response = await fetch(`/api/live/${this.systemId}${query === '' ? '' : '?' + query}`, {
 				headers: {'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest'},
@@ -303,6 +312,10 @@ export class PollingLiveSource implements LiveSource {
 		}
 		if (gameSeq !== this.gameSeq) {
 			this.gameSeq = gameSeq;
+			this.hits = [];
+		}
+		// Nothing of the game stays on the screen in its hidden end.
+		if (body.view?.hidden) {
 			this.hits = [];
 		}
 		for (const event of body.events ?? []) {

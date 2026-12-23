@@ -22,9 +22,11 @@ use Lsr\LgDomain\Migration\NoLegacyModeMapping;
 use Lsr\LgDomain\Migration\Verify\LegacyKey;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Command\SignalableCommandInterface;
+use Symfony\Component\Console\Formatter\OutputFormatter;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
+use Throwable;
 
 /**
  * Run by hand only: never by the installer or the scheduler.
@@ -32,6 +34,9 @@ use Symfony\Component\Console\Output\OutputInterface;
 class MigrateGamesCommand extends Command implements SignalableCommandInterface
 {
     private const int SHOWN_ISSUES = 20;
+
+    /** Exit code of a run that did not finish; {@see self::FAILURE} is one that did, with games left out or different */
+    private const int ABORTED = 2;
 
     private bool $stopRequested = false;
 
@@ -59,7 +64,7 @@ class MigrateGamesCommand extends Command implements SignalableCommandInterface
         $this->addOption('verify', null, InputOption::VALUE_NONE, 'Compare the legacy games with the migrated ones. Stores nothing.');
         $this->addOption('system', null, InputOption::VALUE_REQUIRED, 'evo5, evo6 or all', 'all');
         $this->addOption('batch', null, InputOption::VALUE_REQUIRED, 'Games per transaction', '500');
-        $this->addOption('limit', null, InputOption::VALUE_REQUIRED, 'Stop after this many new games of each system.');
+        $this->addOption('limit', null, InputOption::VALUE_REQUIRED, 'Stop after this many games not migrated yet, of each system.');
         $this->addOption('death-own', null, InputOption::VALUE_REQUIRED, 'Table of the deathOwn values the legacy rows lost (JSON).');
         $this->addOption('take-over', null, InputOption::VALUE_NONE, 'Write although another run holds the lock, for example one that was killed.');
         $this->setHelp(
@@ -68,11 +73,18 @@ class MigrateGamesCommand extends Command implements SignalableCommandInterface
             be left out, and stores nothing: it, and <info>--verify</info>, run on a read-only database connection.
 
             With <info>--write</info> the games are stored, batch by batch in transactions: a stopped run continues
-            after its last batch, a repeated run adds only new games. The legacy tables are never changed.
-            <info>--delta</info> first updates the migrated games imported again, regrouped or sent since, and reads
-            again the games passed by (left out before). It does not see every change of an old game (recalculated
-            scores, edits, a forced import that keeps the time of the file need <info>--refresh</info>) and never a deleted
-            one: at the cutover, empty the unified game tables and migrate everything again.
+            after its last batch, a repeated run adds the new games and reads again the ones left out before. The legacy
+            tables are never changed. <info>--delta</info> first updates the migrated games imported again, regrouped or
+            sent since. It does not see every change of an old game (recalculated scores, edits, a forced import that keeps
+            the time of the file need <info>--refresh</info>) and never removes a deleted one (<info>--verify</info> lists
+            those as gone): at the cutover, empty the unified game tables and migrate everything again. Once something
+            else changes the migrated games, <info>--delta</info> and <info>--refresh</info> write over those changes
+            (only roster links are kept).
+
+            Exit code: <info>0</info> everything moved (a dry run: nothing would be left out) or, with <info>--verify</info>,
+            matched; <info>1</info> finished, but games were left out, are not migrated (<info>--limit</info> too), differ or
+            are gone; <info>2</info> aborted (wrong options, another run holds the lock, stopped, or an error). Any other
+            code is an abort too.
 
             Each list shows its first 20 entries; <info>-v</info> shows all of them. Give every run that writes, and <info>--verify</info>, the same mapping and
             death-own files.
@@ -104,15 +116,15 @@ class MigrateGamesCommand extends Command implements SignalableCommandInterface
             [$options, $systems, $limit] = $this->options($input);
         } catch (InvalidArgumentException | JsonException $e) {
             $output->writeln('<error>' . $e->getMessage() . '</error>');
-            return self::INVALID;
+            return self::ABORTED;
         }
 
-        if ($options->write && ! $this->lock->acquire((bool) $input->getOption('take-over'))) {
-            $output->writeln('<error>Another migration is writing: ' . $this->lock->holder() . '</error>');
-            $output->writeln('If that process is not running any more, run again with --take-over.');
-            return self::FAILURE;
-        }
         try {
+            if ($options->write && ! $this->lock->acquire((bool) $input->getOption('take-over'))) {
+                $output->writeln('<error>Another migration is writing: ' . $this->lock->holder() . '</error>');
+                $output->writeln('If that process is not running any more, run again with --take-over.');
+                return self::ABORTED;
+            }
             if ($input->getOption('verify')) {
                 return ($this->readOnly)(
                     fn (Connection $db): int => $this->verify($this->migration->on($db), $systems, $options, $output),
@@ -130,10 +142,16 @@ class MigrateGamesCommand extends Command implements SignalableCommandInterface
         } catch (MigrationLockLost $e) {
             $output->writeln('<error>' . $e->getMessage() . '</error>');
             $output->writeln('<comment>The batch in progress was not stored.</comment>');
-            return self::FAILURE;
+            return self::ABORTED;
         } catch (MigrationStopped) {
             $output->writeln('<comment>Stopped. The batch in progress was not stored; run again to continue.</comment>');
-            return self::FAILURE;
+            return self::ABORTED;
+        } catch (Throwable $e) {
+            $output->writeln('<error>Aborted: ' . OutputFormatter::escape($e->getMessage()) . '</error>');
+            if ($output->isVerbose()) {
+                $output->writeln(OutputFormatter::escape((string) $e));
+            }
+            return self::ABORTED;
         } finally {
             $this->stopRequested = false;
             $this->lock->release();
@@ -151,20 +169,27 @@ class MigrateGamesCommand extends Command implements SignalableCommandInterface
         ?int                 $limit,
         OutputInterface      $output,
     ): int {
+        $complete = true;
         foreach ($systems as $system) {
+            $leftOut = 0;
             if ($input->getOption('refresh')) {
-                $ids = $migration->legacyGames($system);
-                $this->report($system, 'refresh', $migration->refresh($system, $options, $ids), $output);
-                continue;
+                $result = $migration->refresh($system, $options, $migration->legacyGames($system));
+                $leftOut += $this->report($system, 'refresh', $result, $output);
+            } else {
+                if ($input->getOption('delta')) {
+                    $changed = $migration->refresh($system, $options, $migration->changedGames($system));
+                    $leftOut += $this->report($system, 'changed', $changed, $output);
+                }
+                $result = $migration->backfill($system, $options, $limit);
+                $leftOut += $this->report($system, 'new', $result, $output);
             }
-            if ($input->getOption('delta')) {
-                $this->report($system, 'changed', $migration->refresh($system, $options, $migration->changedGames($system)), $output);
-                $this->report($system, 'passed', $migration->refresh($system, $options, $migration->passedGames($system)), $output);
-            }
-            $this->report($system, 'new', $migration->backfill($system, $options, $limit), $output);
+            // A dry run stores nothing: there the games it read do not count as left behind
+            $complete = $leftOut === 0
+                && ! $migration->unmigrated($system, $options->write ? 0 : $result->report->read)
+                && $complete;
         }
 
-        return self::SUCCESS;
+        return $complete ? self::SUCCESS : self::FAILURE;
     }
 
     /**
@@ -234,7 +259,10 @@ class MigrateGamesCommand extends Command implements SignalableCommandInterface
         return [new GameMigrationOptions($mapping, $deathOwn, $write, $batch, $heartbeat), $systems, $limit];
     }
 
-    private function report(System $system, string $games, GameMigrationResult $result, OutputInterface $output): void {
+    /**
+     * @return int Games left out
+     */
+    private function report(System $system, string $games, GameMigrationResult $result, OutputInterface $output): int {
         $report = $result->report;
         $output->writeln(
             sprintf(
@@ -266,6 +294,8 @@ class MigrateGamesCommand extends Command implements SignalableCommandInterface
                 sprintf('  deathOwn: %d from the table, %d unknown', $report->deathOwnRepaired, $report->deathOwnUnknown),
             );
         }
+
+        return count($leftOut);
     }
 
     /**
@@ -275,20 +305,21 @@ class MigrateGamesCommand extends Command implements SignalableCommandInterface
         $clean = true;
         foreach ($systems as $system) {
             [$report, $snapshots] = $migration->verify($system, $options);
-            $clean = $clean && $report->isClean() && $snapshots === [];
+            // Anomalies are no differences, but they are games that did not move
+            $clean = $clean && $report->isClean() && $report->anomalies === 0 && $snapshots === [];
             $output->writeln(
                 sprintf(
-                    '%s: checked %d, match %d, mismatches %d, missing %d, snapshots differing %d, anomalies %d, deviations %s, NULLs %s, legacy row gone %d',
+                    '%s: checked %d, match %d, mismatches %d, missing %d, gone %d, snapshots differing %d, anomalies %d, deviations %s, NULLs %s',
                     $system->value,
                     $report->checked,
                     $report->matching,
                     count($report->mismatches),
                     count($report->missing),
+                    count($report->gone),
                     count($snapshots),
                     $report->anomalies,
                     json_encode($report->deviations),
                     json_encode($report->nulls),
-                    $migration->orphans($system),
                 ),
             );
             foreach ($this->shown($report->mismatches, $output) as $mismatch) {
@@ -301,6 +332,14 @@ class MigrateGamesCommand extends Command implements SignalableCommandInterface
                 $output->writeln(
                     '  missing games: ' . implode(', ', $this->shown(
                         array_map(static fn (LegacyKey $key): int => $key->legacyId, $report->missing),
+                        $output,
+                    )),
+                );
+            }
+            if ($report->gone !== []) {
+                $output->writeln(
+                    '  gone from the legacy tables: ' . implode(', ', $this->shown(
+                        array_map(static fn (LegacyKey $key): int => $key->legacyId, $report->gone),
                         $output,
                     )),
                 );

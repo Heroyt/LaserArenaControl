@@ -38,6 +38,22 @@ final readonly class DibiLegacyGameSource implements LegacyGameSource
     }
 
     /**
+     * @return list<int>
+     * @throws Exception
+     */
+    public function gameIds(System $system, int $afterLegacyId, int $limit): array {
+        $rows = QueryRows::fetch(
+            $this->db,
+            'SELECT [id_game] FROM %n WHERE [id_game] > %i ORDER BY [id_game] LIMIT %i',
+            $system->value . '_games',
+            $afterLegacyId,
+            max(1, $limit),
+        );
+
+        return array_map(static fn (LegacyRow $row): int => $row->int('id_game'), $rows);
+    }
+
+    /**
      * @param list<int> $legacyIds
      *
      * @return list<LegacyGame>

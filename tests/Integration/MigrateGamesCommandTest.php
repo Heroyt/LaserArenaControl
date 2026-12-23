@@ -67,6 +67,9 @@ final class MigrateGamesCommandTest extends TestCase
 
     private const string TEAM_GAME = 'evo5-0504010-0030_archive-1-team-deathmach.game';
 
+    /** Exit code of a run that did not finish */
+    private const int ABORTED = 2;
+
     private string $mapping = '';
 
     protected function setUp(): void {
@@ -165,7 +168,7 @@ final class MigrateGamesCommandTest extends TestCase
         $status = $command->run(new ArrayInput(['--write' => true, '--mode-mapping' => $this->mapping]), $taking);
 
         $display = $taking->fetch();
-        self::assertSame(Command::FAILURE, $status, $display);
+        self::assertSame(self::ABORTED, $status, $display);
         self::assertStringContainsString('The migration lock was lost', $display);
         self::assertSame(0, $this->count_('games'));
     }
@@ -291,7 +294,7 @@ final class MigrateGamesCommandTest extends TestCase
         self::assertLessThanOrEqual(MigrationLock::TTL, $this->redis()->ttl('games-migrate:lock'));
 
         $refused = $this->run_($options);
-        self::assertSame(Command::FAILURE, $refused->getStatusCode(), $refused->getDisplay());
+        self::assertSame(self::ABORTED, $refused->getStatusCode(), $refused->getDisplay());
         self::assertStringContainsString('process ' . getmypid() . ' on ' . gethostname(), $refused->getDisplay());
         self::assertStringContainsString('--take-over', $refused->getDisplay());
         self::assertSame(0, $this->count_('games'));
@@ -314,7 +317,7 @@ final class MigrateGamesCommandTest extends TestCase
 
         $stopped = $this->run_(['--write' => true, '--mode-mapping' => $this->mapping]);
 
-        self::assertSame(Command::FAILURE, $stopped->getStatusCode(), $stopped->getDisplay());
+        self::assertSame(self::ABORTED, $stopped->getStatusCode(), $stopped->getDisplay());
         self::assertStringContainsString('Stopped.', $stopped->getDisplay());
         self::assertSame([0, 0], [$this->count_('games'), $this->count_('game_legacy_ids')]);
         self::assertNull(new MigrationLock($this->redis())->holder());
@@ -364,7 +367,9 @@ final class MigrateGamesCommandTest extends TestCase
         $options = ['--write' => true, '--mode-mapping' => $this->mapping];
 
         foreach ([[], $options] as $run) {
-            $display = $this->run_($run)->getDisplay();
+            $tester = $this->run_($run);
+            self::assertSame(Command::FAILURE, $tester->getStatusCode(), $tester->getDisplay());
+            $display = $tester->getDisplay();
             self::assertStringContainsString($expected, $display);
             self::assertStringContainsString($named, $display);
             // The dry run sees the code of the other system's game too
@@ -375,7 +380,9 @@ final class MigrateGamesCommandTest extends TestCase
         DB::query('UPDATE [evo5_games] SET [file_number] = 7 WHERE [id_game] = %i', $broken);
         $delta = $this->run_($options + ['--delta' => true]);
 
-        self::assertStringContainsString('evo5 passed games: read 1, inserted 1', $delta->getDisplay());
+        // The repaired game is older than the migrated ones; the evo6 game with its code is still left out
+        self::assertStringContainsString('evo5 new games: read 1, inserted 1', $delta->getDisplay());
+        self::assertSame(Command::FAILURE, $delta->getStatusCode(), $delta->getDisplay());
         self::assertSame(2, $this->count_('games'));
     }
 
@@ -454,11 +461,11 @@ final class MigrateGamesCommandTest extends TestCase
         };
         $connection->connection->onEvent[] = $signal;
         try {
-            $this->run_(['--write' => true, '--mode-mapping' => $this->mapping, '--system' => 'evo5']);
-            self::fail('The failure was swallowed.');
-        } catch (RuntimeException $e) {
-            self::assertStringContainsString('The legacy evo5 game', $e->getMessage());
-            self::assertStringContainsString('no room', $e->getMessage());
+            $failed = $this->run_(['--write' => true, '--mode-mapping' => $this->mapping, '--system' => 'evo5']);
+            self::assertSame(self::ABORTED, $failed->getStatusCode(), $failed->getDisplay());
+            self::assertStringContainsString('Aborted: The legacy evo5 game', $failed->getDisplay());
+            self::assertStringContainsString('no room', $failed->getDisplay());
+            self::assertStringNotContainsString('Stopped.', $failed->getDisplay());
         } finally {
             array_pop($connection->connection->onEvent);
             DB::query('DROP TRIGGER [migration_test]');
@@ -466,6 +473,26 @@ final class MigrateGamesCommandTest extends TestCase
             new ReflectionProperty($command, 'stopRequested')->setValue($command, false);
         }
         self::assertSame(0, $this->count_('games'));
+    }
+
+    #[Test]
+    public function the_exit_code_is_zero_only_when_every_legacy_game_moved_and_matches(): void {
+        $this->store('evo5', self::TEAM_GAME);
+        $options = ['--write' => true, '--mode-mapping' => $this->mapping];
+        $verify = ['--verify' => true, '--mode-mapping' => $this->mapping];
+        self::assertSame(Command::SUCCESS, $this->run_([])->getStatusCode(), 'a dry run that leaves nothing out');
+        self::assertSame(Command::FAILURE, $this->run_(['--limit' => '1'])->getStatusCode(), 'a dry run of a part');
+
+        self::assertSame(Command::FAILURE, $this->run_($options + ['--limit' => '1'])->getStatusCode(), 'a game left behind');
+        self::assertSame(Command::SUCCESS, $this->run_($options)->getStatusCode(), 'everything moved');
+        self::assertSame(Command::SUCCESS, $this->run_($verify)->getStatusCode(), 'everything matches');
+
+        $deleted = (int) DB::query('SELECT MIN([id_game]) FROM [evo5_games]')->fetchSingle();
+        DB::query('DELETE FROM [evo5_games] WHERE [id_game] = %i', $deleted);
+        $gone = $this->run_($verify);
+
+        self::assertSame(Command::FAILURE, $gone->getStatusCode(), $gone->getDisplay());
+        self::assertStringContainsString('gone from the legacy tables: ' . $deleted . "\n", $gone->getDisplay());
     }
 
     #[Test]

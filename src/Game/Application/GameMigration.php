@@ -25,6 +25,7 @@ use Dibi\Exception;
 use Lsr\Db\Connection;
 use Lsr\LgDomain\Game\System;
 use Lsr\LgDomain\Migration\LegacyGameMapper;
+use Lsr\LgDomain\Migration\LegacyIds;
 use Lsr\LgDomain\Migration\LegacyMigrator;
 use Lsr\LgDomain\Migration\LegacyModeStage;
 use Lsr\LgDomain\Migration\MappingContext;
@@ -56,7 +57,7 @@ final readonly class GameMigration
     }
 
     /**
-     * The games after the last migrated one; a run that stopped continues after its last batch.
+     * The games not migrated yet: the new ones, and the ones left out before. A run that stopped continues after its last batch.
      *
      * @param int|null $limit Stop after this many games
      */
@@ -99,29 +100,6 @@ final readonly class GameMigration
     }
 
     /**
-     * Games the backfill passed by: not migrated, though a later one is (left out then and repaired since, or imported
-     * after a later one).
-     *
-     * @return list<int> Legacy ids
-     * @throws Exception
-     */
-    public function passedGames(System $system): array {
-        $rows = QueryRows::fetch(
-            $this->db,
-            "SELECT [g.id_game] FROM %n [g]
-             LEFT JOIN [game_legacy_ids] [m] ON [m.entity] = 'game' AND [m.system] = %s AND [m.legacy_id] = [g.id_game]
-             WHERE [m.id] IS NULL
-                AND [g.id_game] < (SELECT MAX([legacy_id]) FROM [game_legacy_ids] WHERE [entity] = 'game' AND [system] = %s)
-             ORDER BY [g.id_game]",
-            $system->value . '_games',
-            $system->value,
-            $system->value,
-        );
-
-        return array_map(static fn ($row): int => $row->int('id_game'), $rows);
-    }
-
-    /**
      * @return list<int> Ids of every legacy game of the system
      * @throws Exception
      */
@@ -131,16 +109,20 @@ final readonly class GameMigration
         return array_map(static fn ($row): int => $row->int('id_game'), $rows);
     }
 
-    /** Migrated games whose legacy row is gone; the migration never removes them. */
-    public function orphans(System $system): int {
-        $count = $this->db->query(
-            "SELECT COUNT(*) FROM [game_legacy_ids] [m] LEFT JOIN %n [g] ON [g.id_game] = [m.legacy_id]
-             WHERE [m.entity] = 'game' AND [m.system] = %s AND [g.id_game] IS NULL",
-            $system->value . '_games',
-            $system->value,
-        )->fetchSingle();
+    /**
+     * Whether more than this many legacy games of the system are not migrated.
+     *
+     * @throws Exception
+     */
+    public function unmigrated(System $system, int $moreThan = 0): bool {
+        $count = 0;
+        foreach (LegacyIds::unmapped(new DibiLegacyGameSource($this->db), new DibiLegacyIdMap($this->db), $system) as $ignored) {
+            if (++$count > $moreThan) {
+                return true;
+            }
+        }
 
-        return is_numeric($count) ? (int) $count : 0;
+        return false;
     }
 
     /**

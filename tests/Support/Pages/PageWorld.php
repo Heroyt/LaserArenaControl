@@ -10,6 +10,7 @@ use App\CQRS\Commands\ImportResultFileCommand;
 use App\DataObjects\Import\ResultFileImportStatus;
 use App\GameModels\Factory\GameFactory;
 use App\GameModels\Game\Game;
+use App\GameModels\Game\GameModes\AbstractMode;
 use App\Services\ResultFileImportStateRepository;
 use App\Services\ResultPrintService;
 use App\Services\ResultsDirectoryScanner;
@@ -19,6 +20,7 @@ use Lsr\CQRS\CommandBus;
 use Lsr\Db\DB;
 use Lsr\Orm\ModelRepository;
 use Lsr\Roadrunner\Tasks\TaskProducer;
+use Nette\Caching\Storage;
 use Redis;
 use RuntimeException;
 use Throwable;
@@ -115,6 +117,36 @@ final class PageWorld
         $this->import($games);
     }
 
+    /** The variations {@see addModeVariations()} adds; fixed ids keep the pages' JSON the same from run to run */
+    public const array VARIATIONS = [9001, 9002];
+
+    /**
+     * Gives a game mode two variations, the second one not offered to the public. Their values are stored in another
+     * order than the one they are to be shown in.
+     */
+    public function addModeVariations(int $mode): void {
+        [$ammo, $lives] = self::VARIATIONS;
+        DB::insert('game_modes_variations', ['id_variation' => $ammo, 'name' => 'Page test ammo', 'public' => true, 'order' => 1]);
+        DB::insert('game_modes_variations', ['id_variation' => $lives, 'name' => 'Page test lives', 'public' => false, 'order' => 2]);
+        foreach ([[$ammo, '100', '-100B', 2], [$ammo, '50', '-50B', 1], [$lives, '3', '-3L', 1]] as [$variation, $value, $suffix, $order]) {
+            DB::insert('game_modes_variations_values', [
+                'id_variation' => $variation,
+                'id_mode'      => $mode,
+                'value'        => $value,
+                'suffix'       => $suffix,
+                'order'        => $order,
+            ]);
+        }
+        self::forgetVariations();
+    }
+
+    /** What the application clears after a change of variations: their queries and the parts of pages that list modes */
+    private static function forgetVariations(): void {
+        $storage = App::getService('cache.storage');
+        assert($storage instanceof Storage);
+        $storage->clean([Cache::Tags => ['mode.variations', 'templates.mode', AbstractMode::TABLE]]);
+    }
+
     public static function hasGames(): bool {
         foreach (self::SYSTEMS as $system) {
             if (DB::query('SELECT 1 FROM %n LIMIT 1', $system . '_games')->fetch(false) !== null) {
@@ -165,6 +197,9 @@ final class PageWorld
             DB::delete(ResultFileImportStateRepository::TABLE, ['path_hash = %s', $hash]);
         }
         DB::delete('game_groups', ['id_group > %i', $this->lastIds['game_groups'] ?? 0]);
+        DB::delete('game_modes_variations_values', ['id_variation IN %in', self::VARIATIONS]);
+        DB::delete('game_modes_variations', ['id_variation IN %in', self::VARIATIONS]);
+        self::forgetVariations();
         foreach ($this->settings as $key => $value) {
             if ($value === null) {
                 self::forget($key);

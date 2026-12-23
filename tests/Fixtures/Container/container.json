@@ -152,6 +152,10 @@
             "type": "App\\Cli\\Commands\\Games\\ImportStateCommand",
             "tags": []
         },
+        "#App\\Cli\\Commands\\Games\\MigrateGamesCommand": {
+            "type": "App\\Cli\\Commands\\Games\\MigrateGamesCommand",
+            "tags": []
+        },
         "#App\\Cli\\Commands\\Games\\RecalculateSkillsGameCommand": {
             "type": "App\\Cli\\Commands\\Games\\RecalculateSkillsGameCommand",
             "tags": []
@@ -634,6 +638,10 @@
             "type": "Symfony\\Component\\Console\\Command\\LazyCommand",
             "tags": []
         },
+        "#console.lazy:games:migrate": {
+            "type": "Symfony\\Component\\Console\\Command\\LazyCommand",
+            "tags": []
+        },
         "#console.lazy:games:simulate": {
             "type": "Symfony\\Component\\Console\\Command\\LazyCommand",
             "tags": []
@@ -980,6 +988,10 @@
         },
         "game.loadSnapshots": {
             "type": "App\\Game\\Infrastructure\\DibiLoadSnapshots",
+            "tags": []
+        },
+        "game.migration": {
+            "type": "App\\Game\\Application\\GameMigration",
             "tags": []
         },
         "game.modeCatalogue": {
@@ -2183,6 +2195,11 @@
                 "#App\\Cli\\Commands\\Games\\ImportStateCommand"
             ]
         ],
+        "App\\Cli\\Commands\\Games\\MigrateGamesCommand": [
+            [
+                "#App\\Cli\\Commands\\Games\\MigrateGamesCommand"
+            ]
+        ],
         "App\\Cli\\Commands\\Games\\RecalculateSkillsGameCommand": [
             [
                 "#App\\Cli\\Commands\\Games\\RecalculateSkillsGameCommand"
@@ -2480,6 +2497,11 @@
         "App\\GameModels\\Tools\\Lasermaxx\\RegressionStatCalculator": [
             [
                 "lasermaxx.regression"
+            ]
+        ],
+        "App\\Game\\Application\\GameMigration": [
+            [
+                "game.migration"
             ]
         ],
         "App\\Game\\Application\\LoadSnapshotRecorder": [
@@ -3669,6 +3691,11 @@
                 "playersProvider"
             ]
         ],
+        "Lsr\\LgDomain\\Migration\\Verify\\MigratedGameReader": [
+            [
+                "game.repository"
+            ]
+        ],
         "Lsr\\LgDomain\\Mode\\ModeLookup": [
             [
                 "game.modeCatalogue"
@@ -4167,6 +4194,7 @@
                 "#App\\Cli\\Commands\\Games\\DeduplicateCommand",
                 "#App\\Cli\\Commands\\Games\\ImportGameCommand",
                 "#App\\Cli\\Commands\\Games\\ImportStateCommand",
+                "#App\\Cli\\Commands\\Games\\MigrateGamesCommand",
                 "#App\\Cli\\Commands\\Games\\RecalculateSkillsGameCommand",
                 "#App\\Cli\\Commands\\Games\\SyncGameCommand",
                 "#App\\Cli\\Commands\\InstallCommand",
@@ -4197,6 +4225,7 @@
                 "#console.lazy:games:game-modes",
                 "#console.lazy:games:import",
                 "#console.lazy:games:import-state",
+                "#console.lazy:games:migrate",
                 "#console.lazy:games:simulate",
                 "#console.lazy:games:sync",
                 "#console.lazy:install",
@@ -4246,6 +4275,7 @@
                 "#console.lazy:games:game-modes",
                 "#console.lazy:games:import",
                 "#console.lazy:games:import-state",
+                "#console.lazy:games:migrate",
                 "#console.lazy:games:simulate",
                 "#console.lazy:games:sync",
                 "#console.lazy:install",
@@ -4286,6 +4316,7 @@
                 "#App\\Cli\\Commands\\Games\\DeduplicateCommand",
                 "#App\\Cli\\Commands\\Games\\ImportGameCommand",
                 "#App\\Cli\\Commands\\Games\\ImportStateCommand",
+                "#App\\Cli\\Commands\\Games\\MigrateGamesCommand",
                 "#App\\Cli\\Commands\\Games\\RecalculateSkillsGameCommand",
                 "#App\\Cli\\Commands\\Games\\SyncGameCommand",
                 "#App\\Cli\\Commands\\InstallCommand",
@@ -4316,6 +4347,7 @@
                 "#console.lazy:games:game-modes",
                 "#console.lazy:games:import",
                 "#console.lazy:games:import-state",
+                "#console.lazy:games:migrate",
                 "#console.lazy:games:simulate",
                 "#console.lazy:games:sync",
                 "#console.lazy:install",

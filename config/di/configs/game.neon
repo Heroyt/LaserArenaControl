@@ -15,3 +15,4 @@ services:
 		create: Lsr\Logging\Logger(%logger.dir%, 'modes')
 		autowired: false
 	game.loadSnapshotRecorder: App\Game\Application\LoadSnapshotRecorder(logger: @modeSnapshot.logger, enabled: %modeSnapshot.enabled%, mappingFile: %modeSnapshot.mappingFile%)
+	game.migration: App\Game\Application\GameMigration

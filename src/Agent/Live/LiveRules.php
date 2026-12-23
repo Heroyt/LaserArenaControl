@@ -45,6 +45,7 @@ final readonly class LiveRules
         public ?string $unsupported = null,
         public ?int    $minutes = null,
         public int     $hitByMine = 0,
+        public int     $powerPoints = 0,
     ) {
     }
 
@@ -130,8 +131,9 @@ final readonly class LiveRules
             $number > 0 ? $number : null,
             $unsupported,
             $minutes > 0 ? $minutes : null,
-            // `SCORING[4]`, death from a pod.
+            // `SCORING[4]`, death from a pod, and `SCORING[16]`, a power picked up.
             (int) $scoring[4],
+            (int) $scoring[16],
         );
     }
 
@@ -224,6 +226,7 @@ final readonly class LiveRules
             'unsupported' => $this->unsupported,
             'minutes'     => $this->minutes,
             'hitByMine'   => $this->hitByMine,
+            'powerPoints' => $this->powerPoints,
         ];
     }
 
@@ -255,6 +258,7 @@ final readonly class LiveRules
             is_string($data['unsupported'] ?? null) ? $data['unsupported'] : null,
             is_int($data['minutes'] ?? null) ? $data['minutes'] : null,
             (int) ($data['hitByMine'] ?? 0),
+            (int) ($data['powerPoints'] ?? 0),
         );
     }
 }

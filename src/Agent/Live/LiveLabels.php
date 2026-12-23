@@ -28,6 +28,10 @@ final class LiveLabels
             'noRanking'       => lang('Pořadí zatím není k dispozici', context: 'live', domain: 'gate'),
             'hits'            => lang('Poslední zásahy', context: 'live', domain: 'gate'),
             'mine'            => lang('Mina', context: 'live', domain: 'gate'),
+            'power.shield'    => lang('štít', context: 'live', domain: 'gate'),
+            'power.stealth'   => lang('neviditelnost', context: 'live', domain: 'gate'),
+            'power.spy'       => lang('špion', context: 'live', domain: 'gate'),
+            'power.blast'     => lang('blaster', context: 'live', domain: 'gate'),
             'noHits'          => lang('Zatím žádné zásahy', context: 'live', domain: 'gate'),
             'incomplete'      => lang('Neúplné údaje od', context: 'live', domain: 'gate'),
             'approx'          => lang(

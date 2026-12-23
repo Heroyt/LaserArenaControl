@@ -122,7 +122,10 @@ transport) reads `GET /api/live/{system id}`, at once when the hub pushes an upd
   computes them from the hits with the `ScoreCalculator` of lsr/lg-domain by the rules `ResultFileLiveRules` reads from the running game's
   result file. Without rules, or for a game whose points depend on more than hits, there is no score. Not every hit arrives, so the result
   file stays the score. Units from 53 on are mines, not players (`LiveScores::FIRST_MINE`): a hit on one counts for nobody, one by a mine
-  is a death. Console times are local and zoneless and are read in LAC's time zone.
+  is a death.
+- **Powers** (`power` events, from the console's log: the bus says nothing of them): one per pack, a new one replaces the old. A shield
+  lasts until the next hit on its pack or its "off"; spy and stealth 30 s, blast 20 s when no "off" comes (`LIVE_SPY_SECONDS`,
+  `LIVE_STEALTH_SECONDS`, `LIVE_BLAST_SECONDS`). Every "on" adds `SCORING[16]` to the live score. Console times are local and zoneless and are read in LAC's time zone.
 - **Hidden end**: from the minutes set on the live gate screen (`GateLiveHiddenEnd`, default 1, 0 = off) before the end of a game until
   its results, the gate page, `GET /api/live/{id}` and the hub tell nothing later than that moment; the staff panel shows everything.
   The state keeps the picture of the last moment before it (`LiveGameState::freezing()`, decided by the first event in the hidden

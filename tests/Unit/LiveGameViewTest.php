@@ -153,7 +153,7 @@ final class LiveGameViewTest extends TestCase
         $view = $this->views();
 
         self::assertSame('02-s-dm-BM', $view?->mode);
-        $none = ['code' => null, 'hits' => 0, 'deaths' => 0, 'ownHits' => 0, 'score' => null, 'streak' => 0, 'bestStreak' => 0, 'deadFor' => null, 'hitAt' => null];
+        $none = ['code' => null, 'hits' => 0, 'deaths' => 0, 'ownHits' => 0, 'score' => null, 'streak' => 0, 'bestStreak' => 0, 'deadFor' => null, 'hitAt' => null, 'power' => null];
         self::assertSame(
             [
                 ['vest' => 4, 'name' => 'Jana', 'team' => 2, 'position' => 1] + $none + ['genitive' => 'Jany', 'gender' => 'f'],

@@ -132,6 +132,25 @@ final class LiveHiddenEndTest extends TestCase
     }
 
     #[Test]
+    public function the_frozen_picture_keeps_the_powers_it_had(): void {
+        $this->playing();
+        $this->clock->modify('2026-12-23 19:12:50');
+        $this->feed(3, 'power', ['vest' => 1, 'power' => 'spy', 'on' => true, 'at' => '2026-12-23T19:12:50+01:00']);
+
+        // In the hidden end: the spy of the picture ends, another pack gets a shield.
+        $this->clock->modify('2026-12-23 19:13:10');
+        $this->feed(4, 'power', ['vest' => 1, 'power' => 'spy', 'on' => false, 'at' => '2026-12-23T19:13:10+01:00']);
+        $this->feed(5, 'power', ['vest' => 3, 'power' => 'shield', 'on' => true, 'at' => '2026-12-23T19:13:10+01:00']);
+        $this->clock->modify('2026-12-23 19:14:30');
+
+        $hidden = $this->view();
+        self::assertTrue($hidden->frozen);
+        $powers = array_column($hidden->players, 'power', 'vest');
+        self::assertSame(['left' => null, 'type' => 'spy', 'since' => '2026-12-23T19:12:50+01:00'], $powers[1]);
+        self::assertNull($powers[3]);
+    }
+
+    #[Test]
     public function a_game_first_heard_of_in_its_hidden_end_has_no_picture(): void {
         $this->clock->modify('2026-12-23 19:14:00');
         $this->playing();

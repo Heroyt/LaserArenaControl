@@ -93,9 +93,9 @@ final class LiveEventIntakeTest extends TestCase
         self::assertSame(900, $live['view']['lengthSeconds']);
         self::assertSame(
             [
-                ['vest' => 3, 'name' => 'Jana', 'team' => 0, 'position' => 1, 'code' => null, 'hits' => 1, 'deaths' => 1, 'ownHits' => 0, 'score' => null, 'streak' => 0, 'bestStreak' => 1, 'deadFor' => null, 'hitAt' => null, 'genitive' => 'Jany', 'gender' => 'f'],
+                ['vest' => 3, 'name' => 'Jana', 'team' => 0, 'position' => 1, 'code' => null, 'hits' => 1, 'deaths' => 1, 'ownHits' => 0, 'score' => null, 'streak' => 0, 'bestStreak' => 1, 'deadFor' => null, 'hitAt' => null, 'power' => null, 'genitive' => 'Jany', 'gender' => 'f'],
                 // Seen only in the hits: the ranking does not name it yet.
-                ['vest' => 5, 'name' => '', 'team' => 0, 'position' => null, 'code' => null, 'hits' => 1, 'deaths' => 1, 'ownHits' => 0, 'score' => null, 'streak' => 1, 'bestStreak' => 1, 'deadFor' => null, 'hitAt' => null, 'genitive' => '', 'gender' => 'o'],
+                ['vest' => 5, 'name' => '', 'team' => 0, 'position' => null, 'code' => null, 'hits' => 1, 'deaths' => 1, 'ownHits' => 0, 'score' => null, 'streak' => 1, 'bestStreak' => 1, 'deadFor' => null, 'hitAt' => null, 'power' => null, 'genitive' => '', 'gender' => 'o'],
             ],
             $live['view']['players'],
         );

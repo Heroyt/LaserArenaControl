@@ -1,0 +1,193 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Unit;
+
+use App\Agent\Live\LiveEvent;
+use App\Agent\Live\LiveEventIntake;
+use App\Agent\Live\LiveGames;
+use App\Agent\Live\LiveGameState;
+use App\Agent\Live\LiveGameView;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\MockClock;
+use Symfony\Component\Lock\LockFactory;
+use Symfony\Component\Lock\Store\InMemoryStore;
+use Tests\Support\Agent\FixedLiveRules;
+use Tests\Support\Agent\FixedLiveSystemDirectory;
+use Tests\Support\Agent\InMemoryLiveStateStore;
+use Tests\Support\InProcessLiveEventPublisher;
+
+/**
+ * The powers of the packs as the console's log reports them: one per pack, the timed ones end by themselves, a shield
+ * when it is used up.
+ */
+final class LivePowerTest extends TestCase
+{
+    private InMemoryLiveStateStore $store;
+    private MockClock $clock;
+    private LiveEventIntake $intake;
+    private int $seq = 0;
+
+    protected function setUp(): void {
+        $this->store = new InMemoryLiveStateStore();
+        $this->clock = new MockClock('2026-12-23 19:00:00', 'Europe/Prague');
+        $this->intake = new LiveEventIntake(
+            $this->store,
+            new InProcessLiveEventPublisher(),
+            $this->clock,
+            new LockFactory(new InMemoryStore()),
+            new FixedLiveRules(FixedLiveRules::teams()),
+        );
+        $this->feed('phase', ['phase' => 'playing', 'start' => '2026-12-23T19:00:00', 'plannedEnd' => '2026-12-23T19:15:00']);
+    }
+
+    #[Test]
+    public function a_power_shows_on_the_player_and_its_pickup_scores(): void {
+        $this->power(1, 'spy', true, '19:00:00');
+
+        $player = $this->player(1);
+        self::assertSame(['type' => 'spy', 'since' => '2026-12-23T19:00:00+01:00', 'left' => 31], $player['power']);
+        self::assertSame(75, $player['score']);
+    }
+
+    #[Test]
+    public function a_new_power_replaces_the_old_one_whose_off_ends_nothing(): void {
+        $this->power(1, 'spy', true, '19:00:00');
+        $this->power(1, 'blast', true, '19:00:05');
+        $this->power(1, 'spy', false, '19:00:06');
+
+        $this->clock->sleep(8);
+        $player = $this->player(1);
+        self::assertSame('blast', $player['power']['type']);
+        // Both pickups score.
+        self::assertSame(150, $player['score']);
+    }
+
+    #[Test]
+    public function an_off_of_its_power_ends_it(): void {
+        $this->power(1, 'stealth', true, '19:00:00');
+        $this->power(1, 'stealth', false, '19:00:09');
+
+        self::assertNull($this->player(1)['power']);
+    }
+
+    #[Test]
+    public function an_off_for_a_power_the_pack_does_not_have_is_ignored(): void {
+        $this->power(2, 'shield', false, '19:00:00');
+        $this->power(1, 'spy', true, '19:00:01');
+        $this->power(1, 'shield', false, '19:00:02');
+
+        self::assertNull($this->player(2)['power']);
+        self::assertSame(0, $this->player(2)['score']);
+        self::assertSame('spy', $this->player(1)['power']['type']);
+    }
+
+    #[Test]
+    #[DataProvider('times')]
+    public function a_timed_power_ends_without_an_off_after_its_time(string $type, int $seconds): void {
+        $this->power(1, $type, true, '19:00:00');
+
+        $this->clock->sleep($seconds);
+        self::assertSame($type, $this->player(1)['power']['type']);
+        $this->clock->sleep(2);
+        self::assertNull($this->player(1)['power']);
+    }
+
+    /** @return iterable<string, array{string, int}> */
+    public static function times(): iterable {
+        yield 'spy' => ['spy', 30];
+        yield 'stealth' => ['stealth', 30];
+        yield 'blast' => ['blast', 20];
+        yield 'an unknown one' => ['freeze', 30];
+    }
+
+    #[Test]
+    public function a_shield_has_no_time_and_ends_with_the_next_hit_on_its_pack(): void {
+        $this->power(1, 'shield', true, '19:00:00');
+        $this->clock->sleep(600);
+        // Its own hits do not use it up.
+        $this->hit(1, 3, '19:10:00');
+        self::assertSame(['type' => 'shield', 'since' => '2026-12-23T19:00:00+01:00', 'left' => null], $this->player(1)['power']);
+
+        $this->hit(3, 1, '19:10:01');
+        self::assertNull($this->player(1)['power']);
+    }
+
+    #[Test]
+    public function a_hit_from_before_the_shield_does_not_end_it_even_when_it_arrives_later(): void {
+        $this->power(1, 'shield', true, '19:00:05');
+        $this->hit(3, 1, '19:00:03');
+
+        self::assertSame('shield', $this->player(1)['power']['type']);
+    }
+
+    #[Test]
+    public function a_hit_after_the_shield_ends_it_even_when_the_on_arrives_later(): void {
+        $this->hit(3, 1, '19:00:07');
+        $this->power(1, 'shield', true, '19:00:05');
+
+        self::assertNull($this->player(1)['power']);
+    }
+
+    #[Test]
+    public function a_death_does_not_end_a_timed_power(): void {
+        $this->power(1, 'spy', true, '19:00:00');
+        $this->hit(3, 1, '19:00:02');
+
+        self::assertSame('spy', $this->player(1)['power']['type']);
+    }
+
+    #[Test]
+    public function an_older_on_arriving_late_does_not_replace_the_newer_power(): void {
+        $this->power(1, 'blast', true, '19:00:05');
+        $this->power(1, 'spy', true, '19:00:01');
+
+        self::assertSame('blast', $this->player(1)['power']['type']);
+    }
+
+    #[Test]
+    public function powers_end_with_the_game(): void {
+        $this->power(1, 'shield', true, '19:00:00');
+        $this->feed('phase', ['phase' => 'over']);
+
+        self::assertNull($this->player(1)['power']);
+    }
+
+    #[Test]
+    public function a_state_stored_before_powers_reads_without_them(): void {
+        $this->power(1, 'spy', true, '19:00:00');
+        $state = $this->store->game(1, 'run', 1);
+        self::assertNotNull($state);
+        $old = $state->toArray();
+        unset($old['powers']);
+
+        self::assertSame([], LiveGameState::fromArray($old)->powers);
+    }
+
+    /**
+     * @param array<string, mixed> $data
+     */
+    private function feed(string $event, array $data): void {
+        $this->intake->accept(1, 'run', [new LiveEvent(++$this->seq, $event, $data, '2026-12-23T18:00:00.000Z', 1, '0007.game')]);
+    }
+
+    private function hit(int $shooter, int $target, string $time): void {
+        $this->feed('hit', ['shooter' => $shooter, 'target' => $target, 't' => 10, 'at' => '2026-12-23T' . $time]);
+    }
+
+    private function power(int $vest, string $type, bool $on, string $time): void {
+        $this->feed('power', ['vest' => $vest, 'power' => $type, 'on' => $on, 'at' => '2026-12-23T' . $time . '+01:00']);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function player(int $vest): array {
+        $view = new LiveGames($this->store, new FixedLiveSystemDirectory([1 => 'evo6']), $this->clock)->forSystem(1, 'evo6');
+        self::assertInstanceOf(LiveGameView::class, $view);
+        return array_column($view->players, null, 'vest')[$vest];
+    }
+}

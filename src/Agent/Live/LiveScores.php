@@ -20,8 +20,8 @@ use Lsr\LgDomain\Score\ScoreCalculator;
 /**
  * The hit counters and the score of a running game, from the hits of the live feed and the rules of the game. The score
  * is computed by the same {@see ScoreCalculator} as a recalculated result, i.e. the console's formula; only hits are
- * known live, so it is approximate: the bus does not carry every hit (about 9 in 10 arrive), and no shots,
- * powers and penalties.
+ * known live, so it is approximate: the bus does not carry every hit (about 9 in 10 arrive), no shots or
+ * penalties, and a power only when the console's log says it.
  */
 final class LiveScores
 {
@@ -40,7 +40,7 @@ final class LiveScores
      * A hit on a mine is nobody's; a mine that hits a player is a death of neither an opponent nor a teammate.
      *
      * @param array<int, array<int, int>> $matrix Hits by shooter and target vest
-     * @return array<int, array{hits: int, deaths: int, hitsOwn: int, hitsOther: int, deathsOwn: int, deathsOther: int}>
+     * @return array<int, array{hits: int, deaths: int, hitsOwn: int, hitsOther: int, deathsOwn: int, deathsOther: int, mines: int}>
      */
     public static function counts(array $matrix, ?LiveRules $rules): array {
         $empty = ['hits' => 0, 'deaths' => 0, 'hitsOwn' => 0, 'hitsOther' => 0, 'deathsOwn' => 0, 'deathsOther' => 0, 'mines' => 0];
@@ -77,10 +77,11 @@ final class LiveScores
 
     /**
      * @param array<int, array<int, int>> $matrix Hits by shooter and target vest
+     * @param array<int, int> $pickups How many powers each vest has picked up
      * @return array{players: array<int, int>, teams: array<int, int>}|null Score by vest and by team number (no teams in
      *         a solo game), or null when the game's score cannot be computed
      */
-    public static function scores(LiveRules $rules, array $matrix): ?array {
+    public static function scores(LiveRules $rules, array $matrix, array $pickups = []): ?array {
         if ($rules->unsupported !== null) {
             return null;
         }
@@ -97,6 +98,7 @@ final class LiveScores
             $rules->solo ? GameType::Solo : GameType::Team,
             settings: new Evo6Settings(
                 new ScoringRules($rules->hitOther, $rules->hitOwn, $rules->deathOther, $rules->deathOwn, hitPod: $rules->hitByMine, shot: 0),
+                power: $rules->powerPoints,
             ),
         );
         /** @var array<int, Team> $teams */
@@ -122,7 +124,7 @@ final class LiveScores
                 hitsOwn    : $count['hitsOwn'] ?? 0,
                 deathsOther: $count['deathsOther'] ?? 0,
                 deathsOwn  : $count['deathsOwn'] ?? 0,
-                stats      : new Evo6PlayerStats(minesHits: $count['mines'] ?? 0),
+                stats      : new Evo6PlayerStats(bonuses: $pickups[$vest] ?? 0, minesHits: $count['mines'] ?? 0),
             );
             $game->addPlayer($players[$vest], $team);
         }

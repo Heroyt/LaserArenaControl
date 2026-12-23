@@ -32,6 +32,8 @@ final readonly class LiveGameState
      * @param array<int, string> $downedAt By vest: the console's time of the latest hit that put the pack out
      * @param array<string, mixed>|null $frozen The state of the last moment before the hidden end, empty when the game
      *     was not seen before it; null while the game has had no event in its hidden end
+     * @param array<int, array{type: string, at: string, off: string|null, count: int}> $powers By vest: the power the pack
+     *     got last (the console's local time of its "on" and "off"), and how many it has picked up
      */
     public function __construct(
         public int     $systemId,
@@ -63,6 +65,7 @@ final readonly class LiveGameState
         public bool    $resultsImported = false,
         public array   $downedAt = [],
         public ?array  $frozen = null,
+        public array   $powers = [],
     ) {
     }
 
@@ -92,6 +95,7 @@ final readonly class LiveGameState
         $streaks = $this->streaks;
         $overAt = $this->overAt;
         $downedAt = $this->downedAt;
+        $powers = $this->powers;
         $state = [
             'game'          => $event->game ?? $this->game,
             'phase'         => $this->phase,
@@ -159,6 +163,9 @@ final readonly class LiveGameState
                     }
                 }
                 break;
+            case 'power':
+                $powers = self::powered($powers, $data);
+                break;
             case 'ranking':
                 $ranking = $data['ranking'] ?? null;
                 $state['ranking'] = is_array($ranking) ? $ranking : $this->ranking;
@@ -201,6 +208,7 @@ final readonly class LiveGameState
             $this->resultsImported,
             $downedAt,
             $this->frozen,
+            $powers,
         );
     }
 
@@ -298,6 +306,7 @@ final readonly class LiveGameState
             'resultsImported'  => $this->resultsImported,
             'downedAt'         => $this->downedAt,
             'frozen'           => $this->frozen,
+            'powers'           => $this->powers,
         ];
     }
 
@@ -335,6 +344,7 @@ final readonly class LiveGameState
             (bool) ($data['resultsImported'] ?? false),
             array_map(strval(...), is_array($data['downedAt'] ?? null) ? $data['downedAt'] : []),
             is_array($data['frozen'] ?? null) ? $data['frozen'] : null,
+            self::powers($data['powers'] ?? null),
         );
     }
 
@@ -351,6 +361,54 @@ final readonly class LiveGameState
             return null;
         }
         return is_string($data['updatedAt'] ?? null) ? $data['updatedAt'] : null;
+    }
+
+    /**
+     * The powers after a `power` event of the agent. A pack has one power: a new one replaces the old, whose "off" then
+     * ends nothing. An "on" older than the current one only counts as picked up.
+     *
+     * @param array<int, array{type: string, at: string, off: string|null, count: int}> $powers
+     * @param array<string, mixed> $data
+     *
+     * @return array<int, array{type: string, at: string, off: string|null, count: int}>
+     */
+    private static function powered(array $powers, array $data): array {
+        $vest = $data['vest'] ?? null;
+        $type = is_string($data['power'] ?? null) ? mb_substr(mb_strtolower(trim($data['power'])), 0, 40) : '';
+        // The console's local time, as the hits have it: the agent adds its zone to a power.
+        $at = is_string($data['at'] ?? null) ? substr($data['at'], 0, 19) : '';
+        $on = $data['on'] ?? null;
+        if ( ! is_int($vest) || $type === '' || $at === '' || ! is_bool($on)) {
+            return $powers;
+        }
+        $power = $powers[$vest] ?? null;
+        if ($on) {
+            $count = ($power['count'] ?? 0) + 1;
+            $powers[$vest] = $power === null || $at >= $power['at']
+                ? ['type' => $type, 'at' => $at, 'off' => null, 'count' => $count]
+                : ['count' => $count] + $power;
+        } elseif ($power !== null && $power['type'] === $type && $at >= $power['at']) {
+            $powers[$vest] = ['off' => $at] + $power;
+        }
+        return $powers;
+    }
+
+    /**
+     * @return array<int, array{type: string, at: string, off: string|null, count: int}>
+     */
+    private static function powers(mixed $data): array {
+        $powers = [];
+        foreach (is_array($data) ? $data : [] as $vest => $power) {
+            if (is_array($power) && is_string($power['type'] ?? null) && is_string($power['at'] ?? null)) {
+                $powers[(int) $vest] = [
+                    'type'  => $power['type'],
+                    'at'    => $power['at'],
+                    'off'   => is_string($power['off'] ?? null) ? $power['off'] : null,
+                    'count' => (int) ($power['count'] ?? 1),
+                ];
+            }
+        }
+        return $powers;
     }
 
     /**

@@ -32,6 +32,6 @@ final class FixedLiveRules implements LiveRulesSource
         foreach ([1 => 'Alfa', 2 => 'Bravo', 3 => 'Charlie', 4 => 'Delta'] as $vest => $name) {
             $players[$vest] = ['name' => $name, 'team' => $solo ? 2 : ($vest <= 2 ? 0 : 1), 'code' => null, 'hitSeconds' => 5];
         }
-        return new LiveRules($solo, 100, -75, -50, -25, $players, [0 => 'Red', 1 => 'Green'], 'TDM', 7, $unsupported, $minutes, -50);
+        return new LiveRules($solo, 100, -75, -50, -25, $players, [0 => 'Red', 1 => 'Green'], 'TDM', 7, $unsupported, $minutes, -50, 75);
     }
 }

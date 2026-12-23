@@ -358,7 +358,7 @@
 
 		&.live-dead::before {
 			animation: live-dead-pulse 1.4s ease-in-out .4s infinite alternate;
-			opacity: .55;
+			opacity: .75;
 		}
 
 		&.live-hit-flash, &.live-respawn {
@@ -373,7 +373,7 @@
 
 		// Three flashes of the pack's colour, as a pack shows it is back.
 		&.live-respawn::after {
-			animation: live-respawn .45s ease-in-out 3;
+			animation: live-respawn .19s ease-in-out 3;
 			background-color: var(--pack);
 			box-shadow: 0 0 .2em .15em var(--pack), 0 0 1.3em .45em var(--pack);
 		}
@@ -408,7 +408,7 @@
 	.live-rank-title {
 		align-self: start;
 		grid-area: title;
-		height: 1.1em;
+		height: min(1.1em, calc(100cqh / var(--rows, 12) * .38));
 
 		img {
 			object-position: left center;
@@ -423,7 +423,7 @@
 
 	.live-rank-name {
 		align-self: end;
-		font-size: 1.3em;
+		font-size: min(1.3em, calc(100cqh / var(--rows, 12) * .46));
 		font-weight: bold;
 		grid-area: name;
 		line-height: 1.25;
@@ -490,6 +490,12 @@
 			font-size: .8em;
 			margin-left: .3em;
 		}
+	}
+
+	.live-rank-alone {
+		grid-column: 1 / -1;
+		justify-self: center;
+		width: calc(50% - .25em);
 	}
 
 	// Two columns, with air: the name over the counts, the score large beside both. No titles, as on the regular
@@ -692,6 +698,37 @@
 		padding: .25em .5em;
 	}
 
+	// What happened among the hits: an icon and the sentence in the team's colour on a tinted row, no arrow.
+	.live-event {
+		background-color: #fff3c4;
+		border-left: .4em solid var(--pack, var(--bs-warning, #ffc107));
+		color: var(--pack, var(--bs-dark, #212529));
+		font-weight: bold;
+		grid-template-columns: 3em 1.4em minmax(0, 1fr);
+
+		.live-hit-time {
+			color: var(--bs-dark, #212529);
+		}
+
+		.live-event-icon {
+			text-align: center;
+
+			svg {
+				fill: currentcolor;
+				max-width: 1.4em;
+				vertical-align: -.1em;
+
+				path {
+					fill: currentcolor;
+				}
+			}
+		}
+
+		.live-event-text {
+			text-shadow: 0 0 5px var(--white-forced);
+		}
+	}
+
 	.live-hit-new {
 		animation: live-hit-new 1s ease;
 	}
@@ -757,18 +794,18 @@
 		opacity: 0;
 	}
 
-	40% {
-		opacity: .7;
+	50% {
+		opacity: .8;
 	}
 }
 
 @keyframes live-dead-pulse {
 	from {
-		opacity: .55;
+		opacity: .75;
 	}
 
 	to {
-		opacity: .38;
+		opacity: .66;
 	}
 }
 

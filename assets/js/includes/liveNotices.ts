@@ -1,12 +1,19 @@
 import type {LiveHit, LivePlayer, LiveTeam, LiveView} from './liveFeed';
 import {LiveLabels, playerName} from './liveRender';
 
-/** What the live screen announces in place of the tip at the bottom of the gate. */
+/** What the live screen announces in place of the tip at the bottom of the gate, and writes into the hit log. */
 export interface LiveNotice {
 	text: string,
 	/** Colour of the team the notice is about; null for the accent colour */
 	team: number | null,
+	kind: 'lead' | 'closing' | 'streak' | 'ended' | 'lastMinute',
+	/** Game time (seconds since the start) and sequence of the hit that made the news */
+	t: number,
+	seq: number,
 }
+
+/** The hit a notice is dated by */
+type When = Pick<LiveHit, 't' | 'seq'>;
 
 /** Streaks that are announced when reached */
 const STREAKS = [5, 10, 15, 20, 30];
@@ -30,6 +37,7 @@ export class LiveNoticeWatcher {
 	private largestGap = 0;
 	private lastMinute = false;
 	private lastSeq = 0;
+	private latest: When = {t: 0, seq: 0};
 
 	update(view: LiveView | null, remainingSeconds: number | null, labels: LiveLabels, hits: LiveHit[]): LiveNotice[] {
 		const game = view === null ? '' : `${view.systemId}/${view.run}/${view.gameSeq}`;
@@ -42,9 +50,16 @@ export class LiveNoticeWatcher {
 			this.largestGap = 0;
 			this.lastMinute = remainingSeconds !== null && remainingSeconds <= LAST_MINUTE_SECONDS;
 			this.lastSeq = 0;
+			this.latest = {t: 0, seq: 0};
 		}
 		const news = hits.filter(hit => hit.seq > this.lastSeq);
 		this.lastSeq = hits.at(-1)?.seq ?? this.lastSeq;
+		for (const hit of news) {
+			if (hit.t >= this.latest.t) {
+				this.latest = hit;
+			}
+		}
+		const {t, seq} = this.latest;
 		if (view === null || view.hidden || view.phase !== 'playing') {
 			return [];
 		}
@@ -52,10 +67,11 @@ export class LiveNoticeWatcher {
 
 		if (!this.lastMinute && remainingSeconds !== null && remainingSeconds <= LAST_MINUTE_SECONDS && remainingSeconds > 0) {
 			this.lastMinute = true;
-			notices.push({text: labels['notice.lastMinute'] ?? '', team: null});
+			const at = view.lengthSeconds === null ? t : view.lengthSeconds - LAST_MINUTE_SECONDS;
+			notices.push({text: labels['notice.lastMinute'] ?? '', team: null, kind: 'lastMinute', t: at, seq});
 		}
 
-		this.teams(view.teams, labels, notices);
+		this.teams(view.teams, labels, notices, {t, seq});
 
 		// The lead changes only by getting ahead, not by a tie that reorders the list.
 		const best = view.players.reduce<LivePlayer | null>(
@@ -66,7 +82,7 @@ export class LiveNoticeWatcher {
 			const current = view.players.find(player => player.vest === this.leader);
 			if (current === undefined || best.score! > (current.score ?? 0)) {
 				if (this.leader !== null && best.vest !== this.leader) {
-					notices.push({text: `${playerName(best)} ${labels['notice.lead'] ?? ''}`, team: best.team});
+					notices.push({text: `${playerName(best)} ${labels['notice.lead'] ?? ''}`, team: best.team, kind: 'lead', t, seq});
 				}
 				this.leader = best.vest;
 			}
@@ -86,27 +102,34 @@ export class LiveNoticeWatcher {
 					notices.push({
 						text: `${playerName(shooter)} ${verb} ${player.genitive || playerName(player)}`,
 						team: shooter.team,
+						kind: 'ended',
+						t: hit!.t,
+						seq: hit!.seq,
 					});
 				}
 			}
 			if (STREAKS.some(mark => before < mark && player.streak >= mark)) {
+				const made = news.findLast(one => one.shooter === player.vest) ?? {t, seq};
 				notices.push({
 					text: `${playerName(player)}: ${labels['notice.streak'] ?? ''} ${player.streak}`,
 					team: player.team,
+					kind: 'streak',
+					t: made.t,
+					seq: made.seq,
 				});
 			}
 		}
 		return first ? [] : notices;
 	}
 
-	private teams(teams: LiveTeam[], labels: LiveLabels, notices: LiveNotice[]): void {
+	private teams(teams: LiveTeam[], labels: LiveLabels, notices: LiveNotice[], when: When): void {
 		if (teams.length < 2 || teams[0].score === null) {
 			return;
 		}
 		const ahead = teams.find(team => team.team === this.leadingTeam);
 		if (ahead === undefined || teams[0].score > (ahead.score ?? 0)) {
 			if (this.leadingTeam !== null && teams[0].team !== this.leadingTeam) {
-				notices.push({text: `${teams[0].name} ${labels['notice.lead'] ?? ''}`, team: teams[0].team});
+				notices.push({text: `${teams[0].name} ${labels['notice.lead'] ?? ''}`, team: teams[0].team, kind: 'lead', ...when});
 				this.largestGap = 0;
 			}
 			this.leadingTeam = teams[0].team;
@@ -118,9 +141,35 @@ export class LiveNoticeWatcher {
 		}
 		const gap = leading.score! - (chaser.score ?? 0);
 		if (this.largestGap >= CLOSING_FROM && gap > 0 && gap <= this.largestGap * CLOSING_SHARE) {
-			notices.push({text: `${chaser.name} ${labels['notice.closing'] ?? ''}`, team: chaser.team});
+			notices.push({text: `${chaser.name} ${labels['notice.closing'] ?? ''}`, team: chaser.team, kind: 'closing', ...when});
 			this.largestGap = gap;
 		}
 		this.largestGap = Math.max(this.largestGap, gap);
+	}
+}
+
+const STORE = 'lac-live-events';
+
+/**
+ * The notices of the running game, for the hit log. LAC keeps none, so they stay in the tab: a reload of the page shows
+ * them again, what happened while no screen was open is not told.
+ */
+export class LiveEventLog {
+	private game = '';
+	private events: LiveNotice[] = [];
+
+	/** The notices of the game of the view, with the new ones added. */
+	add(view: LiveView | null, news: LiveNotice[]): LiveNotice[] {
+		const game = view === null ? '' : `${view.systemId}/${view.run}/${view.gameSeq}`;
+		if (game !== this.game) {
+			this.game = game;
+			const stored = JSON.parse(sessionStorage.getItem(STORE) ?? 'null') as { game: string, events: LiveNotice[] } | null;
+			this.events = stored?.game === game ? stored.events : [];
+		}
+		if (news.length > 0) {
+			this.events.push(...news);
+			sessionStorage.setItem(STORE, JSON.stringify({game, events: this.events}));
+		}
+		return this.events;
 	}
 }

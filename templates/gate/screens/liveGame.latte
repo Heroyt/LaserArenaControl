@@ -15,6 +15,11 @@
 		<template data-icon="hits">{svgIcon 'kill', 'auto', '1em'}</template>
 		<template data-icon="deaths">{svgIcon 'skull', 'auto', '1em'}</template>
 		<template data-icon="score">{faSolid 'star'}</template>
+		<template data-icon="lead">{svgIcon 'crown', 'auto', '1em'}</template>
+		<template data-icon="closing">{faSolid 'arrow-up'}</template>
+		<template data-icon="streak">{faSolid 'fire'}</template>
+		<template data-icon="ended">{faSolid 'fire'}</template>
+		<template data-icon="lastMinute">{faSolid 'clock'}</template>
 		<div class="live-info">
 			<div class="live-phase badge" data-live="phase" data-phase="{$live?->phase ?? 'none'}">{$labels['phase.' . ($live?->phase ?? 'none')] ?? ''}</div>
 			{var $clock = match ($live?->phase) {'playing' => $live->remainingSeconds, 'entry' => $live->startsInSeconds, default => null}}

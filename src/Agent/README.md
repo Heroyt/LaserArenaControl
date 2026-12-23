@@ -130,7 +130,8 @@ transport) reads `GET /api/live/{system id}`, at once when the hub pushes an upd
 - **Gate screen** `gate.screens.live_game` (`LiveGameScreen`, `templates/gate/screens/liveGame.latte`, `assets/js/gate/liveGame.ts`):
   clock, players as on the regular results (coloured names and LaserLiga avatar; titles up to 12 players, two columns without them
   from 13), teams and the last hits. A player whose pack is out is flashed and dimmed, and flashes three times in the team's colour on the way back. Lead changes,
-  a team closing in, streaks and the last minute take the place of the tip at the bottom for 4 s (`assets/js/includes/liveNotices.ts`). It is assigned to a trigger like any gate screen (the installer adds it to the default
+  a team closing in, streaks and the last minute take the place of the tip at the bottom for 4 s and stand in the hit log at the game time of the hit that made them
+  (`assets/js/includes/liveNotices.ts`). LAC stores no notices: the tab keeps those it has seen over a reload of the page. It is assigned to a trigger like any gate screen (the installer adds it to the default
   gate under *game playing* when nothing is set there) and is active only while `LiveGames::current()` finds a game in the phases `entry`,
   `playing`, `over` or `results` on a system of the gate that is not stale, or one that waits for its results.
 - **What the gate shows** (`Gate::getCurrentScreen()`), on a gate with the live screen under *game playing* or as its default: a custom

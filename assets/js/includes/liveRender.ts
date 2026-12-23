@@ -1,4 +1,5 @@
 import {formatClock, LiveHit, LivePlayer, LiveSnapshot, LiveTeam, LiveView} from './liveFeed';
+import type {LiveNotice} from './liveNotices';
 
 /** The translated texts of the live screens, handed over by the server (`LiveLabels`). */
 export type LiveLabels = Record<string, string>;
@@ -53,7 +54,7 @@ const MOVE_MS = 400;
 /** A death with less left than this is over before it can be seen (and its flashes would crowd each other) */
 const DEAD_MIN_MS = 1500;
 /** How long the flashes of a respawn take; matches `live-respawn` in the gate's styles */
-const RESPAWN_MS = 1350;
+const RESPAWN_MS = 600;
 /** How long the flash of a hit takes; matches `live-hit-flash` */
 const HIT_FLASH_MS = 400;
 
@@ -79,15 +80,14 @@ function part(parent: HTMLElement, tag: string, className: string): HTMLElement 
 }
 
 /** The icons of the gate's results, drawn by the server's helpers; the staff panel has headers instead. */
-export interface LiveIcons {
-	hits: DocumentFragment,
-	deaths: DocumentFragment,
-	score: DocumentFragment,
-}
+export type LiveIcons = Record<'hits' | 'deaths' | 'score' | LiveNotice['kind'], DocumentFragment>;
 
 export function readIcons(element: HTMLElement): LiveIcons {
-	const icon = (name: string) => element.querySelector<HTMLTemplateElement>(`template[data-icon="${name}"]`)!.content;
-	return {hits: icon('hits'), deaths: icon('deaths'), score: icon('score')};
+	const names = ['hits', 'deaths', 'score', 'lead', 'closing', 'streak', 'ended', 'lastMinute'] as const;
+	return Object.fromEntries(names.map(name => [
+		name,
+		element.querySelector<HTMLTemplateElement>(`template[data-icon="${name}"]`)!.content,
+	])) as LiveIcons;
 }
 
 /** A picture from LaserLiga: without internet (or without a picture) it leaves an empty place, not a broken image. */
@@ -126,7 +126,6 @@ function createRow(player: LivePlayer, gate: boolean, icons: LiveIcons | undefin
 	item.className = 'live-rank';
 	part(item, 'span', 'live-rank-position');
 	const avatar = part(item, 'span', 'live-rank-avatar');
-	avatar.dataset.vest = String(player.vest);
 	part(item, 'span', 'live-rank-name');
 	const title = part(item, 'span', 'live-rank-title');
 	const streak = part(item, 'span', 'live-rank-streak');
@@ -321,6 +320,8 @@ export function renderRanking(list: HTMLElement, view: LiveView | null, labels: 
 		}
 		// The rows change places by their order only: an element moved in the document restarts its animations.
 		row.element.style.order = String(index);
+		// The last of an odd number in two columns stands in the middle.
+		row.element.classList.toggle('live-rank-alone', index === players.length - 1 && index % 2 === 0 && list.classList.contains('live-cols-2'));
 		fillRow(row, player, view, index, gate, options.receivedAt ?? performance.now());
 	});
 	rows.forEach((row, vest) => {
@@ -410,18 +411,29 @@ export function renderWarnings(box: HTMLElement, view: LiveView | null, labels: 
 }
 
 /**
- * Draw the latest hits, newest first: who hit whom, by name when the ranking knows the vest.
+ * Draw the latest hits and what happened among them, newest first by the time of the game: who hit whom, by name when
+ * the ranking knows the vest.
  */
-export function renderHits(list: HTMLElement, hits: LiveHit[], view: LiveView | null, labels: LiveLabels, max: number): void {
+export function renderHits(
+	list: HTMLElement,
+	hits: LiveHit[],
+	view: LiveView | null,
+	labels: LiveLabels,
+	max: number,
+	events: LiveNotice[] = [],
+	icons?: LiveIcons,
+): void {
 	const newest = hits.at(-1)?.seq ?? 0;
-	const signature = `${view?.systemType ?? ''}|${newest}|${hits.length}|${view?.players.length ?? 0}`;
+	const signature = `${view?.systemType ?? ''}|${newest}|${hits.length}|${view?.players.length ?? 0}|${events.length}`;
 	if (list.dataset.signature === signature) {
 		return;
 	}
 	list.dataset.signature = signature;
 
-	// Hits arrive out of order (a pack uploads late): the log goes by the time of the game.
-	const latest = [...hits].sort((a, b) => b.t - a.t || b.seq - a.seq).slice(0, max);
+	// Hits arrive out of order (a pack uploads late). What happened stands above the hit that made it.
+	const latest: (LiveHit | LiveNotice)[] = [...hits, ...events]
+		.sort((a, b) => b.t - a.t || b.seq - a.seq || Number('kind' in b) - Number('kind' in a))
+		.slice(0, max);
 	if (latest.length === 0) {
 		const empty = document.createElement('li');
 		empty.className = 'live-empty';
@@ -431,9 +443,11 @@ export function renderHits(list: HTMLElement, hits: LiveHit[], view: LiveView | 
 	}
 
 	const names = new Map(view?.players.map(player => [player.vest, player]) ?? []);
-	// Hits newer than the last drawing flash; the first drawing does not.
+	// What is newer than the last drawing flashes; the first drawing does not.
 	const known = Number(list.dataset.lastSeq ?? Infinity);
+	const knownEvents = Number(list.dataset.events ?? Infinity);
 	list.dataset.lastSeq = String(newest);
+	list.dataset.events = String(events.length);
 	const person = (vest: number, team: number | null): HTMLElement => {
 		const player = names.get(vest);
 		const element = document.createElement('span');
@@ -446,16 +460,27 @@ export function renderHits(list: HTMLElement, hits: LiveHit[], view: LiveView | 
 		return element;
 	};
 
-	list.replaceChildren(...latest.map(hit => {
+	list.replaceChildren(...latest.map(entry => {
 		const item = document.createElement('li');
-		item.className = hit.seq > known ? 'live-hit live-hit-new' : 'live-hit';
-		const time = document.createElement('span');
-		time.className = 'live-hit-time';
-		time.textContent = hit.t < 0 ? '-' + formatClock(-hit.t) : formatClock(hit.t);
-		const arrow = document.createElement('span');
-		arrow.className = 'live-hit-arrow';
-		arrow.textContent = '→';
-		item.append(time, person(hit.shooter, null), arrow, person(hit.target, hit.targetTeam));
+		const time = part(item, 'span', 'live-hit-time');
+		time.textContent = entry.t < 0 ? '-' + formatClock(-entry.t) : formatClock(entry.t);
+		if ('kind' in entry) {
+			item.className = events.indexOf(entry) >= knownEvents ? 'live-hit live-event live-hit-new' : 'live-hit live-event';
+			item.dataset.kind = entry.kind;
+			if (entry.team !== null && view) {
+				item.style.setProperty('--pack', `var(--team-${view.systemType}-${entry.team})`);
+			}
+			const sign = part(item, 'span', 'live-event-icon');
+			if (icons) {
+				sign.append(icons[entry.kind].cloneNode(true));
+			}
+			part(item, 'span', 'live-event-text').textContent = entry.text;
+		} else {
+			item.className = entry.seq > known ? 'live-hit live-hit-new' : 'live-hit';
+			item.append(person(entry.shooter, null));
+			part(item, 'span', 'live-hit-arrow').textContent = '→';
+			item.append(person(entry.target, entry.targetTeam));
+		}
 		return item;
 	}));
 }

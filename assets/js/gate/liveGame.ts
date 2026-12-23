@@ -15,7 +15,7 @@ import {
 	renderWarnings,
 	TWO_COLUMNS_FROM,
 } from '../includes/liveRender';
-import {LiveNotice, LiveNoticeWatcher} from '../includes/liveNotices';
+import {LiveEventLog, LiveNotice, LiveNoticeWatcher} from '../includes/liveNotices';
 
 /** Event that asks the gate (`pages/gate.ts`) to load the screen that fits the state of the game now. */
 const GATE_RELOAD_REQUEST = 'gate-reload-request';
@@ -43,6 +43,9 @@ export default class LiveGame extends DefaultScreen {
 	private icons?: LiveIcons;
 	private startedAt = 0;
 	private readonly notices = new LiveNoticeWatcher();
+	private readonly eventLog = new LiveEventLog();
+	/** The notices of the game, as the hit log shows them */
+	private events: LiveNotice[] = [];
 	private waiting: LiveNotice[] = [];
 	private notice: HTMLElement | null = null;
 	private noticeTimer: ReturnType<typeof setTimeout> | null = null;
@@ -146,7 +149,7 @@ export default class LiveGame extends DefaultScreen {
 		}
 		const hits = root.querySelector<HTMLElement>('[data-live="hits"]');
 		if (hits && snapshot) {
-			renderHits(hits, snapshot.hits, view, this.labels, HITS_SHOWN);
+			renderHits(hits, snapshot.hits, view, this.labels, HITS_SHOWN, this.events, this.icons);
 		}
 		const set = (name: string, value: string | number | null | undefined) => {
 			const element = root.querySelector<HTMLElement>(`[data-live="${name}"]`);
@@ -172,6 +175,7 @@ export default class LiveGame extends DefaultScreen {
 			this.labels,
 			this.snapshot?.hits ?? [],
 		);
+		this.events = this.eventLog.add(view, news);
 		if (view === null || view.hidden || view.phase !== 'playing') {
 			this.waiting = [];
 			this.clearNotice();

@@ -23,6 +23,7 @@ final class LogRedactionFilter implements LogFilterInterface
      * Only the template is exported, never what follows it. A new message is exported once it is listed here.
      */
     private const array MESSAGES = [
+        'A database transaction was left open',
         'Agent result upload failed.',
         'Agent result upload not imported, the agent is asked to retry.',
         'Api request failed',

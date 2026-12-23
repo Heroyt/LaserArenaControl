@@ -8,6 +8,7 @@ roadrunner:
 	memoryGuard: %rrMemoryGuard%
 	workers:
 		http: @roadrunner.worker.http
+		jobs: @roadrunner.worker.jobs
 	rpc:
 		host: 'tcp://localhost'
 		port: 6001
@@ -21,6 +22,8 @@ services:
 
 	# Workers
 	roadrunner.worker.http: App\Core\Workers\HttpWorker(@roadrunner.httpErrorHandler.500, @roadrunner.httpErrorHandler.403, @roadrunner.httpErrorHandler.404, @roadrunner.httpErrorHandler.405, memoryGuard: Lsr\Roadrunner\Lifecycle\MemoryGuard(%rrMemoryGuard%))
+
+	roadrunner.worker.jobs: App\Core\Workers\JobsWorker(@roadrunner.tasks.serializer)
 
 	# HTTP error handlers
 	roadrunner.httpErrorHandler.404: App\Http\Controllers\E404

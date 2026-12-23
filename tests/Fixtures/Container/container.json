@@ -1664,7 +1664,7 @@
             }
         },
         "roadrunner.worker.jobs": {
-            "type": "Lsr\\Roadrunner\\Workers\\JobsWorker",
+            "type": "App\\Core\\Workers\\JobsWorker",
             "tags": {
                 "jobs": true,
                 "lsr": true,
@@ -2501,6 +2501,11 @@
         "App\\Core\\Workers\\HttpWorker": [
             [
                 "roadrunner.worker.http"
+            ]
+        ],
+        "App\\Core\\Workers\\JobsWorker": [
+            [
+                "roadrunner.worker.jobs"
             ]
         ],
         "App\\Cron\\ArenaMetricsJob": [

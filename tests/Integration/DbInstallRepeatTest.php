@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Integration;
 
 use App\Install\DbInstall;
+use App\Install\DropLegacyGroupKey;
 use Lsr\Caching\Cache;
 use Lsr\Core\App;
 use Lsr\Db\Connection;
@@ -50,14 +51,34 @@ final class DbInstallRepeatTest extends TestCase
         self::assertCount(1, $this->musicKeys());
     }
 
+    #[Test]
+    public function the_group_key_of_an_older_installation_is_dropped_and_stays_dropped(): void {
+        if ($this->keys('group_id') === []) {
+            DB::query('ALTER TABLE [games] ADD FOREIGN KEY ([group_id]) REFERENCES [game_groups] ([id_group]) ON DELETE SET NULL');
+        }
+        self::assertCount(1, $this->keys('group_id'));
+
+        self::assertTrue(DbInstall::install());
+        self::assertTrue(DropLegacyGroupKey::install());
+        self::assertTrue(DropLegacyGroupKey::install());
+        self::assertTrue(DbInstall::install());
+
+        self::assertSame([], $this->keys('group_id'));
+    }
+
     /** @return list<string> The foreign keys of `games.music_id` */
     private function musicKeys(): array {
+        return $this->keys('music_id');
+    }
+
+    /** @return list<string> The foreign keys of a column of `games` */
+    private function keys(string $column): array {
         $keys = [];
         $rows = DB::query(
             'SELECT [CONSTRAINT_NAME] AS [name] FROM [INFORMATION_SCHEMA.KEY_COLUMN_USAGE]
              WHERE [TABLE_SCHEMA] = DATABASE() AND [TABLE_NAME] = %s AND [COLUMN_NAME] = %s AND [REFERENCED_TABLE_NAME] IS NOT NULL',
             'games',
-            'music_id',
+            $column,
         )->fetchAll();
         foreach ($rows as $row) {
             $keys[] = (string) $row->name;

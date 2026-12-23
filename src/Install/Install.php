@@ -18,7 +18,12 @@ class Install implements InstallInterface
 
     public static function install(bool $fresh = false, ?OutputInterface $output = null): bool {
         self::printInfo('Starting installation', $output);
-        if (DbInstall::install($fresh, $output) && Seeder::install($fresh, $output) && TournamentGateSeeder::install($fresh, $output)) {
+        if (
+            DbInstall::install($fresh, $output)
+            && DropLegacyGroupKey::install($fresh, $output)
+            && Seeder::install($fresh, $output)
+            && TournamentGateSeeder::install($fresh, $output)
+        ) {
             self::printInfo('Installation successful', $output);
             return true;
         }

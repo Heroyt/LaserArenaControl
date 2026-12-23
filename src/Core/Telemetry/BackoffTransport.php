@@ -51,7 +51,10 @@ final class BackoffTransport implements TransportInterface
         ?Closure                            $now = null,
         private readonly ?string            $directory = null,
     ) {
-        $this->collector = parse_url($endpoint, PHP_URL_HOST) . ':' . parse_url($endpoint, PHP_URL_PORT);
+        // Scheme, host and the effective port, however the address is written
+        $url = parse_url($endpoint) ?: [];
+        $scheme = strtolower($url['scheme'] ?? '');
+        $this->collector = $scheme . ' ' . strtolower($url['host'] ?? '') . ' ' . ($url['port'] ?? ($scheme === 'http' ? 80 : 443));
         $this->now = $now ?? static fn (): int => intdiv(hrtime(true), 1_000_000_000);
     }
 

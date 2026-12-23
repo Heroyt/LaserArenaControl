@@ -113,6 +113,41 @@ final class TelemetryRedactionTest extends TestCase
         self::assertStringContainsString('Caused by: RuntimeException', $events[1]['exception.stacktrace']);
     }
 
+    public function test_the_stack_trace_of_a_span_names_only_code_that_php_has_loaded(): void {
+        $message = implode("\n", [
+            'Import failed',
+            "\tat {closure jan.novak@example.com}(Unknown Source)",
+            "\tat {closure 1-ABCDE}(RedactedSpanData.php:1)",
+            "\tat jan.novak(Unknown Source)",
+            "\tat g9cdbec2c47cd0(RedactedSpanData.php:1)",
+            "\tat App.Core.Telemetry.RedactedSpanData.Karel(RedactedSpanData.php:1)",
+            "\tat App.Core.Telemetry.RedactedSpanData.getName(1-ABCDE.php:1)",
+            "\tat {closure}(jan.novak@example.com.php:1)",
+        ]);
+        $exporter = new InMemoryExporter();
+        $provider = new TracerProvider(new SimpleSpanProcessor(new RedactingSpanExporter($exporter)));
+        $span = $provider->getTracer('test')->spanBuilder('operation')->startSpan();
+        // Thrown in a closure, so the trace has a frame of one
+        $throw = static function () use ($message): never {
+            throw new RuntimeException($message, previous: new RuntimeException($message));
+        };
+        try {
+            $throw();
+        } catch (RuntimeException $e) {
+            $span->recordException($e);
+        }
+        $span->end();
+        $provider->shutdown();
+
+        $trace = $exporter->getSpans()[0]->getEvents()[0]->getAttributes()->toArray()['exception.stacktrace'];
+        foreach (['jan.novak', '1-ABCDE', 'g9cdbec2c47cd0', 'Karel'] as $part) {
+            self::assertStringNotContainsString($part, $trace);
+        }
+        self::assertStringContainsString("\tat Tests.Unit.TelemetryRedactionTest.{closure}(TelemetryRedactionTest.php:", $trace);
+        self::assertStringContainsString("\tat Tests.Unit.TelemetryRedactionTest." . __FUNCTION__ . '(TelemetryRedactionTest.php:', $trace);
+        self::assertStringContainsString('Caused by: RuntimeException', $trace);
+    }
+
     public function test_an_exported_log_record_keeps_the_template_the_listed_context_and_the_place(): void {
         $line = __LINE__ + 1;
         $this->logger->error('Failed to synchronize "evo5" system (game 12)', [

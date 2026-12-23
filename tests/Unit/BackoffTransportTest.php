@@ -98,6 +98,24 @@ final class BackoffTransportTest extends TestCase
         }
     }
 
+    public function test_the_default_port_and_the_case_of_the_address_name_the_same_collector(): void {
+        $this->failures['http://e.test/v1/traces'] = self::unreachable();
+
+        $this->send($this->transport('http://e.test/v1/traces'));
+        $this->send($this->transport('HTTP://E.test:80/v1/metrics'));
+
+        self::assertSame(['http://e.test/v1/traces'], $this->sent);
+    }
+
+    public function test_another_scheme_is_another_collector(): void {
+        $this->failures['http://f.test/v1/traces'] = self::unreachable();
+
+        $this->send($this->transport('http://f.test/v1/traces'));
+        $this->send($this->transport('https://f.test/v1/metrics'));
+
+        self::assertSame(['http://f.test/v1/traces', 'https://f.test/v1/metrics'], $this->sent);
+    }
+
     private static function unreachable(): Throwable {
         // What PsrTransport returns when the client could not connect
         return new RuntimeException(

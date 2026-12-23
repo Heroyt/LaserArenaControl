@@ -1,0 +1,4 @@
+services:
+	# Persistence of the unified game schema (lsr/lg-domain ports, LAC-30). Nothing uses them yet.
+	game.repository: App\Game\Infrastructure\DibiGameRepository
+	game.timelineRepository: App\Game\Infrastructure\DibiTimelineRepository

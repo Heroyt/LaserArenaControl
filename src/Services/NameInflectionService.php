@@ -54,6 +54,10 @@ class NameInflectionService
      */
     private static function transform(string $name, int $case): string {
         $name = trim($name);
+        // Without the Czech endings a name stays as it is written, with its number.
+        if ( ! self::checkLang()) {
+            return $name;
+        }
         $memoryKey = $name;
 
         $isUppercase = preg_match('/^[^a-z\d_\s\-]*$/', $name) > 0;
@@ -74,10 +78,6 @@ class NameInflectionService
         }
         if (isset(self::$memory[$memoryKey][$case])) {
             return self::$memory[$memoryKey][$case];
-        }
-        if ( ! self::checkLang()) {
-            self::$memory[$memoryKey][$case] = $name;
-            return $name;
         }
         $key = mb_strtolower($name, 'UTF-8');
         $gender = GenderService::rankWord($name);

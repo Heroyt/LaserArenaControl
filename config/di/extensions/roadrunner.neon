@@ -8,7 +8,6 @@ roadrunner:
 	memoryGuard: %rrMemoryGuard%
 	workers:
 		http: @roadrunner.worker.http
-		file_watch: @roadrunner.worker.file_watch
 	rpc:
 		host: 'tcp://localhost'
 		port: 6001
@@ -22,7 +21,6 @@ services:
 
 	# Workers
 	roadrunner.worker.http: App\Core\Workers\HttpWorker(@roadrunner.httpErrorHandler.500, @roadrunner.httpErrorHandler.403, @roadrunner.httpErrorHandler.404, @roadrunner.httpErrorHandler.405, memoryGuard: Lsr\Roadrunner\Lifecycle\MemoryGuard(%rrMemoryGuard%))
-	roadrunner.worker.file_watch: App\Core\Workers\FileWatchWorker
 
 	# HTTP error handlers
 	roadrunner.httpErrorHandler.404: App\Http\Controllers\E404

@@ -2,6 +2,7 @@ services:
 	gamesImport: App\Services\ImportService
 	gameStateStorage: App\Services\GameStateStorage
 	resultFileImporter: App\Services\ResultFileImporter
+	resultFileSettling: App\Services\ResultFileSettling
 	resultFileImportFinalizer: App\Services\ResultFileImportFinalizer
 	resultFileImportStateRepository: App\Services\ResultFileImportStateRepository
 	resultFileVersionFactory: App\Services\ResultFileVersionFactory

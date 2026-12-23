@@ -63,7 +63,7 @@ class ResultsDirectoryScannerTest extends TestCase
 
         $stateRepository = $this
             ->getMockBuilder(ResultFileImportStateRepository::class)
-            ->onlyMethods(['findByPathHash', 'saveSeen'])
+            ->onlyMethods(['findByPathHash', 'findDoneByContentHash', 'saveSeen'])
             ->getMock();
         $stateRepository->expects($this->once())->method('findByPathHash')->willReturn(null);
         $stateRepository->expects($this->once())->method('saveSeen');
@@ -440,6 +440,70 @@ class ResultsDirectoryScannerTest extends TestCase
         $this->assertSame(ResultFileScanAction::SKIP, $decision->action);
     }
 
+    public function test_the_same_content_that_is_being_imported_is_not_queued_again(): void {
+        // The agent uploaded the file and its import runs; the scan of the mounted folder sees the same bytes.
+        $onShare = new ResultFileVersion(
+            '/tmp/results/0001.game',
+            sha1('/tmp/results/0001.game'),
+            999,
+            456,
+            str_repeat('a', 64),
+            sha1('/tmp/results/0001.game:999:456:' . str_repeat('a', 64)),
+        );
+        foreach (
+            [
+                $this->createState(ResultFileImportStatus::QUEUED, queuedAt: new DateTimeImmutable('@950')),
+                $this->createState(ResultFileImportStatus::PROCESSING, processingStartedAt: new DateTimeImmutable('@950')),
+            ] as $uploading
+        ) {
+            $decision = $this->createScannerForDecision($onShare, $uploading)
+                ->describeFileDecision($onShare->path, now: new DateTimeImmutable('@1000'));
+
+            $this->assertSame(ResultFileScanAction::SKIP, $decision->action, $uploading->status->value);
+            $this->assertSame('same-content-in-flight', $decision->reason);
+        }
+    }
+
+    public function test_content_imported_under_another_path_is_not_queued(): void {
+        $this->installScannerTestParser(acceptsFiles: true);
+        $dir = sys_get_temp_dir() . '/lac-results-scanner-' . uniqid('', true);
+        mkdir($dir);
+        $file = $dir . '/0001.game';
+        file_put_contents($file, 'SITE{EVO-6 MAXX}#');
+
+        $stateRepository = $this
+            ->getMockBuilder(ResultFileImportStateRepository::class)
+            ->onlyMethods(['findByPathHash', 'findDoneByContentHash', 'saveSeen'])
+            ->getMock();
+        $stateRepository->method('findByPathHash')->willReturn(null);
+        $stateRepository->expects($this->exactly(2))
+            ->method('findDoneByContentHash')
+            ->with('evo6', hash('sha256', 'SITE{EVO-6 MAXX}#'))
+            ->willReturn($this->createState(ResultFileImportStatus::IMPORTED));
+        $stateRepository->expects($this->never())->method('saveSeen');
+
+        try {
+            $result = new ResultsDirectoryScanner(
+                new ResultFileVersionFactory(),
+                $stateRepository,
+                $this->createScannerConfig(),
+            )->scan($dir);
+
+            $this->assertSame(0, $result->queued);
+            $this->assertSame('same-content-imported-elsewhere', $result->decisions[0]->reason);
+            // `results:import-state` must describe the file the way the scan treats it.
+            $described = new ResultsDirectoryScanner(
+                new ResultFileVersionFactory(),
+                $stateRepository,
+                $this->createScannerConfig(),
+            )->describeFileDecision($file);
+            $this->assertSame('same-content-imported-elsewhere', $described->reason);
+        } finally {
+            unlink($file);
+            rmdir($dir);
+        }
+    }
+
     public function test_expired_processing_decision_is_requeued(): void {
         $version = $this->createVersion();
         $scanner = $this->createScannerForDecision(
@@ -498,7 +562,7 @@ class ResultsDirectoryScannerTest extends TestCase
 
         $stateRepository = $this
             ->getMockBuilder(ResultFileImportStateRepository::class)
-            ->onlyMethods(['findByPathHash'])
+            ->onlyMethods(['findByPathHash', 'findDoneByContentHash'])
             ->getMock();
         $stateRepository
             ->expects($this->once())

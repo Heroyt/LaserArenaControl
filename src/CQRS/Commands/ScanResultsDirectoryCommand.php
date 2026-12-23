@@ -14,7 +14,8 @@ use Lsr\CQRS\CommandInterface;
 final readonly class ScanResultsDirectoryCommand implements CommandInterface
 {
     /**
-     * @param non-empty-string $dir
+     * @param non-empty-string  $dir
+     * @param list<string>|null $files Only these files of the directory, null for all
      */
     public function __construct(
         public string $dir,
@@ -26,6 +27,7 @@ final readonly class ScanResultsDirectoryCommand implements CommandInterface
         public bool $forceImport = false,
         public bool $processImports = false,
         public int $importTimeoutSeconds = 30,
+        public ?array $files = null,
     ) {
     }
 

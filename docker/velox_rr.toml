@@ -144,11 +144,6 @@ ref = "v5.1.9"
 owner = "roadrunner-server"
 repository = "tcp"
 
-[github.plugins.fileWatch]
-ref = "master"
-owner = "LaserLiga"
-repository = "rr_file_watch"
-
 [github.plugins.eventServer]
 ref = "master"
 owner = "LaserLiga"

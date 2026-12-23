@@ -80,6 +80,9 @@ final class ConsoleParityTest extends TestCase
         'clearGroups'   => ClearGroupsJob::class,
     ];
 
+    /** Jobs whose schedule intentionally differs from the orisai one: the results scan replaced the file watcher (LAC-24). */
+    private const array RESCHEDULED_JOBS = ['resultsImport' => 5];
+
     private Container $container;
 
     protected function setUp(): void {
@@ -134,11 +137,14 @@ final class ConsoleParityTest extends TestCase
 
     #[Test]
     public function the_scheduled_jobs_have_the_same_schedules_timezone_and_run_times(): void {
-        $expected = $this->fixture('schedule.json');
+        $expected = array_diff_key($this->fixture('schedule.json'), self::RESCHEDULED_JOBS);
         $tz = new DateTimeZone('Europe/Prague');
 
         $actual = [];
         foreach ($this->schedule()->getRecurringMessages() as $message) {
+            if (isset(self::RESCHEDULED_JOBS[(string) $message->getProvider()])) {
+                continue;
+            }
             $trigger = $message->getTrigger();
             $runs = [];
             foreach ($expected[(string) $message->getProvider()]['runs'] ?? [] as $from => $times) {
@@ -160,6 +166,24 @@ final class ConsoleParityTest extends TestCase
         }
 
         self::assertEquals($expected, $actual);
+    }
+
+    #[Test]
+    public function the_rescheduled_jobs_run_at_their_interval(): void {
+        $intervals = [];
+        foreach ($this->schedule()->getRecurringMessages() as $message) {
+            $id = (string) $message->getProvider();
+            if ( ! isset(self::RESCHEDULED_JOBS[$id])) {
+                continue;
+            }
+            $first = $message->getTrigger()->getNextRunDate(new DateTimeImmutable('+1 minute'));
+            self::assertNotNull($first);
+            $second = $message->getTrigger()->getNextRunDate($first);
+            self::assertNotNull($second);
+            $intervals[$id] = $second->getTimestamp() - $first->getTimestamp();
+        }
+
+        self::assertSame(self::RESCHEDULED_JOBS, $intervals);
     }
 
     #[Test]

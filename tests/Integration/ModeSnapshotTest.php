@@ -72,7 +72,7 @@ final class ModeSnapshotTest extends TestCase
     }
 
     #[Test]
-    public function a_central_mode_wins_over_a_local_one_and_local_modes_are_seen_by_their_arena(): void {
+    public function local_modes_are_seen_by_their_arena_and_a_saved_mode_replaces_the_one_of_its_code(): void {
         $catalogue = $this->catalogue();
         $catalogue->save($this->mode('csgo', 'Central'));
         $catalogue->save($this->mode('house', 'Of the arena', false), true, 7);
@@ -86,17 +86,28 @@ final class ModeSnapshotTest extends TestCase
     }
 
     #[Test]
-    public function a_local_mode_without_an_arena_does_not_replace_the_central_one(): void {
+    public function a_local_and_a_central_mode_never_share_a_code(): void {
         $catalogue = $this->catalogue();
         $catalogue->save($this->mode('csgo', 'Central'));
+        $catalogue->save($this->mode('house', 'Of the arena', false), true, 7);
 
+        foreach ([[null, 'csgo'], [0, 'csgo'], [7, 'CSGO']] as [$arena, $code]) {
+            try {
+                $catalogue->save($this->mode($code, 'Mine', false), true, $arena);
+                self::fail('A local mode took the code of a central one.');
+            } catch (InvalidArgumentException) {
+            }
+        }
         try {
-            $catalogue->save($this->mode('csgo', 'Mine', false), true);
-            self::fail('A local mode without an arena was saved.');
+            $catalogue->save($this->mode('House', 'Central house'));
+            self::fail('A central mode took the code of a local one.');
         } catch (InvalidArgumentException) {
         }
 
-        self::assertSame('Central', $catalogue->byCode('csgo')?->name);
+        self::assertSame(
+            ['Central', 'Of the arena'],
+            array_map(static fn (GameMode $mode): string => $mode->name, $catalogue->modes(7)),
+        );
     }
 
     #[Test]

@@ -32,11 +32,11 @@ final readonly class ClearGroupsJob extends CronJob
     protected function execute(): void {
         $this->metrics->add('cron_job_started', 1, [$this->metricLabel()]);
         $response = $this->commandBus->dispatch(new ClearGroupsCommand());
-        $this->loads->removeUnplayed(self::KEEP_UNPLAYED_LOADS_DAYS);
+        $loads = $this->loads->removeUnplayed(self::KEEP_UNPLAYED_LOADS_DAYS);
         new Logger(LOG_DIR, 'cron')
             ->debug(
                 'Cleared old groups',
-                ['deleted' => $response->deleted, 'hidden' => $response->hidden],
+                ['deleted' => $response->deleted, 'hidden' => $response->hidden, 'unplayedLoads' => $loads],
             );
         $this->metrics->add('cron_job_ok', 1, [$this->metricLabel()]);
     }

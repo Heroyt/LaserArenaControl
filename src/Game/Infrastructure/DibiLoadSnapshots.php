@@ -51,9 +51,14 @@ final readonly class DibiLoadSnapshots
      * load id in the meta data of the game. A load with a game stays, with the code of the game, until the unified import
      * moves it to `game_snapshots`.
      *
+     * A played load is dropped too when its game cannot be matched: the console's clock is more than a day behind (the
+     * game starts before the search does), or the import did not take the meta data of the load (the roster changed and
+     * the game started more than 5 minutes after the load).
+     *
+     * @return int Loads dropped
      * @throws Exception
      */
-    public function removeUnplayed(int $days): void {
+    public function removeUnplayed(int $days): int {
         // Both times are the database's own
         $rows = QueryRows::fetch(
             $this->db,
@@ -61,7 +66,7 @@ final readonly class DibiLoadSnapshots
             $days,
         );
         if ($rows === []) {
-            return;
+            return 0;
         }
         $unplayed = [];
         $firstLoad = PHP_INT_MAX;
@@ -95,6 +100,8 @@ final readonly class DibiLoadSnapshots
         if ($unplayed !== []) {
             $this->db->delete('mode_load_snapshots', ['[load_id] IN %in', array_keys($unplayed)]);
         }
+
+        return count($unplayed);
     }
 
     /**

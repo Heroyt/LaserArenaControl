@@ -8,6 +8,7 @@ use App\Core\Info;
 use App\Core\Telemetry\FlushingSchedulerHook;
 use App\Core\Telemetry\Telemetry;
 use App\Core\Workers\OpenTransaction;
+use App\DataObjects\Theme;
 use App\Services\LaserLiga\LigaApi;
 use Lsr\Scheduler\SchedulerJobContext;
 use Lsr\Scheduler\SchedulerJobInterface;
@@ -33,6 +34,7 @@ abstract readonly class CronJob implements SchedulerJobInterface
         $callers = OpenTransaction::exists();
         try {
             Info::clearStaticCache();
+            Theme::clearStaticCache();
             if (isset(LigaApi::$instance)) {
                 LigaApi::$instance->reloadSettings();
             }

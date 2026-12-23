@@ -29,6 +29,7 @@ final class LogRedactionFilter implements LogFilterInterface
         'Api request failed',
         'Cannot connect to the database! (',
         'Cannot execute command',
+        'Cannot read the saved LaserLiga settings.',
         'Cannot save a game that is not finished yet.',
         'Cleared stale ORM model config cache after parser failure; retrying result import parse.',
         'EventService: Failed to trigger event',

@@ -20,6 +20,7 @@ class JobsWorker extends \Lsr\Roadrunner\Workers\JobsWorker
 
     #[Override]
     public function handleTask(ReceivedTaskInterface $task): void {
+        SavedSettings::reload($this->workerLogger ?? $this->app->getLogger());
         try {
             parent::handleTask($task);
         } finally {

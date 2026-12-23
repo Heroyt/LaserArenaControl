@@ -13,12 +13,17 @@ final class Theme
 {
     public const string INFO_KEY = 'lac_theme';
 
-    private static Theme $instance;
+    private static ?Theme $instance = null;
 
     public function __construct(
         public string $primaryColor = '#339af0',
         public string $secondaryColor = '#304d99ff',
     ) {
+    }
+
+    /** The next {@see self::get()} reads the saved theme. */
+    public static function clearStaticCache(): void {
+        self::$instance = null;
     }
 
     public static function getCssVersion(): int {
@@ -30,7 +35,7 @@ final class Theme
     }
 
     public static function get(): Theme {
-        if (isset(self::$instance)) {
+        if (self::$instance !== null) {
             return self::$instance;
         }
         $theme = Info::get(self::INFO_KEY);

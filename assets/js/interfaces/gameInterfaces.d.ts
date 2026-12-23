@@ -176,7 +176,6 @@ interface Variation {
 
 interface VariationsValue {
 	variation: Variation,
-	mode: GameMode,
 	value: string,
 	suffix: string,
 	order: number,

@@ -998,6 +998,10 @@
             "type": "App\\Game\\Infrastructure\\DibiGameSnapshots",
             "tags": []
         },
+        "game.guns": {
+            "type": "App\\Game\\Infrastructure\\LacGuns",
+            "tags": []
+        },
         "game.loadSnapshotRecorder": {
             "type": "App\\Game\\Application\\LoadSnapshotRecorder",
             "tags": []
@@ -2670,6 +2674,11 @@
                 "game.timelineRepository"
             ]
         ],
+        "App\\Game\\Infrastructure\\LacGuns": [
+            [
+                "game.guns"
+            ]
+        ],
         "App\\Game\\Infrastructure\\MigrationLock": [
             [
                 "game.migrationLock"
@@ -3860,6 +3869,11 @@
         "Lsr\\LgDomain\\Repository\\TimelineRepository": [
             [
                 "game.timelineRepository"
+            ]
+        ],
+        "Lsr\\LgDomain\\Skill\\GunNumbers": [
+            [
+                "game.guns"
             ]
         ],
         "Lsr\\Lg\\Results\\AbstractResultsGenerator": [

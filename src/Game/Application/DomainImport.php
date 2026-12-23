@@ -11,6 +11,7 @@ use App\GameModels\Tools\Lasermaxx\RegressionStatCalculator;
 use Lsr\LgDomain\Game\Game;
 use Lsr\LgDomain\Game\Stats\Evo5PlayerStats;
 use Lsr\LgDomain\Game\Stats\Evo6PlayerStats;
+use Lsr\LgDomain\Skill\GunNumbers;
 use Lsr\LgDomain\Skill\SkillCalculator;
 
 /**
@@ -22,6 +23,7 @@ final readonly class DomainImport
     public function __construct(
         private ParsedGameMapper         $mapper,
         private RegressionStatCalculator $regression,
+        private GunNumbers               $guns,
     ) {
     }
 
@@ -32,6 +34,7 @@ final readonly class DomainImport
         $game = $this->mapper->map($parsed);
         $skill = new SkillCalculator(
             new LacRegressionModels($this->regression, $parsed->mode instanceof AbstractMode ? $parsed->mode : null),
+            $this->guns,
         );
         $skill->apply($game);
         foreach ($game->players() as $player) {

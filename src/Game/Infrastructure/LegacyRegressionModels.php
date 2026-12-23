@@ -13,6 +13,7 @@ use App\GameModels\Tools\Lasermaxx\RegressionStatCalculator;
 use Lsr\Db\DB;
 use Lsr\Lg\Results\Enums\GameModeType;
 use Lsr\LgDomain\Game\Game;
+use Lsr\LgDomain\Game\GameType;
 use Lsr\LgDomain\Migration\MappedGame;
 use Lsr\LgDomain\Migration\MappedGameStage;
 use Lsr\LgDomain\Skill\RegressionModels;
@@ -62,9 +63,9 @@ final class LegacyRegressionModels implements RegressionModels, MappedGameStage
         $this->modes[$mapped->game] = $this->legacyModes[$key];
     }
 
-    public function model(RegressionTarget $target, Game $game): ?array {
+    public function model(RegressionTarget $target, Game $game, GameType $type): ?array {
         $mode = $this->modes[$game] ?? null;
-        $type = GameModeType::from($game->type->value);
+        $type = GameModeType::from($type->value);
         $key = $target->name . ':' . $type->value . ':' . ($mode !== null && ! $mode->rankable ? $mode->id : '');
         if (array_key_exists($key, $this->models)) {
             return $this->models[$key];

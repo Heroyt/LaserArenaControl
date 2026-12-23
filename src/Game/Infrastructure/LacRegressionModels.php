@@ -9,6 +9,7 @@ use App\GameModels\Game\GameModes\AbstractMode;
 use App\GameModels\Tools\Lasermaxx\RegressionStatCalculator;
 use Lsr\Lg\Results\Enums\GameModeType;
 use Lsr\LgDomain\Game\Game;
+use Lsr\LgDomain\Game\GameType;
 use Lsr\LgDomain\Skill\RegressionModels;
 use Lsr\LgDomain\Skill\RegressionTarget;
 
@@ -27,8 +28,8 @@ final readonly class LacRegressionModels implements RegressionModels
     ) {
     }
 
-    public function model(RegressionTarget $target, Game $game): ?array {
-        $type = GameModeType::from($game->type->value);
+    public function model(RegressionTarget $target, Game $game, GameType $type): ?array {
+        $type = GameModeType::from($type->value);
         try {
             $model = match ($target) {
                 RegressionTarget::Hits      => $this->calculator->getHitsModel($type, $this->mode),

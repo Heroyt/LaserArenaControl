@@ -9,9 +9,9 @@ use App\Game\Infrastructure\DibiGameSnapshots;
 use App\Game\Infrastructure\DibiGameWriter;
 use App\Game\Infrastructure\DibiLegacyGameSource;
 use App\Game\Infrastructure\DibiLegacyIdMap;
-use App\Game\Infrastructure\DibiLegacyModeCatalogue;
 use App\Game\Infrastructure\DryRunGameWriter;
 use App\Game\Infrastructure\EachMappedGame;
+use App\Game\Infrastructure\LacGuns;
 use App\Game\Infrastructure\LacLegacyMetaDecoder;
 use App\Game\Infrastructure\LegacyRegressionModels;
 use App\Game\Infrastructure\QueryRows;
@@ -23,6 +23,7 @@ use App\GameModels\Tools\Lasermaxx\RegressionStatCalculator;
 use Closure;
 use Dibi\Exception;
 use Lsr\Db\Connection;
+use Lsr\LgDomain\Db\Migration\DibiLegacyModeCatalogue;
 use Lsr\LgDomain\Game\System;
 use Lsr\LgDomain\Migration\LegacyGameMapper;
 use Lsr\LgDomain\Migration\LegacyIds;
@@ -170,7 +171,7 @@ final readonly class GameMigration
                 )
                 : new DryRunGameWriter($this->db, $unstorable, $options->dryRunCodes),
             $this->context($ids, $options),
-            [...$this->heartbeat($options), $models, new RecalculationStage(new SkillCalculator($models)), $this->modeStage($options)],
+            [...$this->heartbeat($options), $models, new RecalculationStage(new SkillCalculator($models, new LacGuns())), $this->modeStage($options)],
             $options->batch,
         );
 
@@ -188,7 +189,7 @@ final readonly class GameMigration
     }
 
     private function context(DibiLegacyIdMap $ids, GameMigrationOptions $options): MappingContext {
-        return new MappingContext($ids, new LacLegacyMetaDecoder(), deathOwn: $options->deathOwn);
+        return new MappingContext($ids, new LacLegacyMetaDecoder(), new DibiLegacyModeCatalogue($this->db), deathOwn: $options->deathOwn);
     }
 
     private function modeStage(GameMigrationOptions $options): LegacyModeStage {

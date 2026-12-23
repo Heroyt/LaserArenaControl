@@ -10,6 +10,7 @@ use App\Game\Application\ParsedGameMapper;
 use App\GameModels\Game\Lasermaxx\Game as LaserMaxxGame;
 use Lsr\LgDomain\Game\Game;
 use Lsr\LgDomain\Game\Player;
+use Lsr\LgDomain\Skill\NoGuns;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -80,7 +81,7 @@ final class ParsedGameMapperTest extends TestCase
         [$path] = iterator_to_array(self::finishedGames(), false)[0];
         $golden = json_decode((string) file_get_contents(GoldenFixtures::goldenPath($path)), true, 512, JSON_THROW_ON_ERROR);
         $saved = self::parse($path, $golden['system']);
-        $import = new DomainImport(new ParsedGameMapper(), new FixedRegressionStatCalculator());
+        $import = new DomainImport(new ParsedGameMapper(), new FixedRegressionStatCalculator(), new NoGuns());
 
         $logger = new RecordingLogger();
         (new DomainImportShadow($import, $logger))->run($saved);

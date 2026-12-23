@@ -7,6 +7,7 @@ namespace App\Cron;
 use App\Core\Info;
 use App\Core\Telemetry\FlushingSchedulerHook;
 use App\Core\Telemetry\Telemetry;
+use App\Core\Workers\OpenTransaction;
 use App\Services\LaserLiga\LigaApi;
 use Lsr\Scheduler\SchedulerJobContext;
 use Lsr\Scheduler\SchedulerJobInterface;
@@ -28,6 +29,8 @@ abstract readonly class CronJob implements SchedulerJobInterface
     }
 
     final public function run(SchedulerJobContext $context): void {
+        // A transaction the caller holds open is left to the caller.
+        $callers = OpenTransaction::exists();
         try {
             Info::clearStaticCache();
             if (isset(LigaApi::$instance)) {
@@ -42,6 +45,13 @@ abstract readonly class CronJob implements SchedulerJobInterface
             } catch (Throwable $metricsError) {
                 // Counting the failure must not stop the scheduler either.
                 $logger->exception($metricsError);
+            }
+        } finally {
+            if ( ! $callers) {
+                OpenTransaction::rollback(
+                    Telemetry::logger(LOG_DIR, 'cron'),
+                    'the scheduled job ' . $this->metricLabel(),
+                );
             }
         }
     }

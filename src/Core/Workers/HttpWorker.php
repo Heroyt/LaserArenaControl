@@ -52,6 +52,10 @@ class HttpWorker extends \Lsr\Roadrunner\Workers\HttpWorker
             parent::handleRequest($request);
             $this->fontAwesome->saveIcons();
         } finally {
+            OpenTransaction::rollback(
+                $this->workerLogger ?? $this->app->getLogger(),
+                $request->getMethod() . ' ' . $request->getUri()->getPath(),
+            );
             $this->clearStaticCaches();
             $this->logRecycling($request);
         }

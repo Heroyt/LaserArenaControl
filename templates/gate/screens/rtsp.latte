@@ -4,8 +4,9 @@
 {varType string $hash}
 
 {var int $maxStreams = min($settings->maxStreams, count($settings->streams))}
-{var int $rows = ceil($maxStreams / 3)}
-{var int $columns = ceil($maxStreams / $rows)}
+{* Without cameras (as one of a timer's screens) the screen stays empty *}
+{var int $rows = max(1, ceil($maxStreams / 3))}
+{var int $columns = max(1, ceil($maxStreams / $rows))}
 
 {define containerClasses}
     rtsp-screen

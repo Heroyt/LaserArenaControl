@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Gate;
 
+use App\Core\App;
 use App\Core\Info;
 use App\GameModels\Factory\GameFactory;
 use App\GameModels\Game\Game;
 use App\Gate\Logic\CustomEventDto;
 use App\Gate\Logic\ScreenTriggerType;
 use App\Gate\Models\GateType;
+use App\Gate\Screens\DayStats\GeneralStatsScreen;
 use App\Gate\Screens\GateScreen;
 use App\Gate\Screens\ReloadTimerInterface;
 use App\Gate\Screens\WithSettings;
@@ -18,7 +20,6 @@ use Dibi\Row;
 use Lsr\Core\Config;
 use Lsr\Core\Constants;
 use Lsr\ObjectValidation\Exceptions\ValidationException;
-use RuntimeException;
 use Throwable;
 
 /**
@@ -87,7 +88,8 @@ class Gate
                 if ($screen === null) {
                     continue;
                 }
-                $screen->setGame($game)->setSystems($systems);
+                // A reload time belongs to one showing of the screen.
+                $screen->setReloadTime(null)->setGame($game)->setSystems($systems);
 
                 if ($activeGateType === ScreenTriggerType::CUSTOM) {
                     $screen->setTriggerEvent($customEvent);
@@ -106,14 +108,17 @@ class Gate
                 }
             } else {
                 if ($screenModel->trigger === ScreenTriggerType::DEFAULT) {
-                    $defaultScreen = $screenModel->getScreen();
-                    if ($defaultScreen === null) {
+                    $screen = $screenModel->getScreen();
+                    if ($screen === null) {
                         continue;
                     }
-                    $defaultScreen->setGame($game)->setSystems($systems);
+                    $screen->setReloadTime(null)->setGame($game)->setSystems($systems);
                     $settings = $screenModel->getSettings();
-                    if (isset($settings) && method_exists($defaultScreen, 'setSettings')) {
-                        $defaultScreen->setSettings($settings);
+                    if (isset($settings) && method_exists($screen, 'setSettings')) {
+                        $screen->setSettings($settings);
+                    }
+                    if ($screen->isConfigured()) {
+                        $defaultScreen = $screen;
                     }
                 }
             }
@@ -124,7 +129,19 @@ class Gate
             return $defaultScreen;
         }
 
-        throw new RuntimeException('No valid screen found to display. ' . count($screens));
+        // Nothing of this gate can be shown (its only screen needs a game, cameras or screens of a timer): the default
+        // gate takes its place, and when that is this one, the statistics of the day.
+        $defaultGate = $gate->slug === 'default' ? null : GateType::getBySlug('default');
+        if ($defaultGate !== null) {
+            return $this->getCurrentScreen($defaultGate, $system);
+        }
+        $statistics = App::getService(GeneralStatsScreen::getDiKey());
+        assert($statistics instanceof GeneralStatsScreen);
+        return $statistics
+            ->setTrigger(ScreenTriggerType::DEFAULT)
+            ->setReloadTime(null)
+            ->setGame($game)
+            ->setSystems($systems);
     }
 
     /**

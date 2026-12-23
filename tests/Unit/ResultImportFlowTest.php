@@ -17,6 +17,7 @@ use App\GameModels\Game\Lasermaxx\Evo6\Team;
 use App\Services\ResultFileImporter;
 use App\Services\ResultFileImportFinalizer;
 use App\Services\ResultFileImportStateRepository;
+use App\Services\ResultFileRewriteCheck;
 use App\Services\ResultFileVersionFactory;
 use App\Services\ResultsDirectoryScanner;
 use DateTimeInterface;
@@ -412,6 +413,7 @@ class ResultImportFlowTest extends TestCase
             new ResultFileVersionFactory(),
             $importer,
             $finalizer,
+            $this->createStub(ResultFileRewriteCheck::class),
             new LockFactory(new InMemoryStore()),
             $this->createStub(Metrics::class),
             $this->createConfig(),

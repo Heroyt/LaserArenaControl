@@ -123,6 +123,99 @@ final class ResultsImportJobTest extends TestCase
     }
 
     #[Test]
+    public function a_rewrite_with_a_pack_missing_does_not_replace_the_complete_game(): void {
+        $content = (string) file_get_contents(self::PLAYED);
+        $this->import($content);
+        $code = $this->imports[0]->gameCode;
+        self::assertNotNull($code);
+
+        $this->import(self::withoutSecondPack($content));
+        $this->tick();
+
+        self::assertSame(
+            [ResultFileImportStatus::IMPORTED, ResultFileImportStatus::SKIPPED],
+            array_column($this->imports, 'status'),
+        );
+        self::assertSame('players-missing', $this->imports[1]->event);
+        self::assertSame([2 => 3100, 3 => 2500], $this->storedScores($code));
+        $state = App::getServiceByType(ResultFileImportStateRepository::class)?->findByPath($this->file);
+        self::assertStringContainsString('vest(s) 3', (string) $state?->lastError);
+    }
+
+    #[Test]
+    public function a_rewrite_with_a_pack_missing_and_a_corrected_score_is_imported(): void {
+        $content = (string) file_get_contents(self::PLAYED);
+        $this->import($content);
+        $code = $this->imports[0]->gameCode;
+        self::assertNotNull($code);
+
+        $this->import(str_replace('PACKX{2,3100,', 'PACKX{2,3200,', self::withoutSecondPack($content)));
+
+        self::assertSame(ResultFileImportStatus::IMPORTED, $this->imports[1]->status);
+        self::assertSame([2 => 3200, 3 => 0], $this->storedScores($code));
+    }
+
+    #[Test]
+    public function a_forced_import_applies_a_rewrite_with_a_pack_missing(): void {
+        $content = (string) file_get_contents(self::PLAYED);
+        $this->import($content);
+        $code = $this->imports[0]->gameCode;
+        self::assertNotNull($code);
+        $short = self::withoutSecondPack($content);
+        $this->import($short);
+
+        $scanner = App::getServiceByType(ResultsDirectoryScanner::class);
+        $bus = App::getServiceByType(CommandBus::class);
+        self::assertNotNull($scanner);
+        self::assertNotNull($bus);
+        $queued = $scanner->scanFile($this->file, true)->queuedFiles[0];
+        $result = $bus->dispatch(ImportResultFileCommand::fromQueuedFile($queued, force: true));
+
+        self::assertSame(ResultFileImportStatus::IMPORTED, $result->status);
+        self::assertSame([2 => 3100, 3 => 0], $this->storedScores($code));
+    }
+
+    /** @return array<int, int> Score of the stored players by vest, read from the database */
+    private function storedScores(string $code): array {
+        $scores = [];
+        $rows = DB::select('evo5_players', '[vest], [score]')
+            ->where('[id_game] = (SELECT [id_game] FROM [evo5_games] WHERE [code] = %s)', $code)
+            ->orderBy('vest')
+            ->fetchAll(cache: false);
+        foreach ($rows as $row) {
+            $scores[(int) $row->vest] = (int) $row->score;
+        }
+
+        return $scores;
+    }
+
+    /** The console may write the file again; the scan imports it once it stops changing. */
+    private function import(string $content): void {
+        file_put_contents($this->file, $content);
+        touch($this->file, time() - 30);
+        $this->tick();
+        $this->tick();
+    }
+
+    /**
+     * What the console writes after a second download that lost one pack: its PACK row stays, its result rows and its
+     * row and column of the hits are gone, and the game counts one player less.
+     */
+    private static function withoutSecondPack(string $content): string {
+        $short = preg_replace(
+            ['/^(PACKX|PACKY|HITS)\{3,[^\r\n]*\R/m', '/^(HITS\{2,0),58\}/m', '/^(GAME\{[^}]*),2\}/m'],
+            ['', '$1}', '$1,1}'],
+            $content,
+        );
+        self::assertIsString($short);
+        self::assertStringNotContainsString('PACKX{3,', $short);
+        self::assertStringContainsString('HITS{2,0}#', $short);
+        self::assertStringContainsString('PACK{3,', $short);
+
+        return $short;
+    }
+
+    #[Test]
     public function a_scan_running_elsewhere_is_not_overlapped(): void {
         file_put_contents($this->file, (string) file_get_contents(self::PLAYED));
         $factory = App::getServiceByType(LockFactory::class);

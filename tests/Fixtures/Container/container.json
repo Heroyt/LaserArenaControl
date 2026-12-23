@@ -970,6 +970,22 @@
             "type": "Lsr\\Logging\\FsHelper",
             "tags": []
         },
+        "game.gameSnapshots": {
+            "type": "App\\Game\\Infrastructure\\DibiGameSnapshots",
+            "tags": []
+        },
+        "game.loadSnapshotRecorder": {
+            "type": "App\\Game\\Application\\LoadSnapshotRecorder",
+            "tags": []
+        },
+        "game.loadSnapshots": {
+            "type": "App\\Game\\Infrastructure\\DibiLoadSnapshots",
+            "tags": []
+        },
+        "game.modeCatalogue": {
+            "type": "App\\Game\\Infrastructure\\DibiModeCatalogue",
+            "tags": []
+        },
         "game.repository": {
             "type": "App\\Game\\Infrastructure\\DibiGameRepository",
             "tags": []
@@ -1332,6 +1348,10 @@
         },
         "metrics": {
             "type": "Spiral\\RoadRunner\\Metrics\\Metrics",
+            "tags": []
+        },
+        "modeSnapshot.logger": {
+            "type": "Lsr\\Logging\\Logger",
             "tags": []
         },
         "playersProvider": {
@@ -2458,9 +2478,29 @@
                 "lasermaxx.regression"
             ]
         ],
+        "App\\Game\\Application\\LoadSnapshotRecorder": [
+            [
+                "game.loadSnapshotRecorder"
+            ]
+        ],
         "App\\Game\\Infrastructure\\DibiGameRepository": [
             [
                 "game.repository"
+            ]
+        ],
+        "App\\Game\\Infrastructure\\DibiGameSnapshots": [
+            [
+                "game.gameSnapshots"
+            ]
+        ],
+        "App\\Game\\Infrastructure\\DibiLoadSnapshots": [
+            [
+                "game.loadSnapshots"
+            ]
+        ],
+        "App\\Game\\Infrastructure\\DibiModeCatalogue": [
+            [
+                "game.modeCatalogue"
             ]
         ],
         "App\\Game\\Infrastructure\\DibiTimelineRepository": [
@@ -3620,6 +3660,11 @@
                 "playersProvider"
             ]
         ],
+        "Lsr\\LgDomain\\Mode\\ModeLookup": [
+            [
+                "game.modeCatalogue"
+            ]
+        ],
         "Lsr\\LgDomain\\Repository\\GameRepository": [
             [
                 "game.repository"
@@ -3767,6 +3812,7 @@
             "2": [
                 "db.logger",
                 "lsr.logger",
+                "modeSnapshot.logger",
                 "results.logger",
                 "roadrunner.logger.http",
                 "roadrunner.logger.jobs"
@@ -3988,6 +4034,7 @@
             "2": [
                 "db.logger",
                 "lsr.logger",
+                "modeSnapshot.logger",
                 "results.logger",
                 "roadrunner.logger.http",
                 "roadrunner.logger.jobs"
@@ -4005,6 +4052,7 @@
             "2": [
                 "db.logger",
                 "lsr.logger",
+                "modeSnapshot.logger",
                 "results.logger",
                 "roadrunner.logger.http",
                 "roadrunner.logger.jobs"
@@ -4685,6 +4733,10 @@
             "dir": "{ROOT}/logs",
             "logLife": "-2 days",
             "name": "app"
+        },
+        "modeSnapshot": {
+            "enabled": false,
+            "mappingFile": ""
         },
         "redis": {
             "host": "redis"

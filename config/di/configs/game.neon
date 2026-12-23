@@ -1,4 +1,17 @@
+parameters:
+	modeSnapshot:
+		# Keep the settings of a loaded game (D-119, D-120); env LAC_MODE_SNAPSHOT
+		enabled: false
+		# The approved mapping of the legacy modes (JSON, absolute path); without it no load has a snapshot; env LAC_MODE_MAPPING
+		mappingFile: ''
 services:
 	# Persistence of the unified game schema (lsr/lg-domain ports, LAC-30). Nothing uses them yet.
 	game.repository: App\Game\Infrastructure\DibiGameRepository
 	game.timelineRepository: App\Game\Infrastructure\DibiTimelineRepository
+	game.modeCatalogue: App\Game\Infrastructure\DibiModeCatalogue
+	game.loadSnapshots: App\Game\Infrastructure\DibiLoadSnapshots
+	game.gameSnapshots: App\Game\Infrastructure\DibiGameSnapshots
+	modeSnapshot.logger:
+		create: Lsr\Logging\Logger(%logger.dir%, 'modes')
+		autowired: false
+	game.loadSnapshotRecorder: App\Game\Application\LoadSnapshotRecorder(logger: @modeSnapshot.logger, enabled: %modeSnapshot.enabled%, mappingFile: %modeSnapshot.mappingFile%)

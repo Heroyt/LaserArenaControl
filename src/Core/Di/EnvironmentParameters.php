@@ -14,7 +14,7 @@ use InvalidArgumentException;
  * container is compiled; changing a variable needs the compiled container to be cleaned (`cache:clean -d`, done by
  * `start.sh`).
  *
- * @phpstan-type ParameterType 'string'|'int'|'float'
+ * @phpstan-type ParameterType 'string'|'int'|'float'|'bool'
  */
 final class EnvironmentParameters
 {
@@ -36,6 +36,8 @@ final class EnvironmentParameters
         'FAIR_TEAMS_MAX_ITERATIONS'                     => ['fairTeams.maxIterations', 'int'],
         'FAIR_TEAMS_MAX_ITERATIONS_WITHOUT_IMPROVEMENT' => ['fairTeams.maxIterationsWithoutImprovement', 'int'],
         'RR_MEMORY_GUARD'                               => ['rrMemoryGuard', 'float'],
+        'LAC_MODE_SNAPSHOT'                             => ['modeSnapshot.enabled', 'bool'],
+        'LAC_MODE_MAPPING'                              => ['modeSnapshot.mappingFile', 'string'],
     ];
 
     /**
@@ -63,7 +65,7 @@ final class EnvironmentParameters
      *
      * @return array<string, mixed>
      */
-    private static function set(array $tree, array $path, string | int | float $value): array {
+    private static function set(array $tree, array $path, string | int | float | bool $value): array {
         $key = array_shift($path);
         if ($path === []) {
             $tree[$key] = $value;
@@ -80,7 +82,7 @@ final class EnvironmentParameters
     /**
      * @param  ParameterType  $type
      */
-    private static function cast(string $variable, string $value, string $type): string | int | float {
+    private static function cast(string $variable, string $value, string $type): string | int | float | bool {
         switch ($type) {
             case 'int':
                 $int = filter_var($value, FILTER_VALIDATE_INT);
@@ -98,6 +100,14 @@ final class EnvironmentParameters
                     );
                 }
                 return $float;
+            case 'bool':
+                $bool = filter_var($value, FILTER_VALIDATE_BOOL, FILTER_NULL_ON_FAILURE);
+                if ($bool === null) {
+                    throw new InvalidArgumentException(
+                        sprintf('Environment variable %s must be true or false, "%s" given.', $variable, $value),
+                    );
+                }
+                return $bool;
             default:
                 return $value;
         }

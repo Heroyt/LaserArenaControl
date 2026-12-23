@@ -1,5 +1,4 @@
 # The unified game schema of lsr/lg-domain (ADR-P04, LAC-30), beside the legacy per-system tables.
-# Nothing reads or writes these tables yet.
 includes:
 	- vendor/lsr/lg-domain/migrations.neon
 # The package declares no foreign keys into tables of the application. These are the ones LAC can honour, with the
@@ -15,3 +14,14 @@ tables:
 				refTable: App\Models\MusicMode
 				refColumn: id_music
 				onDelete: 'SET NULL'
+	# LAC's own: the settings of a load until its result file is imported (game_snapshots hangs on a stored game).
+	mode_load_snapshots:
+		order: 74
+		definition: '''
+		(
+			`load_id` varchar(64) NOT NULL,
+			`snapshot` JSON NOT NULL,
+			`created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+			PRIMARY KEY (`load_id`)
+		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+		'''

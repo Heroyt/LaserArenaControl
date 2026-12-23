@@ -13,6 +13,7 @@ use Lsr\LgDomain\Exception\DuplicateGameCode;
 use Lsr\LgDomain\Game\Game;
 use Lsr\LgDomain\Game\System;
 use Lsr\LgDomain\Migration\Legacy\LegacyRow;
+use Lsr\LgDomain\Migration\Verify\MigratedGameReader;
 use Lsr\LgDomain\Repository\GameRepository;
 use SplObjectStorage;
 use Throwable;
@@ -24,13 +25,18 @@ use Throwable;
  *
  * Nothing is cached. A game is read and written in one transaction, so a reader never sees half of a save.
  */
-final readonly class DibiGameRepository implements GameRepository
+final readonly class DibiGameRepository implements GameRepository, MigratedGameReader
 {
     public function __construct(private Connection $db) {
     }
 
     public function find(int $id): ?Game {
         return $this->load('[id] = %i', $id)[0] ?? null;
+    }
+
+    /** The migration verifies what is stored, not what it held in memory. */
+    public function read(int $gameId): ?Game {
+        return $this->find($gameId);
     }
 
     public function findByCode(string $code): ?Game {

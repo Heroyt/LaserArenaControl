@@ -47,6 +47,10 @@ final class LegacyModeMappingFile
             $byId[$id] = $target;
         }
 
+        if ($byTitle === [] && $byId === []) {
+            throw new InvalidArgumentException('The mode mapping file maps no mode: ' . $path);
+        }
+
         return new ArrayLegacyModeMapping($byTitle, $byId);
     }
 

@@ -52,6 +52,25 @@ final class MercureHubTest extends TestCase
     }
 
     #[Test]
+    public function a_failed_live_update_does_not_silence_the_events_of_the_arena(): void {
+        $server = stream_socket_server('tcp://127.0.0.1:0');
+        self::assertIsResource($server);
+        $hub = $this->hub([
+            'MERCURE_PUBLISHER_JWT_KEY' => str_repeat('k', 32),
+            'MERCURE_URL'               => 'http://' . stream_socket_get_name($server, false) . '/.well-known/mercure',
+        ]);
+
+        try {
+            self::assertFalse($hub->publish('lac/live/1', []));
+            self::assertFalse($hub->publish('lac/events', []));
+            // Both were attempted: each failure is logged, a skipped publish is not.
+            self::assertCount(2, $this->logger->records);
+        } finally {
+            fclose($server);
+        }
+    }
+
+    #[Test]
     public function nothing_is_sent_without_a_publisher_key(): void {
         $server = stream_socket_server('tcp://127.0.0.1:0');
         self::assertIsResource($server);

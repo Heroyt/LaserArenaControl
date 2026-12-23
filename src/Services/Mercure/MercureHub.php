@@ -14,8 +14,8 @@ use Throwable;
  * Publishes updates to the Mercure hub of the arena, which sends them on to the browsers (LAC-23, D-35).
  *
  * An update is never worth a request or an import: {@see publish()} does not throw and gives up quickly. After a
- * failure the hub is left alone for a few seconds by all workers (a mark in Redis), so a hub that hangs delays at most
- * one publish in that time.
+ * failure the hub is left alone for a few seconds by all workers (a mark in Redis), separately for the live topics and
+ * the rest, so a hub that hangs delays at most one publish of each in that time.
  *
  * Configuration (environment): `MERCURE_PUBLISHER_JWT_KEY` (the hub's key; without it nothing is published, there is
  * no default), `MERCURE_URL` (the hub as LAC reaches it), `MERCURE_PUBLIC_URL` (the hub as browsers reach it).
@@ -68,7 +68,9 @@ class MercureHub
                 }
                 return false;
             }
-            if ($this->redis->get(self::UNAVAILABLE_KEY) !== false) {
+            // The live hits and the events of the arena pause apart: a slow hit must not silence a `game-imported`.
+            $pauseKey = self::UNAVAILABLE_KEY . (str_starts_with($topic, 'lac/live/') ? '-live' : '');
+            if ($this->redis->get($pauseKey) !== false) {
                 return false;
             }
 
@@ -84,7 +86,7 @@ class MercureHub
                 return true;
             }
 
-            $this->redis->setex(self::UNAVAILABLE_KEY, self::PAUSE_SECONDS, '1');
+            $this->redis->setex($pauseKey, self::PAUSE_SECONDS, '1');
             $this->logger->warning('Mercure: the hub did not take an update.', ['topic' => $topic, 'error' => $error]);
         } catch (Throwable $e) {
             $this->logger->warning('Mercure: failed to publish an update.', ['topic' => $topic, 'exception' => $e]);

@@ -12,10 +12,13 @@ export default function initGate() {
 		}, reloadTimer * 1000);
 	}
 
-	// WebSocket event listener
-	EventServerInstance.addEventListener(['game-imported', 'game-started', 'game-loaded', 'gate-reload'], () => {
+	// Events of the arena
+	const reload = () => {
 		loadContent(window.location.pathname + window.location.search, reloadTimeout);
-	});
+	};
+	EventServerInstance.addEventListener(['game-imported', 'game-started', 'game-loaded', 'gate-reload'], reload);
+	// Events sent while the hub was unreachable are gone
+	EventServerInstance.addReconnectListener(reload);
 
 	// A screen that knows it is out of date (the live screen of a game that is over) asks for a reload itself.
 	document.addEventListener('gate-reload-request', () => {

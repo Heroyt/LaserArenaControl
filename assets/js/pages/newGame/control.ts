@@ -45,6 +45,9 @@ export default class Control {
 		EventServerInstance.addEventListener(['game-imported', 'game-started', 'game-loaded'], () => {
 			this.updateCurrentStatus();
 		});
+		EventServerInstance.addReconnectListener(() => {
+			this.updateCurrentStatus();
+		});
 
 		this.stopBtn.addEventListener('click', () => {
 			this.stopGame();

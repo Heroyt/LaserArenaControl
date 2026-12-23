@@ -4,20 +4,26 @@ declare(strict_types=1);
 
 namespace Tests\Integration;
 
+use App\Cron\ClearGroupsJob;
 use App\Game\Application\LoadSnapshotRecorder;
 use App\Game\Infrastructure\DibiGameSnapshots;
 use App\Game\Infrastructure\DibiLoadSnapshots;
 use App\Game\Infrastructure\DibiModeCatalogue;
 use App\Models\SystemType;
+use DateTimeImmutable;
+use InvalidArgumentException;
 use Lsr\Core\App;
+use Lsr\CQRS\CommandBus;
 use Lsr\LgDomain\Game\System;
 use Lsr\LgDomain\Migration\GameSnapshotRecord;
 use Lsr\LgDomain\Mode\GameMode;
 use Lsr\LgDomain\Mode\SettingDifference;
 use Lsr\LgDomain\Mode\SettingsSnapshot;
 use Lsr\Logging\Logger;
+use Lsr\Scheduler\SchedulerJobContext;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use Spiral\RoadRunner\Metrics\Metrics;
 use Tests\Support\UnifiedGamesSandbox;
 
 /**
@@ -66,7 +72,7 @@ final class ModeSnapshotTest extends TestCase
     }
 
     #[Test]
-    public function a_central_mode_wins_over_a_local_one_and_local_modes_are_seen_by_their_arena(): void {
+    public function local_modes_are_seen_by_their_arena_and_a_saved_mode_replaces_the_one_of_its_code(): void {
         $catalogue = $this->catalogue();
         $catalogue->save($this->mode('csgo', 'Central'));
         $catalogue->save($this->mode('house', 'Of the arena', false), true, 7);
@@ -77,6 +83,58 @@ final class ModeSnapshotTest extends TestCase
         self::assertSame('Of the arena', $catalogue->byCode('house', 7)?->name);
         self::assertSame(['csgo'], array_map(static fn (GameMode $mode): string => $mode->code, $catalogue->modes()));
         self::assertCount(2, $catalogue->modes(7));
+    }
+
+    #[Test]
+    public function a_local_and_a_central_mode_never_share_a_code(): void {
+        $catalogue = $this->catalogue();
+        $catalogue->save($this->mode('csgo', 'Central'));
+        $catalogue->save($this->mode('house', 'Of the arena', false), true, 7);
+
+        foreach ([[null, 'csgo'], [0, 'csgo'], [7, 'CSGO']] as [$arena, $code]) {
+            try {
+                $catalogue->save($this->mode($code, 'Mine', false), true, $arena);
+                self::fail('A local mode took the code of a central one.');
+            } catch (InvalidArgumentException) {
+            }
+        }
+        try {
+            $catalogue->save($this->mode('House', 'Central house'));
+            self::fail('A central mode took the code of a local one.');
+        } catch (InvalidArgumentException) {
+        }
+
+        self::assertSame(
+            ['Central', 'Of the arena'],
+            array_map(static fn (GameMode $mode): string => $mode->name, $catalogue->modes(7)),
+        );
+    }
+
+    #[Test]
+    public function the_daily_job_drops_only_old_loads_that_no_game_was_played_from(): void {
+        $played = time() - 8 * 86400;
+        $insert = 'INSERT INTO [mode_load_snapshots] ([load_id], [snapshot], [created_at]) VALUES (%s, \'{}\', NOW() - INTERVAL %i DAY)';
+        $this->db->query($insert, 'played-' . $played, 8);
+        $this->db->query($insert, 'unplayed-' . $played, 8);
+        $this->db->query($insert, 'recent-' . (time() - 6 * 86400), 6);
+        $this->db->insert('evo5_games', [
+            'code'  => 'load-played',
+            'start' => new DateTimeImmutable('@' . ($played + 300)),
+            // As the legacy models store it
+            'meta'  => base64_encode((string) igbinary_serialize(['hash' => 'played', 'loadTime' => $played])),
+        ]);
+        // The job of the application, without the RoadRunner metrics a test run has not got
+        $bus = App::getServiceByType(CommandBus::class);
+        self::assertNotNull($bus);
+        $job = new ClearGroupsJob($bus, new DibiLoadSnapshots($this->db), $this->createStub(Metrics::class));
+
+        $job->run(new SchedulerJobContext('clearGroups', new DateTimeImmutable(), null));
+
+        $left = [];
+        foreach ($this->db->query('SELECT [load_id], [game_code] FROM [mode_load_snapshots] ORDER BY [load_id]')->fetchAll() as $row) {
+            $left[(string) strtok((string) $row->load_id, '-')] = $row->game_code;
+        }
+        self::assertSame(['played' => 'load-played', 'recent' => null], $left);
     }
 
     #[Test]

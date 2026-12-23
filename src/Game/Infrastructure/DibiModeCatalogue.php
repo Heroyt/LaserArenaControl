@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Game\Infrastructure;
 
 use Dibi\Exception;
+use InvalidArgumentException;
 use JsonException;
 use Lsr\Db\Connection;
 use Lsr\LgDomain\Game\System;
@@ -14,10 +15,10 @@ use Lsr\LgDomain\Mode\Pod\PodLayout;
 use Lsr\LgDomain\Mode\Pod\PodRole;
 use Lsr\LgDomain\Mode\Pod\PodSlot;
 use Lsr\LgDomain\Mode\SettingsSnapshot;
+use Throwable;
 
 /**
- * The mode catalogue cache of the arena (`mode_catalogue`, `arena_pods`) and the snapshots of its loads. A central mode
- * wins over a local mode with the same code. The forks of an arena (`mode_forks`) are not applied: nothing defines yet
+ * The mode catalogue cache of the arena (`mode_catalogue`, `arena_pods`) and the snapshots of its loads. The forks of an arena (`mode_forks`) are not applied: nothing defines yet
  * how they are stored.
  */
 final readonly class DibiModeCatalogue implements ModeLookup
@@ -64,17 +65,21 @@ final readonly class DibiModeCatalogue implements ModeLookup
     }
 
     /**
-     * Put a mode into the cache, replacing the one with its code.
+     * Put a mode into the cache, replacing the one with its code and arena. As in the domain, a local mode never uses the
+     * code of a central mode, whatever the arena and the case of the letters.
      *
      * @param bool $local A mode of the arena only; the schema refuses a rankable one
      *
+     * @throws InvalidArgumentException The code belongs to a mode of the other origin; nothing is written
      * @throws Exception
      * @throws JsonException
+     * @throws Throwable
      */
     public function save(GameMode $mode, bool $local = false, ?int $arenaId = null): void {
+        $origin = $local ? 'local' : 'central';
         $values = [
             'arena_id'   => $arenaId,
-            'origin'     => $local ? 'local' : 'central',
+            'origin'     => $origin,
             'code'       => $mode->code,
             'name'       => $mode->name,
             'game_type'  => $mode->type->value,
@@ -86,7 +91,23 @@ final readonly class DibiModeCatalogue implements ModeLookup
             'active'     => true,
             'definition' => json_encode($mode->toArray(), JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
         ];
-        $this->db->query('INSERT INTO [mode_catalogue] %v ON DUPLICATE KEY UPDATE %a', $values, $values);
+        $this->db->transaction(function () use ($values, $mode, $origin): bool {
+            // The collation of the column compares the codes without case; the lock holds until the write
+            $taken = $this->db->query(
+                'SELECT [code] FROM [mode_catalogue] WHERE [code] = %s AND [origin] <> %s LIMIT 1 FOR UPDATE',
+                $mode->code,
+                $origin,
+            )->fetchSingle();
+            if ($taken !== null) {
+                throw new InvalidArgumentException(
+                    'The ' . $origin . ' mode ' . $mode->code . ' cannot be saved: a '
+                    . ($origin === 'local' ? 'central' : 'local') . ' mode already has this code.',
+                );
+            }
+            $this->db->query('INSERT INTO [mode_catalogue] %v ON DUPLICATE KEY UPDATE %a', $values, $values);
+
+            return true;
+        });
     }
 
     /**

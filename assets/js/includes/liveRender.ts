@@ -54,7 +54,7 @@ const MOVE_MS = 400;
 /** A death with less left than this is over before it can be seen (and its flashes would crowd each other) */
 const DEAD_MIN_MS = 1500;
 /** How long the flashes of a respawn take; matches `live-respawn` in the gate's styles */
-const RESPAWN_MS = 250;
+const RESPAWN_MS = 100;
 /** How long the flash of a hit takes; matches `live-hit-flash` */
 const HIT_FLASH_MS = 400;
 

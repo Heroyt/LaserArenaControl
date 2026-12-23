@@ -438,9 +438,9 @@
 			box-shadow: 0 0 .2em .15em #fff, 0 0 1.3em .45em #fff;
 		}
 
-		// Three very quick, weak flashes of the pack's colour: longer or stronger ones are restless with many players.
+		// Two weak flashes of the pack's colour within 100 ms: longer or stronger ones are restless with many players.
 		&.live-respawn::after {
-			animation: live-respawn 80ms linear 3;
+			animation: live-respawn 50ms linear 2;
 			background-color: var(--pack);
 			box-shadow: 0 0 .5em .1em var(--pack);
 		}

@@ -126,7 +126,7 @@ readonly class ResultFileImportFinalizer
                     foreach ($games as $finishedGame) {
                         $finishedGame->sync = true;
                         try {
-                            $finishedGame->save();
+                            GameSaver::save($finishedGame);
                         } catch (ValidationException $e) {
                             $output?->writeln(
                                 Colors::color(ForegroundColors::RED) .

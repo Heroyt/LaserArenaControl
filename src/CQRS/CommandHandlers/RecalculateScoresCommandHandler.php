@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\CQRS\CommandHandlers;
 
 use App\CQRS\Commands\RecalculateScoresCommand;
+use App\Services\GameSaver;
 use Lsr\CQRS\CommandHandlerInterface;
 use Lsr\CQRS\CommandInterface;
 use Lsr\Orm\Exceptions\ModelNotFoundException;
@@ -26,7 +27,7 @@ final readonly class RecalculateScoresCommandHandler implements CommandHandlerIn
 
         $game->recalculateScores();
         try {
-            return $game->save();
+            return GameSaver::save($game);
         } catch (Throwable) {
             return false;
         }

@@ -189,7 +189,7 @@ readonly class ResultFileImporter
             'Starting game save from import loop',
             ['file' => $file, 'system' => $system, 'code' => $this->getGameCode($game)],
         );
-        if ( ! $game->save()) {
+        if ( ! GameSaver::save($game)) {
             $logger->error('Failed saving game into DB. ' . $file);
             $output?->writeln(
                 Colors::color(ForegroundColors::RED) .

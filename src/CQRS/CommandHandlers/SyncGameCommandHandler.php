@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\CQRS\CommandHandlers;
 
 use App\CQRS\Commands\SyncGameCommand;
+use App\Services\GameSaver;
 use App\Services\LaserLiga\Outbox\LaserLigaOutbox;
 use Lsr\CQRS\CommandHandlerInterface;
 use Lsr\CQRS\CommandInterface;
@@ -25,7 +26,7 @@ class SyncGameCommandHandler implements CommandHandlerInterface
             // If the sync fails, this will make sure that the game is synced again by cron job. With the outbox on,
             // this save queues the game.
             $command->game->sync = false;
-            $saved = $command->game->save();
+            $saved = GameSaver::save($command->game);
 
             return $this->outbox->isEnabled() ? $saved : $command->game->sync();
         } catch (Throwable) {

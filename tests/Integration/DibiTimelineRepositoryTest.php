@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Integration;
 
-use App\Game\Infrastructure\DibiTimelineRepository;
 use Lsr\Core\App;
+use Lsr\LgDomain\Db\DibiTimelineRepository;
 use Lsr\LgDomain\Repository\TimelineRepository;
 use Lsr\LgDomain\Testing\TimelineRepositoryTestCase;
 use Lsr\LgDomain\Timeline\HitEvent;

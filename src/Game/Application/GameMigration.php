@@ -4,26 +4,26 @@ declare(strict_types=1);
 
 namespace App\Game\Application;
 
-use App\Game\Infrastructure\DibiGameRepository;
-use App\Game\Infrastructure\DibiGameSnapshots;
-use App\Game\Infrastructure\DibiGameWriter;
-use App\Game\Infrastructure\DibiLegacyGameSource;
-use App\Game\Infrastructure\DibiLegacyIdMap;
-use App\Game\Infrastructure\DryRunGameWriter;
 use App\Game\Infrastructure\EachMappedGame;
 use App\Game\Infrastructure\LacGuns;
 use App\Game\Infrastructure\LacLegacyMetaDecoder;
 use App\Game\Infrastructure\LegacyRegressionModels;
-use App\Game\Infrastructure\QueryRows;
 use App\Game\Infrastructure\SnapshotComparison;
-use App\Game\Infrastructure\UnifiedColumnLimits;
-use App\Game\Infrastructure\UnifiedNotNullColumns;
-use App\Game\Infrastructure\UnstorableGames;
 use App\GameModels\Tools\Lasermaxx\RegressionStatCalculator;
 use Closure;
 use Dibi\Exception;
 use Lsr\Db\Connection;
+use Lsr\LgDomain\Db\DibiGameRepository;
+use Lsr\LgDomain\Db\DibiGameSnapshots;
+use Lsr\LgDomain\Db\Migration\DibiGameWriter;
+use Lsr\LgDomain\Db\Migration\DibiLegacyGameSource;
+use Lsr\LgDomain\Db\Migration\DibiLegacyIdMap;
 use Lsr\LgDomain\Db\Migration\DibiLegacyModeCatalogue;
+use Lsr\LgDomain\Db\Migration\DryRunGameWriter;
+use Lsr\LgDomain\Db\Migration\SchemaNotNullColumns;
+use Lsr\LgDomain\Db\Migration\UnifiedColumnLimits;
+use Lsr\LgDomain\Db\Migration\UnstorableGames;
+use Lsr\LgDomain\Db\QueryRows;
 use Lsr\LgDomain\Game\System;
 use Lsr\LgDomain\Migration\LegacyGameMapper;
 use Lsr\LgDomain\Migration\LegacyIds;
@@ -140,7 +140,7 @@ final readonly class GameMigration
             $ids,
             $this->games,
             $this->context($ids, $options),
-            UnifiedNotNullColumns::fromNeon(ROOT . 'vendor/lsr/lg-domain/migrations.neon'),
+            SchemaNotNullColumns::fromNeon(ROOT . 'vendor/lsr/lg-domain/migrations.neon'),
             [...$this->heartbeat($options), $this->modeStage($options), $snapshots],
         );
         $report = $verifier->verify($system, batchSize: $options->batch);
@@ -169,7 +169,7 @@ final readonly class GameMigration
                     $options->heartbeat ?? static function (): void {
                     },
                 )
-                : new DryRunGameWriter($this->db, $unstorable, $options->dryRunCodes),
+                : new DryRunGameWriter($this->db, $unstorable, $options->uniqueKeys),
             $this->context($ids, $options),
             [...$this->heartbeat($options), $models, new RecalculationStage(new SkillCalculator($models, new LacGuns())), $this->modeStage($options)],
             $options->batch,

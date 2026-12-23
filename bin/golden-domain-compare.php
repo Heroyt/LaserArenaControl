@@ -17,7 +17,6 @@ declare(strict_types=1);
 
 use App\Game\Application\DomainImport;
 use App\Game\Application\ParsedGameMapper;
-use App\Game\Infrastructure\DibiGameRepository;
 use App\Game\Infrastructure\LacRegressionModels;
 use App\GameModels\Factory\GameFactory;
 use App\GameModels\Game\Game as AppGame;
@@ -32,6 +31,7 @@ use App\Tools\ResultParsing\Evo5\ResultsParser as Evo5ResultsParser;
 use App\Tools\ResultParsing\Evo6\ResultsParser as Evo6ResultsParser;
 use Lsr\Core\App;
 use Lsr\Db\Connection;
+use Lsr\LgDomain\Db\DibiGameRepository;
 use Lsr\LgDomain\Game\Game;
 use Lsr\LgDomain\Game\Settings\Evo5Settings;
 use Lsr\LgDomain\Game\Settings\Evo6Settings;
@@ -108,16 +108,16 @@ function importable(string $system, string $fixture, string $contents, FixedRegr
             public const string GAME_GROUP_CLASS = NoDbGameGroup::class;
             public const string USER_CLASS = NoDbPlayer::class;
         }
-        : new class ($players, $modes, Evo5Game::class) extends Evo5ResultsParser {
-            public const string MUSIC_CLASS = NoDbMusicMode::class;
-            public const string GAME_GROUP_CLASS = NoDbGameGroup::class;
-            public const string USER_CLASS = NoDbPlayer::class;
-        };
+    : new class ($players, $modes, Evo5Game::class) extends Evo5ResultsParser {
+        public const string MUSIC_CLASS = NoDbMusicMode::class;
+        public const string GAME_GROUP_CLASS = NoDbGameGroup::class;
+        public const string USER_CLASS = NoDbPlayer::class;
+    };
     $parser->setSource($fixture, $contents, GoldenSnapshot::FILE_MTIME);
     $game = $parser->parse();
     assert($game instanceof AppGame && $game instanceof LaserMaxxGame);
     $game->code = $game::getCodePrefix() . substr(md5($fixture), 0, 13);
-    $property = new ReflectionProperty(LaserMaxxPlayer::class, 'calculator');
+    $property = new \ReflectionProperty(LaserMaxxPlayer::class, 'calculator');
     foreach ($game->players->getAll() as $player) {
         $property->setValue($player, $calculator);
     }
@@ -130,7 +130,7 @@ function rows(Connection $db, string $sql, mixed ...$args): array {
     foreach ($db->query($sql, ...$args)->fetchAll() as $row) {
         $values = [];
         foreach ($row->toArray() as $column => $value) {
-            $values[(string) $column] = $value instanceof DateTimeInterface ? $value->format('Y-m-d H:i:s') : $value;
+            $values[(string) $column] = $value instanceof \DateTimeInterface ? $value->format('Y-m-d H:i:s') : $value;
         }
         $rows[] = $values;
     }
@@ -148,7 +148,7 @@ function rules(?AbstractMode $mode): RuleSet {
 }
 
 /** @param array<string,mixed> $legacy @param array<string,mixed> $domain */
-function compareColumns(Closure $report, string $kind, string $fixture, array $legacy, array $domain, array $rename, array $skip): void {
+function compareColumns(\Closure $report, string $kind, string $fixture, array $legacy, array $domain, array $rename, array $skip): void {
     foreach ($legacy as $column => $value) {
         if (in_array($column, $skip, true)) {
             continue;
@@ -168,7 +168,7 @@ $repository = new DibiGameRepository($db);
 $calculator = new FixedRegressionStatCalculator();
 $import = new DomainImport(new ParsedGameMapper(), $calculator, new NoGuns());
 $snapshot = new GoldenSnapshot(GoldenFixtures::serializer());
-$calculatorProperty = new ReflectionProperty(LaserMaxxPlayer::class, 'calculator');
+$calculatorProperty = new \ReflectionProperty(LaserMaxxPlayer::class, 'calculator');
 $compared = 0;
 $skipped = 0;
 $players = 0;
@@ -208,7 +208,7 @@ foreach (GoldenFixtures::games() as $path) {
             }
         }
         if ( ! $legacy->save()) {
-            throw new RuntimeException('The legacy save failed.');
+            throw new \RuntimeException('The legacy save failed.');
         }
         $game = $import->build($snapshot->parse($system, $fixture, $contents));
         $skill = new SkillCalculator(new LacRegressionModels($calculator, $mode instanceof AbstractMode ? $mode : null), new NoGuns());

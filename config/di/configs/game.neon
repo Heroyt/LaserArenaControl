@@ -9,11 +9,11 @@ parameters:
 		shadow: false
 services:
 	# Persistence of the unified game schema (lsr/lg-domain ports, LAC-30). Nothing uses them yet.
-	game.repository: App\Game\Infrastructure\DibiGameRepository
-	game.timelineRepository: App\Game\Infrastructure\DibiTimelineRepository
+	game.repository: Lsr\LgDomain\Db\DibiGameRepository
+	game.timelineRepository: Lsr\LgDomain\Db\DibiTimelineRepository
 	game.modeCatalogue: App\Game\Infrastructure\DibiModeCatalogue
 	game.loadSnapshots: App\Game\Infrastructure\DibiLoadSnapshots
-	game.gameSnapshots: App\Game\Infrastructure\DibiGameSnapshots
+	game.gameSnapshots: Lsr\LgDomain\Db\DibiGameSnapshots
 	modeSnapshot.logger:
 		create: Lsr\Logging\Logger(%logger.dir%, 'modes')
 		autowired: false

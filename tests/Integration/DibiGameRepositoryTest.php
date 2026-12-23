@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Integration;
 
-use App\Game\Infrastructure\DibiGameRepository;
 use DateTimeImmutable;
 use Lsr\Core\App;
+use Lsr\LgDomain\Db\DibiGameRepository;
 use Lsr\LgDomain\Exception\DuplicateGameCode;
 use Lsr\LgDomain\Game\Game;
 use Lsr\LgDomain\Game\GameType;

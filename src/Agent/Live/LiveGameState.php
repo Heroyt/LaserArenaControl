@@ -251,6 +251,14 @@ final readonly class LiveGameState
      * @param array<string, mixed>|null $rules
      */
     public function withRules(?array $rules, string $version): self {
+        // Once a game is played, a later version of its file never takes players away: a download may miss packs (10 of
+        // 12 once), whose hits are still hits of the game.
+        if (
+            ($this->hits > 0 || in_array($this->phase, ['playing', 'over', 'results'], true))
+            && count((array) ($rules['players'] ?? [])) < count((array) ($this->rules['players'] ?? []))
+        ) {
+            $rules = null;
+        }
         return self::fromArray(['rules' => $rules ?? $this->rules, 'rulesVersion' => $version] + $this->toArray());
     }
 

@@ -235,6 +235,25 @@ final class LiveScoreStateTest extends TestCase
     }
 
     #[Test]
+    public function a_later_file_with_fewer_players_does_not_take_the_roster_away(): void {
+        $this->feed(1, 'phase', ['phase' => 'playing']);
+        $this->hit(2, 1, 4);
+
+        // The final download missed a pack.
+        $rules = $this->rules->rules;
+        self::assertNotNull($rules);
+        $data = $rules->toArray();
+        unset($data['players'][4]);
+        $this->rules->rules = LiveRules::fromArray($data);
+        $this->rules->version = '2';
+        $this->feed(3, 'phase', ['phase' => 'over']);
+
+        $view = $this->view();
+        self::assertNull($view->unscored);
+        self::assertSame(100, array_column($view->players, 'score', 'vest')[1]);
+    }
+
+    #[Test]
     public function hits_lost_before_a_repeated_playing_are_said(): void {
         $this->feed(1, 'phase', ['phase' => 'playing']);
         $this->feed(4, 'phase', ['phase' => 'playing', 'plannedEnd' => '2026-12-23T19:10:00']);

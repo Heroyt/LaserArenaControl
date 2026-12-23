@@ -4,6 +4,7 @@ includes:
 	- vendor/lsr/lg-domain/migrations.neon
 # The package declares no foreign keys into tables of the application. These are the ones LAC can honour, with the
 # same behaviour as on the legacy tables. LAC has no arenas table, so `games.arena_id` stays NULL.
+# `game_players.user_id` gets none: the package documents it for LaserLiga only, and the installer never removes a key.
 tables:
 	games:
 		foreignKeys:
@@ -16,11 +17,4 @@ tables:
 				column: group_id
 				refTable: App\Models\GameGroup
 				refColumn: id_group
-				onDelete: 'SET NULL'
-	game_players:
-		foreignKeys:
-			-
-				column: user_id
-				refTable: App\Models\Auth\Player
-				refColumn: id_user
 				onDelete: 'SET NULL'

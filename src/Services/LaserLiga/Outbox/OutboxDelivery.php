@@ -109,6 +109,9 @@ class OutboxDelivery
     }
 
     private function sendGame(OutboxEntry $entry): void {
+        // Read it as it is committed: a cache may hold what another process read while the game was being saved.
+        GameFactory::getByCode($entry->entity)?->clearCache();
+        ModelRepository::clearInstances();
         $game = GameFactory::getByCode($entry->entity);
         if ($game === null) {
             // Deleted meanwhile: nothing to send.
@@ -122,10 +125,10 @@ class OutboxDelivery
 
         // Only the flag is written: the loaded game may be older than the row in the database by now.
         DB::getConnection()->transaction(function () use ($entry, $game): bool {
-            if ($this->repository->delivered($entry)) {
-                DB::update($game::TABLE, ['sync' => 1], ['[code] = %s', $entry->entity]);
-            }
-            return true;
+            // The game's row first, in the order a save locks them: the two wait for each other instead of deadlocking.
+            DB::update($game::TABLE, ['sync' => 1], ['[code] = %s', $entry->entity]);
+            // False takes the flag back: the game changed since the row was read, so the row stays and is sent again.
+            return $this->repository->delivered($entry);
         });
         $game->clearCache();
     }

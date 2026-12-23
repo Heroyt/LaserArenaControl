@@ -7,6 +7,7 @@ namespace App\CQRS\CommandHandlers;
 use App\CQRS\Commands\RecalculateSkillsCommand;
 use App\CQRS\Commands\SetGameGroupCommand;
 use App\CQRS\Commands\SyncGameCommand;
+use App\Services\GameSaver;
 use Lsr\CQRS\CommandBus;
 use Lsr\CQRS\CommandHandlerInterface;
 use Lsr\CQRS\CommandInterface;
@@ -36,7 +37,7 @@ final readonly class SetGameGroupCommandHandler implements CommandHandlerInterfa
         $game->group = $command->group;
 
         try {
-            if ($game->save()) {
+            if (GameSaver::save($game)) {
                 $this->commandBus->dispatchAsync(new RecalculateSkillsCommand($game));
                 $this->commandBus->dispatchAsync(new SyncGameCommand($game));
                 $game->clearCache();

@@ -5,24 +5,30 @@ declare(strict_types=1);
 namespace App\Services\LaserLiga\Outbox;
 
 use App\Services\FeatureConfig;
+use App\Services\GameSaver;
 use Dibi\Exception;
 use Lsr\Core\Config;
 use Psr\Clock\ClockInterface;
+use Psr\Log\LoggerInterface;
 
 /**
  * The durable queue of what LAC has to send to LaserLiga (LAC-16), on the side of those who make changes. Switched on
  * with the environment variable `LIGA_OUTBOX`; off, LAC sends directly as before and nothing is written here.
  *
- * Writing a row is part of the change: call it inside the transaction that makes the change. {@see OutboxDelivery}
+ * Writing a row is part of the change: call it inside the transaction that makes the change; games are saved through
+ * {@see GameSaver}, which makes it one. {@see OutboxDelivery}
  * sends the rows. The payload is built at delivery, from the data as it is then.
  */
 class LaserLigaOutbox
 {
+    private const int UNWRAPPED_SAVE_DELAY_SECONDS = 60;
+
     public function __construct(
         private readonly Config           $config,
         private readonly FeatureConfig    $features,
         private readonly OutboxRepository $repository,
         private readonly ClockInterface   $clock,
+        private readonly LoggerInterface  $logger,
     ) {
     }
 
@@ -32,10 +38,21 @@ class LaserLigaOutbox
     }
 
     /**
+     * Queue a game that is being saved.
+     *
      * @throws Exception
      */
     public function enqueueGame(string $code): void {
-        $this->repository->enqueue(OutboxKind::GAME, $code, $this->clock->now());
+        $from = $this->clock->now();
+        if ( ! GameSaver::isSaving()) {
+            // The save commits the game before its players: hold the row back until the save has surely ended.
+            $this->logger->error(
+                'LaserLiga outbox: a game is saved without GameSaver, its delivery is delayed.',
+                ['game' => $code, 'caller' => self::caller()],
+            );
+            $from = $from->modify('+' . self::UNWRAPPED_SAVE_DELAY_SECONDS . ' seconds');
+        }
+        $this->repository->enqueue(OutboxKind::GAME, $code, $from);
     }
 
     /**
@@ -66,5 +83,17 @@ class LaserLigaOutbox
      */
     public function status(): OutboxStatus {
         return $this->repository->status();
+    }
+
+    /** The first place outside the game models and the outbox that led to this save. */
+    private static function caller(): string {
+        foreach (debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS) as $frame) {
+            $file = $frame['file'] ?? '';
+            if ($file !== '' && ! str_contains($file, '/GameModels/') && ! str_contains($file, '/Outbox/') && ! str_contains($file, '/vendor/')) {
+                return $file . ':' . ($frame['line'] ?? 0);
+            }
+        }
+
+        return 'unknown';
     }
 }

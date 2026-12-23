@@ -12,6 +12,7 @@ use App\Http\Requests\Api\Games\ListRequest;
 use App\Models\GameGroup;
 use App\Services\Evo5\GameSimulator;
 use App\Services\GameHighlight\GameHighlightService;
+use App\Services\GameSaver;
 use App\Services\LaserLiga\Outbox\LaserLigaOutbox;
 use App\Services\SyncService;
 use Dibi\Exception;
@@ -117,7 +118,7 @@ class Games extends ApiController
         if ($this->outbox->isEnabled()) {
             // Queued: saving a game marked unsent puts it into the outbox.
             $game->sync = false;
-            $synced = $game->save();
+            $synced = GameSaver::save($game);
         } else {
             $synced = $game->sync();
         }

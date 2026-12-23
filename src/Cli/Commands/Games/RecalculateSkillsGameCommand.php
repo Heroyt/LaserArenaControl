@@ -7,6 +7,7 @@ namespace App\Cli\Commands\Games;
 use App\Cli\Colors;
 use App\Cli\Enums\ForegroundColors;
 use App\GameModels\Factory\GameFactory;
+use App\Services\GameSaver;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
@@ -46,7 +47,7 @@ class RecalculateSkillsGameCommand extends Command
             assert($game->isFinished());
             $output->writeln(sprintf('Calculating game %s (%s)', $game->start->format('d.m.Y H:i'), $game->code));
             $game->calculateSkills();
-            if ( ! $game->save()) {
+            if ( ! GameSaver::save($game)) {
                 $output->writeln(
                     Colors::color(ForegroundColors::RED) . 'Failed to save game into DB' . Colors::reset(),
                 );

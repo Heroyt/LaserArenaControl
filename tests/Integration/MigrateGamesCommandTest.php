@@ -14,6 +14,7 @@ use App\Game\Infrastructure\DibiLegacyIdMap;
 use App\Game\Infrastructure\DibiModeCatalogue;
 use App\Game\Infrastructure\LegacyModeMappingFile;
 use App\Game\Infrastructure\MigrationLock;
+use App\Game\Infrastructure\MigrationLockLost;
 use App\Game\Infrastructure\ReadOnlyRun;
 use App\GameModels\Factory\GameFactory;
 use App\GameModels\Factory\GameModeFactory;
@@ -38,6 +39,8 @@ use Psr\Log\NullLogger;
 use Redis;
 use RuntimeException;
 use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Input\ArrayInput;
+use Symfony\Component\Console\Output\BufferedOutput;
 use Symfony\Component\Console\Tester\CommandTester;
 use Tests\Support\DisposableDatabase;
 use Throwable;
@@ -113,26 +116,79 @@ final class MigrateGamesCommandTest extends TestCase
     }
 
     #[Test]
-    public function a_delta_run_takes_over_a_reimported_game_and_keeps_its_roster_link(): void {
+    public function a_delta_run_takes_over_a_game_imported_again_and_keeps_its_roster_link(): void {
         $options = ['--write' => true, '--mode-mapping' => $this->mapping];
         $this->run_($options);
         DB::insert('session_groups', ['name' => 'Migration test', 'created_at' => '2026-12-01 10:00:00']);
         DB::insert('roster_members', ['session_group_id' => DB::getInsertId(), 'name' => 'Member']);
         $member = DB::getInsertId();
         DB::query('UPDATE [game_players] SET [roster_member_id] = %i WHERE [vest] = 2', $member);
-        DB::query('UPDATE [evo5_players] SET [score] = [score] + 10 WHERE [vest] = 2');
-        DB::query('UPDATE [evo5_games] SET [import_time] = [import_time] + INTERVAL 1 MINUTE');
+        // The console writes the file again with the same header: only the time of the file and a name differ
+        $this->store('evo5', self::GAMES['evo5'], written: 1_766_000_600, rename: 'Renamed');
 
         $delta = $this->run_($options + ['--delta' => true]);
 
         self::assertStringContainsString('evo5 changed games: read 1, inserted 0, updated 1', $delta->getDisplay());
         self::assertStringContainsString('evo6 changed games: read 0', $delta->getDisplay());
         $player = DB::query(
-            'SELECT [p.score], [p.roster_member_id] FROM [game_players] [p] JOIN [games] [g] ON [g.id] = [p.game_id]
+            'SELECT [p.name], [p.roster_member_id] FROM [game_players] [p] JOIN [games] [g] ON [g.id] = [p.game_id]
              WHERE [g.system] = %s AND [p.vest] = 2',
             'evo5',
-        )->fetch(false);
-        self::assertSame([3110, $member], [(int) $player?->score, (int) $player?->roster_member_id]);
+        )->fetch();
+        self::assertSame(['Renamed', $member], [(string) $player?->name, (int) $player?->roster_member_id]);
+        $verify = $this->run_(['--verify' => true, '--mode-mapping' => $this->mapping]);
+        self::assertSame(Command::SUCCESS, $verify->getStatusCode(), $verify->getDisplay());
+    }
+
+    #[Test]
+    public function a_run_whose_lock_is_taken_over_stores_nothing_more_and_says_so(): void {
+        $command = App::getServiceByType(MigrateGamesCommand::class);
+        self::assertNotNull($command);
+        $taking = new class (new MigrationLock($this->redis())) extends BufferedOutput {
+            public function __construct(private readonly MigrationLock $other) {
+                parent::__construct();
+            }
+
+            protected function doWrite(string $message, bool $newline): void {
+                parent::doWrite($message, $newline);
+                // The run has the lock by now: another one takes it over
+                if (str_starts_with($message, 'Migrating.')) {
+                    $this->other->acquire(takeOver: true);
+                }
+            }
+        };
+
+        $status = $command->run(new ArrayInput(['--write' => true, '--mode-mapping' => $this->mapping]), $taking);
+
+        $display = $taking->fetch();
+        self::assertSame(Command::FAILURE, $status, $display);
+        self::assertStringContainsString('The migration lock was lost', $display);
+        self::assertSame(0, $this->count_('games'));
+    }
+
+    #[Test]
+    public function the_lock_is_checked_again_before_a_batch_is_committed(): void {
+        $migration = App::getServiceByType(GameMigration::class);
+        self::assertNotNull($migration);
+        $calls = 0;
+        // The third call for one game comes after it is written, just before the commit
+        $lost = new GameMigrationOptions(
+            LegacyModeMappingFile::load($this->mapping),
+            write    : true,
+            batch    : 1,
+            heartbeat: static function () use (&$calls): void {
+                if (++$calls === 3) {
+                    throw new MigrationLockLost('Taken over.');
+                }
+            },
+        );
+        try {
+            $migration->backfill(System::Evo5, $lost);
+            self::fail('The batch was committed.');
+        } catch (MigrationLockLost) {
+        }
+
+        self::assertSame([0, 0], [$this->count_('games'), $this->count_('game_legacy_ids')]);
     }
 
     #[Test]
@@ -256,13 +312,13 @@ final class MigrateGamesCommandTest extends TestCase
         $migration = App::getServiceByType(GameMigration::class);
         self::assertNotNull($migration);
         $calls = 0;
-        // Two calls per game (mapped, written): the fourth is inside the transaction of the second batch
+        // Three calls per batch of one game (mapped, written, before the commit): the fifth is inside the second one
         $failing = new GameMigrationOptions(
             LegacyModeMappingFile::load($this->mapping),
             write    : true,
             batch    : 1,
             heartbeat: static function () use (&$calls): void {
-                if (++$calls === 4) {
+                if (++$calls === 5) {
                     throw new RuntimeException('The process died.');
                 }
             },
@@ -297,8 +353,9 @@ final class MigrateGamesCommandTest extends TestCase
             $display = $this->run_($run)->getDisplay();
             self::assertStringContainsString($expected, $display);
             self::assertStringContainsString($named, $display);
+            // The dry run sees the code of the other system's game too
+            self::assertStringContainsString('evo6 new games: read 1, inserted 0, updated 0, left out 1 {"duplicate-code":1}', $display);
         }
-        self::assertStringContainsString('evo6 new games: read 1, inserted 0, updated 0, left out 1 {"duplicate-code":1}', $display);
         self::assertSame(1, $this->count_('games'));
 
         DB::query('UPDATE [evo5_games] SET [file_number] = 7 WHERE [id_game] = %i', $broken);
@@ -476,12 +533,15 @@ final class MigrateGamesCommandTest extends TestCase
     }
 
     /** Store a golden result file as today's import does, without the meta data naming music and groups. */
-    private function store(string $system, string $file): void {
+    private function store(string $system, string $file, int $written = 1_766_000_000, ?string $rename = null): void {
         $content = preg_replace('/^(GROUP\{[^,]*,)[^,}]*/m', '$1', (string) file_get_contents(self::FIXTURES . $file));
         self::assertIsString($content);
+        if ($rename !== null) {
+            $content = (string) preg_replace('/^(PACK\{2,)[^,]*/m', '${1}' . $rename, $content);
+        }
         $parser = App::getService('result.parser.' . $system);
         self::assertInstanceOf(AbstractResultsParser::class, $parser);
-        $parser->setSource($file, $content, 1_766_000_000);
+        $parser->setSource($file, $content, $written);
         $game = $parser->parse();
         self::assertInstanceOf(Game::class, $game);
         $game->importTime = new DateTimeImmutable('2026-12-01 10:00:00');

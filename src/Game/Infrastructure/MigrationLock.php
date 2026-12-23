@@ -6,7 +6,6 @@ namespace App\Game\Infrastructure;
 
 use JsonException;
 use Redis;
-use RuntimeException;
 
 /**
  * Only one migration writes at a time. The lock is short-lived and the running process renews it game by game, so a
@@ -74,11 +73,11 @@ final class MigrationLock
     }
 
     /**
-     * @throws RuntimeException The lock is not ours any more: it expired or another run took it over
+     * @throws MigrationLockLost The lock is not ours any more: it expired or another run took it over
      */
     public function renew(): void {
         if ($this->held !== null && $this->redis->eval(self::RENEW, [self::KEY, $this->held, self::TTL], 1) !== 1) {
-            throw new RuntimeException('The migration lock was lost: it expired or another run took it over.');
+            throw new MigrationLockLost('The migration lock was lost: it expired or another run took it over.');
         }
     }
 

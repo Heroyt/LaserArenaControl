@@ -12,11 +12,15 @@ use Lsr\LgDomain\Migration\MappedGame;
 
 /**
  * Writes nothing: reports the games the writer would leave out, because the tables cannot hold them or because another
- * stored game, or an earlier one of the batch, has their code.
+ * stored game, or an earlier one of the run, has their code.
  */
 final readonly class DryRunGameWriter implements GameWriter
 {
-    public function __construct(private Connection $db, private UnstorableGames $unstorable) {
+    public function __construct(
+        private Connection      $db,
+        private UnstorableGames $unstorable,
+        private DryRunCodes     $codes,
+    ) {
     }
 
     /**
@@ -35,10 +39,13 @@ final readonly class DryRunGameWriter implements GameWriter
             $stored[mb_strtolower($row->string('code'))] = $row->int('id');
         }
 
-        $rejected = $seen = [];
+        $rejected = [];
         foreach ($games as $mapped) {
             $code = mb_strtolower($mapped->game->code);
-            if ((isset($stored[$code]) && $stored[$code] !== $mapped->game->id) || isset($seen[$code])) {
+            if (
+                (isset($stored[$code]) && $stored[$code] !== $mapped->game->id)
+                || ! $this->codes->claim($code, $mapped->game->system->value . ':' . $mapped->legacyId)
+            ) {
                 $rejected[] = new LegacyAnomaly(
                     $mapped->game->system,
                     $mapped->legacyId,
@@ -46,7 +53,6 @@ final readonly class DryRunGameWriter implements GameWriter
                     'the code ' . $mapped->game->code . ' belongs to another game',
                 );
             }
-            $seen[$code] = true;
         }
 
         return $rejected;

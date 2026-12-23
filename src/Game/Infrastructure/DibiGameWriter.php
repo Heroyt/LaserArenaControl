@@ -28,7 +28,7 @@ final readonly class DibiGameWriter implements GameWriter
         private DibiGameSnapshots   $snapshots,
         private DibiLegacyIdMap     $ids,
         private UnstorableGames     $unstorable,
-        /** Called before each game is written; it may end the run, which rolls the batch back */
+        /** Called before each game is written and before the commit; it may end the run, which rolls the batch back */
         private Closure             $beforeGame,
     ) {
     }
@@ -73,6 +73,8 @@ final readonly class DibiGameWriter implements GameWriter
                     $mapped->recordIds($this->ids);
                 }
                 $this->ids->flush();
+                // Once more before the commit: a run whose lock was taken over must not store its last batch
+                ($this->beforeGame)();
 
                 return true;
             });

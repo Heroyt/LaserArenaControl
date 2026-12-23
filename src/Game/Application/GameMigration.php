@@ -74,8 +74,9 @@ final readonly class GameMigration
     }
 
     /**
-     * Migrated games whose legacy row changed since: imported again, another group, or sent to LaserLiga. A change of the
-     * scores or players alone is not seen; a refresh takes it over.
+     * Migrated games whose legacy row changed since: imported again (the time of the result file or the end of the game
+     * in its header changed), another group, or sent to LaserLiga. A change of the scores or players alone, made without
+     * an import, is not seen; a refresh takes it over.
      *
      * @return list<int> Legacy ids
      * @throws Exception
@@ -86,7 +87,8 @@ final readonly class GameMigration
             "SELECT [g.id_game] FROM %n [g]
              JOIN [game_legacy_ids] [m] ON [m.entity] = 'game' AND [m.system] = %s AND [m.legacy_id] = [g.id_game]
              JOIN [games] [u] ON [u.id] = [m.id]
-             WHERE NOT ([g.import_time] <=> [u.import_time]) OR NOT ([g.id_group] <=> [u.group_id])
+             WHERE NOT ([g.import_time] <=> [u.import_time]) OR NOT ([g.file_time] <=> [u.file_time])
+                OR NOT ([g.id_group] <=> [u.group_id])
                 OR ([g.sync] = 1 AND [g.import_time] IS NOT NULL) <> ([u.synced_at] IS NOT NULL)
              ORDER BY [g.id_game]",
             $system->value . '_games',
@@ -184,7 +186,7 @@ final readonly class GameMigration
                     $options->heartbeat ?? static function (): void {
                     },
                 )
-                : new DryRunGameWriter($this->db, $unstorable),
+                : new DryRunGameWriter($this->db, $unstorable, $options->dryRunCodes),
             $this->context($ids, $options),
             [...$this->heartbeat($options), $models, new RecalculationStage(new SkillCalculator($models)), $this->modeStage($options)],
             $options->batch,

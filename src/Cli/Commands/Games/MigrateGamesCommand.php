@@ -9,6 +9,7 @@ use App\Game\Application\GameMigrationOptions;
 use App\Game\Application\GameMigrationResult;
 use App\Game\Infrastructure\LegacyModeMappingFile;
 use App\Game\Infrastructure\MigrationLock;
+use App\Game\Infrastructure\MigrationLockLost;
 use App\Game\Infrastructure\ReadOnlyRun;
 use InvalidArgumentException;
 use JsonException;
@@ -68,8 +69,8 @@ class MigrateGamesCommand extends Command implements SignalableCommandInterface
             With <info>--write</info> the games are stored, batch by batch in transactions: a stopped run continues
             after its last batch, a repeated run adds only new games. The legacy tables are never changed.
             <info>--delta</info> first updates the migrated games imported again, regrouped or sent since, and reads
-            again the games passed by (left out before). Other changes of a migrated game (recalculated scores) need
-            <info>--refresh</info>. Give every run that writes, and <info>--verify</info>, the same mapping and
+            again the games passed by (left out before). Other changes of a migrated game (recalculated scores, edits
+            made without an import) need <info>--refresh</info>. Give every run that writes, and <info>--verify</info>, the same mapping and
             death-own files.
 
             Only one run writes at a time. The lock of a killed run expires in two minutes; <info>--take-over</info>
@@ -122,6 +123,10 @@ class MigrateGamesCommand extends Command implements SignalableCommandInterface
             return ($this->readOnly)(
                 fn (Connection $db): int => $this->migrate($this->migration->on($db), $input, $systems, $options, $limit, $output),
             );
+        } catch (MigrationLockLost $e) {
+            $output->writeln('<error>' . $e->getMessage() . '</error>');
+            $output->writeln('<comment>The batch in progress was not stored.</comment>');
+            return self::FAILURE;
         } catch (RuntimeException $e) {
             if ( ! $this->stopRequested) {
                 throw $e;

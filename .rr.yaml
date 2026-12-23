@@ -137,7 +137,8 @@ http:
     #debug: true
     num_workers: 5
     max_jobs: 5
-    max_queue_size: 10
+    # Web requests that may wait for a free worker; one more gets an error. 50 at once were all served with this.
+    max_queue_size: 100
     destroy_timeout: 1s
     dynamic_allocator:
       max_workers: 25

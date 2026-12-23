@@ -89,6 +89,37 @@ These variables were already read at runtime (through `Lsr\Core\Config`) and are
 |---|---|---|
 | `LIGA_OUTBOX` | `false` | Games, music modes and vests are queued in the `liga_outbox` table and sent by the scheduler with retries, instead of directly; tournaments are still sent directly. Needs `bin/console install` (creates the table). |
 
+### OpenTelemetry
+
+Traces, metrics and log records of level `warning` and above of web requests, RoadRunner jobs, the scheduler, CQRS and
+console commands go to an OTLP/HTTP collector through `lsr/otel`. **Off unless `OTEL_EXPORTER_OTLP_ENDPOINT` is set**
+(and `OTEL_SDK_DISABLED` is not). The Prometheus metrics of RoadRunner stay beside it. The standard `OTEL_*` variables
+configure it; set them in the environment of the `php` container, for the web workers and the scheduler alike.
+
+- Name the arena in `OTEL_RESOURCE_ATTRIBUTES` (e.g. `lac.arena=pisek`); the service name is `laser-arena-control`.
+- What leaves is listed, everything else is dropped. Spans and metrics name the route pattern (`/results/{code}`),
+  never the path or query, and no SQL; of an exception the class and the trace, never the message. A log record is
+  exported as its listed message template (`LogRedactionFilter::MESSAGES`, otherwise `Message not exported`), the
+  place in the code that logged it, the context keys `attempt`, `kind`, `status` and `system`, and the class, code and
+  trace places of an exception. A new log message or span attribute is exported only once it is listed.
+- Metrics are exported with delta temporality. A backend that wants cumulative series (Prometheus) needs the
+  `deltatocumulative` processor in the collector. `service.instance.id` is `<host>:<mode>-<n>` (`http`, `jobs`, `cli`):
+  a numbered slot that the next process takes over, so restarting workers do not add series. Sum over it.
+- The variables are read when the DI container is compiled, like the ones above: restart the container after a change.
+- A collector that does not answer is not retried; the export gives up after 250 ms and pauses, 5 s up to 5 min. What
+  would have been sent in a pause is dropped, the metric increments of that time too.
+
+Gauges for alerts, reported every minute by the scheduler:
+
+| Metric | Alert when |
+|---|---|
+| `lac.agent.offline` (of `lac.agent.registered`) | above 0 while the arena is open |
+| `lac.import.pending` by `lac.import.state` (result files of the last day: queued, processing, failed) | above 0 for 15 min |
+| `lac.outbox.pending`, `lac.outbox.failing`, `lac.outbox.oldest.age` (s; only with `LIGA_OUTBOX`) | the age is above 1 h |
+| `lac.certificate.expires_in` (s; only with `LAC_TLS_CERT`, the PEM file of the arena's certificate) | below 14 days |
+
+A failing scheduled job counts in `lsr.scheduler.executions` with `lsr.operation.outcome=failure`.
+
 ## Useful commands
 
 ```shell

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api;
 
+use App\Core\Telemetry\Telemetry;
 use App\Install\Install;
 use JsonException;
 use Lsr\Core\Controllers\ApiController;
 use Lsr\Core\Requests\Request;
 use Lsr\Logging\Exceptions\DirectoryCreationException;
-use Lsr\Logging\Logger;
 use Psr\Http\Message\ResponseInterface;
 
 class Updater extends ApiController
@@ -24,7 +24,7 @@ class Updater extends ApiController
      */
     public function update(Request $request): ResponseInterface {
         try {
-            $logger = new Logger(LOG_DIR . 'api/', 'update');
+            $logger = Telemetry::logger(LOG_DIR . 'api/', 'update');
             $logger->info('Updating LAC - (' . $request->getIp() . ')');
         } catch (DirectoryCreationException $e) {
             $logger = null;
@@ -86,7 +86,7 @@ class Updater extends ApiController
      */
     public function install(Request $request): ResponseInterface {
         try {
-            $logger = new Logger(LOG_DIR . 'api/', 'update');
+            $logger = Telemetry::logger(LOG_DIR . 'api/', 'update');
             $logger->info('Updating LAC - install (' . $request->getIp() . ')');
         } catch (DirectoryCreationException $e) {
             $logger = null;
@@ -116,7 +116,7 @@ class Updater extends ApiController
      */
     public function pull(Request $request): ResponseInterface {
         try {
-            $logger = new Logger(LOG_DIR . 'api/', 'update');
+            $logger = Telemetry::logger(LOG_DIR . 'api/', 'update');
             $logger->info('Updating LAC - pull (' . $request->getIp() . ')');
         } catch (DirectoryCreationException $e) {
             $logger = null;
@@ -153,7 +153,7 @@ class Updater extends ApiController
      */
     public function fetch(Request $request): ResponseInterface {
         try {
-            $logger = new Logger(LOG_DIR . 'api/', 'update');
+            $logger = Telemetry::logger(LOG_DIR . 'api/', 'update');
             $logger->info('Updating LAC - fetch (' . $request->getIp() . ')');
         } catch (DirectoryCreationException $e) {
             $logger = null;
@@ -184,7 +184,7 @@ class Updater extends ApiController
      */
     public function status(Request $request): ResponseInterface {
         try {
-            $logger = new Logger(LOG_DIR . 'api/', 'update');
+            $logger = Telemetry::logger(LOG_DIR . 'api/', 'update');
             $logger->info('Updating LAC - pull (' . $request->getIp() . ')');
         } catch (DirectoryCreationException $e) {
             $logger = null;
@@ -215,7 +215,7 @@ class Updater extends ApiController
      */
     public function build(Request $request): ResponseInterface {
         try {
-            $logger = new Logger(LOG_DIR . 'api/', 'update');
+            $logger = Telemetry::logger(LOG_DIR . 'api/', 'update');
             $logger->info('Updating LAC - build (' . $request->getIp() . ')');
         } catch (DirectoryCreationException $e) {
             $logger = null;

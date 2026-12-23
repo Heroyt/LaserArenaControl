@@ -94,6 +94,28 @@ readonly class ResultFileImportStateRepository
     }
 
     /**
+     * Files that are not imported yet and were touched in the last day, counted by status (queued, processing, failed).
+     *
+     * @return array<string, int>
+     * @throws Exception
+     */
+    public function countUnfinished(): array {
+        /** @var array<string, int> $counts */
+        $counts = DB::query(
+            'SELECT [status], COUNT(*) AS [files] FROM %n
+             WHERE [status] IN %in AND COALESCE([updated_at], [created_at]) >= NOW() - INTERVAL 1 DAY GROUP BY [status]',
+            self::TABLE,
+            [
+                ResultFileImportStatus::QUEUED->value,
+                ResultFileImportStatus::PROCESSING->value,
+                ResultFileImportStatus::FAILED->value,
+            ],
+        )->fetchPairs('status', 'files');
+
+        return $counts;
+    }
+
+    /**
      * @param array<string, mixed> $data
      * @throws Exception
      */

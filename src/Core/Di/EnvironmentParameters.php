@@ -38,6 +38,7 @@ final class EnvironmentParameters
         'RR_MEMORY_GUARD'                               => ['rrMemoryGuard', 'float'],
         'LAC_MODE_SNAPSHOT'                             => ['modeSnapshot.enabled', 'bool'],
         'LAC_MODE_MAPPING'                              => ['modeSnapshot.mappingFile', 'string'],
+        'LAC_TLS_CERT'                                  => ['telemetry.certificate', 'string'],
     ];
 
     /**

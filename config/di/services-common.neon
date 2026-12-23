@@ -7,6 +7,7 @@ includes:
 	- extensions/request.neon
 	- extensions/console.neon
 	- extensions/cqrs.neon
+	- extensions/otel.neon
 	- extensions/roadrunner.neon
 	- extensions/scheduler.neon
 	- configs/database.neon

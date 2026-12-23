@@ -8,10 +8,10 @@ use App\Competition\Models\Game as TournamentGame;
 use App\Competition\Models\GameTeam;
 use App\Competition\Models\Player as TournamentPlayer;
 use App\Competition\Models\Tournament;
+use App\Core\Telemetry\Telemetry;
 use Lsr\Lg\Results\AbstractResultsParser;
 use Lsr\Lg\Results\Interface\Models\GameInterface;
 use Lsr\Lg\Results\Interface\ResultParserExtensionInterface;
-use Lsr\Logging\Logger;
 use Lsr\Orm\Exceptions\ModelNotFoundException;
 
 class ResultParserExtension implements ResultParserExtensionInterface
@@ -22,7 +22,7 @@ class ResultParserExtension implements ResultParserExtensionInterface
     public function parse(GameInterface $game, array $meta, AbstractResultsParser $parser): void {
         if ( ! empty($meta['tournament'])) {
             try {
-                $logger = new Logger(LOG_DIR . 'results/', 'import');
+                $logger = Telemetry::logger(LOG_DIR . 'results/', 'import');
                 $logger->debug(
                     'Tournament parser extension started',
                     ['gameClass' => $game::class, 'tournament' => (int)$meta['tournament']],

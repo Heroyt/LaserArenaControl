@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Cron;
 
+use App\Core\Telemetry\Telemetry;
 use App\CQRS\Commands\ClearGroupsCommand;
 use App\Game\Infrastructure\DibiLoadSnapshots;
 use Lsr\CQRS\CommandBus;
-use Lsr\Logging\Logger;
 use Spiral\RoadRunner\Metrics\Metrics;
 
 /**
@@ -33,7 +33,7 @@ final readonly class ClearGroupsJob extends CronJob
         $this->metrics->add('cron_job_started', 1, [$this->metricLabel()]);
         $response = $this->commandBus->dispatch(new ClearGroupsCommand());
         $loads = $this->loads->removeUnplayed(self::KEEP_UNPLAYED_LOADS_DAYS);
-        new Logger(LOG_DIR, 'cron')
+        Telemetry::logger(LOG_DIR, 'cron')
             ->debug(
                 'Cleared old groups',
                 ['deleted' => $response->deleted, 'hidden' => $response->hidden, 'unplayedLoads' => $loads],

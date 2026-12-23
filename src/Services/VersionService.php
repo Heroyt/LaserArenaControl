@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Core\Telemetry\Telemetry;
 use Lsr\Logging\Exceptions\DirectoryCreationException;
 use Lsr\Logging\Logger;
 use RuntimeException;
@@ -80,7 +81,7 @@ class VersionService
      */
     private function getLogger(): Logger {
         if ( ! isset($this->logger)) {
-            $this->logger = new Logger(LOG_DIR . 'services/', 'version');
+            $this->logger = Telemetry::logger(LOG_DIR . 'services/', 'version');
         }
         return $this->logger;
     }

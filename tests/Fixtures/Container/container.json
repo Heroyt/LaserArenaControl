@@ -890,6 +890,10 @@
                 "lsr": true
             }
         },
+        "cron.arenaMetrics": {
+            "type": "App\\Cron\\ArenaMetricsJob",
+            "tags": []
+        },
         "cron.clearGroups": {
             "type": "App\\Cron\\ClearGroupsJob",
             "tags": []
@@ -1372,6 +1376,62 @@
         },
         "modeSnapshot.logger": {
             "type": "Lsr\\Logging\\Logger",
+            "tags": []
+        },
+        "otel.globalSdkRegistration": {
+            "type": "Lsr\\Otel\\GlobalSdkRegistration",
+            "tags": []
+        },
+        "otel.instrumentation": {
+            "type": "Lsr\\Otel\\InstrumentationRegistry",
+            "tags": []
+        },
+        "otel.lifecycle": {
+            "type": "Lsr\\Otel\\Lifecycle\\TelemetryLifecycleInterface",
+            "tags": []
+        },
+        "otel.loggerProvider": {
+            "type": "OpenTelemetry\\SDK\\Logs\\LoggerProviderInterface",
+            "tags": []
+        },
+        "otel.logging.logger": {
+            "type": "OpenTelemetry\\API\\Logs\\LoggerInterface",
+            "tags": []
+        },
+        "otel.logging.storage": {
+            "type": "Lsr\\Otel\\Logging\\OtelStorage",
+            "tags": []
+        },
+        "otel.meterProvider": {
+            "type": "OpenTelemetry\\SDK\\Metrics\\MeterProviderInterface",
+            "tags": []
+        },
+        "otel.metrics": {
+            "type": "Lsr\\Otel\\Metrics",
+            "tags": []
+        },
+        "otel.propagator": {
+            "type": "OpenTelemetry\\Context\\Propagation\\TextMapPropagatorInterface",
+            "tags": []
+        },
+        "otel.providerFactory": {
+            "type": "Lsr\\Otel\\ProviderFactory",
+            "tags": []
+        },
+        "otel.resource": {
+            "type": "OpenTelemetry\\SDK\\Resource\\ResourceInfo",
+            "tags": []
+        },
+        "otel.sdk": {
+            "type": "OpenTelemetry\\SDK\\Sdk",
+            "tags": []
+        },
+        "otel.tracerProvider": {
+            "type": "OpenTelemetry\\SDK\\Trace\\TracerProviderInterface",
+            "tags": []
+        },
+        "otel.tracing": {
+            "type": "Lsr\\Otel\\Tracing",
             "tags": []
         },
         "playersProvider": {
@@ -1880,6 +1940,14 @@
         },
         "task.musicTrimPreview": {
             "type": "App\\Tasks\\MusicTrimPreviewTask",
+            "tags": []
+        },
+        "telemetry.logFilter": {
+            "type": "App\\Core\\Telemetry\\LogRedactionFilter",
+            "tags": []
+        },
+        "telemetry.logStorage": {
+            "type": "Lsr\\Logging\\Storage\\FilteredStorage",
             "tags": []
         },
         "templating.latte.lac": {
@@ -2425,9 +2493,19 @@
                 "lsr.session"
             ]
         ],
+        "App\\Core\\Telemetry\\LogRedactionFilter": {
+            "2": [
+                "telemetry.logFilter"
+            ]
+        },
         "App\\Core\\Workers\\HttpWorker": [
             [
                 "roadrunner.worker.http"
+            ]
+        ],
+        "App\\Cron\\ArenaMetricsJob": [
+            [
+                "cron.arenaMetrics"
             ]
         ],
         "App\\Cron\\ClearGroupsJob": [
@@ -2437,6 +2515,7 @@
         ],
         "App\\Cron\\CronJob": [
             [
+                "cron.arenaMetrics",
                 "cron.clearGroups",
                 "cron.gamesPrecache",
                 "cron.gamesSync",
@@ -3840,10 +3919,20 @@
                 "fsHelper"
             ]
         ],
+        "Lsr\\Logging\\Interface\\CompositeStorageInterface": {
+            "2": [
+                "telemetry.logStorage"
+            ]
+        },
         "Lsr\\Logging\\Interface\\ContextSerializerInterface": {
             "2": [
                 "loggerJsonContextSerializer",
                 "loggerSyslogContextSerializer"
+            ]
+        },
+        "Lsr\\Logging\\Interface\\LogFilterInterface": {
+            "2": [
+                "telemetry.logFilter"
             ]
         },
         "Lsr\\Logging\\Interface\\LogFormatterInterface": {
@@ -3852,6 +3941,18 @@
                 "loggerLegacyFormatter",
                 "loggerLsrFormatter",
                 "loggerSyslogFormatter"
+            ]
+        },
+        "Lsr\\Logging\\Interface\\RecordStorageInterface": {
+            "2": [
+                "otel.logging.storage",
+                "telemetry.logStorage"
+            ]
+        },
+        "Lsr\\Logging\\Interface\\StorageInterface": {
+            "2": [
+                "otel.logging.storage",
+                "telemetry.logStorage"
             ]
         },
         "Lsr\\Logging\\LogArchiver": [
@@ -3877,9 +3978,49 @@
                 "loggerFactory"
             ]
         ],
+        "Lsr\\Logging\\Storage\\FilteredStorage": {
+            "2": [
+                "telemetry.logStorage"
+            ]
+        },
         "Lsr\\Logging\\SystemClock": [
             [
                 "loggerClock"
+            ]
+        ],
+        "Lsr\\Otel\\GlobalSdkRegistration": [
+            [
+                "otel.globalSdkRegistration"
+            ]
+        ],
+        "Lsr\\Otel\\InstrumentationRegistry": [
+            [
+                "otel.instrumentation"
+            ]
+        ],
+        "Lsr\\Otel\\Lifecycle\\TelemetryLifecycleInterface": [
+            [
+                "otel.lifecycle"
+            ]
+        ],
+        "Lsr\\Otel\\Logging\\OtelStorage": {
+            "2": [
+                "otel.logging.storage"
+            ]
+        },
+        "Lsr\\Otel\\Metrics": [
+            [
+                "otel.metrics"
+            ]
+        ],
+        "Lsr\\Otel\\ProviderFactory": [
+            [
+                "otel.providerFactory"
+            ]
+        ],
+        "Lsr\\Otel\\Tracing": [
+            [
+                "otel.tracing"
             ]
         ],
         "Lsr\\Roadrunner\\ErrorHandlers\\HttpErrorHandler": [
@@ -3981,6 +4122,7 @@
         },
         "Lsr\\Scheduler\\SchedulerJobInterface": [
             [
+                "cron.arenaMetrics",
                 "cron.clearGroups",
                 "cron.gamesPrecache",
                 "cron.gamesSync",
@@ -4044,6 +4186,63 @@
         "Nette\\Localization\\Translator": [
             [
                 "lsr.translations"
+            ]
+        ],
+        "OpenTelemetry\\API\\Logs\\LoggerInterface": {
+            "2": [
+                "otel.logging.logger"
+            ]
+        },
+        "OpenTelemetry\\API\\Logs\\LoggerProviderInterface": [
+            [
+                "otel.loggerProvider"
+            ]
+        ],
+        "OpenTelemetry\\API\\Metrics\\MeterProviderInterface": [
+            [
+                "otel.meterProvider"
+            ]
+        ],
+        "OpenTelemetry\\API\\Trace\\TracerProviderInterface": [
+            [
+                "otel.tracerProvider"
+            ]
+        ],
+        "OpenTelemetry\\Context\\Propagation\\TextMapPropagatorInterface": [
+            [
+                "otel.propagator"
+            ]
+        ],
+        "OpenTelemetry\\SDK\\Common\\InstrumentationScope\\Configurable": [
+            [
+                "otel.loggerProvider",
+                "otel.meterProvider",
+                "otel.tracerProvider"
+            ]
+        ],
+        "OpenTelemetry\\SDK\\Logs\\LoggerProviderInterface": [
+            [
+                "otel.loggerProvider"
+            ]
+        ],
+        "OpenTelemetry\\SDK\\Metrics\\MeterProviderInterface": [
+            [
+                "otel.meterProvider"
+            ]
+        ],
+        "OpenTelemetry\\SDK\\Resource\\ResourceInfo": [
+            [
+                "otel.resource"
+            ]
+        ],
+        "OpenTelemetry\\SDK\\Sdk": [
+            [
+                "otel.sdk"
+            ]
+        ],
+        "OpenTelemetry\\SDK\\Trace\\TracerProviderInterface": [
+            [
+                "otel.tracerProvider"
             ]
         ],
         "Psr\\Clock\\ClockInterface": [
@@ -4822,6 +5021,10 @@
                     }
                 }
             }
+        },
+        "telemetry": {
+            "certificate": "",
+            "enabled": false
         }
     }
 }

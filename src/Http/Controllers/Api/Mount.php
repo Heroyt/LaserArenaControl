@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api;
 
+use App\Core\Telemetry\Telemetry;
 use Lsr\Core\Controllers\ApiController;
 use Lsr\Core\Requests\Request;
 use Lsr\Logging\Exceptions\DirectoryCreationException;
-use Lsr\Logging\Logger;
 use Psr\Http\Message\ResponseInterface;
 
 class Mount extends ApiController
 {
     public function mount(Request $request): ResponseInterface {
         try {
-            $logger = new Logger(LOG_DIR . 'api/', 'mount');
+            $logger = Telemetry::logger(LOG_DIR . 'api/', 'mount');
             $logger->info('Remounting all (' . $request->getIp() . ')');
         } catch (DirectoryCreationException $e) {
             $logger = null;

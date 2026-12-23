@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Cron;
 
+use App\Core\Telemetry\Telemetry;
 use App\Services\SyncService;
-use Lsr\Logging\Logger;
 use Spiral\RoadRunner\Metrics\Metrics;
 
 final readonly class GamesSyncJob extends CronJob
@@ -26,7 +26,7 @@ final readonly class GamesSyncJob extends CronJob
         $this->metrics->add('cron_job_started', 1, [$this->metricLabel()]);
         ob_start();
         SyncService::syncGames($this->limit, $this->timeout);
-        (new Logger(LOG_DIR, 'cron'))->debug('Games sync done' . PHP_EOL . ob_get_clean());
+        Telemetry::logger(LOG_DIR, 'cron')->debug('Games sync done' . PHP_EOL . ob_get_clean());
         $this->metrics->add('cron_job_ok', 1, [$this->metricLabel()]);
     }
 }

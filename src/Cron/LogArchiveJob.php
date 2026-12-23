@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Cron;
 
+use App\Core\Telemetry\Telemetry;
 use App\Services\LogFileArchiver;
-use Lsr\Logging\Logger;
 use Spiral\RoadRunner\Metrics\Metrics;
 
 final readonly class LogArchiveJob extends CronJob
@@ -23,12 +23,16 @@ final readonly class LogArchiveJob extends CronJob
 
     protected function execute(): void {
         $this->metrics->add('cron_job_started', 1, [$this->metricLabel()]);
-        $logger = new Logger(LOG_DIR, 'cron');
+        $logger = Telemetry::logger(LOG_DIR, 'cron');
         $errors = $this->archiver->archive(LOG_DIR, LOG_DIR . 'archive/');
         foreach ($errors as $error) {
             $logger->warning('Log archive failed, the files were kept: ' . $error);
         }
         $logger->debug('Log archive done');
-        $this->metrics->add($errors === [] ? 'cron_job_ok' : 'cron_job_error', 1, [$this->metricLabel()]);
+        if ($errors !== []) {
+            $this->reportFailure();
+            return;
+        }
+        $this->metrics->add('cron_job_ok', 1, [$this->metricLabel()]);
     }
 }

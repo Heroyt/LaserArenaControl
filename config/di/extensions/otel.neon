@@ -1,0 +1,43 @@
+# OpenTelemetry (lsr/otel): off unless OTEL_EXPORTER_OTLP_ENDPOINT is set (config/di/environment.php), configured by the
+# standard OTEL_* variables (defaults in App\Core\Telemetry\Telemetry). The Prometheus metrics of RoadRunner stay beside it.
+extensions:
+	otel: Lsr\Otel\DI\OtelExtension
+	telemetry: App\Core\Telemetry\TelemetryExtension
+
+parameters:
+	telemetry:
+		enabled: false
+		# PEM file of the TLS certificate of the arena (LAC_TLS_CERT): its remaining validity is reported, empty = not
+		certificate: ''
+
+otel:
+	enabled: %telemetry.enabled%
+	autoShutdown: true
+	registerGlobal: false
+	applicationInstrumentation:
+		name: esoul/laser-arena-control
+	integrations:
+		# Log records of this level and above are exported
+		logging:
+			autoWire: true
+			level: warning
+			filter: @telemetry.logFilter
+		# The HTTP lifecycle is RoadRunner's (the hooks of core are for PHP-FPM)
+		core:
+			enabled: false
+		database:
+			includeRawSql: false
+		# Too many spans per request to be useful; database spans and request durations cover the same ground
+		orm:
+			enabled: false
+		cache:
+			traces: false
+
+services:
+	telemetry.logFilter:
+		create: App\Core\Telemetry\LogRedactionFilter
+		autowired: false
+	# For the loggers made by Telemetry::logger()
+	telemetry.logStorage:
+		create: Lsr\Logging\Storage\FilteredStorage(@otel.logging.storage, warning, @telemetry.logFilter)
+		autowired: false

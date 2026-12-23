@@ -7,6 +7,7 @@ extensions:
 #   liga         - the jobs that talk to LaserLiga (slow when the network is)
 #   maintenance  - daily housekeeping
 # Every job needs the application timezone: the extension defaults to UTC.
+# config/di/environment.php adds the job arenaMetrics while OpenTelemetry is on.
 scheduler:
 	processOnlyLastMissedRun: true
 	jobs:

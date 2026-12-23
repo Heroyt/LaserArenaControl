@@ -78,7 +78,7 @@ been heard from for twice the heartbeat. A failed reply (`ok: false`) comes back
 ## Live events (LAC-90, ADR-P19)
 
 `liveEvent` messages (`seq`, `at`, `gameSeq`, `game`, `event`, `data`; events `phase`, `remaining`, `hit`, `ranking`,
-`peers`, `scores`, later `podHit`, `card`) are taken by `App\Agent\Live\LiveEventIntake`, one batch per request:
+`peers`, `scores`, `power`, `pods`, `lives`, later `podHit`, `card`) are taken by `App\Agent\Live\LiveEventIntake`, one batch per request:
 
 - The envelope is the one of AG-30 (`lac-agent` `docs/protocol.md`, branch `feat/ag30-live-feed`): `seq`, `at` (when the agent
   *observed* the event), `gameSeq`, `game`, `gameStart`, `partial`, `dropped`, `merged`, `event`, `data` (at most 64 KiB).
@@ -126,6 +126,10 @@ transport) reads `GET /api/live/{system id}`, at once when the hub pushes an upd
 - **Powers** (`power` events, from the console's log: the bus says nothing of them): one per pack, a new one replaces the old. A shield
   lasts until the next hit on its pack or its "off"; spy and stealth 30 s, blast 20 s when no "off" comes (`LIVE_SPY_SECONDS`,
   `LIVE_STEALTH_SECONDS`, `LIVE_BLAST_SECONDS`). Every "on" adds `SCORING[16]` to the live score. Console times are local and zoneless and are read in LAC's time zone.
+  A pickup only a minipod told of is `unknown`: it comes late, with the time of the pickup, and any "off" ends it. A `pods`
+  event, once per game, gives how long the powers of each minipod last; the times above are the fallback. When every pack
+  of a team gets the same power from one pod at once, the hit log writes one row for the team. A `lives` event (a hit
+  base) writes its own row. The names of the mines are those of `MINESTYLE` in the game file.
 - **Hidden end**: from the minutes set on the live gate screen (`GateLiveHiddenEnd`, default 1, 0 = off) before the end of a game until
   its results, the gate page, `GET /api/live/{id}` and the hub tell nothing later than that moment; the staff panel shows everything.
   The state keeps the picture of the last moment before it (`LiveGameState::freezing()`, decided by the first event in the hidden

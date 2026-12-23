@@ -121,7 +121,8 @@ transport) reads `GET /api/live/{system id}`, at once when the hub pushes an upd
   heard for 10 minutes), and each player's and team's hits, deaths, streaks and approximate score. The bus carries no scores: `LiveScores`
   computes them from the hits with the `ScoreCalculator` of lsr/lg-domain by the rules `ResultFileLiveRules` reads from the running game's
   result file. Without rules, or for a game whose points depend on more than hits, there is no score. Not every hit arrives, so the result
-  file stays the score. Console times are local and zoneless and are read in LAC's time zone.
+  file stays the score. Units from 53 on are mines, not players (`LiveScores::FIRST_MINE`): a hit on one counts for nobody, one by a mine
+  is a death. Console times are local and zoneless and are read in LAC's time zone.
 - **Hidden end**: from the minutes set on the live gate screen (`GateLiveHiddenEnd`, default 1, 0 = off) before the end of a game until
   its results, the gate page, `GET /api/live/{id}` and the hub tell nothing later than that moment; the staff panel shows everything.
   The state keeps the picture of the last moment before it (`LiveGameState::freezing()`, decided by the first event in the hidden

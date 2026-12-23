@@ -53,6 +53,8 @@ const STREAK_TIERS = [3, 5, 10, 20];
 const MOVE_MS = 400;
 /** A death with less left than this is over before it can be seen (and its flashes would crowd each other) */
 const DEAD_MIN_MS = 1500;
+/** Units from here on are the console's mines, not packs; matches `LiveScores::FIRST_MINE` */
+const FIRST_MINE = 53;
 /** How long the flashes of a respawn take; matches `live-respawn` in the gate's styles */
 const RESPAWN_MS = 100;
 /** How long the flash of a hit takes; matches `live-hit-flash` */
@@ -444,12 +446,24 @@ export function renderHits(
 	}
 
 	const names = new Map(view?.players.map(player => [player.vest, player]) ?? []);
+	// With more than one mine in the log, each shows its number.
+	const mines = new Set(latest.flatMap(entry => 'kind' in entry ? [] : [entry.shooter, entry.target])
+		.filter(unit => unit >= FIRST_MINE));
 	// What is newer than the last drawing flashes; the first drawing does not.
 	const known = Number(list.dataset.lastSeq ?? Infinity);
 	const knownEvents = Number(list.dataset.events ?? Infinity);
 	list.dataset.lastSeq = String(newest);
 	list.dataset.events = String(events.length);
 	const person = (vest: number, team: number | null): HTMLElement => {
+		if (vest >= FIRST_MINE) {
+			const mine = document.createElement('span');
+			mine.className = 'live-hit-player live-hit-mine';
+			mine.textContent = labels['mine'] ?? '';
+			if (mines.size > 1) {
+				part(mine, 'small', 'live-hit-mine-number').textContent = String(vest);
+			}
+			return mine;
+		}
 		const player = names.get(vest);
 		const element = document.createElement('span');
 		element.className = 'live-hit-player';

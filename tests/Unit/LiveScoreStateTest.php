@@ -140,6 +140,33 @@ final class LiveScoreStateTest extends TestCase
     }
 
     #[Test]
+    public function a_hit_on_a_mine_is_no_hit_on_a_player(): void {
+        $this->feed(1, 'phase', ['phase' => 'playing']);
+        $this->hit(2, 1, 3);
+        $this->hit(3, 1, 60);
+        $view = $this->view();
+        $players = array_column($view->players, null, 'vest');
+
+        self::assertArrayNotHasKey(60, $players);
+        self::assertNull($view->unscored);
+        self::assertNotNull($players[1]['score']);
+        self::assertSame([1, 1, 1], [$view->hits, $players[1]['hits'], $players[1]['streak']]);
+    }
+
+    #[Test]
+    public function a_mine_that_hits_a_player_ends_the_streak_and_counts_as_a_death(): void {
+        $this->feed(1, 'phase', ['phase' => 'playing']);
+        $this->hit(2, 1, 3);
+        $this->hit(3, 1, 4);
+        $this->hit(4, 59, 1);
+        $view = $this->view();
+        $players = array_column($view->players, null, 'vest');
+
+        self::assertArrayNotHasKey(59, $players);
+        self::assertSame([0, 2, 1, 2], [$players[1]['streak'], $players[1]['bestStreak'], $players[1]['deaths'], $view->hits]);
+    }
+
+    #[Test]
     public function without_the_rules_there_are_hits_but_no_score_and_the_console_orders(): void {
         $this->rules->rules = null;
         $this->feed(1, 'phase', ['phase' => 'playing']);

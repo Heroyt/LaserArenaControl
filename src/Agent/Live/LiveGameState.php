@@ -135,8 +135,10 @@ final readonly class LiveGameState
                 $shooter = $data['shooter'] ?? null;
                 $target = $data['target'] ?? null;
                 $counts = ($data['t'] ?? 0) >= 0 && ($shooter === null || $shooter !== $target);
-                // The total agrees with the players' sum.
-                $state['hits'] = $this->hits + (int) $counts;
+                $mineShoots = is_int($shooter) && LiveScores::isMine($shooter);
+                $mineShot = is_int($target) && LiveScores::isMine($target);
+                // The total agrees with the players' sum: no hit on or by a mine.
+                $state['hits'] = $this->hits + (int) ($counts && ! $mineShoots && ! $mineShot);
                 // Also a teammate's hit puts a pack out; a late batch brings older hits.
                 $hitAt = $data['at'] ?? null;
                 if ($counts && is_int($target) && is_string($hitAt) && $hitAt > ($downedAt[$target] ?? '')) {
@@ -144,11 +146,14 @@ final readonly class LiveGameState
                 }
                 if ($counts && is_int($shooter) && is_int($target)) {
                     $hitMatrix[$shooter][$target] = ($hitMatrix[$shooter][$target] ?? 0) + 1;
-                    // Being hit ends a streak, also by a teammate; so does hitting a teammate, for the one who did.
-                    $streaks[$target] = [0, $streaks[$target][1] ?? 0];
+                    // Being hit ends a streak, also by a teammate or a mine; so does hitting a teammate, for the one
+                    // who did. A hit on a mine neither ends nor raises one.
+                    if ( ! $mineShot) {
+                        $streaks[$target] = [0, $streaks[$target][1] ?? 0];
+                    }
                     // A late batch may bring a hit made before the shooter was hit: it belongs to the streak that ended.
                     $late = is_string($hitAt) && $hitAt < ($downedAt[$shooter] ?? '');
-                    if ( ! $late) {
+                    if ( ! $late && ! $mineShoots && ! $mineShot) {
                         $current = $this->teammates($shooter, $target) ? 0 : ($streaks[$shooter][0] ?? 0) + 1;
                         $streaks[$shooter] = [$current, max($current, $streaks[$shooter][1] ?? 0)];
                     }

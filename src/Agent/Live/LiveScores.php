@@ -20,13 +20,24 @@ use Lsr\LgDomain\Score\ScoreCalculator;
 /**
  * The hit counters and the score of a running game, from the hits of the live feed and the rules of the game. The score
  * is computed by the same {@see ScoreCalculator} as a recalculated result, i.e. the console's formula; only hits are
- * known live, so it is approximate: the bus does not carry every hit (about 9 in 10 arrive) and nothing of shots, pods,
- * powers and penalties.
+ * known live, so it is approximate: the bus does not carry every hit (about 9 in 10 arrive), and no shots, hits by
+ * mines (the agent drops `ONPODHIT`), powers and penalties.
  */
 final class LiveScores
 {
     /**
+     * The console numbers its mines (minipods, up to 8) from here on, the vests stand below: unit 53 is `MINESTYLE` 0
+     * of the result file. A mine is hit and hits like a vest, but it is no player and has no line in the game file.
+     */
+    public const int FIRST_MINE = 53;
+
+    public static function isMine(int $unit): bool {
+        return $unit >= self::FIRST_MINE;
+    }
+
+    /**
      * Hits and deaths of every vest of the hit matrix, split into opponents and teammates when the rules say the teams.
+     * A hit on a mine is nobody's; a mine that hits a player is a death of neither an opponent nor a teammate.
      *
      * @param array<int, array<int, int>> $matrix Hits by shooter and target vest
      * @return array<int, array{hits: int, deaths: int, hitsOwn: int, hitsOther: int, deathsOwn: int, deathsOther: int}>
@@ -36,6 +47,15 @@ final class LiveScores
         $counts = [];
         foreach ($matrix as $shooter => $targets) {
             foreach ($targets as $target => $count) {
+                if (self::isMine($target)) {
+                    continue;
+                }
+                if (self::isMine($shooter)) {
+                    $of = $counts[$target] ?? $empty;
+                    $of['deaths'] += $count;
+                    $counts[$target] = $of;
+                    continue;
+                }
                 $own = $rules !== null && ! $rules->solo
                     && isset($rules->players[$shooter], $rules->players[$target])
                     && $rules->players[$shooter]['team'] === $rules->players[$target]['team'];

@@ -27,6 +27,7 @@ final class LiveLabels
             'ranking'         => lang('Pořadí', context: 'live', domain: 'gate'),
             'noRanking'       => lang('Pořadí zatím není k dispozici', context: 'live', domain: 'gate'),
             'hits'            => lang('Poslední zásahy', context: 'live', domain: 'gate'),
+            'mine'            => lang('Mina', context: 'live', domain: 'gate'),
             'noHits'          => lang('Zatím žádné zásahy', context: 'live', domain: 'gate'),
             'incomplete'      => lang('Neúplné údaje od', context: 'live', domain: 'gate'),
             'approx'          => lang(

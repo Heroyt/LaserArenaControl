@@ -812,6 +812,16 @@
 		text-shadow: 0 0 5px var(--white-forced);
 		white-space: nowrap;
 	}
+
+	// A mine is nobody: no team colour.
+	.live-hit-mine {
+		color: var(--grey-text, #6c757d);
+
+		small {
+			font-size: .7em;
+			margin-left: .3em;
+		}
+	}
 }
 
 // A notice takes the place of the tip; the tips go on underneath.

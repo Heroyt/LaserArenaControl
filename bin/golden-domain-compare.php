@@ -21,11 +21,11 @@ use App\Game\Infrastructure\DibiGameRepository;
 use App\Game\Infrastructure\LacRegressionModels;
 use App\GameModels\Factory\GameFactory;
 use App\GameModels\Game\Game as AppGame;
+use App\GameModels\Game\GameModes\AbstractMode;
 use App\GameModels\Game\Lasermaxx\Evo5\Game as Evo5Game;
 use App\GameModels\Game\Lasermaxx\Evo6\Game as Evo6Game;
-use App\GameModels\Game\Lasermaxx\Game as LaserMaxxGame;
-use App\GameModels\Game\GameModes\AbstractMode;
 use App\GameModels\Game\Lasermaxx\Evo6\GameModes\SensorTag;
+use App\GameModels\Game\Lasermaxx\Game as LaserMaxxGame;
 use App\GameModels\Game\Lasermaxx\GameModes\Survival;
 use App\GameModels\Game\Lasermaxx\Player as LaserMaxxPlayer;
 use App\Tools\ResultParsing\Evo5\ResultsParser as Evo5ResultsParser;
@@ -40,6 +40,7 @@ use Lsr\LgDomain\Mode\RuleBinding;
 use Lsr\LgDomain\Rule\RuleSet;
 use Lsr\LgDomain\Rule\StandardRules;
 use Lsr\LgDomain\Score\ScoreCalculator;
+use Lsr\LgDomain\Skill\NoGuns;
 use Lsr\LgDomain\Skill\SkillCalculator;
 use Lsr\LgDomain\Trophy\TrophyCalculator;
 use Lsr\Orm\ModelRepository;
@@ -49,8 +50,8 @@ use Tests\Mocks\NoDbPlayer;
 use Tests\Support\Golden\FixedRegressionStatCalculator;
 use Tests\Support\Golden\GoldenFixtures;
 use Tests\Support\Golden\GoldenGameModes;
-use Tests\Support\Golden\NullPlayerProvider;
 use Tests\Support\Golden\GoldenSnapshot;
+use Tests\Support\Golden\NullPlayerProvider;
 
 require __DIR__ . '/../tests/bootstrap.php';
 
@@ -165,7 +166,7 @@ $db = App::getServiceByType(Connection::class);
 assert($db instanceof Connection);
 $repository = new DibiGameRepository($db);
 $calculator = new FixedRegressionStatCalculator();
-$import = new DomainImport(new ParsedGameMapper(), $calculator);
+$import = new DomainImport(new ParsedGameMapper(), $calculator, new NoGuns());
 $snapshot = new GoldenSnapshot(GoldenFixtures::serializer());
 $calculatorProperty = new ReflectionProperty(LaserMaxxPlayer::class, 'calculator');
 $compared = 0;
@@ -210,7 +211,7 @@ foreach (GoldenFixtures::games() as $path) {
             throw new RuntimeException('The legacy save failed.');
         }
         $game = $import->build($snapshot->parse($system, $fixture, $contents));
-        $skill = new SkillCalculator(new LacRegressionModels($calculator, $mode instanceof AbstractMode ? $mode : null));
+        $skill = new SkillCalculator(new LacRegressionModels($calculator, $mode instanceof AbstractMode ? $mode : null), new NoGuns());
         foreach ($game->players() as $player) {
             $parts = $skill->parts($player);
             foreach ($legacyParts[$player->vest] as $part => $value) {

@@ -409,7 +409,7 @@ final class GameRows
                 $row->int('score_accuracy'),
                 $row->int('score_vip'),
                 $row->int('ammo_rest'),
-                $row->int('lives_rest'),
+                $row->intOrNull('lives_rest'),
                 $row->int('mines_hits'),
                 new BonusCounts(
                     $row->int('bonus_agent'),
@@ -435,7 +435,7 @@ final class GameRows
                 $row->int('score_penalty'),
                 $row->int('score_reality'),
                 $row->int('ammo_rest'),
-                $row->int('lives_rest'),
+                $row->intOrNull('lives_rest'),
                 $row->int('mines_hits'),
                 $row->int('bonuses'),
                 $row->int('activity'),

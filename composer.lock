@@ -4,7 +4,7 @@
     "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
     "This file is @generated automatically"
   ],
-  "content-hash": "6eda3568f64bbf7b49d8d5007a040a25",
+  "content-hash": "eca58ea25b59fdf9deb011e6a384f42c",
   "packages": [
     {
       "name": "ayesh/php-timer",
@@ -2063,22 +2063,23 @@
     },
     {
       "name": "lsr/lg-domain",
-      "version": "v0.1.0-alpha.3",
+      "version": "v0.1.0-alpha.4",
       "source": {
         "type": "git",
         "url": "git@github.com:eSoul-cz/LaserGameDomain.git",
-        "reference": "356779bfeb557037006f6fb9a9ec9d88ce71a22d"
+        "reference": "0f38ff0d646c1f7185501f0ffeb7fd3f59d3854c"
       },
       "dist": {
         "type": "tar",
-        "url": "https://packages.esoul.cz/dist/lsr/lg-domain/lsr-lg-domain-v0.1.0-alpha.3-fc95fa.tar",
-        "reference": "356779bfeb557037006f6fb9a9ec9d88ce71a22d"
+        "url": "https://packages.esoul.cz/dist/lsr/lg-domain/lsr-lg-domain-v0.1.0-alpha.4-e6381c.tar",
+        "reference": "0f38ff0d646c1f7185501f0ffeb7fd3f59d3854c"
       },
       "require": {
         "php": ">=8.4"
       },
       "require-dev": {
         "friendsofphp/php-cs-fixer": "^3.95",
+        "lsr/db": "^0.3.20",
         "nette/neon": "^3.4",
         "opis/json-schema": "^2.4",
         "phpstan/extension-installer": "^1.4",
@@ -2087,13 +2088,16 @@
         "phpunit/phpunit": "^12"
       },
       "suggest": {
+        "lsr/db": "^0.3.20: the dibi repositories and migration adapters of the unified game schema in Db\\",
+        "nette/neon": "Db\\Migration reads the column limits from migrations.neon",
         "opis/json-schema": "The producer contract tests in Testing\\ check the messages against the schemas in contract/v2",
         "phpunit/phpunit": "The contract tests in Testing\\ (repositories, contract V2) extend PHPUnit's TestCase"
       },
       "type": "library",
       "autoload": {
         "psr-4": {
-          "Lsr\\LgDomain\\": "src/"
+          "Lsr\\LgDomain\\": "src/",
+          "Lsr\\LgDomain\\Db\\": "db/"
         }
       },
       "autoload-dev": {
@@ -2126,8 +2130,8 @@
         }
       ],
       "description": "Shared laser game domain: Game aggregate, systems, modes, scoring and the unified game schema.",
-      "time": "2026-12-23T04:39:20+00:00",
-      "published-time": "2026-12-23T04:47:16+00:00"
+      "time": "2026-12-23T12:19:35+00:00",
+      "published-time": "2026-12-23T12:23:12+00:00"
     },
     {
       "name": "lsr/lg-result-parsing",

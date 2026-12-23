@@ -23,6 +23,7 @@ services:
 	game.readOnlyRun: App\Game\Infrastructure\ReadOnlyRun
 
 	game.parsedMapper: App\Game\Application\ParsedGameMapper
+	game.guns: App\Game\Infrastructure\LacGuns
 	game.domainImport: App\Game\Application\DomainImport
 	domainImport.logger:
 		create: Lsr\Logging\Logger(%logger.dir%, 'domain-import')

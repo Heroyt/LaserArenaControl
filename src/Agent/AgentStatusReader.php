@@ -31,7 +31,8 @@ readonly class AgentStatusReader
 
     /**
      * The console state (`STANDBY`, `ARMED`, ...) the agent of the system reported with its last `state`, when that is
-     * recent enough (within twice the heartbeat) and the agent is online; otherwise null.
+     * recent enough (within twice the heartbeat) and the agent is online; otherwise null. A download the agent reports
+     * as running by itself is `DOWNLOADING`; `DOWNLOAD` is one that may wait for the operator's decision.
      */
     public function freshConsoleState(int $systemId): ?string {
         $status = $this->forSystem($systemId);
@@ -41,7 +42,11 @@ readonly class AgentStatusReader
             return null;
         }
         $age = $this->clock->now()->getTimestamp() - $stateAt->getTimestamp();
-        return $age <= AgentMessageHandler::OFFLINE_AFTER_HEARTBEATS * $this->heartbeatSeconds ? $console : null;
+        if ($age > AgentMessageHandler::OFFLINE_AFTER_HEARTBEATS * $this->heartbeatSeconds) {
+            return null;
+        }
+        $running = $console === 'DOWNLOAD' && ($status->connection->state['download'] ?? null) === 'running';
+        return $running ? 'DOWNLOADING' : $console;
     }
 
     /**

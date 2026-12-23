@@ -15,7 +15,8 @@ use App\Exceptions\ConnectionException;
 interface ConsoleGateway
 {
     /**
-     * @return string `STANDBY`, `ARMED`, `PLAYING`, `DOWNLOAD` (or `UNKNOWN` when the agent cannot tell)
+     * @return string `STANDBY`, `ARMED`, `PLAYING`, `DOWNLOAD`, `DOWNLOADING` (the agent only: a download that needs no
+     *     decision) or `UNKNOWN` when the agent cannot tell
      * @throws ConnectionException
      */
     public function status(): string;

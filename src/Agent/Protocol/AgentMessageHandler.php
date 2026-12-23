@@ -279,7 +279,7 @@ readonly class AgentMessageHandler
 
     /**
      * @param array<string, mixed> $message
-     * @return array{at?: string, console: string, phase?: string, game?: string, source?: string, consoleVersion?: string, queue?: array{pending?: int, rejected?: int}}
+     * @return array{at?: string, console: string, download?: string, phase?: string, game?: string, source?: string, consoleVersion?: string, queue?: array{pending?: int, rejected?: int}}
      */
     private function state(array $message): array {
         $console = is_string($message['console'] ?? null) ? $message['console'] : 'UNKNOWN';
@@ -289,6 +289,9 @@ readonly class AgentMessageHandler
         }
         if (is_string($message['phase'] ?? null) && in_array($message['phase'], self::PHASES, true)) {
             $state['phase'] = $message['phase'];
+        }
+        if (in_array($message['download'] ?? null, ['running', 'question'], true)) {
+            $state['download'] = $message['download'];
         }
         foreach (['game', 'source', 'consoleVersion'] as $field) {
             if (($value = $this->text($message[$field] ?? null)) !== null) {

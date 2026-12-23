@@ -13,7 +13,7 @@ import {ResponseError} from '../../includes/apiClient';
 import {triggerNotificationError} from '../../includes/notifications';
 
 export enum GameStatus {
-	DOWNLOAD, STANDBY, ARMED, PLAYING,
+	DOWNLOAD, STANDBY, ARMED, PLAYING, DOWNLOADING,
 }
 
 export default class Control {
@@ -87,6 +87,8 @@ export default class Control {
 		this.stopBtn.disabled = false;
 		if (this.currentStatus === GameStatus.DOWNLOAD && status !== 'DOWNLOAD') {
 			this.cancelDownloadModal();
+		} else if (this.currentStatus === GameStatus.DOWNLOADING && status !== 'DOWNLOADING') {
+			this.pollStatusEvery(60000);
 		}
 		switch (status) {
 			case 'DOWNLOAD':
@@ -95,6 +97,14 @@ export default class Control {
 				this.stopBtn.disabled = true;
 				this._currentStatus = GameStatus.DOWNLOAD;
 				this.triggerDownloadModal();
+				break;
+			case 'DOWNLOADING':
+				// The console downloads by itself: nothing to decide, only to wait for.
+				this.loadBtn.disabled = true;
+				this.startBtn.disabled = true;
+				this.stopBtn.disabled = true;
+				this._currentStatus = GameStatus.DOWNLOADING;
+				this.pollStatusEvery(5000);
 				break;
 			case 'STANDBY':
 				this._currentStatus = GameStatus.STANDBY;
@@ -164,7 +174,8 @@ export default class Control {
 								});
 							break;
 						case 'DOWNLOAD':
-							this.setCurrentStatus('DOWNLOAD');
+						case 'DOWNLOADING':
+							this.setCurrentStatus(response);
 							stopLoading(false, true);
 							break;
 					}
@@ -193,7 +204,8 @@ export default class Control {
 							stopLoading(false, true);
 							break;
 						case 'DOWNLOAD':
-							this.setCurrentStatus('DOWNLOAD');
+						case 'DOWNLOADING':
+							this.setCurrentStatus(response);
 							stopLoading(false, true);
 							break;
 					}
@@ -310,10 +322,7 @@ export default class Control {
 		this.downloadModal.hide();
 
 		// Reset the update status interval
-		clearInterval(this.updateStatusInterval);
-		this.updateStatusInterval = setInterval(() => {
-			this.updateCurrentStatus();
-		}, 60000);
+		this.pollStatusEvery(60000);
 
 		this.retryDownloadBtn.disabled = false;
 		this.cancelDownloadBtn.disabled = false;
@@ -326,10 +335,7 @@ export default class Control {
 		this.downloadModal.show();
 
 		// Make the update status interval faster to fetch more real-time data
-		clearInterval(this.updateStatusInterval);
-		this.updateStatusInterval = setInterval(() => {
-			this.updateCurrentStatus();
-		}, 5000);
+		this.pollStatusEvery(5000);
 
 		if (!this.resultsLoadRetryTimer) {
 			this.retryDownloadBtn.disabled = true;
@@ -339,6 +345,13 @@ export default class Control {
 				this.cancelDownloadBtn.disabled = false;
 			}, 15000);
 		}
+	}
+
+	private pollStatusEvery(milliseconds: number) {
+		clearInterval(this.updateStatusInterval);
+		this.updateStatusInterval = setInterval(() => {
+			this.updateCurrentStatus();
+		}, milliseconds);
 	}
 
 }

@@ -179,6 +179,24 @@ final class ConsoleGatewayTest extends TestCase
     }
 
     #[Test]
+    public function only_a_download_the_agent_calls_running_needs_no_decision(): void {
+        $this->registerAndConnect();
+        $state = function (?string $download, string $console = 'DOWNLOAD'): string {
+            $message = ['type' => 'state', 'console' => $console];
+            if ($download !== null) {
+                $message['download'] = $download;
+            }
+            $this->handler->handleBody($this->device, json_encode($message, JSON_THROW_ON_ERROR) . "\n");
+            return $this->gateway()->status();
+        };
+
+        self::assertSame('DOWNLOADING', $state('running'));
+        self::assertSame('DOWNLOAD', $state('question'));
+        self::assertSame('DOWNLOAD', $state(null), 'an agent that does not say keeps the dialog');
+        self::assertSame('STANDBY', $state('running', 'STANDBY'));
+    }
+
+    #[Test]
     public function the_tcp_control_app_stays_the_default(): void {
         $this->registerAndConnect();
 

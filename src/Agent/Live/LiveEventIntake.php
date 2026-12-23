@@ -98,7 +98,8 @@ readonly class LiveEventIntake
     }
 
     /**
-     * The result file of a game has been imported: the screens stop waiting for the results of that game. The file name
+     * The result file of a game has been imported, or gives no results (nobody shot): the screens stop waiting for the
+     * results of that game. The file name
      * alone does not tell two systems of one type apart, so the game must also have started when the file says.
      */
     public function resultsImported(string $systemType, string $resultsFile, ?DateTimeInterface $start): void {

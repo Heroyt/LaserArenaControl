@@ -215,6 +215,27 @@ readonly class ResultFileImporter
         return ResultFileImportResult::imported($gameModel ?? $game);
     }
 
+    /**
+     * Tell the live screens that the results of the game are settled: imported, or there are none.
+     *
+     * @template G of Game
+     * @param G $game
+     */
+    private function endLiveWait(Game $game, string $system, ?Logger $logger): void {
+        if ($game->resultsFile === null) {
+            return;
+        }
+        try {
+            $this->live?->resultsImported($system, $game->resultsFile, $game->start);
+        } catch (Throwable $e) {
+            // The live screens then wait out their set time: no reason to fail the import.
+            $logger?->warning(
+                'Failed to tell the live screens of the imported results',
+                ['file' => $game->resultsFile, 'exception' => $e->getMessage()],
+            );
+        }
+    }
+
     private function formatDate(?DateTimeInterface $date): ?string {
         return $date?->format('c');
     }
@@ -263,6 +284,8 @@ readonly class ResultFileImporter
         if ($game->resultsFile === null) {
             return;
         }
+        // There will be no results to wait for.
+        $this->endLiveWait($game, $system, $logger);
         foreach (['-game-started', '-game-loaded'] as $suffix) {
             $key = $system . $suffix;
             $runningGame = Info::get($key);
@@ -290,17 +313,7 @@ readonly class ResultFileImporter
             $this->cache->clean([$this->cache::Tags => ['games/' . $game->start->format('Y-m-d')]]);
         }
 
-        if ($game->resultsFile !== null) {
-            try {
-                $this->live?->resultsImported($system, $game->resultsFile, $game->start);
-            } catch (Throwable $e) {
-                // The live screens then wait out their set time: no reason to fail the import.
-                $logger?->warning(
-                    'Failed to tell the live screens of the imported results',
-                    ['file' => $game->resultsFile, 'exception' => $e->getMessage()],
-                );
-            }
-        }
+        $this->endLiveWait($game, $system, $logger);
 
         $startedGame = Info::get($system . '-game-started');
         if ($startedGame instanceof Game && $game->resultsFile === $startedGame->resultsFile) {

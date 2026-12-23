@@ -18,3 +18,4 @@ services:
 	cron.resultsImport: App\Cron\ResultsImportJob
 	cron.ligaPlayerSync: App\Cron\PlayersSyncJob
 	cron.clearGroups: App\Cron\ClearGroupsJob
+	cron.ligaOutbox: App\Cron\LigaOutboxJob

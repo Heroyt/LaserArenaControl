@@ -7,3 +7,10 @@ services:
 	liga: App\Services\LaserLiga\LigaApi::getInstance(@metrics, @symfony.serializer, @guzzle)
 	playersProvider: App\Services\LaserLiga\PlayerProvider
 	playersSynchronization: App\Services\LaserLiga\PlayerSynchronizationService
+	ligaOutbox.repository: App\Services\LaserLiga\Outbox\OutboxRepository
+	ligaOutbox: App\Services\LaserLiga\Outbox\LaserLigaOutbox
+	ligaOutbox.delivery: App\Services\LaserLiga\Outbox\OutboxDelivery
+	ligaOutbox.gameData:
+		type: App\Services\LaserLiga\Outbox\OutboxGameExtension
+		tags:
+			- gameDataExtension

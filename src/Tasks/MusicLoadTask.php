@@ -36,6 +36,6 @@ readonly class MusicLoadTask implements TaskDispatcherInterface
             $task->nack($e);
             return;
         }
-        $task->nack('Error');
+        $task->ack();
     }
 }

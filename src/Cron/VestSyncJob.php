@@ -5,14 +5,16 @@ declare(strict_types=1);
 namespace App\Cron;
 
 use App\Services\LaserLiga\LigaApi;
+use App\Services\LaserLiga\Outbox\LaserLigaOutbox;
 use Lsr\Logging\Logger;
 use Spiral\RoadRunner\Metrics\Metrics;
 
 final readonly class VestSyncJob extends CronJob
 {
     public function __construct(
-        private LigaApi $api,
-        Metrics $metrics,
+        private LigaApi         $api,
+        private LaserLigaOutbox $outbox,
+        Metrics                 $metrics,
     ) {
         parent::__construct($metrics);
     }
@@ -23,6 +25,11 @@ final readonly class VestSyncJob extends CronJob
 
     protected function execute(): void {
         $this->metrics->add('cron_job_started', 1, [$this->metricLabel()]);
+        if ($this->outbox->isEnabled()) {
+            $this->outbox->enqueueVests();
+            $this->metrics->add('cron_job_ok', 1, [$this->metricLabel()]);
+            return;
+        }
         if ($this->api->syncVests()) {
             (new Logger(LOG_DIR, 'cron'))->debug('Vest sync successful');
             $this->metrics->add('cron_job_ok', 1, [$this->metricLabel()]);

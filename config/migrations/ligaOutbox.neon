@@ -1,0 +1,24 @@
+tables:
+	liga_outbox:
+		order: 0
+		definition: '''
+		(
+			`id_outbox` int(11) unsigned NOT NULL AUTO_INCREMENT,
+			`kind` varchar(20) NOT NULL,
+			`entity` varchar(50) NOT NULL,
+			`revision` int(10) unsigned NOT NULL DEFAULT 1,
+			`attempts` int(10) unsigned NOT NULL DEFAULT 0,
+			`next_attempt_at` datetime NOT NULL,
+			`last_error` varchar(500) DEFAULT NULL,
+			`created_at` datetime NOT NULL,
+			PRIMARY KEY (`id_outbox`)
+		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+		'''
+		indexes:
+			-
+				name: 'kind_entity'
+				columns: ['kind', 'entity']
+				unique: true
+			-
+				name: 'next_attempt_at'
+				columns: ['next_attempt_at']

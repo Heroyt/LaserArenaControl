@@ -6,11 +6,15 @@ namespace App\Models;
 
 use App\Core\App;
 use App\DataObjects\Image;
+use App\Services\LaserLiga\Outbox\LaserLigaOutbox;
+use Closure;
+use Lsr\Db\DB;
 use Lsr\Lg\Results\Interface\Models\MusicModeInterface;
 use Lsr\ObjectValidation\Attributes\Required;
 use Lsr\ObjectValidation\Attributes\StringLength;
 use Lsr\Orm\Attributes\PrimaryKey;
 use RuntimeException;
+use Throwable;
 
 #[PrimaryKey('id_music')]
 class MusicMode extends BaseModel implements MusicModeInterface
@@ -86,6 +90,42 @@ class MusicMode extends BaseModel implements MusicModeInterface
             $multiplier *= 60;
         }
         return $this;
+    }
+
+    public function save(): bool {
+        return $this->changeForLaserLiga(fn (): bool => parent::save());
+    }
+
+    public function delete(): bool {
+        return $this->changeForLaserLiga(fn (): bool => parent::delete());
+    }
+
+    /**
+     * LaserLiga mirrors the music modes: with the outbox on, a change and its outbox row are written together.
+     *
+     * @param Closure(): bool $change
+     */
+    private function changeForLaserLiga(Closure $change): bool {
+        $outbox = App::getServiceByType(LaserLigaOutbox::class);
+        assert($outbox instanceof LaserLigaOutbox);
+        if ( ! $outbox->isEnabled()) {
+            return $change();
+        }
+
+        $connection = DB::getConnection();
+        $connection->begin();
+        try {
+            if ( ! $change()) {
+                $connection->rollback();
+                return false;
+            }
+            $outbox->enqueueMusic();
+            $connection->commit();
+            return true;
+        } catch (Throwable $e) {
+            $connection->rollback();
+            throw $e;
+        }
     }
 
     public function getPreviewUrl(): string {

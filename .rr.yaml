@@ -117,6 +117,9 @@ metrics:
       help: "Amount of finished cron jobs"
       labels:
         - job
+    liga_outbox_undelivered:
+      type: gauge
+      help: "Records waiting for delivery to LaserLiga."
     cron_job_error:
       type: counter
       help: "Amount of finished cron jobs"

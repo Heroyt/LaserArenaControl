@@ -83,6 +83,12 @@ These variables were already read at runtime (through `Lsr\Core\Config`) and are
 (`liga`, `tournaments`, `preparedgames`, `event_server`, `control`, `gates`, `groups`, `tables`, `rtsp`), `EVENT_URL`,
 `EVENT_SERVER_PORT`, `RESULT_IMPORT_PROCESSING_TTL`, `RESULT_IMPORT_QUEUED_TTL`, `MUSIC_LOAD_ASYNC`.
 
+### LaserLiga outbox
+
+| Variable | Default | |
+|---|---|---|
+| `LIGA_OUTBOX` | `false` | Games, music modes and vests are queued in the `liga_outbox` table and sent by the scheduler with retries, instead of directly; tournaments are still sent directly. Needs `bin/console install` (creates the table). |
+
 ## Useful commands
 
 ```shell

@@ -894,6 +894,10 @@
             "type": "App\\Cron\\GamesSyncJob",
             "tags": []
         },
+        "cron.ligaOutbox": {
+            "type": "App\\Cron\\LigaOutboxJob",
+            "tags": []
+        },
         "cron.ligaPlayerSync": {
             "type": "App\\Cron\\PlayersSyncJob",
             "tags": []
@@ -1144,6 +1148,24 @@
         },
         "liga": {
             "type": "App\\Services\\LaserLiga\\LigaApi",
+            "tags": []
+        },
+        "ligaOutbox": {
+            "type": "App\\Services\\LaserLiga\\Outbox\\LaserLigaOutbox",
+            "tags": []
+        },
+        "ligaOutbox.delivery": {
+            "type": "App\\Services\\LaserLiga\\Outbox\\OutboxDelivery",
+            "tags": []
+        },
+        "ligaOutbox.gameData": {
+            "type": "App\\Services\\LaserLiga\\Outbox\\OutboxGameExtension",
+            "tags": {
+                "gameDataExtension": true
+            }
+        },
+        "ligaOutbox.repository": {
+            "type": "App\\Services\\LaserLiga\\Outbox\\OutboxRepository",
             "tags": []
         },
         "logArchiver": {
@@ -1597,6 +1619,10 @@
             }
         },
         "scheduler.job.4bce0cf2f722bb082ba1d07f90083e94": {
+            "type": "Lsr\\Scheduler\\Internal\\SchedulerJobMessageProvider",
+            "tags": []
+        },
+        "scheduler.job.6ed520f80a92b109fab4e0a84de7ee11": {
             "type": "Lsr\\Scheduler\\Internal\\SchedulerJobMessageProvider",
             "tags": []
         },
@@ -2319,6 +2345,7 @@
         ],
         "App\\Core\\Extensions\\GameDataExtensionInterface": [
             [
+                "ligaOutbox.gameData",
                 "tables.gameData",
                 "tournament.gameData",
                 "tournament.playerData",
@@ -2356,6 +2383,7 @@
                 "cron.clearGroups",
                 "cron.gamesPrecache",
                 "cron.gamesSync",
+                "cron.ligaOutbox",
                 "cron.ligaPlayerSync",
                 "cron.logArchive",
                 "cron.resultsImport",
@@ -2370,6 +2398,11 @@
         "App\\Cron\\GamesSyncJob": [
             [
                 "cron.gamesSync"
+            ]
+        ],
+        "App\\Cron\\LigaOutboxJob": [
+            [
+                "cron.ligaOutbox"
             ]
         ],
         "App\\Cron\\LogArchiveJob": [
@@ -3021,6 +3054,26 @@
         "App\\Services\\LaserLiga\\LigaApi": [
             [
                 "liga"
+            ]
+        ],
+        "App\\Services\\LaserLiga\\Outbox\\LaserLigaOutbox": [
+            [
+                "ligaOutbox"
+            ]
+        ],
+        "App\\Services\\LaserLiga\\Outbox\\OutboxDelivery": [
+            [
+                "ligaOutbox.delivery"
+            ]
+        ],
+        "App\\Services\\LaserLiga\\Outbox\\OutboxGameExtension": [
+            [
+                "ligaOutbox.gameData"
+            ]
+        ],
+        "App\\Services\\LaserLiga\\Outbox\\OutboxRepository": [
+            [
+                "ligaOutbox.repository"
             ]
         ],
         "App\\Services\\LaserLiga\\PlayerProvider": [
@@ -3790,6 +3843,7 @@
         "Lsr\\Scheduler\\Internal\\SchedulerJobMessageProvider": {
             "2": [
                 "scheduler.job.4bce0cf2f722bb082ba1d07f90083e94",
+                "scheduler.job.6ed520f80a92b109fab4e0a84de7ee11",
                 "scheduler.job.8b34c9ed2216c2fe99849b8abdf89e6d",
                 "scheduler.job.9198e0044f22b7993ae1bd6fc6a64161",
                 "scheduler.job.96370c12fbcaa5f957355748e8819561",
@@ -3802,6 +3856,7 @@
                 "cron.clearGroups",
                 "cron.gamesPrecache",
                 "cron.gamesSync",
+                "cron.ligaOutbox",
                 "cron.ligaPlayerSync",
                 "cron.logArchive",
                 "cron.resultsImport",
@@ -3997,6 +4052,7 @@
         "Stringable": {
             "2": [
                 "scheduler.job.4bce0cf2f722bb082ba1d07f90083e94",
+                "scheduler.job.6ed520f80a92b109fab4e0a84de7ee11",
                 "scheduler.job.8b34c9ed2216c2fe99849b8abdf89e6d",
                 "scheduler.job.9198e0044f22b7993ae1bd6fc6a64161",
                 "scheduler.job.96370c12fbcaa5f957355748e8819561",
@@ -4366,6 +4422,7 @@
         "Symfony\\Component\\Scheduler\\Trigger\\MessageProviderInterface": {
             "2": [
                 "scheduler.job.4bce0cf2f722bb082ba1d07f90083e94",
+                "scheduler.job.6ed520f80a92b109fab4e0a84de7ee11",
                 "scheduler.job.8b34c9ed2216c2fe99849b8abdf89e6d",
                 "scheduler.job.9198e0044f22b7993ae1bd6fc6a64161",
                 "scheduler.job.96370c12fbcaa5f957355748e8819561",

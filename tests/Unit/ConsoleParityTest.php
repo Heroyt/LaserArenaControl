@@ -7,6 +7,7 @@ namespace Tests\Unit;
 use App\Cron\ClearGroupsJob;
 use App\Cron\CronJob;
 use App\Cron\GamesSyncJob;
+use App\Cron\LigaOutboxJob;
 use App\Cron\LogArchiveJob;
 use App\Cron\PlayersSyncJob;
 use App\Cron\ResultsImportJob;
@@ -76,12 +77,16 @@ final class ConsoleParityTest extends TestCase
         'vestSync'      => VestSyncJob::class,
         'logArchive'    => LogArchiveJob::class,
         'playersSync'   => PlayersSyncJob::class,
+        'ligaOutbox'    => LigaOutboxJob::class,
         'resultsImport' => ResultsImportJob::class,
         'clearGroups'   => ClearGroupsJob::class,
     ];
 
-    /** Jobs whose schedule intentionally differs from the orisai one: the results scan replaced the file watcher (LAC-24). */
-    private const array RESCHEDULED_JOBS = ['resultsImport' => 5];
+    /**
+     * Jobs that run at an interval in seconds, unlike anything in the orisai schedule: the results scan replaced the
+     * file watcher (LAC-24), the LaserLiga outbox is new (LAC-16).
+     */
+    private const array INTERVAL_JOBS = ['resultsImport' => 5, 'ligaOutbox' => 10];
 
     private Container $container;
 
@@ -137,12 +142,12 @@ final class ConsoleParityTest extends TestCase
 
     #[Test]
     public function the_scheduled_jobs_have_the_same_schedules_timezone_and_run_times(): void {
-        $expected = array_diff_key($this->fixture('schedule.json'), self::RESCHEDULED_JOBS);
+        $expected = array_diff_key($this->fixture('schedule.json'), self::INTERVAL_JOBS);
         $tz = new DateTimeZone('Europe/Prague');
 
         $actual = [];
         foreach ($this->schedule()->getRecurringMessages() as $message) {
-            if (isset(self::RESCHEDULED_JOBS[(string) $message->getProvider()])) {
+            if (isset(self::INTERVAL_JOBS[(string) $message->getProvider()])) {
                 continue;
             }
             $trigger = $message->getTrigger();
@@ -169,11 +174,11 @@ final class ConsoleParityTest extends TestCase
     }
 
     #[Test]
-    public function the_rescheduled_jobs_run_at_their_interval(): void {
+    public function the_interval_jobs_run_at_their_interval(): void {
         $intervals = [];
         foreach ($this->schedule()->getRecurringMessages() as $message) {
             $id = (string) $message->getProvider();
-            if ( ! isset(self::RESCHEDULED_JOBS[$id])) {
+            if ( ! isset(self::INTERVAL_JOBS[$id])) {
                 continue;
             }
             $first = $message->getTrigger()->getNextRunDate(new DateTimeImmutable('+1 minute'));
@@ -183,7 +188,7 @@ final class ConsoleParityTest extends TestCase
             $intervals[$id] = $second->getTimestamp() - $first->getTimestamp();
         }
 
-        self::assertSame(self::RESCHEDULED_JOBS, $intervals);
+        self::assertEquals(self::INTERVAL_JOBS, $intervals);
     }
 
     #[Test]
@@ -221,7 +226,7 @@ final class ConsoleParityTest extends TestCase
     public function the_results_import_has_a_process_of_its_own_and_every_job_is_in_one_group(): void {
         $groups = [
             'results'     => ['resultsImport'],
-            'liga'        => ['gamesSync', 'playersSync', 'vestSync'],
+            'liga'        => ['gamesSync', 'ligaOutbox', 'playersSync', 'vestSync'],
             'maintenance' => ['clearGroups', 'logArchive'],
         ];
 

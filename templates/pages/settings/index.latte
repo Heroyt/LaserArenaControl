@@ -11,6 +11,10 @@
 			{_'Naposledy uloženo:'} <span class="last-save" data-target="#general-settings-form">{_'nikdy'}</span>
 		</div>
         <h2>{_'General settings', context: 'settings'}:</h2>
+		<div class="alert {$outbox->failing > 0 ? 'alert-warning' : 'alert-info'}" n:if="$outbox !== null">
+			{_'Neodeslané záznamy do LaserLigy'}: <strong>{$outbox->pending}</strong>
+			<span n:if="$outbox->oldest !== null">({_'nejstarší z'} {$outbox->oldest|date:'d.m.Y H:i'})</span>
+		</div>
         <div class="form-group my-3" n:if="$featureConfig->isFeatureEnabled('liga')">
 			<label for="api_url">{_'API URL', context: 'settings'}:</label>
 			<input type="text" name="api_url" class="form-control" id="api_url"

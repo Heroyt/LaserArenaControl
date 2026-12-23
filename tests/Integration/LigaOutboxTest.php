@@ -70,7 +70,8 @@ final class LigaOutboxTest extends TestCase
     protected function setUp(): void {
         DB::delete(OutboxRepository::TABLE, ['1 = 1']);
         $this->lastGameId = (int) DB::select('evo5_games', 'MAX([id_game])')->fetchSingle(false);
-        $this->now = new DateTimeImmutable('2026-12-23 12:00:00');
+        // Ahead of the application clock on any day: what it writes is due for the clock of the test.
+        $this->now = new DateTimeImmutable('tomorrow 12:00');
         $config = App::getServiceByType(Config::class);
         self::assertInstanceOf(Config::class, $config);
         $this->config = $config;

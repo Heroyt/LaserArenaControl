@@ -6,6 +6,7 @@ namespace App\Agent\Live;
 
 use App\Services\EventService;
 use DateTimeImmutable;
+use DateTimeInterface;
 use DateTimeZone;
 use Exception;
 use Psr\Clock\ClockInterface;
@@ -34,6 +35,8 @@ readonly class LiveEventIntake
     public const float LOCK_TTL_SECONDS = 15.0;
     /** A result file that gave no rules this many times in a row is not read again until it changes. */
     public const int MAX_FAILED_READS = 10;
+    /** The start in a result file and the one the feed reports of the same game are at most this far apart. */
+    public const int SAME_GAME_START_SECONDS = 300;
 
     public function __construct(
         private LiveStateStore     $store,
@@ -43,6 +46,7 @@ readonly class LiveEventIntake
         private ?LiveRulesSource   $rules = null,
         private ?LiveHiddenEnd     $hiddenEnd = null,
         private ?EventService      $events = null,
+        private ?LiveSystemDirectory $systems = null,
     ) {
     }
 
@@ -91,6 +95,35 @@ readonly class LiveEventIntake
         }
 
         return count($updates);
+    }
+
+    /**
+     * The result file of a game has been imported: the screens stop waiting for the results of that game. The file name
+     * alone does not tell two systems of one type apart, so the game must also have started when the file says.
+     */
+    public function resultsImported(string $systemType, string $resultsFile, ?DateTimeInterface $start): void {
+        $name = pathinfo($resultsFile, PATHINFO_FILENAME);
+        foreach (array_keys($this->systems?->ofTypes([$systemType]) ?? []) as $systemId) {
+            $lock = $this->locks->createLock('live-intake-' . $systemId, self::LOCK_TTL_SECONDS);
+            $lock->acquire(true);
+            try {
+                $system = $this->store->system($systemId);
+                $game = $system?->currentGameSeq === null ? null : $this->store->game($systemId, $system->run, $system->currentGameSeq);
+                if ($game?->game === null || pathinfo($game->game, PATHINFO_FILENAME) !== $name) {
+                    continue;
+                }
+                $began = LiveGameView::parse($game->gameStart ?? $game->start, $this->clock->now()->getTimezone());
+                if (
+                    $start !== null && $began !== null
+                    && abs($start->getTimestamp() - $began->getTimestamp()) > self::SAME_GAME_START_SECONDS
+                ) {
+                    continue;
+                }
+                $this->store->commit($system, [$game->withResultsImported()], []);
+            } finally {
+                $lock->release();
+            }
+        }
     }
 
     /**

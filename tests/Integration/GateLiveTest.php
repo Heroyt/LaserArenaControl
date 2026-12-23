@@ -8,6 +8,9 @@ use App\Agent\Live\LiveEvent;
 use App\Agent\Live\LiveEventIntake;
 use App\Core\App;
 use App\Core\Info;
+use App\Models\System;
+use App\Models\SystemType;
+use App\Services\ResultFileImporter;
 use DateTime;
 use DateTimeImmutable;
 use Lsr\Db\DB;
@@ -91,9 +94,10 @@ final class GateLiveTest extends TestCase
         $this->phase(1, 'idle');
         $this->assertGate('live_game', 'game_playing');
 
-        // The import: the game is in the database and its end is the newest.
+        // The import: the game is in the database, its end is the newest, and the live state is told.
         Info::set('evo5-game-loaded', null);
         $this->finished('next', 2);
+        $this->imported();
         $this->assertGate('vest_gun_after_game', 'game_ended');
         $this->finished('next', 25);
         $this->assertGate('results', 'game_ended');
@@ -106,6 +110,43 @@ final class GateLiveTest extends TestCase
         $this->assertGate('results', 'game_ended');
 
         $this->phase(2, 'playing');
+        $this->assertGate('live_game', 'game_playing');
+    }
+
+    #[Test]
+    public function an_imported_game_no_longer_waits_whatever_is_shown_after_it(): void {
+        $this->phase(1, 'playing');
+        $this->phase(1, 'over');
+        $this->assertGate('live_game', 'game_playing');
+
+        // Its import is not the newest results: those of another game came in after.
+        $this->imported();
+        $this->finished('next', 90);
+
+        $this->assertGate('results', 'game_ended');
+    }
+
+    #[Test]
+    public function a_game_loaded_on_a_gate_of_two_systems_is_not_hidden_by_an_ended_one(): void {
+        $second = new System();
+        $second->name = 'Gate test';
+        $second->type = SystemType::EVO5;
+        self::assertTrue($second->save());
+        try {
+            $this->finished('last', 600);
+            $this->phase(1, 'playing');
+            $this->phase(1, 'over');
+            // No file of the console yet: LAC loaded it.
+            $this->loaded(null);
+
+            $page = PageProbe::get('/gate', ajax: true);
+
+            self::assertStringEndsWith('game_loaded', $page->headers['X-Trigger']);
+        } finally {
+            $second->delete();
+        }
+
+        // The same on one system: the loaded game is the next one, and the ended one still waits for its results.
         $this->assertGate('live_game', 'game_playing');
     }
 
@@ -147,12 +188,20 @@ final class GateLiveTest extends TestCase
     }
 
     /** LAC loaded a game into the console just now */
-    private function loaded(): void {
+    private function loaded(?string $resultsFile = '9999'): void {
         $game = clone $this->world()->game('next');
+        $game->resultsFile = $resultsFile;
         $game->fileTime = new DateTime();
         $game->start = null;
         $game->end = null;
         Info::set('evo5-game-loaded', $game);
+    }
+
+    /** What the import of the next game's result file does to the running state */
+    private function imported(): void {
+        $importer = App::getService('resultFileImporter');
+        assert($importer instanceof ResultFileImporter);
+        $importer->clearImportedGameState($this->world()->game('next'), 'evo5');
     }
 
     private function finished(string $name, int $ago): void {

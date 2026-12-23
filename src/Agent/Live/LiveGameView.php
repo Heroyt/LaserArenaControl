@@ -35,7 +35,7 @@ final readonly class LiveGameView
      * @param list<array{team: int, name: string, players: int, hits: int, score: int|null}> $teams Best first; none in a solo game
      * @param string|null $unscored Why there are no scores: `rules` (not known) or a {@see LiveRules} reason
      * @param string|null $incompleteSince `H:i`: hits from then on may be missing from the counts
-     * @param bool $awaitingResults The game is over and its result file has had no time to be imported yet
+     * @param bool $awaitingResults The game is over and its result file is not imported yet, within the set time
      */
     public function __construct(
         public int     $systemId,
@@ -175,7 +175,7 @@ final readonly class LiveGameView
         $incompleteSince = self::parse($state->incompleteSince, $zone);
         // Only a game with a known result file: without its name the screens could not tell that the results are in.
         $overAt = self::parse($state->overAt, $zone);
-        $awaitingResults = $state->game !== null && $overAt !== null
+        $awaitingResults = $state->game !== null && $overAt !== null && ! $state->resultsImported
             && in_array($phase, ['over', 'results', 'idle'], true)
             && $now->getTimestamp() - $overAt->getTimestamp() <= $resultsWaitSeconds;
         // The console is `idle` long before the import, and its agent may be silent meanwhile: the game stays over.

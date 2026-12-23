@@ -58,8 +58,17 @@ readonly class LiveGames
     }
 
     /**
+     * How many systems there are of the given types.
+     *
+     * @param list<string> $types
+     */
+    public function systemCount(array $types): int {
+        return count($this->systems->ofTypes($types));
+    }
+
+    /**
      * The game to show for gate screens of the given system types: of the systems with a game worth showing, one being
-     * played, else one waiting for its results, else the one that was heard from last.
+     * played and heard from, else one waiting for its results, else the one that was heard from last.
      *
      * @param list<string> $types
      */
@@ -71,7 +80,8 @@ readonly class LiveGames
             if ($view === null || ! $view->isShown()) {
                 continue;
             }
-            $key = [$view->phase === 'playing', $view->awaitingResults, (string) $view->updatedAt];
+            // A game whose agent went silent in the middle of it is shown only when there is nothing better.
+            $key = [$view->phase === 'playing' && ! $view->interrupted, $view->awaitingResults, (string) $view->updatedAt];
             if ($best === null || $key > $bestKey) {
                 $best = $view;
                 $bestKey = $key;

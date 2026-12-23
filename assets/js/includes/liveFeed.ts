@@ -14,12 +14,26 @@ export interface LivePlayer {
 	name: string,
 	team: number,
 	position: number | null,
+	/** LaserLiga code of the player, when the loaded game knows the account */
+	code: string | null,
+	hits: number,
+	/** How many times the player was hit */
+	deaths: number,
+	/** Hits on teammates, part of `hits` */
+	ownHits: number,
+	/** Approximate (not every hit arrives); null when the rules of the game are not known */
+	score: number | null,
+	/** Hits on opponents in a row without being hit */
+	streak: number,
+	bestStreak: number,
 }
 
 export interface LiveTeam {
 	team: number,
 	name: string,
 	players: number,
+	hits: number,
+	score: number | null,
 }
 
 /** What the server worked out of the stored game state at the moment of the request (`LiveGameView`). */
@@ -43,6 +57,13 @@ export interface LiveView {
 	teams: LiveTeam[],
 	lostEvents: number,
 	updatedAt: string | null,
+	/** Why there are no scores; null when there are */
+	unscored: string | null,
+	/** `HH:MM` since when hits may be missing from the counts */
+	incompleteSince: string | null,
+	/** The agent has not been heard from for a while */
+	interrupted: boolean,
+	gameNumber: number | null,
 }
 
 export interface LiveHit {

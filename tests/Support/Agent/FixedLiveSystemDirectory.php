@@ -10,8 +10,13 @@ final readonly class FixedLiveSystemDirectory implements LiveSystemDirectory
 {
     /**
      * @param array<int, string> $systems System id => type
+     * @param array<int, string> $resultsDirs System id => results folder with a trailing slash
      */
-    public function __construct(private array $systems) {
+    public function __construct(private array $systems, private array $resultsDirs = []) {
+    }
+
+    public function resultsDir(int $systemId): ?string {
+        return $this->resultsDirs[$systemId] ?? null;
     }
 
     public function ofTypes(array $types): array {

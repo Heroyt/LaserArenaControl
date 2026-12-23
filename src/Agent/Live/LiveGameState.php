@@ -19,6 +19,11 @@ final readonly class LiveGameState
      * @param string|null $phase `idle`, `setup`, `entry`, `playing`, `over` or `results`
      * @param array<string, mixed>|null $ranking The last `ranking` payload (mode, players, teams)
      * @param int $lostEvents Events the agent numbered that never arrived (gaps in `seq`)
+     * @param array<int, array<int, int>> $hitMatrix Hits of the game by shooter and target vest
+     * @param array<string, mixed>|null $rules The {@see LiveRules} of the game, as an array
+     * @param string|null $incompleteSince When hits of the game may first have been missed; null when the feed has seen it all
+     * @param string|null $lastAt The console's time of the last event
+     * @param array<int, array{int, int}> $streaks By vest: hits on opponents in a row without being hit, now and at best
      */
     public function __construct(
         public int     $systemId,
@@ -40,14 +45,36 @@ final readonly class LiveGameState
         public ?string $updatedAt = null,
         public ?string $gameStart = null,
         public bool    $partial = false,
+        public array   $hitMatrix = [],
+        public ?array  $rules = null,
+        public ?string $incompleteSince = null,
+        public ?string $lastAt = null,
+        public array   $streaks = [],
     ) {
     }
 
     /**
      * Apply one event. The caller has made sure it is new (not a repeat) and counted the gap before it.
      */
-    public function apply(LiveEvent $event, string $now, int $lost = 0): self {
+    public function apply(LiveEvent $event, string $now, int $lost = 0, bool $missed = false): self {
         $data = $event->data;
+        $at = is_string($data['at'] ?? null) ? $data['at'] : $event->at;
+        // Everything of the game is seen only from its start on; a `playing` of an agent that joined it late is not one.
+        $atStart = $event->event === 'phase' && in_array($data['phase'] ?? null, ['setup', 'entry', 'playing'], true)
+            && ($data['reason'] ?? null) !== 'joined-mid-game';
+        $incompleteSince = $this->incompleteSince;
+        if (
+            $incompleteSince === null
+            && (
+                $event->partial
+                || ($this->lastSeq === 0 && ! $atStart)
+                || ($missed && ! $atStart)
+            )
+        ) {
+            $incompleteSince = $this->lastAt ?? $at;
+        }
+        $hitMatrix = $this->hitMatrix;
+        $streaks = $this->streaks;
         $state = [
             'game'          => $event->game ?? $this->game,
             'phase'         => $this->phase,
@@ -84,6 +111,18 @@ final readonly class LiveGameState
             case 'hit':
                 $state['hits'] = $this->hits + 1;
                 $state['lastHitT'] = is_int($data['t'] ?? null) ? $data['t'] : $this->lastHitT;
+                // Hits before the start do not count; late ones (the packs upload after the end) do.
+                $shooter = $data['shooter'] ?? null;
+                $target = $data['target'] ?? null;
+                if (is_int($shooter) && is_int($target) && $shooter !== $target && ($data['t'] ?? 0) >= 0) {
+                    $hitMatrix[$shooter][$target] = ($hitMatrix[$shooter][$target] ?? 0) + 1;
+                    // Being hit ends a streak, also by a teammate; a hit on a teammate does not add to one.
+                    $streaks[$target] = [0, $streaks[$target][1] ?? 0];
+                    if ( ! $this->teammates($shooter, $target)) {
+                        $current = ($streaks[$shooter][0] ?? 0) + 1;
+                        $streaks[$shooter] = [$current, max($current, $streaks[$shooter][1] ?? 0)];
+                    }
+                }
                 break;
             case 'ranking':
                 $ranking = $data['ranking'] ?? null;
@@ -117,7 +156,33 @@ final readonly class LiveGameState
             $now,
             $event->gameStart ?? $this->gameStart,
             $this->partial || $event->partial,
+            $hitMatrix,
+            $this->rules,
+            $incompleteSince,
+            $at ?? $this->lastAt,
+            $streaks,
         );
+    }
+
+    /**
+     * Whether two vests play in one team, by the rules of the game, else by the console's ranking. A solo game (one
+     * colour for everybody) has no teammates, and without either source nobody is taken for one.
+     */
+    private function teammates(int $first, int $second): bool {
+        if ($this->rules !== null) {
+            $players = $this->rules['players'] ?? [];
+            return ! ($this->rules['solo'] ?? false) && isset($players[$first]['team'], $players[$second]['team'])
+                && $players[$first]['team'] === $players[$second]['team'];
+        }
+        $teams = array_column((array) ($this->ranking['players'] ?? []), 'team', 'vest');
+        return count(array_unique($teams)) > 1 && isset($teams[$first], $teams[$second]) && $teams[$first] === $teams[$second];
+    }
+
+    /**
+     * @param array<string, mixed>|null $rules
+     */
+    public function withRules(?array $rules): self {
+        return self::fromArray(['rules' => $rules] + $this->toArray());
     }
 
     /**
@@ -144,6 +209,11 @@ final readonly class LiveGameState
             'updatedAt'        => $this->updatedAt,
             'gameStart'        => $this->gameStart,
             'partial'          => $this->partial,
+            'hitMatrix'        => $this->hitMatrix,
+            'rules'            => $this->rules,
+            'incompleteSince'  => $this->incompleteSince,
+            'lastAt'           => $this->lastAt,
+            'streaks'          => $this->streaks,
         ];
     }
 
@@ -171,6 +241,38 @@ final readonly class LiveGameState
             is_string($data['updatedAt'] ?? null) ? $data['updatedAt'] : null,
             is_string($data['gameStart'] ?? null) ? $data['gameStart'] : null,
             (bool) ($data['partial'] ?? false),
+            self::matrix($data['hitMatrix'] ?? null),
+            is_array($data['rules'] ?? null) ? $data['rules'] : null,
+            is_string($data['incompleteSince'] ?? null) ? $data['incompleteSince'] : null,
+            is_string($data['lastAt'] ?? null) ? $data['lastAt'] : null,
+            self::streaks($data['streaks'] ?? null),
         );
+    }
+
+    /**
+     * @return array<int, array{int, int}>
+     */
+    private static function streaks(mixed $data): array {
+        $streaks = [];
+        foreach (is_array($data) ? $data : [] as $vest => $streak) {
+            $streaks[(int) $vest] = [(int) ($streak[0] ?? 0), (int) ($streak[1] ?? 0)];
+        }
+        return $streaks;
+    }
+
+    /**
+     * @return array<int, array<int, int>>
+     */
+    private static function matrix(mixed $data): array {
+        if ( ! is_array($data)) {
+            return [];
+        }
+        $matrix = [];
+        foreach ($data as $shooter => $targets) {
+            foreach ((array) $targets as $target => $count) {
+                $matrix[(int) $shooter][(int) $target] = (int) $count;
+            }
+        }
+        return $matrix;
     }
 }

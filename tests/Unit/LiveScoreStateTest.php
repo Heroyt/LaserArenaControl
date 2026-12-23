@@ -1,0 +1,199 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Unit;
+
+use App\Agent\Live\LiveEvent;
+use App\Agent\Live\LiveEventIntake;
+use App\Agent\Live\LiveGames;
+use App\Agent\Live\LiveGameView;
+use App\Agent\Live\LiveRules;
+use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\MockClock;
+use Symfony\Component\Lock\LockFactory;
+use Symfony\Component\Lock\Store\InMemoryStore;
+use Tests\Support\Agent\FixedLiveRules;
+use Tests\Support\Agent\FixedLiveSystemDirectory;
+use Tests\Support\Agent\InMemoryLiveStateStore;
+use Tests\Support\InProcessLiveEventPublisher;
+
+/**
+ * Hits, deaths and scores of a live game, and when they must not be taken as complete or current.
+ */
+final class LiveScoreStateTest extends TestCase
+{
+    private InMemoryLiveStateStore $store;
+    private MockClock $clock;
+    private FixedLiveRules $rules;
+    private LiveEventIntake $intake;
+
+    protected function setUp(): void {
+        $this->store = new InMemoryLiveStateStore();
+        $this->clock = new MockClock('2026-12-23 19:00:00', 'Europe/Prague');
+        $this->rules = new FixedLiveRules(FixedLiveRules::teams());
+        $this->intake = new LiveEventIntake(
+            $this->store,
+            new InProcessLiveEventPublisher(),
+            $this->clock,
+            new LockFactory(new InMemoryStore()),
+            $this->rules,
+        );
+    }
+
+    /**
+     * @param array<string, mixed> $data
+     */
+    private function feed(int $seq, string $event, array $data, ?int $merged = null, bool $partial = false): void {
+        $data += ['at' => '2026-12-23T19:0' . min(9, $seq) . ':00'];
+        $this->intake->accept(1, 'run', [
+            new LiveEvent($seq, $event, $data, '2026-12-23T18:00:00.000Z', 1, '0007.game', merged: $merged, partial: $partial),
+        ]);
+    }
+
+    private function hit(int $seq, int $shooter, int $target, int $t = 10, ?int $merged = null): void {
+        $this->feed($seq, 'hit', ['shooter' => $shooter, 'target' => $target, 't' => $t], $merged);
+    }
+
+    private function view(): LiveGameView {
+        $view = new LiveGames($this->store, new FixedLiveSystemDirectory([1 => 'evo6']), $this->clock)->forSystem(1, 'evo6');
+        self::assertNotNull($view);
+        return $view;
+    }
+
+    /**
+     * @return array<int, array{int, int, int, int|null}> Vest => hits, deaths, position, score in the order shown
+     */
+    private static function table(LiveGameView $view): array {
+        $table = [];
+        foreach ($view->players as $player) {
+            $table[$player['vest']] = [$player['hits'], $player['deaths'], (int) $player['position'], $player['score']];
+        }
+        return $table;
+    }
+
+    #[Test]
+    public function the_players_stand_by_the_score_and_the_teams_have_their_sum(): void {
+        $this->feed(1, 'phase', ['phase' => 'playing']);
+        $this->feed(2, 'ranking', ['ranking' => ['players' => [
+            ['vest' => 1, 'name' => 'Alfa', 'team' => 0, 'position' => 1],
+            ['vest' => 3, 'name' => 'Charlie', 'team' => 1, 'position' => 2],
+        ]]]);
+        $this->hit(3, 3, 1);
+        $this->hit(4, 3, 1);
+        $this->hit(5, 1, 3);
+        $this->hit(6, 4, 2, -5); // before the start
+
+        $view = $this->view();
+
+        // Equal scores share a place; among them more hits go first.
+        self::assertSame([3 => [2, 1, 1, 150], 1 => [1, 2, 2, 0], 2 => [0, 0, 2, 0], 4 => [0, 0, 2, 0]], self::table($view));
+        self::assertNull($view->unscored);
+        self::assertNull($view->incompleteSince);
+        self::assertSame([[1, 150], [0, 0]], array_map(static fn (array $team): array => [$team['team'], $team['score']], $view->teams));
+    }
+
+    #[Test]
+    public function a_streak_counts_hits_on_opponents_until_the_player_is_hit(): void {
+        $this->feed(1, 'phase', ['phase' => 'playing']);
+        $this->hit(2, 1, 3);
+        $this->hit(3, 1, 4);
+        $this->hit(4, 1, 2); // a teammate: no part of the streak, and it does not end it
+        $this->hit(5, 1, 3);
+        $players = array_column($this->view()->players, null, 'vest');
+        self::assertSame([3, 3], [$players[1]['streak'], $players[1]['bestStreak']]);
+
+        $this->hit(6, 2, 1); // being hit, even by a teammate, ends it
+        $this->hit(7, 1, 3);
+        $players = array_column($this->view()->players, null, 'vest');
+        self::assertSame([1, 3], [$players[1]['streak'], $players[1]['bestStreak']]);
+    }
+
+    #[Test]
+    public function without_the_rules_there_are_hits_but_no_score_and_the_console_orders(): void {
+        $this->rules->rules = null;
+        $this->feed(1, 'phase', ['phase' => 'playing']);
+        $this->feed(2, 'ranking', ['ranking' => ['players' => [
+            ['vest' => 1, 'name' => 'Alfa', 'team' => 0, 'position' => 1],
+            ['vest' => 3, 'name' => 'Charlie', 'team' => 1, 'position' => 2],
+        ]]]);
+        $this->hit(3, 3, 1);
+
+        $view = $this->view();
+
+        self::assertSame([1 => [0, 1, 1, null], 3 => [1, 0, 2, null]], self::table($view));
+        self::assertSame('rules', $view->unscored);
+    }
+
+    #[Test]
+    public function rules_that_disagree_with_the_console_about_a_team_are_not_used(): void {
+        $this->feed(1, 'phase', ['phase' => 'playing']);
+        $this->feed(2, 'ranking', ['ranking' => ['players' => [['vest' => 1, 'name' => 'Alfa', 'team' => 1, 'position' => 1]]]]);
+
+        self::assertSame('rules', $this->view()->unscored);
+    }
+
+    #[Test]
+    public function an_unsupported_game_says_why(): void {
+        $this->rules->rules = FixedLiveRules::teams(unsupported: LiveRules::UNSUPPORTED_ACCURACY);
+        $this->feed(1, 'phase', ['phase' => 'playing']);
+
+        self::assertSame(LiveRules::UNSUPPORTED_ACCURACY, $this->view()->unscored);
+    }
+
+    #[Test]
+    public function the_rules_are_read_again_only_when_the_console_moves_on(): void {
+        $this->feed(1, 'phase', ['phase' => 'playing']);
+        $this->hit(2, 1, 3);
+        $this->hit(3, 1, 3);
+        self::assertSame(1, $this->rules->reads);
+
+        $this->feed(4, 'phase', ['phase' => 'over']);
+        self::assertSame(2, $this->rules->reads);
+    }
+
+    #[Test]
+    public function a_game_joined_in_the_middle_is_incomplete_from_then(): void {
+        $this->feed(1, 'phase', ['phase' => 'playing', 'reason' => 'joined-mid-game'], partial: true);
+        $this->hit(2, 1, 3);
+
+        self::assertSame('19:01', $this->view()->incompleteSince);
+    }
+
+    #[Test]
+    public function a_feed_that_starts_with_a_hit_is_incomplete(): void {
+        // LAC lost its state (a restart of its store) while the game went on.
+        $this->hit(5, 1, 3);
+
+        self::assertSame('19:05', $this->view()->incompleteSince);
+    }
+
+    #[Test]
+    public function lost_events_make_the_counts_incomplete_from_the_last_one_seen(): void {
+        $this->feed(1, 'phase', ['phase' => 'playing']);
+        $this->hit(2, 1, 3);
+        $this->hit(5, 1, 3);
+        $this->hit(6, 1, 3);
+
+        self::assertSame('19:02', $this->view()->incompleteSince);
+    }
+
+    #[Test]
+    public function replaced_snapshots_lose_no_hit(): void {
+        $this->feed(1, 'phase', ['phase' => 'playing']);
+        $this->hit(3, 1, 3, merged: 1);
+
+        self::assertNull($this->view()->incompleteSince);
+    }
+
+    #[Test]
+    public function a_silent_agent_interrupts_the_screen_after_a_few_seconds(): void {
+        $this->feed(1, 'phase', ['phase' => 'playing']);
+        $this->clock->modify('+' . LiveGameView::INTERRUPTED_AFTER_SECONDS . ' seconds');
+        self::assertFalse($this->view()->interrupted);
+
+        $this->clock->modify('+1 second');
+        self::assertTrue($this->view()->interrupted);
+    }
+}

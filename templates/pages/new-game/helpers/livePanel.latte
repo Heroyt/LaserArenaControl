@@ -17,9 +17,15 @@
 					<span data-live="clock"></span>
 				</span>
 			</div>
+			<div data-live="warnings"></div>
+			<div class="live-teams d-none" data-live="teams"></div>
+			<div class="live-columns" title="{$labels['approx']}">
+				<span>{$labels['hitsColumn']}</span><span>{$labels['deathsColumn']}</span><span>{$labels['scoreColumn']}</span>
+			</div>
 			<ol class="live-ranking" data-live="ranking">
 				<li class="live-empty">{$labels['noRanking']}</li>
 			</ol>
+			<div class="small text-secondary mt-1">{$labels['approx']}</div>
 			<dl class="row small mt-2 mb-0">
 				<dt class="col-8">{$labels['hitCount']}</dt>
 				<dd class="col-4 text-end mb-0" data-live="hit-count">–</dd>

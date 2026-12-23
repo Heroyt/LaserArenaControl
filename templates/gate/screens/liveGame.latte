@@ -18,18 +18,28 @@
 				<div class="live-clock-label" data-live="clock-label">{if $live?->phase === 'entry'}{$labels['startsIn']}{else}{$labels['remaining']}{/if}</div>
 				<div class="live-clock-time" data-live="clock">{if $clock !== null}{sprintf('%02d:%02d', intdiv($clock, 60), $clock % 60)}{/if}</div>
 			</div>
-			<div n:class="live-partial, small, !$live?->partial ? d-none" data-live="partial">{$labels['partial']}</div>
+			<dl class="live-facts">
+				<dt>{$labels['game']}</dt>
+				<dd data-live="game-number">{$live?->gameNumber ?? '–'}</dd>
+				<dd class="live-facts-mode" data-live="mode">{$live?->mode ?? '–'}</dd>
+				<dt>{$labels['players']}</dt>
+				<dd data-live="player-count">{count($live?->players ?? [])}</dd>
+				<dt>{$labels['hitCount']}</dt>
+				<dd data-live="hit-count">{$live?->hits ?? 0}</dd>
+			</dl>
 		</div>
 		<section class="live-ranking-wrapper">
 			<h2 class="live-title">{$labels['ranking']}</h2>
+			<div data-live="warnings"></div>
+			<div class="live-message" data-live="message" aria-live="polite"></div>
+			<div class="live-teams d-none" data-live="teams"></div>
+			<div class="live-columns">
+				<span>{$labels['hitsColumn']}</span><span>{$labels['deathsColumn']}</span><span>{$labels['scoreColumn']}</span>
+			</div>
 			<ol class="live-ranking" data-live="ranking">
-				<li n:foreach="$live?->players ?? [] as $player" class="live-rank">
-					<span class="live-rank-position text-bg-team-{$live->systemType}-{$player['team']}">{$player['position'] ?? $iterator->counter}</span>
-					<span class="live-rank-name">{$player['name']}</span>
-					<span class="live-rank-vest">{$player['vest']}</span>
-				</li>
-				<li n:if="($live?->players ?? []) === []" class="live-empty">{$labels['noRanking']}</li>
+				<li class="live-empty">{$labels['noRanking']}</li>
 			</ol>
+			<div class="live-approx">{$labels['approx']}</div>
 		</section>
 		<section class="live-hits-wrapper">
 			<h2 class="live-title">{$labels['hits']}</h2>

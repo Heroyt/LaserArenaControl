@@ -1,5 +1,5 @@
 import {HubLiveSource, LiveSource, LiveSnapshot, clockSeconds, formatClock} from '../../includes/liveFeed';
-import {clockLabel, LiveLabels, readLabels, renderPhase, renderRanking} from '../../includes/liveRender';
+import {clockLabel, LiveLabels, readLabels, renderPhase, renderRanking, renderTeams, renderWarnings} from '../../includes/liveRender';
 
 /** What `GET /api/agents` says of one system. */
 interface AgentState {
@@ -57,6 +57,15 @@ export function initLivePanel(): void {
 		const ranking = find(root, 'ranking');
 		if (ranking) {
 			renderRanking(ranking, view, labels);
+		}
+		const teams = find(root, 'teams');
+		if (teams) {
+			renderTeams(teams, view, labels);
+		}
+		const warnings = find(root, 'warnings');
+		if (warnings) {
+			// A finished or forgotten game is not "interrupted", only one on the screen.
+			renderWarnings(warnings, view?.shown ? view : null, labels, false);
 		}
 		const set = (name: string, value: number | null | undefined) => {
 			const element = find(root, name);

@@ -734,6 +734,10 @@
             "type": "App\\Agent\\Live\\MercureLiveEventPublisher",
             "tags": []
         },
+        "agent.live.rules": {
+            "type": "App\\Agent\\Live\\ResultFileLiveRules",
+            "tags": []
+        },
         "agent.live.store": {
             "type": "App\\Agent\\Live\\RedisLiveStateStore",
             "tags": []
@@ -2074,6 +2078,11 @@
                 "agent.live.games"
             ]
         ],
+        "App\\Agent\\Live\\LiveRulesSource": [
+            [
+                "agent.live.rules"
+            ]
+        ],
         "App\\Agent\\Live\\LiveStateStore": [
             [
                 "agent.live.store"
@@ -2097,6 +2106,11 @@
         "App\\Agent\\Live\\RedisLiveStateStore": [
             [
                 "agent.live.store"
+            ]
+        ],
+        "App\\Agent\\Live\\ResultFileLiveRules": [
+            [
+                "agent.live.rules"
             ]
         ],
         "App\\Agent\\ModelAgentSystems": [

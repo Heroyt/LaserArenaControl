@@ -14,4 +14,9 @@ interface LiveSystemDirectory
      * @return array<int, string> Active system ids with their type
      */
     public function ofTypes(array $types): array;
+
+    /**
+     * @return string|null The results folder of an EVO-6 system (the only one with a live feed), with a trailing slash
+     */
+    public function resultsDir(int $systemId): ?string;
 }

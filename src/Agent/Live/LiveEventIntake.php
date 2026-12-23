@@ -37,6 +37,7 @@ readonly class LiveEventIntake
         private LiveEventPublisher $publisher,
         private ClockInterface     $clock,
         private LockFactory        $locks,
+        private ?LiveRulesSource   $rules = null,
     ) {
     }
 
@@ -98,6 +99,8 @@ readonly class LiveEventIntake
         $games = [];
         /** @var array<int, list<LiveEvent>> $ring */
         $ring = [];
+        /** @var array<int, true> $phaseChanged Games whose file the console has just saved again */
+        $phaseChanged = [];
         /** @var list<LiveUpdate> $updates */
         $updates = [];
 
@@ -108,6 +111,8 @@ readonly class LiveEventIntake
             $gap = $lastSeq > 0 ? $event->seq - $lastSeq - 1 : 0;
             $lastSeq = $event->seq;
             $lost += $gap;
+            // A gap the agent did not explain by replacing snapshots, or events it says it dropped: hits may be missing.
+            $missed = $gap > max(0, ($event->merged ?? $merged) - $merged) || ($event->dropped ?? 0) > $dropped;
             $dropped = max($dropped, $event->dropped ?? 0);
             $merged = max($merged, $event->merged ?? 0);
             $replayed = $this->isReplay($event);
@@ -126,7 +131,10 @@ readonly class LiveEventIntake
                 continue;
             }
             $game = $games[$gameSeq] ?? $this->store->game($systemId, $run, $gameSeq) ?? new LiveGameState($systemId, $run, $gameSeq);
-            $games[$gameSeq] = $game->apply($event, $now, $gap);
+            $games[$gameSeq] = $game->apply($event, $now, $gap, $missed);
+            if ($event->event === 'phase') {
+                $phaseChanged[$gameSeq] = true;
+            }
             if ($current === null || $gameSeq > $current) {
                 $current = $gameSeq;
             }
@@ -138,6 +146,15 @@ readonly class LiveEventIntake
 
         if ($updates === []) {
             return [];
+        }
+
+        if ($this->rules !== null) {
+            foreach ($games as $gameSeq => $game) {
+                if ($game->game !== null && ($game->rules === null || isset($phaseChanged[$gameSeq]))) {
+                    $rules = $this->rules->rulesFor($systemId, $game->game, $game->gameStart ?? $game->lastAt);
+                    $games[$gameSeq] = $game->withRules($rules?->toArray());
+                }
+            }
         }
 
         $this->store->commit(

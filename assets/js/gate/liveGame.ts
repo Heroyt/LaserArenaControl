@@ -1,12 +1,25 @@
 import DefaultScreen from './defaultScreen';
 import GateScreen from './gateScreen';
 import {clockSeconds, formatClock, LiveSnapshot, HubLiveSource, LiveSource} from '../includes/liveFeed';
-import {clockLabel, LiveLabels, readLabels, renderHits, renderPhase, renderRanking} from '../includes/liveRender';
+import {
+	clockLabel,
+	LiveLabels,
+	readLabels,
+	renderHits,
+	renderPhase,
+	renderRanking,
+	renderTeams,
+	renderWarnings,
+	streakMessage,
+} from '../includes/liveRender';
 
 /** Event that asks the gate (`pages/gate.ts`) to load the screen that fits the state of the game now. */
 const GATE_RELOAD_REQUEST = 'gate-reload-request';
 
-const HITS_SHOWN = 9;
+const HITS_SHOWN = 30;
+/** No answer of LAC for this long: what the screen shows is not live. */
+const SILENCE_MS = 10_000;
+const MESSAGE_MS = 5000;
 /** The gate is not asked to reload more often than this by one screen. */
 const RELOAD_REQUEST_PAUSE_MS = 10_000;
 
@@ -21,6 +34,10 @@ export default class LiveGame extends DefaultScreen {
 	private snapshot: LiveSnapshot | null = null;
 	private labels: LiveLabels = {};
 	private lastReloadRequest = 0;
+	private startedAt = 0;
+	private readonly streaks = new Map<number, number>();
+	private streaksGame = '';
+	private messageTimer: ReturnType<typeof setTimeout> | null = null;
 
 	isSame(active: GateScreen): boolean {
 		if (!(active instanceof LiveGame)) {
@@ -51,13 +68,17 @@ export default class LiveGame extends DefaultScreen {
 			return;
 		}
 		this.labels = readLabels(root);
+		this.startedAt = performance.now();
 		this.source = new HubLiveSource(systemId, {intervalMs: 1000, withHits: true});
 		this.source.start(snapshot => {
 			this.snapshot = snapshot;
 			this.render(root);
 			this.reloadWhenOver(snapshot);
 		});
-		this.clockTimer = setInterval(() => this.renderClock(root), 250);
+		this.clockTimer = setInterval(() => {
+			this.renderClock(root);
+			this.renderFreshness(root);
+		}, 250);
 		this.renderClock(root);
 	}
 
@@ -79,14 +100,61 @@ export default class LiveGame extends DefaultScreen {
 		}
 		const ranking = root.querySelector<HTMLElement>('[data-live="ranking"]');
 		if (ranking) {
-			renderRanking(ranking, view, this.labels);
+			ranking.classList.toggle('live-crowded', (view?.players.length ?? 0) > 16);
+			renderRanking(ranking, view, this.labels, true);
+		}
+		this.announce(root);
+		const teams = root.querySelector<HTMLElement>('[data-live="teams"]');
+		if (teams) {
+			renderTeams(teams, view, this.labels);
 		}
 		const hits = root.querySelector<HTMLElement>('[data-live="hits"]');
 		if (hits && snapshot) {
 			renderHits(hits, snapshot.hits, view, this.labels, HITS_SHOWN);
 		}
-		root.querySelector<HTMLElement>('[data-live="partial"]')?.classList.toggle('d-none', !view?.partial);
+		const set = (name: string, value: string | number | null | undefined) => {
+			const element = root.querySelector<HTMLElement>(`[data-live="${name}"]`);
+			if (element) {
+				element.textContent = value === null || value === undefined ? '–' : String(value);
+			}
+		};
+		set('game-number', view?.gameNumber);
+		set('mode', view?.mode);
+		set('player-count', view?.players.length);
+		set('hit-count', view?.hits);
+		this.renderFreshness(root);
 		this.renderClock(root);
+	}
+
+	private announce(root: HTMLElement): void {
+		const view = this.snapshot?.view ?? null;
+		const game = view === null ? '' : `${view.systemId}/${view.run}/${view.gameSeq}`;
+		if (game !== this.streaksGame) {
+			this.streaksGame = game;
+			this.streaks.clear();
+		}
+		const text = streakMessage(this.streaks, view, this.labels);
+		const box = root.querySelector<HTMLElement>('[data-live="message"]');
+		if (text === null || !box) {
+			return;
+		}
+		box.textContent = text;
+		box.classList.add('live-message-shown');
+		if (this.messageTimer !== null) {
+			clearTimeout(this.messageTimer);
+		}
+		this.messageTimer = setTimeout(() => box.classList.remove('live-message-shown'), MESSAGE_MS);
+	}
+
+	/** An interrupted feed must not look live: the numbers fade and the reason is written over them. */
+	private renderFreshness(root: HTMLElement): void {
+		const view = this.snapshot?.view ?? null;
+		const silent = performance.now() - (this.snapshot?.receivedAt ?? this.startedAt) > SILENCE_MS;
+		root.classList.toggle('live-interrupted', silent || (view?.interrupted ?? false));
+		const warnings = root.querySelector<HTMLElement>('[data-live="warnings"]');
+		if (warnings) {
+			renderWarnings(warnings, view, this.labels, silent);
+		}
 	}
 
 	private renderClock(root: HTMLElement): void {

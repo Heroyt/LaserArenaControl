@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agent\Live;
 
+use App\Agent\AgentStatusReader;
 use Psr\Clock\ClockInterface;
 
 /**
@@ -16,6 +17,7 @@ readonly class LiveGames
         private LiveStateStore       $store,
         private LiveSystemDirectory  $systems,
         private ClockInterface       $clock,
+        private ?AgentStatusReader   $agents = null,
     ) {
     }
 
@@ -28,7 +30,19 @@ readonly class LiveGames
             return null;
         }
         $game = $this->store->game($systemId, $system->run, $system->currentGameSeq);
-        return $game === null ? null : LiveGameView::fromState($game, $systemType, $this->clock->now());
+        return $game === null ? null : $this->view($game, $systemType);
+    }
+
+    /**
+     * A stored game as the screens show it at this moment.
+     */
+    public function view(LiveGameState $game, string $systemType): LiveGameView {
+        return LiveGameView::fromState(
+            $game,
+            $systemType,
+            $this->clock->now(),
+            $this->agents?->forSystem($game->systemId)->lastSeenAt,
+        );
     }
 
     /**

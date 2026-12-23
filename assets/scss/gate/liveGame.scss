@@ -1,11 +1,41 @@
 @import '../pages/gate/parts';
 
+// The other gate screens are drawn for 1920 × 1080; this one fits whatever it is shown on.
+#gate:has(.content.live-game-screen) {
+	min-height: 0;
+	min-width: 0;
+	padding: 1rem;
+
+	main {
+		height: calc(100vh - 2rem);
+		width: calc(100vw - 2rem);
+	}
+
+	// The screen has its own clock; the gate's timer script shows its one with an inline style.
+	.timer {
+		display: none !important;
+	}
+
+	main #arena-logo {
+		height: 22%;
+		width: 20%;
+
+		img, svg {
+			max-height: 100%;
+			max-width: 100%;
+		}
+	}
+}
+
 #gate main .content.live-game-screen {
-	grid-column-gap: 1.5rem;
-	grid-template-areas: 'logo logo live live live live live live live live'
-			                   'info info live live live live live live live live'
-			                   'info info live live live live live live live live'
-			                   'info info live live live live live live live live';
+	font-size: clamp(11px, min(1.25vw, 2vh), 24px);
+	grid-gap: 1.5em;
+	grid-template-areas: 'logo ranking hits'
+			                   'info ranking hits';
+	grid-template-columns: minmax(0, 20fr) minmax(0, 56fr) minmax(0, 24fr);
+	grid-template-rows: 22% minmax(0, 1fr);
+	// The tip at the bottom of the gate lies over the last rows.
+	padding-bottom: 3rem;
 
 	.live-game {
 		display: contents;
@@ -16,18 +46,19 @@
 		color: var(--white-forced);
 		display: flex;
 		flex-direction: column;
-		gap: 1.5rem;
+		gap: 1em;
 		grid-area: info;
 		justify-content: center;
+		min-height: 0;
 		text-align: center;
 	}
 
 	.live-phase {
 		background-color: rgba(255, 255, 255, .9);
 		color: var(--bs-dark, #212529);
-		font-size: 1.4rem;
-		padding: .6rem 1.4rem;
-		text-transform: uppercase;
+		font-size: 1.1em;
+		padding: .5em 1em;
+		white-space: normal;
 
 		&[data-phase='playing'] {
 			background-color: var(--bs-success, #198754);
@@ -40,107 +71,303 @@
 	}
 
 	.live-clock-label {
-		font-size: 1.5rem;
+		font-size: 1.1em;
 		text-transform: uppercase;
 	}
 
 	.live-clock-time {
-		font-size: 6.5rem;
+		font-size: min(6vw, 5em);
 		font-variant-numeric: tabular-nums;
 		font-weight: bold;
 		line-height: 1;
-		transition: color 300ms ease;
 
 		&.live-clock-low {
 			color: var(--bs-danger, #dc3545);
 		}
 	}
 
-	.live-partial {
-		opacity: .8;
+	.live-facts {
+		display: grid;
+		gap: .2em 1em;
+		grid-template-columns: auto auto;
+		margin: 0;
+		text-align: left;
+
+		dt {
+			font-weight: normal;
+			opacity: .8;
+		}
+
+		dd {
+			font-weight: bold;
+			margin: 0;
+			text-align: right;
+		}
+
+		.live-facts-mode {
+			grid-column: 1 / -1;
+			text-align: center;
+		}
 	}
 
 	.live-ranking-wrapper, .live-hits-wrapper {
 		align-self: stretch;
 		display: flex;
 		flex-direction: column;
-		gap: .8rem;
+		gap: .5em;
+		justify-self: stretch;
 		min-height: 0;
-		padding-bottom: 2.5rem;
+		min-width: 0;
 	}
 
 	.live-ranking-wrapper {
-		grid-area: live;
-		justify-self: stretch;
-		margin-right: 34%;
+		grid-area: ranking;
+		position: relative;
+	}
+
+	.live-message {
+		background-color: var(--bs-warning, #ffc107);
+		border-radius: .5em;
+		color: var(--bs-dark, #212529);
+		font-size: 1.6em;
+		font-weight: bold;
+		left: 10%;
+		opacity: 0;
+		padding: .3em 1em;
+		pointer-events: none;
+		position: absolute;
+		right: 10%;
+		text-align: center;
+		top: 1.6em;
+		transform: translateY(-1em);
+		transition: opacity .3s ease, transform .3s ease;
+		z-index: 3;
+
+		&.live-message-shown {
+			opacity: 1;
+			transform: translateY(0);
+		}
 	}
 
 	.live-hits-wrapper {
-		grid-area: live;
-		justify-self: end;
-		width: 31%;
+		grid-area: hits;
 	}
 
 	.live-title {
 		color: var(--white-forced);
-		font-size: 1.6rem;
+		font-size: 1.2em;
 		margin: 0;
 		text-transform: uppercase;
 	}
 
-	.live-ranking, .live-hits {
-		display: flex;
-		flex-direction: column;
-		gap: .35rem;
-		list-style: none;
-		margin: 0;
-		overflow: hidden;
-		padding: 0;
-	}
-
-	.live-rank, .live-hit, .live-empty {
-		align-items: center;
-		background-color: rgba(255, 255, 255, .9);
-		border-radius: .6rem;
-		display: flex;
-		gap: 1rem;
-		padding: .35rem 1rem .35rem .35rem;
-	}
-
-	.live-empty {
-		justify-content: center;
-		padding: 1rem;
-	}
-
-	.live-rank-position {
-		align-items: center;
-		border-radius: .45rem;
-		display: flex;
-		font-size: 1.5rem;
+	.live-warning {
+		background-color: var(--bs-warning, #ffc107);
+		border-radius: .4em;
+		color: var(--bs-dark, #212529);
 		font-weight: bold;
-		height: 2.6rem;
-		justify-content: center;
-		width: 3.4rem;
+		margin-bottom: .2em;
+		padding: .2em .8em;
+		text-align: center;
 	}
 
-	.live-rank-name {
+	.live-warning-interrupted {
+		background-color: var(--bs-danger, #dc3545);
+		color: var(--white-forced);
+		font-size: 1.3em;
+	}
+
+	// Old numbers must not look live.
+	.live-interrupted {
+		.live-ranking, .live-teams, .live-hits, .live-clock {
+			filter: grayscale(1);
+			opacity: .4;
+		}
+	}
+
+	.live-teams {
+		display: flex;
+		gap: .5em;
+	}
+
+	.live-team {
+		border-radius: .5em;
+		display: grid;
 		flex: 1;
-		font-size: 1.5rem;
+		gap: 0 .5em;
+		grid-template-columns: minmax(0, 1fr) auto;
+		min-width: 0;
+		overflow: hidden;
+		padding: .3em .7em .6em;
+		position: relative;
+	}
+
+	.live-team-name {
 		font-weight: bold;
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
 
-	.live-rank-vest {
-		color: var(--grey-text, #6c757d);
-		font-size: 1.1rem;
+	.live-team-score {
+		font-size: 1.6em;
+		font-weight: bold;
+		grid-row: span 2;
+		grid-column: 2;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.live-team-gap {
+		font-size: .8em;
+		grid-column: 1;
+	}
+
+	.live-team-bar {
+		background-color: rgba(255, 255, 255, .8);
+		bottom: 0;
+		height: .3em;
+		left: 0;
+		position: absolute;
+		transition: width .4s ease;
+	}
+
+	.live-columns, .live-rank {
+		display: grid;
+		gap: .6em;
+		grid-template-columns: 2.4em 2em minmax(0, 1fr) 4.5em minmax(0, 6em) 3.5em 3.5em 5em;
+	}
+
+	.live-columns {
+		color: var(--white-forced);
+		font-size: .75em;
+		// The same columns at the smaller font.
+		grid-template-columns: minmax(0, 1fr) 4.67em 4.67em 6.67em;
+		gap: .8em;
+		padding-right: .93em;
+		text-align: right;
+		text-transform: uppercase;
+
+		span:first-child {
+			grid-column: 2;
+		}
+	}
+
+	.live-ranking, .live-hits {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		gap: .2em;
+		list-style: none;
+		margin: 0;
+		min-height: 0;
+		overflow: hidden;
+		padding: 0;
+	}
+
+	.live-ranking.live-crowded {
+		font-size: .82em;
+		gap: .12em;
+	}
+
+	.live-rank, .live-hit, .live-empty {
+		align-items: center;
+		background-color: rgba(255, 255, 255, .9);
+		border-radius: .4em;
+	}
+
+	.live-rank {
+		flex: 1 1 0;
+		max-height: 2.8em;
+		min-height: 0;
+		overflow: hidden;
+		padding: 0 .7em 0 .2em;
+		transition: background-color .4s ease;
+
+		&.scored {
+			background-color: #9ff0b0;
+		}
+
+		&.was-hit {
+			background-color: #ffb0b0;
+		}
+	}
+
+	.live-empty {
+		display: flex;
+		justify-content: center;
+		padding: .8em;
+	}
+
+	.live-rank-position {
+		align-items: center;
+		align-self: stretch;
+		border-radius: .3em;
+		display: flex;
+		font-weight: bold;
+		justify-content: center;
+		margin: .1em 0;
+	}
+
+	.live-rank-avatar, .live-rank-title {
+		align-self: stretch;
+		display: flex;
+		justify-content: center;
+		min-height: 0;
+		overflow: hidden;
+		position: relative;
+
+		img {
+			height: 100%;
+			object-fit: contain;
+			position: absolute;
+			width: 100%;
+		}
+	}
+
+	.live-rank-name {
+		font-size: 1.15em;
+		font-weight: bold;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.live-rank-hits, .live-rank-deaths, .live-rank-score {
+		font-variant-numeric: tabular-nums;
+		text-align: right;
+		white-space: nowrap;
+	}
+
+	.live-rank-streak {
+		color: #8a5a00;
+		font-size: .85em;
+		font-weight: bold;
+		text-align: right;
+		white-space: nowrap;
+	}
+
+	.live-rank-score {
+		font-size: 1.15em;
+		font-weight: bold;
+	}
+
+	.live-approx {
+		color: var(--white-forced);
+		font-size: .75em;
+		opacity: .85;
+		text-align: center;
 	}
 
 	.live-hit {
-		font-size: 1.1rem;
-		gap: .6rem;
-		padding: .4rem .8rem;
+		display: grid;
+		flex: none;
+		font-size: .85em;
+		gap: .4em;
+		grid-template-columns: 3em minmax(0, 1fr) auto minmax(0, 1fr);
+		padding: .25em .5em;
+	}
+
+	.live-hit-new {
+		animation: live-hit-new 1s ease;
 	}
 
 	.live-hit-time {
@@ -149,11 +376,50 @@
 	}
 
 	.live-hit-player {
-		border-radius: .35rem;
+		border-radius: .3em;
 		font-weight: bold;
 		overflow: hidden;
-		padding: .1rem .5rem;
+		padding: .05em .4em;
 		text-overflow: ellipsis;
 		white-space: nowrap;
+	}
+}
+
+@keyframes live-hit-new {
+	from {
+		background-color: #ffe27a;
+	}
+}
+
+// A tablet held upright, a phone: one column, the page scrolls.
+@media (max-aspect-ratio: 1/1) {
+	#gate:has(.content.live-game-screen) {
+		overflow: auto;
+
+		main #arena-logo {
+			display: none;
+		}
+	}
+
+	#gate main .content.live-game-screen {
+		align-content: start;
+		font-size: clamp(11px, 2vw, 20px);
+		grid-template-areas: 'info' 'ranking' 'hits';
+		grid-template-columns: minmax(0, 1fr);
+		grid-template-rows: auto auto auto;
+		overflow: auto;
+
+		.live-ranking {
+			flex: none;
+		}
+
+		.live-rank {
+			flex: none;
+			height: 2.6em;
+		}
+
+		.live-rank-title {
+			visibility: hidden;
+		}
 	}
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agent\Live;
 
+use App\Tools\GameLoading\LasermaxxLoadData;
 use DateTimeImmutable;
 
 /**
@@ -67,7 +68,7 @@ final readonly class LiveRules
             $vest = (int) $pack[0];
             $code = $meta['p' . $vest . 'u'] ?? null;
             $players[$vest] = [
-                'name' => substr($pack[1], 0, 60),
+                'name' => mb_substr($pack[1], 0, 60),
                 'team' => (int) $pack[2],
                 'code' => is_string($code) && preg_match('/^\d+-[A-Z\d]{5}$/', $code) === 1 ? $code : null,
             ];
@@ -156,13 +157,15 @@ final readonly class LiveRules
     }
 
     /**
-     * What LAC put into the group's note when it loaded the game: deflated JSON in base64.
+     * What LAC put into the group's note when it loaded the game: JSON deflated twice, in base64
+     * ({@see LasermaxxLoadData::encodeMeta()}).
      *
      * @return array<mixed>
      */
     private static function metadata(string $encoded): array {
         $binary = base64_decode($encoded, true);
-        $json = $binary === false || $binary === '' ? false : @gzinflate($binary, 1_000_000);
+        $once = $binary === false || $binary === '' ? false : @gzinflate($binary, 1_000_000);
+        $json = $once === false || $once === '' ? false : @gzinflate($once, 1_000_000);
         $meta = $json === false ? null : json_decode($json, true);
         return is_array($meta) ? $meta : [];
     }

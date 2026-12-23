@@ -8,6 +8,7 @@ use App\Agent\Live\LiveRules;
 use App\Agent\Live\LiveScores;
 use App\Agent\Live\ResultFileLiveRules;
 use App\GameModels\Game\Lasermaxx\Evo6\Game;
+use App\Tools\GameLoading\LasermaxxLoadData;
 use Generator;
 use Lsr\Lg\Results\LaserMaxx\Evo6\ResultsParser;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -119,7 +120,7 @@ final class LiveRulesTest extends TestCase
     public function the_players_account_comes_from_the_note_lac_wrote_into_the_group(): void {
         $file = (string) file_get_contents(GoldenFixtures::dir() . 'evo6-0602022-0064-06-csgo.game');
         $vest = array_key_first(LiveRules::fromContents($file)->players ?? []);
-        $note = base64_encode((string) gzdeflate((string) json_encode(['p' . $vest . 'u' => '9-ABCDE'])));
+        $note = new LasermaxxLoadData(meta: ['p' . $vest . 'u' => '9-ABCDE'])->encodeMeta();
         $rules = LiveRules::fromContents((string) preg_replace('/^GROUP\{.*\}#/m', 'GROUP{,' . $note . ',0}#', $file));
 
         self::assertSame('9-ABCDE', $rules?->players[$vest]['code']);

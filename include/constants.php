@@ -26,5 +26,3 @@ const ASSETS_DIR = ROOT . 'assets/';
 const LMX_DIR = ROOT . 'lmx/';
 /** App's default language */
 const DEFAULT_LANGUAGE = 'cs';
-
-define("EVENT_PORT", (int) ($_ENV['EVENT_SERVER_PORT'] ?? 9999));

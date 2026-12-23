@@ -4,6 +4,7 @@ services:
 
 	image: App\Services\ImageService([1000,600,250])
 
+	mercure.hub: App\Services\Mercure\MercureHub
 	events: App\Services\EventService
 	features:
 		create: App\Services\FeatureConfig

@@ -18,6 +18,7 @@ export function gameTimer() {
 
 	// Auto-reload timer on game started
 	EventServerInstance.addEventListener(['game-started', 'game-imported', 'game-loaded'], loadGameInfo);
+	EventServerInstance.addReconnectListener(loadGameInfo);
 
 	let reloadInterval: NodeJS.Timeout | undefined; // Forcibly reload every 30 seconds in case of missed events
 	const setupReloadInterval = () => {

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
-use App\Agent\Live\InProcessLiveEventPublisher;
 use App\Agent\Live\LiveEvent;
 use App\Agent\Live\LiveEventIntake;
 use App\Agent\Live\LiveGames;
@@ -17,6 +16,7 @@ use Symfony\Component\Lock\LockFactory;
 use Symfony\Component\Lock\Store\InMemoryStore;
 use Tests\Support\Agent\FixedLiveSystemDirectory;
 use Tests\Support\Agent\InMemoryLiveStateStore;
+use Tests\Support\InProcessLiveEventPublisher;
 
 /**
  * What a screen is told of a live game: the clock-dependent parts are worked out from the stored state and the time

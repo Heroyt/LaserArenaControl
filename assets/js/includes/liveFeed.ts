@@ -2,9 +2,10 @@
  * The live feed of a running game (LAC-91), as the screens consume it.
  *
  * The data comes from `GET /api/live/{system id}` (LAC-90). A {@link LiveSource} turns it into {@link LiveSnapshot}s;
- * today the only source polls the endpoint, and when Mercure (LAC-23) pushes the live events a source that listens to
- * the hub and fetches (or builds) the same snapshots replaces it, without a screen noticing.
+ * the screens use {@link HubLiveSource}, which reads the endpoint when the Mercure hub says there is news and polls it
+ * when the hub is silent.
  */
+import {hubTopicUrl, subscribeHub} from './hub';
 
 export type LivePhase = 'idle' | 'setup' | 'entry' | 'playing' | 'over' | 'results';
 
@@ -103,6 +104,11 @@ export interface PollingOptions {
 }
 
 const MAX_BACKOFF_MS = 10_000;
+/** Updates of the hub in quick succession (hits) ask for the state at most this often */
+const MIN_PUSH_GAP_MS = 250;
+/** While the hub sends updates of the system, polling is only a safety net */
+const PUSH_POLL_INTERVAL_MS = 5000;
+const PUSH_TRUSTED_MS = 10_000;
 
 /**
  * Polls `GET /api/live/{id}`: the whole state each time and, when hits are wanted, only the events after the last one it
@@ -116,11 +122,15 @@ export class PollingLiveSource implements LiveSource {
 
 	private listener: LiveListener | null = null;
 	private onError: ((error: unknown) => void) | undefined;
-	private timer: ReturnType<typeof setTimeout> | null = null;
+	private timer: number | undefined;
 	private abort: AbortController | null = null;
 	private failures = 0;
 	private running = false;
 	private waitingForVisible = false;
+	private requesting = false;
+	private requestedAt = 0;
+	private refreshWanted = false;
+	private pushedAt = -Infinity;
 
 	private run: string | null = null;
 	private gameSeq: number | null = null;
@@ -132,6 +142,25 @@ export class PollingLiveSource implements LiveSource {
 		this.withHits = options.withHits ?? false;
 		this.maxHits = options.maxHits ?? 50;
 		this.pauseWhenHidden = options.pauseWhenHidden ?? false;
+	}
+
+	/** The hub has news of the system: fetch now, and poll lazily while it keeps saying so. */
+	pushed(): void {
+		this.pushedAt = performance.now();
+		this.refresh();
+	}
+
+	/** Fetch the state now, or right after the request that is running. */
+	refresh(): void {
+		if (!this.running || this.waitingForVisible) {
+			return;
+		}
+		if (this.requesting) {
+			this.refreshWanted = true;
+			return;
+		}
+		window.clearTimeout(this.timer);
+		this.schedule(Math.max(0, this.requestedAt + MIN_PUSH_GAP_MS - performance.now()));
 	}
 
 	start(listener: LiveListener, onError?: (error: unknown) => void): void {
@@ -150,12 +179,12 @@ export class PollingLiveSource implements LiveSource {
 		this.listener = null;
 		this.onError = undefined;
 		document.removeEventListener('visibilitychange', this.onVisibility);
-		if (this.timer !== null) {
-			clearTimeout(this.timer);
-			this.timer = null;
-		}
+		window.clearTimeout(this.timer);
 		this.abort?.abort();
 		this.abort = null;
+		this.requesting = false;
+		this.refreshWanted = false;
+		this.waitingForVisible = false;
 	}
 
 	private readonly onVisibility = (): void => {
@@ -169,8 +198,7 @@ export class PollingLiveSource implements LiveSource {
 		if (!this.running) {
 			return;
 		}
-		this.timer = setTimeout(() => {
-			this.timer = null;
+		this.timer = window.setTimeout(() => {
 			if (this.pauseWhenHidden && document.hidden) {
 				// The visibilitychange event wakes it up.
 				this.waitingForVisible = true;
@@ -180,9 +208,27 @@ export class PollingLiveSource implements LiveSource {
 		}, delayMs);
 	}
 
+	/** The pause after an answered request */
+	private nextDelay(restarted: boolean): number {
+		if (this.refreshWanted) {
+			this.refreshWanted = false;
+			return MIN_PUSH_GAP_MS;
+		}
+		// A new run of the agent numbers its events from 1 again: fetch the game's events from the start at once.
+		if (restarted) {
+			return 0;
+		}
+		if (performance.now() - this.pushedAt < PUSH_TRUSTED_MS) {
+			return Math.max(this.intervalMs, PUSH_POLL_INTERVAL_MS);
+		}
+		return this.intervalMs;
+	}
+
 	private async tick(): Promise<void> {
 		const abort = new AbortController();
 		this.abort = abort;
+		this.requesting = true;
+		this.requestedAt = performance.now();
 		try {
 			const params = new URLSearchParams();
 			if (this.withHits) {
@@ -203,15 +249,17 @@ export class PollingLiveSource implements LiveSource {
 			if (!this.running || abort.signal.aborted) {
 				return;
 			}
+			this.requesting = false;
 			this.failures = 0;
 			const restarted = this.absorb(body);
 			this.listener?.(this.snapshot(body));
-			// A new run of the agent numbers its events from 1 again: fetch the game's events from the start at once.
-			this.schedule(restarted ? 0 : this.intervalMs);
+			this.schedule(this.nextDelay(restarted));
 		} catch (error) {
 			if (!this.running || abort.signal.aborted) {
 				return;
 			}
+			this.requesting = false;
+			this.refreshWanted = false;
 			this.failures++;
 			this.onError?.(error);
 			this.schedule(Math.min(MAX_BACKOFF_MS, this.intervalMs * 2 ** this.failures));
@@ -298,4 +346,34 @@ export function formatClock(seconds: number): string {
 	const whole = Math.max(0, Math.ceil(seconds));
 	const minutes = Math.floor(whole / 60).toString().padStart(2, '0');
 	return `${minutes}:${(whole % 60).toString().padStart(2, '0')}`;
+}
+
+/**
+ * The polled feed, driven by the hub (LAC-23): an update on the system's topic asks for the state at once, and while
+ * updates arrive the polling slows down. Without the hub it polls as {@link PollingLiveSource} does.
+ */
+export class HubLiveSource implements LiveSource {
+	private readonly poll: PollingLiveSource;
+	private unsubscribe: (() => void) | null = null;
+
+	constructor(private readonly systemId: number, options: PollingOptions = {}) {
+		this.poll = new PollingLiveSource(systemId, options);
+	}
+
+	start(listener: LiveListener, onError?: (error: unknown) => void): void {
+		this.poll.start(listener, onError);
+		const url = hubTopicUrl(`lac/live/${this.systemId}`);
+		if (this.unsubscribe === null && url !== null) {
+			this.unsubscribe = subscribeHub(url, {
+				message: () => this.poll.pushed(),
+				reconnected: () => this.poll.refresh(),
+			});
+		}
+	}
+
+	stop(): void {
+		this.unsubscribe?.();
+		this.unsubscribe = null;
+		this.poll.stop();
+	}
 }

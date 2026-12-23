@@ -202,8 +202,6 @@ service:
     remain_after_exit: true
     restart_sec: 5
     timeout_stop_sec: 30
-eventserver:
-  address: "0.0.0.0:8080"
 logs:
   encoding: console
   level: debug

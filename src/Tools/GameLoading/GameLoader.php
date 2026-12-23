@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tools\GameLoading;
 
 use App\Core\App;
+use App\Game\Application\LoadSnapshotRecorder;
 use App\Models\System;
 use App\Models\SystemType;
 use InvalidArgumentException;
@@ -14,6 +15,9 @@ class GameLoader
 {
     /** @var array<string, LoaderInterface> */
     private array $loaders = [];
+
+    public function __construct(private readonly LoadSnapshotRecorder $snapshots) {
+    }
 
     /**
      * @param  array<string,mixed>  $data
@@ -26,7 +30,15 @@ class GameLoader
             throw new InvalidArgumentException('Cannot find loader for system - ' . $system);
         }
 
-        return $loader->loadGame($data);
+        $meta = $loader->loadGame($data);
+        // After the load file is written: what is kept about the load never delays or stops it
+        $this->snapshots->record(
+            $loader->system->type,
+            $meta,
+            is_numeric($data['game-mode'] ?? null) ? (int) $data['game-mode'] : null,
+        );
+
+        return $meta;
     }
 
     /**

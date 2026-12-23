@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+use App\Cron\ArenaMetricsJob;
 use App\Cron\ClearGroupsJob;
 use App\Cron\CronJob;
 use App\Cron\GamesSyncJob;
@@ -79,14 +80,15 @@ final class ConsoleParityTest extends TestCase
         'playersSync'   => PlayersSyncJob::class,
         'ligaOutbox'    => LigaOutboxJob::class,
         'resultsImport' => ResultsImportJob::class,
+        'arenaMetrics'  => ArenaMetricsJob::class,
         'clearGroups'   => ClearGroupsJob::class,
     ];
 
     /**
      * Jobs that run at an interval in seconds, unlike anything in the orisai schedule: the results scan replaced the
-     * file watcher (LAC-24), the LaserLiga outbox is new (LAC-16).
+     * file watcher (LAC-24), the LaserLiga outbox is new (LAC-16), as are the gauges of the arena's state (LAC-28).
      */
-    private const array INTERVAL_JOBS = ['resultsImport' => 5, 'ligaOutbox' => 10];
+    private const array INTERVAL_JOBS = ['resultsImport' => 5, 'ligaOutbox' => 10, 'arenaMetrics' => 60];
 
     private Container $container;
 
@@ -227,7 +229,7 @@ final class ConsoleParityTest extends TestCase
         $groups = [
             'results'     => ['resultsImport'],
             'liga'        => ['gamesSync', 'ligaOutbox', 'playersSync', 'vestSync'],
-            'maintenance' => ['clearGroups', 'logArchive'],
+            'maintenance' => ['arenaMetrics', 'clearGroups', 'logArchive'],
         ];
 
         $actual = [];

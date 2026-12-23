@@ -89,6 +89,30 @@ These variables were already read at runtime (through `Lsr\Core\Config`) and are
 |---|---|---|
 | `LIGA_OUTBOX` | `false` | Games, music modes and vests are queued in the `liga_outbox` table and sent by the scheduler with retries, instead of directly; tournaments are still sent directly. Needs `bin/console install` (creates the table). |
 
+### OpenTelemetry
+
+Traces, metrics and log records of level `warning` and above of web requests, RoadRunner jobs, the scheduler, CQRS and
+console commands go to an OTLP/HTTP collector through `lsr/otel`. **Off unless `OTEL_EXPORTER_OTLP_ENDPOINT` is set**
+(and `OTEL_SDK_DISABLED` is not). The Prometheus metrics of RoadRunner stay beside it. The standard `OTEL_*` variables
+configure it; set them in the environment of the `php` container, for the web workers and the scheduler alike.
+
+- Name the arena in `OTEL_RESOURCE_ATTRIBUTES` (e.g. `lac.arena=pisek`); the service name is `laser-arena-control`.
+- Nothing personal is meant to leave: no SQL text, no query strings; texts of log messages and exceptions are stripped
+  of quoted values, e-mail and IP addresses, player codes and tokens, and of a log context only the exception is sent.
+- A collector that does not answer is not retried; the export gives up after 250 ms and pauses, 5 s up to 5 min. What
+  would have been sent in a pause is dropped.
+
+Gauges for alerts, reported every minute by the scheduler:
+
+| Metric | Alert when |
+|---|---|
+| `lac.agent.offline` (of `lac.agent.registered`) | above 0 while the arena is open |
+| `lac.import.pending` by `lac.import.state` (result files of the last day: queued, processing, failed) | above 0 for 15 min |
+| `lac.outbox.pending`, `lac.outbox.failing`, `lac.outbox.oldest.age` (s; only with `LIGA_OUTBOX`) | the age is above 1 h |
+| `lac.certificate.expires_in` (s; only with `LAC_TLS_CERT`, the PEM file of the arena's certificate) | below 14 days |
+
+A failing scheduled job counts in `lsr.scheduler.executions` with `lsr.operation.outcome=failure`.
+
 ## Useful commands
 
 ```shell

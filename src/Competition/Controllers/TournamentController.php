@@ -20,6 +20,7 @@ use App\Competition\Services\TournamentProvider;
 use App\Competition\Templates\TournamentPlayTemplate;
 use App\Core\App;
 use App\Core\Info;
+use App\Core\Telemetry\Telemetry;
 use App\GameModels\Game\Team;
 use App\GameModels\Vest;
 use App\Gate\Models\GateScreenModel;
@@ -67,7 +68,7 @@ class TournamentController extends Controller
         private readonly SessionInterface   $session,
         private readonly RandomTeamNames    $teamNames,
     ) {
-        $this->logger = new Logger(LOG_DIR . 'controllers/', 'tournament');
+        $this->logger = Telemetry::logger(LOG_DIR . 'controllers/', 'tournament');
     }
 
     public function index(): ResponseInterface {
@@ -1477,7 +1478,7 @@ class TournamentController extends Controller
 
             // Save teams and players
             $allTeams = [];
-            $logger = new Logger(LOG_DIR, 'fair-teams');
+            $logger = Telemetry::logger(LOG_DIR, 'fair-teams');
             foreach ($teams as $fairTeam) {
                 $team = new TournamentTeam();
                 $team->tournament = $tournament;

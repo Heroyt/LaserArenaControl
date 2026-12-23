@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\CQRS\CommandHandlers;
 
+use App\Core\Telemetry\Telemetry;
 use App\CQRS\CommandResponses\ClearGroupsCommandResponse;
 use App\CQRS\Commands\ClearGroupsCommand;
 use App\Models\GameGroup;
@@ -11,7 +12,6 @@ use DateTimeImmutable;
 use Lsr\CQRS\CommandHandlerInterface;
 use Lsr\CQRS\CommandInterface;
 use Lsr\Db\DB;
-use Lsr\Logging\Logger;
 
 class ClearGroupsCommandHandler implements CommandHandlerInterface
 {
@@ -19,7 +19,7 @@ class ClearGroupsCommandHandler implements CommandHandlerInterface
      * @param  ClearGroupsCommand  $command
      */
     public function handle(CommandInterface $command): ClearGroupsCommandResponse {
-        $logger = new Logger(LOG_DIR, 'clear_groups');
+        $logger = Telemetry::logger(LOG_DIR, 'clear_groups');
         $logger->info('Clearing groups...');
         $response = new ClearGroupsCommandResponse();
 

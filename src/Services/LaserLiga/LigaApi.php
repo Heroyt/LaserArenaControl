@@ -11,6 +11,7 @@ namespace App\Services\LaserLiga;
 use App\Core\App;
 use App\Core\Extensions\LigaApiExtensionInterface;
 use App\Core\Info;
+use App\Core\Telemetry\Telemetry;
 use App\GameModels\Game\Game;
 use App\GameModels\Vest;
 use App\Models\MusicMode;
@@ -54,7 +55,7 @@ class LigaApi
         private readonly Serializer    $serializer,
         private readonly GuzzleFactory $guzzleFactory,
     ) {
-        $this->logger = new Logger(LOG_DIR, 'ligaApi');
+        $this->logger = Telemetry::logger(LOG_DIR, 'ligaApi');
         $this->makeClient();
     }
 

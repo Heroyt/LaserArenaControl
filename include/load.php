@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 use App\Core\App;
 use App\Core\Loader;
+use App\Core\Telemetry\Telemetry;
 use Dibi\Bridges\Tracy\Panel;
 use Gettext\Loader\PoLoader;
 use Gettext\Translations;
@@ -40,6 +41,9 @@ require_once ROOT . 'vendor/autoload.php';
 
 // Load all globals and constants
 require_once ROOT . 'include/config.php';
+
+// Before the DI container: the OTEL_* defaults and the redacting span exporter; does nothing when the export is off
+Telemetry::bootstrap();
 
 Timer::start('core.init');
 

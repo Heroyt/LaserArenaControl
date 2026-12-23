@@ -93,7 +93,8 @@
     "lsr/console": "^0.2.1",
     "lsr/scheduler": "^0.1.4",
     "symfony/process": "^7",
-    "nette/neon": "^3.4"
+    "nette/neon": "^3.4",
+    "lsr/otel": "^0.1.9"
   },
   "require-dev": {
     "roave/security-advisories": "dev-latest",
@@ -130,7 +131,9 @@
     "optimize-autoloader": true,
     "allow-plugins": {
       "phpstan/extension-installer": true,
-      "diego-ninja/composer-preload": true
+      "diego-ninja/composer-preload": true,
+      "tbachert/spi": false,
+      "php-http/discovery": false
     },
     "platform": {
       "php": "8.6.1"

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\CQRS\CommandHandlers;
 
 use App\Core\App;
+use App\Core\Telemetry\Telemetry;
 use App\CQRS\Commands\ImportResultFileCommand;
 use App\DataObjects\Import\ImportResultFileCommandResult;
 use App\DataObjects\Import\ResultFileImportResult;
@@ -60,7 +61,7 @@ readonly class ImportResultFileCommandHandler implements CommandHandlerInterface
      */
     public function handle(CommandInterface $command): ImportResultFileCommandResult {
         $version = $command->toVersion();
-        $logger = new Logger(LOG_DIR . 'results/', 'import-command');
+        $logger = Telemetry::logger(LOG_DIR . 'results/', 'import-command');
         $startedAt = microtime(true);
         $lock = $this->lockFactory->createLock(
             'result-file-import-' . $command->pathHash,

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Core\Telemetry\Telemetry;
 use GuzzleHttp\Client;
 use GuzzleHttp\Handler\CurlFactory;
 use GuzzleHttp\Handler\CurlHandler;
@@ -18,7 +19,7 @@ class GuzzleFactory
     private Logger $logger;
 
     public function __construct() {
-        $this->logger = new Logger(LOG_DIR, 'guzzle');
+        $this->logger = Telemetry::logger(LOG_DIR, 'guzzle');
     }
 
 

@@ -9,11 +9,11 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Core\App;
+use App\Core\Telemetry\Telemetry;
 use App\GameModels\Factory\GameFactory;
 use App\Services\LaserLiga\Outbox\LaserLigaOutbox;
 use App\Services\LaserLiga\Outbox\OutboxDelivery;
 use Dibi\Row;
-use Lsr\Logging\Logger;
 use Throwable;
 
 /**
@@ -31,7 +31,7 @@ class SyncService
      * @throws Throwable
      */
     public static function syncGames(int $limit = 5, ?float $timeout = null): int {
-        $logger = new Logger(LOG_DIR, 'sync');
+        $logger = Telemetry::logger(LOG_DIR, 'sync');
         /** @var Row[] $gameRows */
         $gameRows = GameFactory::queryGames(true, fields: ['sync'])
             ->where('[sync] = 0')

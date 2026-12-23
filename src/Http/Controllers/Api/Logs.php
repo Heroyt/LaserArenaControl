@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api;
 
+use App\Core\Telemetry\Telemetry;
 use JsonException;
 use Lsr\Core\Controllers\ApiController;
 use Lsr\Core\Requests\Request;
 use Lsr\Logging\Exceptions\ArchiveCreationException;
 use Lsr\Logging\Exceptions\DirectoryCreationException;
-use Lsr\Logging\Logger;
 use Psr\Http\Message\ResponseInterface;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
@@ -23,7 +23,7 @@ class Logs extends ApiController
      */
     public function show(Request $request): ResponseInterface {
         try {
-            $logger = new Logger(LOG_DIR . 'api/', 'logs');
+            $logger = Telemetry::logger(LOG_DIR . 'api/', 'logs');
             $logger->info('Showing logs (' . $request->getIp() . ')');
         } catch (DirectoryCreationException) {
             $logger = null;
@@ -66,7 +66,7 @@ class Logs extends ApiController
      */
     public function download(Request $request): ResponseInterface {
         try {
-            $logger = new Logger(LOG_DIR . 'api/', 'logs');
+            $logger = Telemetry::logger(LOG_DIR . 'api/', 'logs');
             $logger->info('Downloading logs (' . $request->getIp() . ')');
         } catch (DirectoryCreationException) {
             $logger = null;

@@ -17,6 +17,7 @@ use App\Competition\Models\Progression;
 use App\Competition\Models\Team;
 use App\Competition\Models\Tournament;
 use App\Competition\Models\TournamentPresetType;
+use App\Core\Telemetry\Telemetry;
 use App\GameModels\Factory\GameFactory;
 use App\GameModels\Game\Game as AppGame;
 use App\GameModels\Game\Player as AppGamePlayer;
@@ -50,7 +51,7 @@ class TournamentProvider
         private readonly Cache $cache,
         private readonly Serializer $serializer,
     ) {
-        $this->logger = new Logger(LOG_DIR . 'services/', 'tournaments');
+        $this->logger = Telemetry::logger(LOG_DIR . 'services/', 'tournaments');
     }
 
     /**

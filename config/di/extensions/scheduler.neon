@@ -48,6 +48,11 @@ scheduler:
 			every: '5 seconds'
 			task: @cron.resultsImport
 			group: results
+		arenaMetrics:
+			# State worth an alert (agents, imports, outbox, certificate); does nothing while OpenTelemetry is off
+			every: '1 minute'
+			task: @cron.arenaMetrics
+			group: maintenance
 		clearGroups:
 			# Every day at 6:00
 			cron: '0 6 * * *'

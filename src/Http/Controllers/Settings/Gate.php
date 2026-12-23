@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Settings;
 
 use App\Core\App;
 use App\Core\Info;
+use App\Core\Telemetry\Telemetry;
 use App\Gate\Logic\ScreenTriggerType;
 use App\Gate\Models\GateScreenModel;
 use App\Gate\Models\GateType;
@@ -21,7 +22,6 @@ use Lsr\Core\Requests\Dto\ErrorResponse;
 use Lsr\Core\Requests\Enums\ErrorType;
 use Lsr\Core\Requests\Request;
 use Lsr\Exceptions\TemplateDoesNotExistException;
-use Lsr\Logging\Logger;
 use Lsr\ObjectValidation\Exceptions\ValidationException;
 use Lsr\Orm\Exceptions\ModelNotFoundException;
 use Nyholm\Psr7\UploadedFile;
@@ -80,7 +80,7 @@ class Gate extends Controller
      * @return ResponseInterface
      */
     public function saveGate(#[MapRequest] GateSaveRequest $data, Request $request): ResponseInterface {
-        new Logger(LOG_DIR, 'gate-settings')->debug('Save data', ['data' => $data, 'post' => $request->getParsedBody()]);
+        Telemetry::logger(LOG_DIR, 'gate-settings')->debug('Save data', ['data' => $data, 'post' => $request->getParsedBody()]);
 
         try {
             if (isset($data->timerOffset)) {

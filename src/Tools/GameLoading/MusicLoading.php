@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tools\GameLoading;
 
 use App\Core\App;
+use App\Core\Telemetry\Telemetry;
 use App\Tasks\MusicLoadTask;
 use App\Tasks\Payloads\MusicLoadPayload;
 use Lsr\Core\Config;
@@ -62,7 +63,7 @@ trait MusicLoading
 
     public function getLogger(): Logger {
         if ( ! isset($this->logger)) {
-            $this->logger = new Logger(LOG_DIR . 'loading/', $this::DI_NAME);
+            $this->logger = Telemetry::logger(LOG_DIR . 'loading/', $this::DI_NAME);
         }
         return $this->logger;
     }

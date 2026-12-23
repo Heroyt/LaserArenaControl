@@ -10,12 +10,16 @@ declare(strict_types=1);
  */
 
 use App\Core\Di\EnvironmentParameters;
+use App\Core\Telemetry\Telemetry;
 
-return [
-    'parameters' => EnvironmentParameters::collect(
-        static function (string $name): ?string {
-            $value = $_ENV[$name] ?? $_SERVER[$name] ?? getenv($name);
-            return is_string($value) ? $value : null;
-        },
-    ),
-];
+$env = static function (string $name): ?string {
+    $value = $_ENV[$name] ?? $_SERVER[$name] ?? getenv($name);
+    return is_string($value) ? $value : null;
+};
+$parameters = EnvironmentParameters::collect($env);
+if (Telemetry::isEnabled($env)) {
+    // A branch, not a value: the variables of OpenTelemetry switch the export (config/di/extensions/otel.neon)
+    $parameters['telemetry']['enabled'] = true;
+}
+
+return ['parameters' => $parameters];

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Cron;
 
+use App\Core\Telemetry\Telemetry;
 use App\CQRS\Commands\ScanResultsDirectoryCommand;
 use App\Models\System;
 use App\Services\ResultFileSettling;
@@ -42,7 +43,7 @@ final readonly class ResultsImportJob extends CronJob
         private int                $batchSize = 100,
     ) {
         parent::__construct($metrics);
-        $this->logger = new Logger(LOG_DIR, 'cron');
+        $this->logger = Telemetry::logger(LOG_DIR, 'cron');
     }
 
     protected function metricLabel(): string {

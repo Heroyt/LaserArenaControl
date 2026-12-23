@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Core\Telemetry\Telemetry;
 use App\Services\Gotenberg\Chromium;
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\GuzzleException;
@@ -27,7 +28,7 @@ class GotenbergService
         public readonly int    $port,
     ) {
         $this->chromium = new Chromium($this);
-        $this->logger = new Logger(LOG_DIR, 'gotenberg');
+        $this->logger = Telemetry::logger(LOG_DIR, 'gotenberg');
         $this->makeClient();
     }
 

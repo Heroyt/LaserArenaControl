@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace App\Cron;
 
 use App\Core\Info;
+use App\Core\Telemetry\FlushingSchedulerHook;
+use App\Core\Telemetry\Telemetry;
 use App\Services\LaserLiga\LigaApi;
-use Lsr\Logging\Logger;
 use Lsr\Scheduler\SchedulerJobContext;
 use Lsr\Scheduler\SchedulerJobInterface;
 use Spiral\RoadRunner\Metrics\Metrics;
@@ -33,8 +34,9 @@ abstract readonly class CronJob implements SchedulerJobInterface
             }
             $this->execute();
         } catch (Throwable $e) {
-            $logger = new Logger(LOG_DIR, 'cron');
+            $logger = Telemetry::logger(LOG_DIR, 'cron');
             $logger->exception($e);
+            FlushingSchedulerHook::fail($e);
             try {
                 $this->metrics->add('cron_job_error', 1, [$this->metricLabel()]);
             } catch (Throwable $metricsError) {

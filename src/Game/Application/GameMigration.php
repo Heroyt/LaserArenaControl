@@ -15,6 +15,7 @@ use App\Game\Infrastructure\LacLegacyMetaDecoder;
 use App\Game\Infrastructure\LegacyRegressionModels;
 use App\Game\Infrastructure\QueryRows;
 use App\Game\Infrastructure\UnifiedNotNullColumns;
+use App\GameModels\Tools\Lasermaxx\RegressionStatCalculator;
 use Dibi\Exception;
 use Lsr\Db\Connection;
 use Lsr\LgDomain\Game\System;

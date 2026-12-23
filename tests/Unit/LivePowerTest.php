@@ -102,6 +102,7 @@ final class LivePowerTest extends TestCase
         yield 'stealth' => ['stealth', 30];
         yield 'blast' => ['blast', 20];
         yield 'an unknown one' => ['freeze', 30];
+        yield 'a pickup the pod told of' => ['unknown', 30];
     }
 
     #[Test]

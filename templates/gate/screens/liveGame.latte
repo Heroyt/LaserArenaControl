@@ -25,6 +25,7 @@
 		<template data-icon="spy">{faSolid 'user-secret'}</template>
 		<template data-icon="blast">{faSolid 'burst'}</template>
 		<template data-icon="power">{faSolid 'bolt'}</template>
+		<template data-icon="bonus">{faSolid 'gift'}</template>
 		<div class="live-info">
 			<div class="live-phase badge" data-live="phase" data-phase="{$live?->phase ?? 'none'}">{$labels['phase.' . ($live?->phase ?? 'none')] ?? ''}</div>
 			{var $clock = match ($live?->phase) {'playing' => $live->remainingSeconds, 'entry' => $live->startsInSeconds, default => null}}

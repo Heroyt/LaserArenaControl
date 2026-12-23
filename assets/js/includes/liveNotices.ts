@@ -6,7 +6,7 @@ export interface LiveNotice {
 	text: string,
 	/** Colour of the team the notice is about; null for the accent colour */
 	team: number | null,
-	kind: 'lead' | 'closing' | 'streak' | 'ended' | 'lastMinute' | 'shield' | 'stealth' | 'spy' | 'blast' | 'power',
+	kind: 'lead' | 'closing' | 'streak' | 'ended' | 'lastMinute' | 'shield' | 'stealth' | 'spy' | 'blast' | 'power' | 'bonus',
 	/** Game time (seconds since the start) and sequence of the hit that made the news */
 	t: number,
 	seq: number,

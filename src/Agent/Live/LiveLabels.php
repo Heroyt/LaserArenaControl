@@ -32,6 +32,7 @@ final class LiveLabels
             'power.stealth'   => lang('neviditelnost', context: 'live', domain: 'gate'),
             'power.spy'       => lang('špion', context: 'live', domain: 'gate'),
             'power.blast'     => lang('blaster', context: 'live', domain: 'gate'),
+            'power.unknown'   => lang('bonus', context: 'live', domain: 'gate'),
             'noHits'          => lang('Zatím žádné zásahy', context: 'live', domain: 'gate'),
             'incomplete'      => lang('Neúplné údaje od', context: 'live', domain: 'gate'),
             'approx'          => lang(

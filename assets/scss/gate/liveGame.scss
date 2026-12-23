@@ -29,7 +29,8 @@
 
 #gate main .content.live-game-screen {
 	// Apart from the six team colours, and from each other.
-	--power-shield: #00a6ff;
+	--power-shield: #3ccfff;
+	--power-shield-icon: #0094e8;
 	--power-spy: #8e2de2;
 	--power-blast: #ff6a00;
 	--power-stealth: #6c757d;
@@ -555,7 +556,7 @@
 		position: absolute;
 	}
 
-	@each $power in shield, spy, blast, stealth, power {
+	@each $power in shield, spy, blast, stealth, power, bonus {
 		.live-rank.live-power-#{$power} .live-rank-power {
 			color: var(--power-#{$power});
 		}
@@ -565,12 +566,33 @@
 		}
 	}
 
-	.live-power-shield .live-rank-glow {
-		box-shadow: inset 0 0 0 .18em var(--power-shield), 0 0 .8em .15em var(--power-shield);
+	// A protective shell: a double line, a soft glow around it and a faint tint inside. Steady.
+	.live-rank.live-power-shield .live-rank-power {
+		color: var(--power-shield-icon);
 	}
 
+	.live-power-shield:not(.live-dead) .live-rank-glow {
+		background-color: rgba(60, 207, 255, .12);
+		box-shadow:
+			inset 0 0 0 .16em var(--power-shield),
+			inset 0 0 0 .3em #fff,
+			inset 0 0 0 .42em var(--power-shield),
+			0 0 .9em .2em var(--power-shield);
+		z-index: 2;
+	}
+
+	// A spy passes for another team: the border has the colours of the other teams (`--spy`), standing still. The name
+	// keeps the team the player is in.
 	.live-power-spy .live-rank-glow {
-		box-shadow: inset 0 0 0 .18em var(--power-spy), 0 0 .8em .15em var(--power-spy);
+		background: var(--spy, var(--power-stealth));
+		mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+		mask-composite: exclude;
+		padding: .24em;
+		z-index: 2;
+	}
+
+	.live-rank.live-spy-one:not(.live-dead) {
+		box-shadow: 0 0 .8em .12em var(--spy);
 	}
 
 	// Pulses softly, less than once in two seconds.
@@ -583,7 +605,13 @@
 		box-shadow: inset 0 0 0 .14em var(--power-power);
 	}
 
-	// Invisible: the row is half there, inside a dashed border; a dead one is dark instead.
+	// A pickup the pod told of, but not which power: the icon only.
+	.live-power-bonus .live-rank-glow {
+		display: none;
+	}
+
+	// Invisible: the row is half there, inside a dashed border; a dead one is dark instead. The name and the score
+	// stay as they are, the medal colours of the first three too.
 	.live-power-stealth:not(.live-dead) {
 		background-color: rgba(255, 255, 255, .78);
 

@@ -46,8 +46,11 @@ export function scoreText(score: number | null): string {
 
 const LALIGA_USER = 'https://laserliga.cz/user/';
 const HIGHLIGHT_MS = 700;
-/** Icons of the powers of the packs; `power` for one the screens do not know */
-const POWER_ICONS = ['shield', 'stealth', 'spy', 'blast', 'power'] as const;
+/**
+ * Icons of the powers of the packs; `power` for one the screens do not know, `bonus` for a pickup whose power the
+ * agent could not tell (`unknown`).
+ */
+const POWER_ICONS = ['shield', 'stealth', 'spy', 'blast', 'power', 'bonus'] as const;
 /** A streak is shown from this many hits on */
 const STREAK_SHOWN = 3;
 /** The flame grows at these streaks */
@@ -177,7 +180,29 @@ function stopDeath(row: Row): void {
 
 /** The icon of a power; `power` is for one the screens do not know. */
 export function powerKind(type: string): typeof POWER_ICONS[number] {
+	if (type === 'unknown') {
+		return 'bonus';
+	}
 	return (POWER_ICONS as readonly string[]).includes(type) ? type as typeof POWER_ICONS[number] : 'power';
+}
+
+/**
+ * The colours a spy's border has: the other team, or all the other teams as segments of equal width. The console does
+ * not say which one the spy takes.
+ */
+function paintSpy(row: HTMLElement, spy: LivePlayer | null, view: LiveView): void {
+	const others = spy === null
+		? []
+		: view.teams.filter(team => team.team !== spy.team).map(team => `var(--team-${view.systemType}-${team.team})`);
+	row.classList.toggle('live-spy-one', others.length === 1);
+	if (others.length === 0) {
+		row.style.removeProperty('--spy');
+		return;
+	}
+	const width = 100 / others.length;
+	row.style.setProperty('--spy', others.length === 1
+		? others[0]
+		: `linear-gradient(90deg, ${others.map((colour, i) => `${colour} ${i * width}% ${(i + 1) * width}%`).join(', ')})`);
 }
 
 /** The border and the icon of the power on the pack, until its time is up. */
@@ -201,10 +226,11 @@ function showPower(row: Row, player: LivePlayer, view: LiveView, icons: LiveIcon
 			icon.replaceChildren(...(icons ? [icons[kind].cloneNode(true)] : []));
 		}
 	}
+	paintSpy(row.element, kind === 'spy' ? player : null, view);
 	if (kind !== null && left !== null) {
 		row.powerTimer = window.setTimeout(() => {
 			row.powerTimer = null;
-			row.element.classList.remove('live-power', `live-power-${kind}`);
+			row.element.classList.remove('live-power', `live-power-${kind}`, 'live-spy-one');
 			icon.dataset.kind = '';
 			icon.replaceChildren();
 		}, left);

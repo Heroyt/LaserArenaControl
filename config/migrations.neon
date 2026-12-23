@@ -9,6 +9,7 @@ includes:
 	- config/migrations/devices.neon
 	- config/migrations/tables.neon
 	- config/migrations/competition.neon
+	- config/migrations/unifiedGames.neon
 tables:
 	page_info:
 		order: 0

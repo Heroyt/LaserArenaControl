@@ -13,12 +13,17 @@ use App\Core\App;
 use App\Devices\DeviceRegistry;
 use App\Devices\DeviceType;
 use App\Devices\IssuedToken;
+use App\Http\Controllers\Api\AgentEndpoint;
+use App\Http\Controllers\Api\LiveGame;
 use App\Models\System;
 use Lsr\Db\DB;
+use Nette\DI\Container;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ResponseInterface;
 use Redis;
+use ReflectionProperty;
+use Symfony\Component\Clock\MockClock;
 use Tests\Support\InProcessClient;
 
 /**
@@ -33,6 +38,7 @@ final class LiveEventIntakeTest extends TestCase
 
     private IssuedToken $agent;
     private Redis $redis;
+    private MockClock $clock;
 
     protected function setUp(): void {
         System::get(self::SYSTEM_ID);
@@ -41,6 +47,12 @@ final class LiveEventIntakeTest extends TestCase
         $redis = App::getServiceByType(Redis::class);
         self::assertInstanceOf(Redis::class, $redis);
         $this->redis = $redis;
+        // The remaining time of a game, and with it the hidden end, is told by the clock: the test moves its own.
+        $this->clock = new MockClock('2026-01-01 12:00:00', 'Europe/Prague');
+        $this->forgetClockUsers();
+        // Put in directly: the container holds `loggerClock` to its final class, the services only to the PSR interface.
+        $instances = new ReflectionProperty(Container::class, 'instances');
+        $instances->setValue(App::getContainer(), ['loggerClock' => $this->clock] + $instances->getValue(App::getContainer()));
         $this->agent = $registry->register(DeviceType::AGENT, 'live test', self::SYSTEM_ID);
         $this->clearLive();
         $this->send(['type' => 'hello', 'v' => 0, 'system' => '1', 'run' => 'run-a']);
@@ -50,12 +62,13 @@ final class LiveEventIntakeTest extends TestCase
         $this->clearLive();
         $this->redis->del('lac:agent:' . $this->agent->device->id . ':connection');
         DB::delete('devices', ['id_device = %i', $this->agent->device->id]);
+        $this->forgetClockUsers();
     }
 
     #[Test]
     public function live_events_become_the_state_the_screens_read(): void {
         $body = [
-            ['type' => 'liveEvent', 'seq' => 1, 'gameSeq' => 1, 'game' => '0259.game', 'event' => 'phase', 'data' => ['phase' => 'playing', 'start' => '2026-12-22T19:00:00', 'plannedEnd' => '2026-12-22T19:15:00']],
+            $this->playing(minutesLeft: 15, game: '0259.game'),
             ['type' => 'liveEvent', 'seq' => 2, 'gameSeq' => 1, 'event' => 'hit', 'data' => ['t' => 5, 'shooter' => 3, 'target' => 5, 'targetTeam' => 1]],
             ['type' => 'liveEvent', 'seq' => 4, 'gameSeq' => 1, 'event' => 'hit', 'data' => ['t' => 8, 'shooter' => 5, 'target' => 3, 'targetTeam' => 0]],
             ['type' => 'liveEvent', 'seq' => 5, 'gameSeq' => 1, 'event' => 'ranking', 'data' => ['ranking' => ['mode' => 'solo', 'players' => [['vest' => 3, 'name' => 'Jana', 'position' => 1]]]]],
@@ -78,7 +91,14 @@ final class LiveEventIntakeTest extends TestCase
         self::assertSame('playing', $live['view']['phase']);
         self::assertTrue($live['view']['shown']);
         self::assertSame(900, $live['view']['lengthSeconds']);
-        self::assertSame([['vest' => 3, 'name' => 'Jana', 'team' => 0, 'position' => 1]], $live['view']['players']);
+        self::assertSame(
+            [
+                ['vest' => 3, 'name' => 'Jana', 'team' => 0, 'position' => 1, 'code' => null, 'hits' => 1, 'deaths' => 1, 'ownHits' => 0, 'score' => null, 'streak' => 0, 'bestStreak' => 1],
+                // Seen only in the hits: the ranking does not name it yet.
+                ['vest' => 5, 'name' => '', 'team' => 0, 'position' => null, 'code' => null, 'hits' => 1, 'deaths' => 1, 'ownHits' => 0, 'score' => null, 'streak' => 1, 'bestStreak' => 1],
+            ],
+            $live['view']['players'],
+        );
         self::assertSame(['phase', 'hit', 'hit'], array_column($live['events'], 'event'));
 
         $after = self::json($this->full('?events=1&after=2'));
@@ -86,12 +106,38 @@ final class LiveEventIntakeTest extends TestCase
     }
 
     #[Test]
-    public function the_event_list_is_clipped_by_after_and_limit(): void {
-        $messages = array_map(
-            static fn (int $seq): array => ['type' => 'liveEvent', 'seq' => $seq, 'gameSeq' => 1, 'event' => 'hit', 'data' => ['t' => $seq]],
-            range(1, 10),
+    public function the_public_read_keeps_the_end_of_a_game_secret(): void {
+        $this->send(
+            $this->playing(minutesLeft: 2, game: '0259.game'),
+            ...self::hits(2, 3),
         );
-        $this->send(...$messages);
+        self::assertFalse(self::json($this->full('?events=1'))['view']['hidden']);
+
+        // Into the last minute, the hidden end of an installation that set nothing else.
+        $this->clock->sleep(61);
+        $live = self::json($this->full('?events=1'));
+
+        self::assertTrue($live['view']['hidden']);
+        self::assertSame(59, $live['view']['remainingSeconds']);
+        self::assertSame(0, $live['view']['hits']);
+        self::assertSame([], $live['view']['players']);
+        self::assertNull($live['game']);
+        self::assertArrayNotHasKey('events', $live);
+
+        // The panel of the staff sees it all.
+        $staff = self::json($this->full('?events=1&full=1'));
+        self::assertSame(2, $staff['view']['hits']);
+        self::assertSame('0259.game', $staff['game']['game']);
+        self::assertSame(['phase', 'hit', 'hit'], array_column($staff['events'], 'event'));
+
+        // Over, and the results not on the screens yet: still a surprise.
+        $this->send(['type' => 'liveEvent', 'seq' => 4, 'gameSeq' => 1, 'event' => 'phase', 'data' => ['phase' => 'over']]);
+        self::assertNull(self::json($this->full(''))['game']);
+    }
+
+    #[Test]
+    public function the_event_list_is_clipped_by_after_and_limit(): void {
+        $this->send($this->playing(), ...self::hits(2, 10));
 
         self::assertSame([4, 5, 6], array_column(self::json($this->full('?events=1&after=3&limit=3'))['events'], 'seq'));
         self::assertSame([10], array_column(self::json($this->full('?events=1&after=9&limit=0'))['events'], 'seq'), 'limit is at least 1');
@@ -101,13 +147,7 @@ final class LiveEventIntakeTest extends TestCase
 
     #[Test]
     public function the_event_list_of_a_game_and_every_live_key_are_bounded(): void {
-        $batches = array_chunk(
-            array_map(
-                static fn (int $seq): array => ['type' => 'liveEvent', 'seq' => $seq, 'gameSeq' => 1, 'event' => 'hit', 'data' => ['t' => $seq]],
-                range(1, LiveStateStore::MAX_EVENTS_PER_GAME + 200),
-            ),
-            300,
-        );
+        $batches = array_chunk([$this->playing(), ...self::hits(2, LiveStateStore::MAX_EVENTS_PER_GAME + 201)], 300);
         foreach ($batches as $batch) {
             self::assertSame(200, $this->send(...$batch)->getStatusCode());
         }
@@ -133,14 +173,15 @@ final class LiveEventIntakeTest extends TestCase
         // As deep as an event may be: it went in through the intake and must come out of Redis again.
         $deep = LiveEventIntakeTest::nest(LiveEvent::MAX_DATA_DEPTH - 3);
         $this->send(
-            ['type' => 'liveEvent', 'seq' => 1, 'gameSeq' => 1, 'event' => 'hit', 'data' => ['t' => 3, 'extra' => $deep]],
-            ['type' => 'liveEvent', 'seq' => 2, 'gameSeq' => 1, 'event' => 'ranking', 'data' => ['ranking' => ['players' => [], 'extra' => $deep]]],
+            $this->playing(),
+            ['type' => 'liveEvent', 'seq' => 2, 'gameSeq' => 1, 'event' => 'hit', 'data' => ['t' => 3, 'extra' => $deep]],
+            ['type' => 'liveEvent', 'seq' => 3, 'gameSeq' => 1, 'event' => 'ranking', 'data' => ['ranking' => ['players' => [], 'extra' => $deep]]],
         );
 
         $live = self::json($this->full('?events=1'));
 
-        self::assertCount(1, $live['events'], 'the event with the deep payload is not dropped when it is read');
-        self::assertSame($deep, $live['events'][0]['data']['extra']);
+        self::assertSame(['phase', 'hit'], array_column($live['events'], 'event'), 'the event with the deep payload is not dropped when it is read');
+        self::assertSame($deep, $live['events'][1]['data']['extra']);
         self::assertSame($deep, $live['game']['ranking']['extra']);
     }
 
@@ -180,6 +221,46 @@ final class LiveEventIntakeTest extends TestCase
         self::assertNull($live['game']);
         self::assertNull($live['view']);
         self::assertSame([], $live['peers']);
+    }
+
+    /**
+     * The first message of a game: it is being played and ends in `$minutesLeft`, by the console's clock.
+     *
+     * @return array<string, mixed>
+     */
+    private function playing(int $minutesLeft = 15, ?string $game = null): array {
+        $now = $this->clock->now();
+        return [
+            'type'    => 'liveEvent',
+            'seq'     => 1,
+            'gameSeq' => 1,
+            'game'    => $game,
+            'event'   => 'phase',
+            'data'    => [
+                'phase'      => 'playing',
+                'start'      => $now->format('Y-m-d\TH:i:s'),
+                'plannedEnd' => $now->modify('+' . $minutesLeft . ' minutes')->format('Y-m-d\TH:i:s'),
+            ],
+        ];
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private static function hits(int $firstSeq, int $lastSeq): array {
+        return array_map(
+            static fn (int $seq): array => ['type' => 'liveEvent', 'seq' => $seq, 'gameSeq' => 1, 'event' => 'hit', 'data' => ['t' => $seq]],
+            range($firstSeq, $lastSeq),
+        );
+    }
+
+    /** The services that took the clock when they were made are made again. */
+    private function forgetClockUsers(): void {
+        $container = App::getContainer();
+        $names = ['loggerClock', 'agent.status', 'agent.live.games', 'agent.live.intake', 'agent.messages'];
+        foreach ([...$names, ...$container->findByType(LiveGame::class), ...$container->findByType(AgentEndpoint::class)] as $name) {
+            $container->removeService($name);
+        }
     }
 
     private function full(string $query): ResponseInterface {

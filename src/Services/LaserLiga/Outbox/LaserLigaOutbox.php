@@ -50,13 +50,6 @@ class LaserLigaOutbox
     /**
      * @throws Exception
      */
-    public function enqueueTournament(int $id): void {
-        $this->repository->enqueue(OutboxKind::TOURNAMENT, (string) $id, $this->clock->now());
-    }
-
-    /**
-     * @throws Exception
-     */
     public function enqueueMusic(): void {
         $this->repository->enqueue(OutboxKind::MUSIC, OutboxKind::ALL, $this->clock->now());
     }

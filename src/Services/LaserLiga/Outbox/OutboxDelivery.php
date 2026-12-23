@@ -4,12 +4,9 @@ declare(strict_types=1);
 
 namespace App\Services\LaserLiga\Outbox;
 
-use App\Competition\Models\Tournament;
-use App\Competition\Services\TournamentProvider;
 use App\GameModels\Factory\GameFactory;
 use App\Services\LaserLiga\LigaApi;
 use Lsr\Db\DB;
-use Lsr\Orm\Exceptions\ModelNotFoundException;
 use Lsr\Orm\ModelRepository;
 use Psr\Clock\ClockInterface;
 use Psr\Log\LoggerInterface;
@@ -20,6 +17,9 @@ use Throwable;
 /**
  * Sends the waiting rows of the outbox to LaserLiga, with the API v1 requests LAC has always used. LaserLiga takes a
  * game by its code, so sending a row again (a lost answer, a new change) does not duplicate anything.
+ *
+ * Tournaments are not queued: LaserLiga creates the groups, games and progressions that arrive without its public ID,
+ * and LAC learns those IDs only from the answer, so a blind retry would add them again.
  *
  * A failed row is tried again after 10 s, doubling up to 15 minutes.
  */
@@ -37,7 +37,6 @@ class OutboxDelivery
         private readonly LaserLigaOutbox    $outbox,
         private readonly OutboxRepository   $repository,
         private readonly LigaApi            $api,
-        private readonly TournamentProvider $tournaments,
         private readonly LockFactory        $lockFactory,
         private readonly ClockInterface     $clock,
         private readonly LoggerInterface    $logger,
@@ -96,10 +95,9 @@ class OutboxDelivery
      */
     private function send(OutboxEntry $entry): void {
         match ($entry->kind) {
-            OutboxKind::GAME       => $this->sendGame($entry),
-            OutboxKind::TOURNAMENT => $this->sendTournament($entry),
-            OutboxKind::MUSIC      => $this->complete($entry, $this->api->syncMusicModes()),
-            OutboxKind::VESTS      => $this->complete($entry, $this->api->syncVests()),
+            OutboxKind::GAME  => $this->sendGame($entry),
+            OutboxKind::MUSIC => $this->complete($entry, $this->api->syncMusicModes()),
+            OutboxKind::VESTS => $this->complete($entry, $this->api->syncVests()),
         };
     }
 
@@ -130,21 +128,5 @@ class OutboxDelivery
             return true;
         });
         $game->clearCache();
-    }
-
-    private function sendTournament(OutboxEntry $entry): void {
-        try {
-            $tournament = Tournament::get((int) $entry->entity);
-        } catch (ModelNotFoundException) {
-            $this->repository->delivered($entry);
-            return;
-        }
-        // Only published tournaments are queued; one unpublished meanwhile has nowhere to go.
-        if ( ! isset($tournament->idPublic)) {
-            $this->repository->delivered($entry);
-            return;
-        }
-
-        $this->complete($entry, $this->tournaments->pushGames($tournament));
     }
 }

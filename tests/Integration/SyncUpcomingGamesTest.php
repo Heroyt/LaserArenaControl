@@ -8,7 +8,6 @@ use App\Competition\Models\Game;
 use App\Competition\Models\Tournament;
 use App\Competition\Services\TournamentProvider;
 use App\Services\LaserLiga\LigaApi;
-use App\Services\LaserLiga\Outbox\LaserLigaOutbox;
 use App\Services\LaserLiga\PlayerProvider;
 use DateTimeImmutable;
 use GuzzleHttp\Psr7\Response;
@@ -86,7 +85,6 @@ final class SyncUpcomingGamesTest extends TestCase
             $this->createStub(PlayerProvider::class),
             App::getService('cache'),
             GoldenFixtures::serializer(),
-            $this->createStub(LaserLigaOutbox::class),
         );
     }
 

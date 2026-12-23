@@ -83,12 +83,11 @@ These variables were already read at runtime (through `Lsr\Core\Config`) and are
 (`liga`, `tournaments`, `preparedgames`, `event_server`, `control`, `gates`, `groups`, `tables`, `rtsp`), `EVENT_URL`,
 `EVENT_SERVER_PORT`, `RESULT_IMPORT_PROCESSING_TTL`, `RESULT_IMPORT_QUEUED_TTL`, `MUSIC_LOAD_ASYNC`.
 
-### LaserLiga outbox and background jobs
+### LaserLiga outbox
 
 | Variable | Default | |
 |---|---|---|
-| `LIGA_OUTBOX` | `false` | Games, tournaments, music modes and vests are queued in the `liga_outbox` table and sent by the scheduler with retries, instead of directly. Needs `bin/console install` (creates the table). |
-| `RR_JOBS_DRIVER` | `memory` (`boltdb` in `docker/Dockerfile`) | `boltdb` keeps waiting background jobs in `temp/jobs` over a restart. Older velox-built images have no such driver. |
+| `LIGA_OUTBOX` | `false` | Games, music modes and vests are queued in the `liga_outbox` table and sent by the scheduler with retries, instead of directly; tournaments are still sent directly. Needs `bin/console install` (creates the table). |
 
 ## Useful commands
 

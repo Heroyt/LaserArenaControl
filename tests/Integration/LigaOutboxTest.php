@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration;
 
+use App\Competition\Models\Tournament;
 use App\Competition\Services\TournamentProvider;
 use App\Core\App;
 use App\Core\Extensions\GameDataExtensionInterface;
@@ -17,9 +18,11 @@ use App\Services\LaserLiga\Outbox\LaserLigaOutbox;
 use App\Services\LaserLiga\Outbox\OutboxDelivery;
 use App\Services\LaserLiga\Outbox\OutboxKind;
 use App\Services\LaserLiga\Outbox\OutboxRepository;
+use App\Services\LaserLiga\PlayerProvider;
 use App\Tools\ResultParsing\Evo5\ResultsParser;
 use DateTimeImmutable;
 use Dibi\Row;
+use GuzzleHttp\Psr7\Response;
 use Lsr\Core\Config;
 use Lsr\Db\DB;
 use PHPUnit\Framework\Attributes\Test;
@@ -27,7 +30,9 @@ use PHPUnit\Framework\TestCase;
 use Psr\Clock\ClockInterface;
 use Psr\Log\NullLogger;
 use ReflectionProperty;
+use RuntimeException;
 use Symfony\Component\Lock\LockFactory;
+use Tests\Support\Golden\GoldenFixtures;
 
 /**
  * The LaserLiga outbox (LAC-16): a game is queued in the transaction that saves it, delivered with backoff and marked
@@ -169,6 +174,41 @@ final class LigaOutboxTest extends TestCase
         }
     }
 
+    /** LaserLiga creates what arrives without a public ID, so a tournament must not be retried blindly. */
+    #[Test]
+    public function a_tournament_is_sent_at_once_and_never_queued(): void {
+        $tournament = new Tournament();
+        $tournament->name = 'Outbox test';
+        $tournament->start = new DateTimeImmutable('+1 day');
+        $tournament->idPublic = 9003;
+        self::assertTrue($tournament->save());
+
+        $posted = [];
+        $api = $this->createStub(LigaApi::class);
+        $api->method('post')->willReturnCallback(function (string $path) use (&$posted): Response {
+            $posted[] = $path;
+            throw new RuntimeException('The answer is lost.');
+        });
+        $provider = new TournamentProvider(
+            $api,
+            $this->createStub(PlayerProvider::class),
+            App::getService('cache'),
+            GoldenFixtures::serializer(),
+        );
+
+        try {
+            try {
+                self::assertFalse($provider->syncGames($tournament));
+            } catch (RuntimeException) {
+                // Reported either way; what matters is that nothing sends it again by itself.
+            }
+            self::assertSame(['/api/tournament/9003'], $posted);
+            self::assertSame(0, $this->pending());
+        } finally {
+            DB::delete(Tournament::TABLE, ['id_tournament = %i', $tournament->id]);
+        }
+    }
+
     private function parse(): Game {
         $parser = App::getService('result.parser.evo5');
         self::assertInstanceOf(ResultsParser::class, $parser);
@@ -201,14 +241,12 @@ final class LigaOutboxTest extends TestCase
         $api = $this->createStub(LigaApi::class);
         $api->method('syncGames')->willReturnCallback($syncGames);
         $locks = App::getServiceByType(LockFactory::class);
-        $tournaments = App::getServiceByType(TournamentProvider::class);
         self::assertInstanceOf(LockFactory::class, $locks);
-        self::assertInstanceOf(TournamentProvider::class, $tournaments);
 
         $clock = $this->createStub(ClockInterface::class);
         $clock->method('now')->willReturnCallback(fn (): DateTimeImmutable => $this->now);
 
-        return new OutboxDelivery($this->outbox(), new OutboxRepository(), $api, $tournaments, $locks, $clock, new NullLogger());
+        return new OutboxDelivery($this->outbox(), new OutboxRepository(), $api, $locks, $clock, new NullLogger());
     }
 
     private function failingExtension(): GameDataExtensionInterface {

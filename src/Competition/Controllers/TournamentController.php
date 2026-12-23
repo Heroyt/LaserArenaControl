@@ -39,6 +39,7 @@ use Lsr\Core\Requests\Dto\SuccessResponse;
 use Lsr\Core\Requests\Request;
 use Lsr\Core\Templating\Latte;
 use Lsr\Db\DB;
+use Lsr\Interfaces\RequestInterface;
 use Lsr\Interfaces\SessionInterface;
 use Lsr\Lg\Results\Enums\GameModeType;
 use Lsr\Logging\Logger;
@@ -69,6 +70,13 @@ class TournamentController extends Controller
         private readonly RandomTeamNames    $teamNames,
     ) {
         $this->logger = Telemetry::logger(LOG_DIR . 'controllers/', 'tournament');
+    }
+
+    public function init(RequestInterface $request): void {
+        // The controller is one service for every request of a worker. The play page turns the parameters into its own
+        // template object, whose music groups and styles would otherwise grow and follow to the other pages.
+        $this->params = [];
+        parent::init($request);
     }
 
     public function index(): ResponseInterface {

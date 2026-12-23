@@ -43,6 +43,9 @@ class LaserLiga extends Controller
     }
 
     private function prepareParams(): void {
+        // What one visitor typed, and the account they made, must not reach the next one.
+        $this->params->registerValues = [];
+        $this->params->newPlayer = null;
         $this->params->addCss = ['pages/laserLigaPublic.css'];
         $id = Info::get('liga_arena_id');
         $this->params->url = 'https://laserliga.cz/';

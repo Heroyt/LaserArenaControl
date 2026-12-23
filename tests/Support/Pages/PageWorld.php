@@ -106,6 +106,15 @@ final class PageWorld
         );
     }
 
+    /**
+     * Imports more games into the world, as they would arrive while the application runs.
+     *
+     * @param array<string, string> $games Name in this world => name of a golden result file
+     */
+    public function add(array $games): void {
+        $this->import($games);
+    }
+
     public static function hasGames(): bool {
         foreach (self::SYSTEMS as $system) {
             if (DB::query('SELECT 1 FROM %n LIMIT 1', $system . '_games')->fetch(false) !== null) {
@@ -214,9 +223,11 @@ final class PageWorld
         $container->removeService('resultPrecache');
         $container->addService('resultPrecache', new ResultsPrecacheService($redis, $printService, $taskProducer, 'cron'));
 
-        $this->dir = sys_get_temp_dir() . '/lac-page-world-' . uniqid('', true);
-        mkdir($this->dir);
-        $this->dir = (string) realpath($this->dir);
+        if ($this->dir === '') {
+            $dir = sys_get_temp_dir() . '/lac-page-world-' . uniqid('', true);
+            mkdir($dir);
+            $this->dir = (string) realpath($dir);
+        }
         try {
             foreach ($games as $name => $fixture) {
                 $this->files[] = $name;

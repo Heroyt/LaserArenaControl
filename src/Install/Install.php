@@ -8,6 +8,7 @@ declare(strict_types=1);
 
 namespace App\Install;
 
+use App\Arena\Tables\Services\TableGameLinkSync;
 use App\Competition\Install\TournamentGateSeeder;
 use Symfony\Component\Console\Output\OutputInterface;
 
@@ -23,6 +24,7 @@ class Install implements InstallInterface
             && DropLegacyGroupKey::install($fresh, $output)
             && Seeder::install($fresh, $output)
             && TournamentGateSeeder::install($fresh, $output)
+            && TableGameLinkSync::install($fresh, $output)
         ) {
             self::printInfo('Installation successful', $output);
             return true;

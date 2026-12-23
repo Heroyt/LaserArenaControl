@@ -10,6 +10,7 @@ services:
 		type: App\Arena\Tables\Services\ResultParserExtension
 		tags:
 			- resultParserExtension
+	tables.gameLinks: App\Arena\Tables\Services\TableGameLinks
 	tables.gameData:
 		type: App\Arena\Tables\Services\GameDataExtension
 		tags:

@@ -23,6 +23,26 @@ tables:
 				column: 'id_group'
 				refTable: App\Models\GameGroup
 				refColumn: 'id_group'
+	# Which table a game was played at, by code: stays when the legacy game tables go (LAC-30). Listed after `tables`,
+	# which it references, so a fresh install drops it first.
+	table_games:
+		definition: '''
+		(
+          `code` varchar(50) NOT NULL,
+          `id_table` int(11) unsigned NOT NULL,
+          PRIMARY KEY (`code`),
+          KEY `id_table` (`id_table`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+		'''
+		indexes:
+			-
+				name: 'id_table'
+				columns: ['id_table']
+		foreignKeys:
+			-
+				column: 'id_table'
+				refTable: App\Arena\Tables\Models\Table
+				refColumn: 'id_table'
 	App\GameModels\Game\Lasermaxx\Evo5\Game:
 		modifications:
 			always:

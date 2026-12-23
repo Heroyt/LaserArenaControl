@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Agent\Live\LiveEventIntake;
 use App\Cli\Colors;
 use App\Cli\Enums\ForegroundColors;
 use App\Core\Info;
@@ -19,6 +20,7 @@ use Lsr\Logging\Logger;
 use Lsr\Orm\ModelRepository;
 use RuntimeException;
 use Symfony\Component\Console\Output\OutputInterface;
+use Throwable;
 use TypeError;
 
 readonly class ResultFileImporter
@@ -26,6 +28,7 @@ readonly class ResultFileImporter
     public function __construct(
         private Cache               $cache,
         private ?DomainImportShadow $domainImport = null,
+        private ?LiveEventIntake    $live = null,
     ) {
     }
 
@@ -285,6 +288,18 @@ readonly class ResultFileImporter
         $game::clearModelCache();
         if ($game->start !== null) {
             $this->cache->clean([$this->cache::Tags => ['games/' . $game->start->format('Y-m-d')]]);
+        }
+
+        if ($game->resultsFile !== null) {
+            try {
+                $this->live?->resultsImported($system, $game->resultsFile, $game->start);
+            } catch (Throwable $e) {
+                // The live screens then wait out their set time: no reason to fail the import.
+                $logger?->warning(
+                    'Failed to tell the live screens of the imported results',
+                    ['file' => $game->resultsFile, 'exception' => $e->getMessage()],
+                );
+            }
         }
 
         $startedGame = Info::get($system . '-game-started');

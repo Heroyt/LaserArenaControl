@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Agent\Live;
 
+use App\Services\EventService;
 use DateTimeImmutable;
+use DateTimeInterface;
 use DateTimeZone;
 use Exception;
 use Psr\Clock\ClockInterface;
@@ -33,6 +35,8 @@ readonly class LiveEventIntake
     public const float LOCK_TTL_SECONDS = 15.0;
     /** A result file that gave no rules this many times in a row is not read again until it changes. */
     public const int MAX_FAILED_READS = 10;
+    /** The start in a result file and the one the feed reports of the same game are at most this far apart. */
+    public const int SAME_GAME_START_SECONDS = 300;
 
     public function __construct(
         private LiveStateStore     $store,
@@ -41,6 +45,8 @@ readonly class LiveEventIntake
         private LockFactory        $locks,
         private ?LiveRulesSource   $rules = null,
         private ?LiveHiddenEnd     $hiddenEnd = null,
+        private ?EventService      $events = null,
+        private ?LiveSystemDirectory $systems = null,
     ) {
     }
 
@@ -70,9 +76,14 @@ readonly class LiveEventIntake
         $lock = $this->locks->createLock('live-intake-' . $systemId, self::LOCK_TTL_SECONDS);
         $lock->acquire(true);
         try {
-            $updates = $this->apply($systemId, $run, $events, $files, $minutes);
+            [$updates, $started] = $this->apply($systemId, $run, $events, $files, $minutes);
         } finally {
             $lock->release();
+        }
+
+        // A gate showing other results has nothing else to tell it that the next game is being played.
+        if ($started) {
+            $this->events?->trigger('gate-reload', ['type' => 'live-playing', 'time' => $this->clock->now()->getTimestamp()]);
         }
 
         foreach ($updates as $update) {
@@ -84,6 +95,35 @@ readonly class LiveEventIntake
         }
 
         return count($updates);
+    }
+
+    /**
+     * The result file of a game has been imported: the screens stop waiting for the results of that game. The file name
+     * alone does not tell two systems of one type apart, so the game must also have started when the file says.
+     */
+    public function resultsImported(string $systemType, string $resultsFile, ?DateTimeInterface $start): void {
+        $name = pathinfo($resultsFile, PATHINFO_FILENAME);
+        foreach (array_keys($this->systems?->ofTypes([$systemType]) ?? []) as $systemId) {
+            $lock = $this->locks->createLock('live-intake-' . $systemId, self::LOCK_TTL_SECONDS);
+            $lock->acquire(true);
+            try {
+                $system = $this->store->system($systemId);
+                $game = $system?->currentGameSeq === null ? null : $this->store->game($systemId, $system->run, $system->currentGameSeq);
+                if ($game?->game === null || pathinfo($game->game, PATHINFO_FILENAME) !== $name) {
+                    continue;
+                }
+                $began = LiveGameView::parse($game->gameStart ?? $game->start, $this->clock->now()->getTimezone());
+                if (
+                    $start !== null && $began !== null
+                    && abs($start->getTimestamp() - $began->getTimestamp()) > self::SAME_GAME_START_SECONDS
+                ) {
+                    continue;
+                }
+                $this->store->commit($system, [$game->withResultsImported()], []);
+            } finally {
+                $lock->release();
+            }
+        }
     }
 
     /**
@@ -135,7 +175,7 @@ readonly class LiveEventIntake
     /**
      * @param list<LiveEvent> $events
      * @param array<string, array{string, LiveRules|null}> $files
-     * @return list<LiveUpdate> One per new event
+     * @return array{list<LiveUpdate>, bool} One update per new event, and whether a game has just started to be played
      */
     private function apply(int $systemId, string $run, array $events, array $files, int $minutes): array {
         $now = $this->clock->now()->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d\TH:i:s.v\Z');
@@ -157,6 +197,7 @@ readonly class LiveEventIntake
         $ring = [];
         /** @var list<LiveUpdate> $updates */
         $updates = [];
+        $started = false;
 
         foreach ($events as $event) {
             if ($lastSeq > 0 && $event->seq <= $lastSeq) {
@@ -208,6 +249,9 @@ readonly class LiveEventIntake
             if ($current === null || $gameSeq > $current) {
                 $current = $gameSeq;
             }
+            if ( ! $replayed && $gameSeq === $current && $game->phase !== 'playing' && $games[$gameSeq]->phase === 'playing') {
+                $started = true;
+            }
             if ($event->event !== 'ranking') {
                 $ring[$gameSeq][] = $event;
             }
@@ -215,7 +259,7 @@ readonly class LiveEventIntake
         }
 
         if ($updates === []) {
-            return [];
+            return [[], false];
         }
 
         foreach ($games as $gameSeq => $game) {
@@ -248,7 +292,7 @@ readonly class LiveEventIntake
             }
         }
 
-        return $updates;
+        return [$updates, $started];
     }
 
     private function isReplay(LiveEvent $event): bool {

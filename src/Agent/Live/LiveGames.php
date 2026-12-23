@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Agent\Live;
 
 use App\Agent\AgentStatusReader;
+use Lsr\Core\Config;
+use Lsr\Core\Constants;
 use Psr\Clock\ClockInterface;
 
 /**
@@ -19,6 +21,7 @@ readonly class LiveGames
         private ClockInterface       $clock,
         private ?AgentStatusReader   $agents = null,
         private ?LiveHiddenEnd       $hiddenEnd = null,
+        private ?Config              $config = null,
     ) {
     }
 
@@ -46,6 +49,8 @@ readonly class LiveGames
             $this->clock->now(),
             // The last heartbeat, not the last request: a long poll of a dead agent is answered, and counted, much later.
             $this->agents?->forSystem($game->systemId)->connection?->stateAt,
+            // As long as the results would be shown.
+            (int) ($this->config?->getConfig('ENV')['GAME_RESULTS_TIME'] ?? Constants::GAME_RESULTS_TIME),
         );
         return ! $full && LiveGameView::isSecret($view->remainingSeconds, $this->hiddenEnd?->minutes() ?? 0)
             ? $view->secret()
@@ -53,20 +58,33 @@ readonly class LiveGames
     }
 
     /**
-     * The game to show for gate screens of the given system types: of the systems with a game worth showing, the one
-     * that was heard from last.
+     * How many systems there are of the given types.
+     *
+     * @param list<string> $types
+     */
+    public function systemCount(array $types): int {
+        return count($this->systems->ofTypes($types));
+    }
+
+    /**
+     * The game to show for gate screens of the given system types: of the systems with a game worth showing, one being
+     * played and heard from, else one waiting for its results, else the one that was heard from last.
      *
      * @param list<string> $types
      */
     public function current(array $types): ?LiveGameView {
         $best = null;
+        $bestKey = [];
         foreach ($this->systems->ofTypes($types) as $systemId => $type) {
             $view = $this->forSystem($systemId, $type);
             if ($view === null || ! $view->isShown()) {
                 continue;
             }
-            if ($best === null || strcmp((string) $view->updatedAt, (string) $best->updatedAt) > 0) {
+            // A game whose agent went silent in the middle of it is shown only when there is nothing better.
+            $key = [$view->phase === 'playing' && ! $view->interrupted, $view->awaitingResults, (string) $view->updatedAt];
+            if ($best === null || $key > $bestKey) {
                 $best = $view;
+                $bestKey = $key;
             }
         }
         return $best;

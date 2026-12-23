@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Gate;
 
+use App\Agent\Live\LiveGames;
+use App\Agent\Live\LiveGameView;
 use App\Core\App;
 use App\Core\Info;
 use App\GameModels\Factory\GameFactory;
@@ -13,6 +15,7 @@ use App\Gate\Logic\ScreenTriggerType;
 use App\Gate\Models\GateType;
 use App\Gate\Screens\DayStats\GeneralStatsScreen;
 use App\Gate\Screens\GateScreen;
+use App\Gate\Screens\LiveGameScreen;
 use App\Gate\Screens\ReloadTimerInterface;
 use App\Gate\Screens\WithSettings;
 use DateTimeImmutable;
@@ -32,11 +35,16 @@ class Gate
 
     private ?int $tmpResultsTime = null;
 
-    public function __construct(private readonly Config $config) {
+    public function __construct(private readonly Config $config, private readonly LiveGames $liveGames) {
     }
 
     /**
      * Get an active screen for set gate and system.
+     *
+     * On a gate with a live game screen the live feed comes before the imported games: a game being played, or one that
+     * is over and waits for its results, takes the `game playing` trigger. A custom event and results set by hand come
+     * before the live feed, and on a gate of more than one system so does another game loaded or running, before one
+     * that only waits.
      *
      * @param  GateType  $gate
      * @param  string  $system  Either a system name or 'all'
@@ -69,6 +77,21 @@ class Gate
         $systems = [$system];
         if ($system === 'all') {
             $systems = GameFactory::getSupportedSystems();
+        }
+
+        if (
+            $activeGateType !== ScreenTriggerType::CUSTOM
+            && $activeGateType !== ScreenTriggerType::RESULTS_MANUAL
+            && $this->hasLiveScreen($gate)
+        ) {
+            $live = $this->liveGames->current(array_values($systems));
+            if ($live !== null && $this->liveHasTheGate($live, $game, array_values($systems))) {
+                $activeGateType = ScreenTriggerType::GAME_PLAYING;
+                // The results of the game before are not the game being played.
+                if ($game?->isFinished()) {
+                    $game = null;
+                }
+            }
         }
 
         $defaultScreen = null;
@@ -142,6 +165,45 @@ class Gate
             ->setReloadTime(null)
             ->setGame($game)
             ->setSystems($systems);
+    }
+
+    private function hasLiveScreen(GateType $gate): bool {
+        // Not `getScreen()`: that sets the model's trigger on the screen service, which all gates share.
+        foreach ($gate->screens as $screenModel) {
+            if (
+                ($screenModel->trigger === ScreenTriggerType::GAME_PLAYING || $screenModel->trigger === ScreenTriggerType::DEFAULT)
+                && $screenModel->screenSerialized === LiveGameScreen::getDiKey()
+            ) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Whether the live game goes before what LAC knows of the games: it is being played and the agent is heard from, or
+     * it is over and its results are not in.
+     *
+     * @param list<string> $systems
+     * @phpstan-ignore missingType.generics
+     */
+    private function liveHasTheGate(LiveGameView $live, ?Game $game, array $systems): bool {
+        if ( ! $live->awaitingResults && ($live->phase !== 'playing' || $live->interrupted)) {
+            return false;
+        }
+        if ($game === null) {
+            return true;
+        }
+        // Its own result file, imported or still being written.
+        if (
+            $game::SYSTEM === $live->systemType
+            && pathinfo((string) $game->resultsFile, PATHINFO_FILENAME) === pathinfo((string) $live->game, PATHINFO_FILENAME)
+        ) {
+            return ! $game->isFinished();
+        }
+        // Results of a game before give way, and so does anything to a game being played. Another game loaded or running
+        // is the next one of a single system; with more of them it may be another's, which an ended game must not hide.
+        return $game->isFinished() || $live->phase === 'playing' || $this->liveGames->systemCount($systems) < 2;
     }
 
     /**

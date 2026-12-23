@@ -59,7 +59,7 @@ final class LiveRulesTest extends TestCase
         $game = $this->parser()->setFile($path)->parse();
         self::assertInstanceOf(Game::class, $game);
 
-        $rules = LiveRules::fromGame($game, (string) file_get_contents($path));
+        $rules = LiveRules::fromContents((string) file_get_contents($path));
 
         self::assertNotNull($rules);
         self::assertSame($unsupported, $rules->unsupported);
@@ -90,7 +90,7 @@ final class LiveRulesTest extends TestCase
     #[Test]
     public function the_file_of_a_game_that_started_long_before_the_feeds_game_is_not_its_rules(): void {
         copy(GoldenFixtures::dir() . 'evo6-0602022-0064-06-csgo.game', $this->dir . '0064.game');
-        $source = new ResultFileLiveRules($this->parser(), new FixedLiveSystemDirectory([1 => 'evo6'], [1 => $this->dir]));
+        $source = new ResultFileLiveRules(new FixedLiveSystemDirectory([1 => 'evo6'], [1 => $this->dir]));
         $game = $this->parser()->setFile($this->dir . '0064.game')->parse();
         self::assertNotNull($game->start);
 
@@ -100,6 +100,29 @@ final class LiveRulesTest extends TestCase
         self::assertNull($source->rulesFor(1, '0065.game', null));
         self::assertNull($source->rulesFor(2, '0064.game', null));
         self::assertNull($source->rulesFor(1, '../0064.game', null));
+    }
+
+    #[Test]
+    public function points_of_a_style_that_is_on_and_no_hit_gives_leave_the_game_without_a_score(): void {
+        $file = (string) file_get_contents(GoldenFixtures::dir() . 'evo6-0602022-0064-06-csgo.game');
+        $with = static fn (string $key, string $values): ?LiveRules => LiveRules::fromContents(
+            (string) preg_replace('/^' . $key . '\{.*\}#/m', $key . '{' . $values . '}#', $file),
+        );
+
+        self::assertNull($with('KNOCKOUTSTYLE', '0,100')?->unsupported);
+        self::assertSame(LiveRules::UNSUPPORTED_KNOCKOUT, $with('KNOCKOUTSTYLE', '1,100')?->unsupported);
+        self::assertSame(LiveRules::UNSUPPORTED_ACTIVITY, $with('ACTIVITYSTYLE', '1,250,0')?->unsupported);
+        self::assertNull($with('SCORING', '-50,100'));
+    }
+
+    #[Test]
+    public function the_players_account_comes_from_the_note_lac_wrote_into_the_group(): void {
+        $file = (string) file_get_contents(GoldenFixtures::dir() . 'evo6-0602022-0064-06-csgo.game');
+        $vest = array_key_first(LiveRules::fromContents($file)->players ?? []);
+        $note = base64_encode((string) gzdeflate((string) json_encode(['p' . $vest . 'u' => '9-ABCDE'])));
+        $rules = LiveRules::fromContents((string) preg_replace('/^GROUP\{.*\}#/m', 'GROUP{,' . $note . ',0}#', $file));
+
+        self::assertSame('9-ABCDE', $rules?->players[$vest]['code']);
     }
 
     /**

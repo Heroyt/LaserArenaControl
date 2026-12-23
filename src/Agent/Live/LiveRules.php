@@ -4,10 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agent\Live;
 
-use App\GameModels\Game\Lasermaxx\Evo6\Game;
-use App\GameModels\Game\Lasermaxx\Evo6\Player;
-use Lsr\Lg\Results\Enums\GameModeType;
-use Lsr\Lg\Results\LaserMaxx\Evo6\GameStyleType;
+use DateTimeImmutable;
 
 /**
  * The rules a running EVO-6 game is scored by, read from the result file the console writes when it arms the game:
@@ -26,6 +23,8 @@ final readonly class LiveRules
     public const string UNSUPPORTED_SPECIAL = 'special';
     public const string UNSUPPORTED_SWITCH = 'switch';
     public const string UNSUPPORTED_ASSISTED = 'assisted';
+    public const string UNSUPPORTED_KNOCKOUT = 'knockout';
+    public const string UNSUPPORTED_ACTIVITY = 'activity';
 
     /**
      * @param array<int, array{name: string, team: int, code: string|null}> $players By vest
@@ -42,65 +41,130 @@ final readonly class LiveRules
         public ?string $mode = null,
         public ?int    $gameNumber = null,
         public ?string $unsupported = null,
+        public ?int    $minutes = null,
     ) {
     }
 
     /**
-     * @param Game $game The parsed result file of the running game
-     * @param string $contents Its raw contents, for the settings the parser does not keep
-     * @return self|null Null when the file says nothing about the scoring (yet)
+     * @param string $contents The result file of the running game, as the console wrote it
+     * @return self|null Null when the file says nothing about the scoring or the players (yet)
      */
-    public static function fromGame(Game $game, string $contents): ?self {
-        if ( ! isset($game->scoring)) {
+    public static function fromContents(string $contents): ?self {
+        $lines = self::lines($contents);
+        $scoring = $lines['SCORING'][0] ?? [];
+        $style = $lines['STYLE'][0] ?? [];
+        if (count($scoring) < 18 || count($style) < 6 || ! isset($lines['PACK'])) {
             return null;
         }
-        $scoring = $game->scoring;
+        $meta = self::metadata($lines['GROUP'][0][1] ?? '');
+
         $players = [];
-        $special = false;
-        /** @var Player $player */
-        foreach ($game->players as $player) {
-            $players[(int) $player->vest] = [
-                'name' => $player->name,
-                'team' => (int) $player->teamNum,
-                'code' => isset($player->user) ? $player->user->getCode() : null,
+        $special = $junior = false;
+        foreach ($lines['PACK'] as $pack) {
+            if (count($pack) < 8) {
+                return null;
+            }
+            $vest = (int) $pack[0];
+            $code = $meta['p' . $vest . 'u'] ?? null;
+            $players[$vest] = [
+                'name' => substr($pack[1], 0, 60),
+                'team' => (int) $pack[2],
+                'code' => is_string($code) && preg_match('/^\d+-[A-Z\d]{5}$/', $code) === 1 ? $code : null,
             ];
-            $special = $special || $player->vip;
-        }
-        if ($players === []) {
-            return null;
+            $special = $special || (int) $pack[4] !== 0;
+            $junior = $junior || (int) $pack[6] !== 0;
         }
         $teams = [];
-        foreach ($game->teams as $team) {
-            $teams[(int) $team->color] = $team->name;
+        foreach ($lines['TEAM'] ?? [] as $team) {
+            $color = (int) ($team[0] ?? 0);
+            $teams[$color] = ($team[1] ?? '') !== '' ? $team[1] : match ($color) {
+                0 => lang('Red team'),
+                1 => lang('Green team'),
+                2 => lang('Blue team'),
+                3 => lang('Pink team'),
+                4 => lang('Yellow team'),
+                5 => lang('Ocean team'),
+                default => lang('Team'),
+            };
         }
 
-        // ASSISTEDSTYLE[7] "team hits do not score" applies to the assisted players (PACK[6]) only.
-        $assisted = preg_match('/^ASSISTEDSTYLE\{(?:[^,}]*,){7}\s*[1-9]/m', $contents) === 1
-            && preg_match('/^PACK\{(?:[^,}]*,){6}\s*[1-9]/m', $contents) === 1;
-
+        // A style that is on and gives points for what no hit says.
+        $awards = static fn (string $key): bool => (int) ($lines[$key][0][0] ?? 0) !== 0 && (int) ($lines[$key][0][1] ?? 0) !== 0;
         $unsupported = match (true) {
-            $game->gameStyleType !== GameStyleType::SOLO && $game->gameStyleType !== GameStyleType::TEAM => self::UNSUPPORTED_STYLE,
+            ! in_array((int) $style[5], [0, 1], true) => self::UNSUPPORTED_STYLE,
             $special => self::UNSUPPORTED_SPECIAL,
-            $game->switchOn => self::UNSUPPORTED_SWITCH,
-            $scoring->shot !== 0 => self::UNSUPPORTED_SHOTS,
-            $scoring->accuracyBonus->value !== 0 => self::UNSUPPORTED_ACCURACY,
-            $scoring->encouragementBonus->value !== 0 => self::UNSUPPORTED_ENCOURAGEMENT,
-            $assisted => self::UNSUPPORTED_ASSISTED,
+            (int) ($lines['SWITCHSTYLE'][0][0] ?? 0) !== 0 => self::UNSUPPORTED_SWITCH,
+            (int) $scoring[5] !== 0 => self::UNSUPPORTED_SHOTS,
+            (int) $scoring[11] !== 0 => self::UNSUPPORTED_ACCURACY,
+            (int) $scoring[14] !== 0 => self::UNSUPPORTED_ENCOURAGEMENT,
+            // ASSISTEDSTYLE[7] "team hits do not score" applies to the assisted players (PACK[6]) only.
+            $junior && (int) ($lines['ASSISTEDSTYLE'][0][7] ?? 0) !== 0 => self::UNSUPPORTED_ASSISTED,
+            $awards('KNOCKOUTSTYLE') => self::UNSUPPORTED_KNOCKOUT,
+            $awards('ACTIVITYSTYLE') => self::UNSUPPORTED_ACTIVITY,
             default => null,
         };
 
+        $number = (int) ($lines['GAME'][0][0] ?? 0);
+        $minutes = (int) $style[3];
         return new self(
-            $game->gameType === GameModeType::SOLO,
-            $scoring->hitOther,
-            $scoring->hitOwn,
-            $scoring->deathOther,
-            $scoring->deathOwn,
+            (int) $style[2] !== 1,
+            (int) $scoring[1],
+            (int) $scoring[3],
+            (int) $scoring[0],
+            (int) $scoring[2],
             $players,
             $teams,
-            $game->modeName,
-            $game->fileNumber,
+            $style[0] !== '' ? $style[0] : null,
+            $number > 0 ? $number : null,
             $unsupported,
+            $minutes > 0 ? $minutes : null,
         );
+    }
+
+    /**
+     * When the game of the file began (its entry, else the start of play), in the console's time; null before that.
+     */
+    public static function startedAt(string $contents): ?DateTimeImmutable {
+        $lines = self::lines($contents);
+        foreach ([$lines['GAME'][0][2] ?? '', $lines['TIMING'][0][3] ?? ''] as $value) {
+            // The console writes 2000-01-01 for "not yet".
+            $date = strlen($value) === 14 && ! str_starts_with($value, '2000')
+                ? DateTimeImmutable::createFromFormat('YmdHis', $value)
+                : false;
+            if ($date !== false) {
+                return $date;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * The `KEY{value,value}#` lines of the file.
+     *
+     * @return array<string, list<list<string>>>
+     */
+    private static function lines(string $contents): array {
+        if ( ! mb_check_encoding($contents, 'UTF-8')) {
+            $contents = (string) iconv('CP1250', 'UTF-8//IGNORE', $contents);
+        }
+        preg_match_all('/^([A-Z]+)\{(.*)\}#\r?$/m', $contents, $matches, PREG_SET_ORDER);
+        $lines = [];
+        foreach ($matches as [, $key, $values]) {
+            $lines[$key][] = array_map(trim(...), explode(',', $values));
+        }
+        return $lines;
+    }
+
+    /**
+     * What LAC put into the group's note when it loaded the game: deflated JSON in base64.
+     *
+     * @return array<mixed>
+     */
+    private static function metadata(string $encoded): array {
+        $binary = base64_decode($encoded, true);
+        $json = $binary === false || $binary === '' ? false : @gzinflate($binary, 1_000_000);
+        $meta = $json === false ? null : json_decode($json, true);
+        return is_array($meta) ? $meta : [];
     }
 
     /**
@@ -118,6 +182,7 @@ final readonly class LiveRules
             'mode'        => $this->mode,
             'gameNumber'  => $this->gameNumber,
             'unsupported' => $this->unsupported,
+            'minutes'     => $this->minutes,
         ];
     }
 
@@ -146,6 +211,7 @@ final readonly class LiveRules
             is_string($data['mode'] ?? null) ? $data['mode'] : null,
             is_int($data['gameNumber'] ?? null) ? $data['gameNumber'] : null,
             is_string($data['unsupported'] ?? null) ? $data['unsupported'] : null,
+            is_int($data['minutes'] ?? null) ? $data['minutes'] : null,
         );
     }
 }

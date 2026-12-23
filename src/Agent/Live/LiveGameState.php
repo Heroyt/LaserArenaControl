@@ -23,6 +23,7 @@ final readonly class LiveGameState
      * @param array<string, mixed>|null $rules The {@see LiveRules} of the game, as an array
      * @param string|null $incompleteSince When hits of the game may first have been missed; null when the feed has seen it all
      * @param string|null $lastAt The console's time of the last event
+     * @param string|null $rulesVersion The version of the result file last read for the rules, readable or not
      * @param array<int, array{int, int}> $streaks By vest: hits on opponents in a row without being hit, now and at best
      */
     public function __construct(
@@ -50,6 +51,7 @@ final readonly class LiveGameState
         public ?string $incompleteSince = null,
         public ?string $lastAt = null,
         public array   $streaks = [],
+        public ?string $rulesVersion = null,
     ) {
     }
 
@@ -109,12 +111,14 @@ final readonly class LiveGameState
                 }
                 break;
             case 'hit':
-                $state['hits'] = $this->hits + 1;
                 $state['lastHitT'] = is_int($data['t'] ?? null) ? $data['t'] : $this->lastHitT;
                 // Hits before the start do not count; late ones (the packs upload after the end) do.
                 $shooter = $data['shooter'] ?? null;
                 $target = $data['target'] ?? null;
-                if (is_int($shooter) && is_int($target) && $shooter !== $target && ($data['t'] ?? 0) >= 0) {
+                $counts = ($data['t'] ?? 0) >= 0 && ($shooter === null || $shooter !== $target);
+                // The total agrees with the players' sum.
+                $state['hits'] = $this->hits + (int) $counts;
+                if ($counts && is_int($shooter) && is_int($target)) {
                     $hitMatrix[$shooter][$target] = ($hitMatrix[$shooter][$target] ?? 0) + 1;
                     // Being hit ends a streak, also by a teammate; a hit on a teammate does not add to one.
                     $streaks[$target] = [0, $streaks[$target][1] ?? 0];
@@ -161,6 +165,7 @@ final readonly class LiveGameState
             $incompleteSince,
             $at ?? $this->lastAt,
             $streaks,
+            $this->rulesVersion,
         );
     }
 
@@ -179,10 +184,27 @@ final readonly class LiveGameState
     }
 
     /**
+     * The state after the result file of the game was read. Rules once read stay when a later read gives none (the file
+     * is being written, or the share is gone).
+     *
      * @param array<string, mixed>|null $rules
      */
-    public function withRules(?array $rules): self {
-        return self::fromArray(['rules' => $rules] + $this->toArray());
+    public function withRules(?array $rules, string $version): self {
+        return self::fromArray(['rules' => $rules ?? $this->rules, 'rulesVersion' => $version] + $this->toArray());
+    }
+
+    /**
+     * Events of the game may have been lost before `$at`.
+     */
+    public function withMissed(?string $at): self {
+        return self::fromArray(['incompleteSince' => $this->incompleteSince ?? $this->lastAt ?? $at] + $this->toArray());
+    }
+
+    /**
+     * A game joined while it was being played: it ends when the game seen before the agent restarted was to end.
+     */
+    public function withPlannedEnd(string $plannedEnd): self {
+        return self::fromArray(['plannedEnd' => $plannedEnd] + $this->toArray());
     }
 
     /**
@@ -214,6 +236,7 @@ final readonly class LiveGameState
             'incompleteSince'  => $this->incompleteSince,
             'lastAt'           => $this->lastAt,
             'streaks'          => $this->streaks,
+            'rulesVersion'     => $this->rulesVersion,
         ];
     }
 
@@ -243,10 +266,26 @@ final readonly class LiveGameState
             (bool) ($data['partial'] ?? false),
             self::matrix($data['hitMatrix'] ?? null),
             is_array($data['rules'] ?? null) ? $data['rules'] : null,
-            is_string($data['incompleteSince'] ?? null) ? $data['incompleteSince'] : null,
+            self::incompleteness($data),
             is_string($data['lastAt'] ?? null) ? $data['lastAt'] : null,
             self::streaks($data['streaks'] ?? null),
+            is_string($data['rulesVersion'] ?? null) ? $data['rulesVersion'] : null,
         );
+    }
+
+    /**
+     * A game stored before hits were counted (an upgrade during a game) has none of the hits it had seen.
+     *
+     * @param array<string, mixed> $data
+     */
+    private static function incompleteness(array $data): ?string {
+        if (is_string($data['incompleteSince'] ?? null)) {
+            return $data['incompleteSince'];
+        }
+        if (array_key_exists('hitMatrix', $data) || (int) ($data['hits'] ?? 0) === 0) {
+            return null;
+        }
+        return is_string($data['updatedAt'] ?? null) ? $data['updatedAt'] : null;
     }
 
     /**

@@ -65,19 +65,31 @@ final readonly class LiveGameView
 
     /**
      * Seconds to the end of a game as the console's clock says, 0 once it is over, null when unknown.
+     *
+     * `idle` follows the end at once, long before the results are imported: it is over, too. A game that is hit in
+     * without its `playing` having arrived runs, and ends the game's length after its start; with nothing to tell the
+     * end by, it counts as at its end, so that a secret end stays one.
      */
     public static function remaining(LiveGameState $state, DateTimeImmutable $now): ?int {
-        if ($state->phase === 'over' || $state->phase === 'results') {
+        if (in_array($state->phase, ['over', 'results', 'idle'], true)) {
             return 0;
         }
-        if ($state->phase !== 'playing') {
+        if ($state->phase !== 'playing' && $state->hits === 0) {
             return null;
         }
-        $plannedEnd = self::parse($state->plannedEnd, $now->getTimezone());
-        $remaining = $plannedEnd !== null
-            ? $plannedEnd->getTimestamp() - $now->getTimestamp()
+        $zone = $now->getTimezone();
+        $end = self::parse($state->plannedEnd, $zone);
+        $minutes = $state->rules['minutes'] ?? null;
+        if ($end === null && is_int($minutes)) {
+            $end = self::parse($state->gameStart ?? $state->start, $zone)?->modify('+' . $minutes . ' minutes');
+        }
+        $remaining = $end !== null
+            ? $end->getTimestamp() - $now->getTimestamp()
             : self::remainingFromCheckpoint($state, $now);
-        return $remaining === null ? null : max(0, $remaining);
+        if ($remaining === null) {
+            return $state->phase === 'playing' ? null : 0;
+        }
+        return max(0, $remaining);
     }
 
     /**

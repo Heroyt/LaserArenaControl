@@ -8,18 +8,25 @@ use App\Agent\Live\LiveEvent;
 use App\Agent\Live\LiveEventIntake;
 use App\Agent\Live\LiveGames;
 use App\Agent\Live\LiveGameView;
+use App\Agent\Live\LiveHiddenEnd;
 use App\Agent\Live\LiveUpdate;
+use App\Gate\Models\GateScreenModel;
 use App\Gate\Screens\LiveGameScreen;
+use App\Gate\Screens\TimerScreen;
+use App\Gate\Settings\GateLiveHiddenEnd;
 use App\Gate\Settings\LiveGameSettings;
+use App\Gate\Settings\TimerSettings;
 use App\Http\Controllers\Api\LiveGame;
 use App\Models\System;
 use App\Models\SystemType;
 use Lsr\Core\Controllers\Controller;
 use Lsr\Core\Requests\Request;
+use Lsr\Core\Templating\Latte;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
+use RuntimeException;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Lock\LockFactory;
 use Symfony\Component\Lock\Store\InMemoryStore;
@@ -143,6 +150,95 @@ final class LiveHiddenEndTest extends TestCase
     }
 
     #[Test]
+    public function the_idle_console_after_a_game_does_not_open_the_end(): void {
+        $this->playing();
+        $this->clock->modify('2026-12-23 19:15:00');
+        foreach (['over', 'results', 'idle'] as $index => $phase) {
+            $this->feed(3 + $index, 'phase', ['phase' => $phase]);
+        }
+
+        self::assertTrue($this->view()->hidden);
+        self::assertSame([], $this->view()->players);
+        self::assertSame([], $this->updates[array_key_last($this->updates)]->envelope()['event']['data']);
+    }
+
+    #[Test]
+    public function an_agent_restarted_in_the_last_minute_knows_the_end_from_before(): void {
+        $this->playing();
+        $this->clock->modify('2026-12-23 19:14:30');
+        $this->intake->accept(1, 'again', [new LiveEvent(1, 'peers', ['peers' => []], '2026-12-23T18:14:30.000Z')]);
+        $this->intake->accept(1, 'again', [
+            new LiveEvent(2, 'phase', ['phase' => 'playing', 'reason' => 'joined-mid-game'], '2026-12-23T18:14:31.000Z', 1, partial: true),
+        ]);
+
+        $view = $this->view();
+        self::assertSame(30, $view->remainingSeconds);
+        self::assertTrue($view->hidden);
+    }
+
+    #[Test]
+    public function a_game_whose_start_of_play_was_lost_ends_by_its_length(): void {
+        $intake = new LiveEventIntake(
+            $this->store,
+            new InProcessLiveEventPublisher(),
+            $this->clock,
+            new LockFactory(new InMemoryStore()),
+            new FixedLiveRules(FixedLiveRules::teams(minutes: 15)),
+        );
+        $intake->accept(1, 'run', [new LiveEvent(1, 'phase', ['phase' => 'entry'], null, 1, '0007.game', '2026-12-23T19:00:00')]);
+        $intake->accept(1, 'run', [new LiveEvent(3, 'hit', ['t' => 30, 'shooter' => 3, 'target' => 1], null, 1, '0007.game')]);
+
+        $this->clock->modify('2026-12-23 19:13:00');
+        self::assertTrue($this->view()->hidden);
+        $this->clock->modify('2026-12-23 19:05:00');
+        self::assertFalse($this->view()->hidden);
+    }
+
+    #[Test]
+    public function hits_of_a_game_nothing_is_known_of_but_that_it_runs_stay_secret(): void {
+        $this->feed(1, 'hit', ['t' => 30, 'shooter' => 3, 'target' => 1]);
+
+        self::assertTrue($this->view()->hidden);
+    }
+
+    #[Test]
+    public function a_setting_that_cannot_be_read_leaves_the_batch_to_be_sent_again(): void {
+        $hiddenEnd = $this->createStub(LiveHiddenEnd::class);
+        $hiddenEnd->method('minutes')->willThrowException(new RuntimeException('no database'));
+        $intake = new LiveEventIntake(
+            $this->store,
+            new InProcessLiveEventPublisher(),
+            $this->clock,
+            new LockFactory(new InMemoryStore()),
+            hiddenEnd: $hiddenEnd,
+        );
+
+        try {
+            $intake->accept(1, 'run', [new LiveEvent(1, 'hit', ['t' => 1, 'shooter' => 3, 'target' => 1], null, 1)]);
+            self::fail('The batch was taken');
+        } catch (RuntimeException) {
+            self::assertNull($this->store->system(1));
+        }
+    }
+
+    #[Test]
+    public function a_timer_child_stored_without_settings_still_shows_and_its_setting_counts(): void {
+        $latte = $this->createStub(Latte::class);
+        $live = new LiveGameScreen($latte, $this->games(1));
+        $child = new GateScreenModel()->setScreen($live);
+        $timer = new TimerScreen($latte);
+        $timer->setSettings(new TimerSettings([$child]));
+
+        $timer->run();
+        self::assertSame(1, GateLiveHiddenEnd::longest([$child]));
+
+        $child->setSettings(new LiveGameSettings(4));
+        $rotating = new GateScreenModel()->setScreen($timer)->setSettings(new TimerSettings([$child]));
+        self::assertSame(4, GateLiveHiddenEnd::longest([$rotating]));
+        self::assertNull(GateLiveHiddenEnd::longest([]));
+    }
+
+    #[Test]
     public function the_public_api_gives_nothing_of_the_game_away_and_the_staff_sees_all(): void {
         $this->playing();
         $this->clock->modify('2026-12-23 19:14:00');
@@ -169,6 +265,8 @@ final class LiveHiddenEndTest extends TestCase
             self::assertArrayNotHasKey('events', $public);
             self::assertStringNotContainsString('Charlie', json_encode($public, JSON_THROW_ON_ERROR));
         }
+
+        self::assertTrue($ask(['full' => '0'])['view']['hidden']);
 
         $staff = $ask(['events' => '1', 'full' => '1']);
         self::assertFalse($staff['view']['hidden']);

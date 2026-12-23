@@ -309,6 +309,12 @@ export class PollingLiveSource implements LiveSource {
 			this.run = run;
 			this.after = 0;
 			this.hits = [];
+			if (restarted) {
+				// These events were asked for after the old run's last number: they would move `after` past the new
+				// run's earlier ones. The next request asks from its start.
+				this.gameSeq = gameSeq;
+				return true;
+			}
 		}
 		if (gameSeq !== this.gameSeq) {
 			this.gameSeq = gameSeq;

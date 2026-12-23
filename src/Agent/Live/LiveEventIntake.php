@@ -60,10 +60,15 @@ readonly class LiveEventIntake
             return 0;
         }
 
+        // Read before the lock and before anything is stored: a slow share must not outlive the lock, and a failure here
+        // leaves the batch to be sent again instead of half done.
+        $minutes = $this->hiddenEnd?->minutes() ?? 0;
+        $files = $this->readRules($systemId, $run, $events);
+
         $lock = $this->locks->createLock('live-intake-' . $systemId, self::LOCK_TTL_SECONDS);
         $lock->acquire(true);
         try {
-            $updates = $this->apply($systemId, $run, $events);
+            $updates = $this->apply($systemId, $run, $events, $files, $minutes);
         } finally {
             $lock->release();
         }
@@ -80,15 +85,56 @@ readonly class LiveEventIntake
     }
 
     /**
+     * The rules of the games of the batch whose result file is new or has changed since it was last read.
+     *
      * @param list<LiveEvent> $events
+     * @return array<string, array{string, LiveRules|null}> Version and rules by file name
+     */
+    private function readRules(int $systemId, string $run, array $events): array {
+        if ($this->rules === null) {
+            return [];
+        }
+        $games = [];
+        foreach ($events as $event) {
+            if ($event->game !== null && $event->game !== '') {
+                $time = $event->gameStart ?? (is_string($event->data['at'] ?? null) ? $event->data['at'] : $event->at);
+                $games[$event->game] = [$event->gameSeq, $time];
+            }
+        }
+        if ($games === []) {
+            return [];
+        }
+        $system = $this->store->system($systemId);
+        $files = [];
+        foreach ($games as $game => [$gameSeq, $time]) {
+            $version = $this->rules->version($systemId, $game);
+            if ($version === null) {
+                continue;
+            }
+            $gameSeq ??= $system?->currentGameSeq;
+            $known = $system !== null && $system->run === $run && $gameSeq !== null
+                ? $this->store->game($systemId, $run, $gameSeq)
+                : null;
+            if ($known?->game === $game && $known->rulesVersion === $version) {
+                continue;
+            }
+            $files[$game] = [$version, $this->rules->rulesFor($systemId, $game, $time)];
+        }
+        return $files;
+    }
+
+    /**
+     * @param list<LiveEvent> $events
+     * @param array<string, array{string, LiveRules|null}> $files
      * @return list<LiveUpdate> One per new event
      */
-    private function apply(int $systemId, string $run, array $events): array {
+    private function apply(int $systemId, string $run, array $events, array $files, int $minutes): array {
         $now = $this->clock->now()->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d\TH:i:s.v\Z');
         $system = $this->store->system($systemId);
         if ($system === null || $system->run !== $run) {
-            $system = new LiveSystemState($systemId, $run);
+            $system = new LiveSystemState($systemId, $run, runningUntil: $system?->runningUntil);
         }
+        $runningUntil = $system->runningUntil;
 
         $lastSeq = $system->lastSeq;
         $lost = $system->lostEvents;
@@ -100,8 +146,6 @@ readonly class LiveEventIntake
         $games = [];
         /** @var array<int, list<LiveEvent>> $ring */
         $ring = [];
-        /** @var array<int, true> $phaseChanged Games whose file the console has just saved again */
-        $phaseChanged = [];
         /** @var list<LiveUpdate> $updates */
         $updates = [];
 
@@ -121,6 +165,11 @@ readonly class LiveEventIntake
             if ($event->event === 'peers') {
                 $list = $event->data['peers'] ?? [];
                 $peers = is_array($list) ? array_slice(array_values($list), 0, 50) : [];
+                // What was lost before it may have been hits of the running game.
+                $running = $current === null ? null : $games[$current] ?? $this->store->game($systemId, $run, $current);
+                if ($missed && $running !== null) {
+                    $games[$current] = $running->withMissed($event->at);
+                }
                 $updates[] = new LiveUpdate($systemId, $run, null, $event, $replayed);
                 continue;
             }
@@ -132,10 +181,20 @@ readonly class LiveEventIntake
                 continue;
             }
             $game = $games[$gameSeq] ?? $this->store->game($systemId, $run, $gameSeq) ?? new LiveGameState($systemId, $run, $gameSeq);
-            $games[$gameSeq] = $game->apply($event, $now, $gap, $missed);
-            if ($event->event === 'phase') {
-                $phaseChanged[$gameSeq] = true;
+            // Joined while it was being played (the agent restarted): it ends when the game seen before was to end.
+            if (
+                $game->lastSeq === 0 && $game->plannedEnd === null && $runningUntil !== null
+                && ! ($event->event === 'phase' && in_array($event->data['phase'] ?? null, ['setup', 'entry'], true))
+                && new DateTimeImmutable($runningUntil, $this->clock->now()->getTimezone()) > $this->clock->now()
+            ) {
+                $game = $game->withPlannedEnd($runningUntil);
             }
+            // Before the hits are applied, which tell teammates by the rules.
+            if ($game->game === null && isset($files[$event->game ?? ''])) {
+                [$version, $rules] = $files[$event->game ?? ''];
+                $game = $game->withRules($rules?->toArray(), $version);
+            }
+            $games[$gameSeq] = $game->apply($event, $now, $gap, $missed);
             if ($current === null || $gameSeq > $current) {
                 $current = $gameSeq;
             }
@@ -149,22 +208,26 @@ readonly class LiveEventIntake
             return [];
         }
 
-        if ($this->rules !== null) {
-            foreach ($games as $gameSeq => $game) {
-                if ($game->game !== null && ($game->rules === null || isset($phaseChanged[$gameSeq]))) {
-                    $rules = $this->rules->rulesFor($systemId, $game->game, $game->gameStart ?? $game->lastAt);
-                    $games[$gameSeq] = $game->withRules($rules?->toArray());
-                }
+        foreach ($games as $gameSeq => $game) {
+            if (isset($files[$game->game ?? ''])) {
+                [$version, $rules] = $files[$game->game ?? ''];
+                $games[$gameSeq] = $game->withRules($rules?->toArray(), $version);
             }
+        }
+        $played = $current === null ? null : $games[$current] ?? null;
+        if ($played !== null) {
+            $runningUntil = match ($played->phase) {
+                'over', 'results', 'idle', 'setup' => null,
+                default => $played->plannedEnd ?? $runningUntil,
+            };
         }
 
         $this->store->commit(
-            $system->with($lastSeq, $lost, $peers, $current, $now, $dropped, $merged),
+            $system->with($lastSeq, $lost, $peers, $current, $now, $dropped, $merged, $runningUntil),
             array_values($games),
             $ring,
         );
 
-        $minutes = $this->hiddenEnd?->minutes() ?? 0;
         if ($minutes > 0) {
             $at = $this->clock->now();
             foreach ($updates as $index => $update) {

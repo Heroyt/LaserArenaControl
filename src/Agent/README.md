@@ -99,6 +99,7 @@ been heard from for twice the heartbeat. A failed reply (`ok: false`) comes back
   the current game including the last ranking; `?events=1&after=<seq>&limit=` adds the kept events. It is public like the gate
   screens: the owner decided (D-118) that names, LaserLiga codes, ranking and game information are public everywhere and the
   internal identifiers it carries are not secret. The ranking is stored for 6 hours only and never logged.
+  `game`, `events` and most of `view` are left out in the hidden end of a game, unless asked with `?full=1`.
 - **Publishing**: every new event, also `peers` and one that cannot be placed in a game (then `gameSeq` is null), goes to a `LiveEventPublisher` (topic `lac/live/<system id>`, envelope `type`, `system`,
   `run`, `gameSeq`, `event`). `MercureLiveEventPublisher` sends it to the Mercure hub; without a hub or a publisher key
   the update is dropped and the screens read the state above.
@@ -117,10 +118,14 @@ transport) reads `GET /api/live/{system id}`, at once when the hub pushes an upd
 
 - **`view`** in the answer of `/api/live/{id}` is `App\Agent\Live\LiveGameView`: the phase, the remaining time (to the planned end of the
   console, else from the last `remaining` checkpoint), the seconds to the start while the players enter, whether the feed is stale (nothing
-  heard for 10 minutes) and the ranking reduced to vest, name, team and position. The bus carries positions, never scores, so there are no
-  team scores: the result file stays the score. Console times are local and zoneless and are read in LAC's time zone.
+  heard for 10 minutes), and each player's and team's hits, deaths, streaks and approximate score. The bus carries no scores: `LiveScores`
+  computes them from the hits with the `ScoreCalculator` of lsr/lg-domain by the rules `ResultFileLiveRules` reads from the running game's
+  result file. Without rules, or for a game whose points depend on more than hits, there is no score. Not every hit arrives, so the result
+  file stays the score. Console times are local and zoneless and are read in LAC's time zone.
+- **Hidden end**: from the minutes set on the live gate screen (`GateLiveHiddenEnd`, default 1, 0 = off) before the end of a game until
+  its results, the gate page, `GET /api/live/{id}` and the hub carry only the clock and the team names; the staff panel shows everything.
 - **Gate screen** `gate.screens.live_game` (`LiveGameScreen`, `templates/gate/screens/liveGame.latte`, `assets/js/gate/liveGame.ts`): phase,
-  clock, positions by team colour and the last hits. It is assigned to a trigger like any gate screen (the installer adds it to the default
+  clock, players, teams and the last hits. It is assigned to a trigger like any gate screen (the installer adds it to the default
   gate under *game playing* when nothing is set there) and is active only while `LiveGames::current()` finds a game in the phases `entry`,
   `playing`, `over` or `results` on a system of the gate that is not stale. After the import the gate's own trigger moves to *game ended*
   and the results screen follows; when the feed reports the game over (the console idle again) the screen asks the gate to reload itself.

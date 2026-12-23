@@ -40,7 +40,7 @@ class LiveGame extends ApiController
 
         // The staff panel of the control page asks for everything; the screens and the public get the hidden end.
         $view = $game instanceof LiveGameState
-            ? $this->games->view($game, $system->type->value, $request->getGet('full') !== null)
+            ? $this->games->view($game, $system->type->value, $request->getGet('full') === '1')
             : null;
         $hidden = $view !== null && $view->hidden;
 

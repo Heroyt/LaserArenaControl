@@ -7,6 +7,7 @@ namespace Tests\Unit;
 use App\Agent\Live\LiveEvent;
 use App\Agent\Live\LiveEventIntake;
 use App\Agent\Live\LiveGames;
+use App\Agent\Live\LiveGameState;
 use App\Agent\Live\LiveGameView;
 use App\Agent\Live\LiveRules;
 use PHPUnit\Framework\Attributes\Test;
@@ -143,14 +144,44 @@ final class LiveScoreStateTest extends TestCase
     }
 
     #[Test]
-    public function the_rules_are_read_again_only_when_the_console_moves_on(): void {
+    public function the_rules_are_read_again_only_when_the_file_changes_and_a_failed_read_keeps_them(): void {
         $this->feed(1, 'phase', ['phase' => 'playing']);
         $this->hit(2, 1, 3);
-        $this->hit(3, 1, 3);
+        $this->feed(3, 'phase', ['phase' => 'over']);
         self::assertSame(1, $this->rules->reads);
 
-        $this->feed(4, 'phase', ['phase' => 'over']);
+        $this->rules->version = '2';
+        $this->rules->rules = null;
+        $this->hit(4, 1, 3);
+        $this->hit(5, 1, 3);
         self::assertSame(2, $this->rules->reads);
+        self::assertNull($this->view()->unscored);
+    }
+
+    #[Test]
+    public function hits_lost_before_a_peers_event_are_said(): void {
+        $this->feed(1, 'phase', ['phase' => 'playing']);
+        $this->intake->accept(1, 'run', [new LiveEvent(4, 'peers', ['peers' => []], '2026-12-23T18:00:00.000Z')]);
+
+        self::assertNotNull($this->view()->incompleteSince);
+    }
+
+    #[Test]
+    public function a_game_stored_before_hits_were_counted_is_incomplete(): void {
+        $old = ['systemId' => 1, 'run' => 'run', 'gameSeq' => 1, 'hits' => 12, 'updatedAt' => '2026-12-23T18:00:00.000Z'];
+
+        self::assertNotNull(LiveGameState::fromArray($old)->incompleteSince);
+        self::assertNull(LiveGameState::fromArray($old + ['hitMatrix' => []])->incompleteSince);
+    }
+
+    #[Test]
+    public function hits_before_the_start_and_on_oneself_are_no_part_of_the_total(): void {
+        $this->feed(1, 'phase', ['phase' => 'playing']);
+        $this->hit(2, 1, 3, -4);
+        $this->hit(3, 1, 1);
+        $this->hit(4, 1, 3);
+
+        self::assertSame(1, $this->view()->hits);
     }
 
     #[Test]

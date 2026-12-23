@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Agent\Live;
 
-use App\Services\GenderService;
 use App\Services\NameInflectionService;
 use DateTimeImmutable;
 use DateTimeZone;
@@ -39,7 +38,7 @@ final readonly class LiveGameView
     public const int INTERRUPTED_AFTER_SECONDS = 20;
 
     /**
-     * @param list<array{vest: int, name: string, team: int, position: int|null, code: string|null, hits: int, deaths: int, ownHits: int, score: int|null, streak: int, bestStreak: int, deadFor: float|null, hitAt: string|null, power: array{type: string, since: string, left: int|null, t: int|null, pod: int|null}|null, genitive: string, gender: string}> $players In the order to show them
+     * @param list<array{vest: int, name: string, team: int, position: int|null, code: string|null, hits: int, deaths: int, ownHits: int, score: int|null, streak: int, bestStreak: int, deadFor: float|null, hitAt: string|null, power: array{type: string, since: string, left: int|null, t: int|null, pod: int|null}|null, genitive: string}> $players In the order to show them
      * @param list<array{team: int, name: string, players: int, hits: int, score: int|null}> $teams Best first; none in a solo game
      * @param string|null $unscored Why there are no scores: `rules` (not known) or a {@see LiveRules} reason
      * @param string|null $incompleteSince `H:i`: hits from then on may be missing from the counts
@@ -512,7 +511,7 @@ final readonly class LiveGameView
      * @param array<int, array{int, int}> $streaks
      * @param array<int, array{float, string}> $down
      * @param array<int, array{type: string, since: string, left: int|null, t: int|null, pod: int|null}> $powers
-     * @return list<array{vest: int, name: string, team: int, position: int|null, code: string|null, hits: int, deaths: int, ownHits: int, score: int|null, streak: int, bestStreak: int, deadFor: float|null, hitAt: string|null, power: array{type: string, since: string, left: int|null, t: int|null, pod: int|null}|null, genitive: string, gender: string}>
+     * @return list<array{vest: int, name: string, team: int, position: int|null, code: string|null, hits: int, deaths: int, ownHits: int, score: int|null, streak: int, bestStreak: int, deadFor: float|null, hitAt: string|null, power: array{type: string, since: string, left: int|null, t: int|null, pod: int|null}|null, genitive: string}>
      */
     private static function players(array $ranked, ?LiveRules $rules, array $matrix, ?array $scores, array $streaks, array $down, array $powers): array {
         $counts = LiveScores::counts($matrix, $rules);
@@ -543,9 +542,8 @@ final readonly class LiveGameView
             $player['deadFor'] = $down[$vest][0] ?? null;
             $player['hitAt'] = $down[$vest][1] ?? null;
             $player['power'] = $powers[$vest] ?? null;
-            // The forms of the name a notice needs, as the highlights take them: the browser inflects nothing.
+            // The form of the name a notice needs: the browser inflects nothing.
             $player['genitive'] = NameInflectionService::czechGenitive($player['name']) ?? '';
-            $player['gender'] = GenderService::rankWord($player['name'])->value;
             $players[] = $player;
         }
 
@@ -569,7 +567,7 @@ final readonly class LiveGameView
     }
 
     /**
-     * @param list<array{vest: int, name: string, team: int, position: int|null, code: string|null, hits: int, deaths: int, ownHits: int, score: int|null, streak: int, bestStreak: int, deadFor: float|null, hitAt: string|null, power: array{type: string, since: string, left: int|null, t: int|null, pod: int|null}|null, genitive: string, gender: string}> $players
+     * @param list<array{vest: int, name: string, team: int, position: int|null, code: string|null, hits: int, deaths: int, ownHits: int, score: int|null, streak: int, bestStreak: int, deadFor: float|null, hitAt: string|null, power: array{type: string, since: string, left: int|null, t: int|null, pod: int|null}|null, genitive: string}> $players
      * @param array<int, int>|null $scores
      * @return list<array{team: int, name: string, players: int, hits: int, score: int|null}>
      */

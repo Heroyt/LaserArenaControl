@@ -151,7 +151,7 @@ export class LiveNoticeWatcher {
 					.sort((a, b) => a.t - b.t || a.seq - b.seq)[0];
 				const shooter = hit?.target === player.vest ? view.players.find(other => other.vest === hit.shooter) : undefined;
 				if (shooter) {
-					const verb = labels[shooter.gender === 'f' ? 'notice.ended.f' : 'notice.ended.m'] ?? '';
+					const verb = labels['notice.ended'] ?? '';
 					notices.push({
 						// A name without a certain genitive follows a colon.
 						text: player.genitive

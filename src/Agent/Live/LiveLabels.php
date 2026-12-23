@@ -56,8 +56,8 @@ final class LiveLabels
             'notice.lead'     => lang('jde do vedení', context: 'live', domain: 'gate'),
             'notice.closing'  => lang('dotahuje', context: 'live', domain: 'gate'),
             'notice.streak'   => lang('série', context: 'live', domain: 'gate'),
-            'notice.ended.m'  => lang('ukončil sérii', context: 'live', domain: 'gate'),
-            'notice.ended.f'  => lang('ukončila sérii', context: 'live', domain: 'gate'),
+            // The present tense says nothing of the player's gender, which a nickname does not tell.
+            'notice.ended'    => lang('ukončuje sérii', context: 'live', domain: 'gate'),
             'notice.lastMinute' => lang('Poslední minuta!', context: 'live', domain: 'gate'),
             'title'           => lang('Živý přenos hry', context: 'live', domain: 'gate'),
             'agent'           => lang('Agent', context: 'live', domain: 'gate'),

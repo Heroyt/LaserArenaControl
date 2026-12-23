@@ -35,8 +35,6 @@ export interface LivePlayer {
 	power?: { type: string, since: string, left: number | null, t?: number | null, pod?: number | null } | null,
 	/** The 2nd case of the name, from the server */
 	genitive?: string,
-	/** `m`, `f` or `o`, guessed from the name by the server */
-	gender?: string,
 }
 
 export interface LiveTeam {

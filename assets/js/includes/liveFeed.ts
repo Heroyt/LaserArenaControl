@@ -30,6 +30,8 @@ export interface LivePlayer {
 	deadFor?: number | null,
 	/** The console's time of the hit that put the pack out */
 	hitAt?: string | null,
+	/** The one power on the pack now; `left` are the seconds it still lasts, null for a shield (until a hit) */
+	power?: { type: string, since: string, left: number | null } | null,
 	/** The 2nd case of the name, from the server */
 	genitive?: string,
 	/** `m`, `f` or `o`, guessed from the name by the server */

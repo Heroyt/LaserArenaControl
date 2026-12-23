@@ -196,7 +196,9 @@ export default class LiveGame extends DefaultScreen {
 			this.clearNotice();
 			return;
 		}
-		this.waiting = [...this.waiting, ...news].slice(-NOTICES_WAITING);
+		// Powers stand in the hit log and on the rows only.
+		const announced = news.filter(one => !['shield', 'stealth', 'spy', 'blast', 'power'].includes(one.kind));
+		this.waiting = [...this.waiting, ...announced].slice(-NOTICES_WAITING);
 		if (this.noticeTimer === null) {
 			this.showNotice();
 		}

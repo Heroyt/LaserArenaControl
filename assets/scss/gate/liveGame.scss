@@ -28,6 +28,13 @@
 }
 
 #gate main .content.live-game-screen {
+	// Apart from the six team colours, and from each other.
+	--power-shield: #00a6ff;
+	--power-spy: #8e2de2;
+	--power-blast: #ff6a00;
+	--power-stealth: #6c757d;
+	--power-power: #495057;
+
 	font-size: clamp(11px, min(1.25vw, 2vh), 24px);
 	grid-gap: 1.5em;
 	// The logo lies over the top of the first column, the clock stands in the middle of the whole height.
@@ -251,6 +258,10 @@
 				display: none;
 			}
 
+			.live-rank-glow {
+				animation: none;
+			}
+
 			.live-hit-new {
 				animation: none;
 			}
@@ -390,9 +401,9 @@
 		font-size: clamp(1em, min(100cqh / var(--rows, 12) / 3.6, 100cqw / 46), 1.2em);
 		gap: 0 .55em;
 		// The LaserLiga title stands under the name: the longest ones are wider than a column of their own would be.
-		grid-template-areas: 'position avatar name  streak hits deaths score'
-		                     'position avatar title streak hits deaths score';
-		grid-template-columns: 2.4em 3em minmax(0, 1fr) 3.6em 4.4em 3.4em 5.8em;
+		grid-template-areas: 'position avatar name  power streak hits deaths score'
+		                     'position avatar title power streak hits deaths score';
+		grid-template-columns: 2.4em 3em minmax(0, 1fr) 1.4em 3.6em 4.4em 3.4em 5.8em;
 		grid-template-rows: minmax(0, 1.4fr) minmax(0, 1fr);
 		isolation: isolate;
 		min-height: 0;
@@ -501,6 +512,83 @@
 		white-space: nowrap;
 	}
 
+	// The power on a pack: a soft border and its icon. The icon is always there, so the colour is never the only sign;
+	// its white disc keeps it readable over a dimmed row. A dead pack shows only the icon.
+	.live-rank-power {
+		align-items: center;
+		align-self: center;
+		background-color: #fff;
+		border-radius: 50%;
+		display: flex;
+		grid-area: power;
+		height: 1.4em;
+		justify-content: center;
+		justify-self: center;
+		position: relative;
+		width: 1.4em;
+		z-index: 3;
+
+		&:empty {
+			visibility: hidden;
+		}
+
+		i {
+			font-size: .9em;
+		}
+	}
+
+	.live-rank-glow {
+		border-radius: inherit;
+		inset: 0;
+		pointer-events: none;
+		position: absolute;
+	}
+
+	@each $power in shield, spy, blast, stealth, power {
+		.live-rank.live-power-#{$power} .live-rank-power {
+			color: var(--power-#{$power});
+		}
+
+		.live-event[data-kind='#{$power}'] .live-event-icon {
+			color: var(--power-#{$power});
+		}
+	}
+
+	.live-power-shield .live-rank-glow {
+		box-shadow: inset 0 0 0 .18em var(--power-shield), 0 0 .8em .15em var(--power-shield);
+	}
+
+	.live-power-spy .live-rank-glow {
+		box-shadow: inset 0 0 0 .18em var(--power-spy), 0 0 .8em .15em var(--power-spy);
+	}
+
+	// Pulses softly, less than once in two seconds.
+	.live-power-blast .live-rank-glow {
+		animation: live-power-pulse 1.2s ease-in-out infinite alternate;
+		box-shadow: inset 0 0 0 .18em var(--power-blast), 0 0 .6em .1em var(--power-blast);
+	}
+
+	.live-power-power .live-rank-glow {
+		box-shadow: inset 0 0 0 .14em var(--power-power);
+	}
+
+	// Invisible: the row is half there, inside a dashed border; a dead one is dark instead.
+	.live-power-stealth:not(.live-dead) {
+		background-color: rgba(255, 255, 255, .55);
+
+		> :not(.live-rank-glow, .live-rank-power) {
+			opacity: .45;
+		}
+
+		.live-rank-glow {
+			border: .18em dashed var(--power-stealth);
+		}
+	}
+
+	.live-dead .live-rank-glow {
+		display: none;
+	}
+
 	.live-rank-hits, .live-rank-deaths, .live-rank-score {
 		font-variant-numeric: tabular-nums;
 		white-space: nowrap;
@@ -578,6 +666,14 @@
 
 		.live-rank-position {
 			font-size: 1.15em;
+		}
+
+		// On the corner of the avatar: the low rows have no width to give away.
+		.live-rank-power {
+			align-self: end;
+			grid-area: avatar;
+			justify-self: end;
+			margin-bottom: .2em;
 		}
 
 		.live-rank-name {
@@ -876,6 +972,12 @@
 	}
 }
 
+@keyframes live-power-pulse {
+	from {
+		opacity: .45;
+	}
+}
+
 @keyframes live-dead-pulse {
 	from {
 		opacity: .75;
@@ -919,7 +1021,7 @@
 // Without motion a pack that is out stays dimmed, with no flashes, pulses or flickering.
 @media (prefers-reduced-motion: reduce) {
 	#gate main .content.live-game-screen {
-		.live-rank::before, .live-rank::after, .live-flame, .live-flame > span, .live-hit-new {
+		.live-rank::before, .live-rank::after, .live-rank-glow, .live-flame, .live-flame > span, .live-hit-new {
 			animation: none !important;
 			transition: none;
 		}

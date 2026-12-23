@@ -1,12 +1,12 @@
 import type {LiveHit, LivePlayer, LiveTeam, LiveView} from './liveFeed';
-import {LiveLabels, playerName} from './liveRender';
+import {LiveLabels, playerName, powerKind} from './liveRender';
 
 /** What the live screen announces in place of the tip at the bottom of the gate, and writes into the hit log. */
 export interface LiveNotice {
 	text: string,
 	/** Colour of the team the notice is about; null for the accent colour */
 	team: number | null,
-	kind: 'lead' | 'closing' | 'streak' | 'ended' | 'lastMinute',
+	kind: 'lead' | 'closing' | 'streak' | 'ended' | 'lastMinute' | 'shield' | 'stealth' | 'spy' | 'blast' | 'power',
 	/** Game time (seconds since the start) and sequence of the hit that made the news */
 	t: number,
 	seq: number,
@@ -37,6 +37,8 @@ function teammate(view: LiveView, player: LivePlayer, vest: number): boolean {
 export class LiveNoticeWatcher {
 	private game = '';
 	private streaks = new Map<number, number>();
+	/** The power each pack showed last, by its start */
+	private powers = new Map<number, string>();
 	private leader: number | null = null;
 	private leadingTeam: number | null = null;
 	private largestGap = 0;
@@ -50,6 +52,7 @@ export class LiveNoticeWatcher {
 		if (first) {
 			this.game = game;
 			this.streaks.clear();
+			this.powers.clear();
 			this.leader = null;
 			this.leadingTeam = null;
 			this.largestGap = 0;
@@ -94,10 +97,20 @@ export class LiveNoticeWatcher {
 		}
 
 		for (const player of view.players) {
+			const power = player.power ?? null;
+			const since = power === null ? '' : `${power.type}@${power.since}`;
+			const had = this.powers.get(player.vest);
+			this.powers.set(player.vest, since);
 			const before = this.streaks.get(player.vest);
 			this.streaks.set(player.vest, player.streak);
 			if (before === undefined) {
 				continue;
+			}
+			// A power picked up (also the same one again) is written into the hit log; its end is not.
+			if (power !== null && had !== since) {
+				const kind = powerKind(power.type);
+				const name = labels[`power.${power.type}`] ?? power.type;
+				notices.push({text: `${playerName(player)}: ${name}`, team: player.team, kind, t, seq});
 			}
 			if (before >= ENDED_FROM && player.streak < before) {
 				// The streak ended at the first new hit on the player, or at a hit of theirs on a teammate, which nobody

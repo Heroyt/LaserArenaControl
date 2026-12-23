@@ -46,6 +46,8 @@ export function scoreText(score: number | null): string {
 
 const LALIGA_USER = 'https://laserliga.cz/user/';
 const HIGHLIGHT_MS = 700;
+/** Icons of the powers of the packs; `power` for one the screens do not know */
+const POWER_ICONS = ['shield', 'stealth', 'spy', 'blast', 'power'] as const;
 /** A streak is shown from this many hits on */
 const STREAK_SHOWN = 3;
 /** The flame grows at these streaks */
@@ -67,6 +69,8 @@ interface Row {
 	hitAt: string | null,
 	/** The end of the running death (or of the flashes after it) */
 	timer: number | null,
+	/** The end of the running power, when it has a time */
+	powerTimer: number | null,
 	/** `performance.now()` of the last respawn */
 	respawnedAt: number,
 }
@@ -85,7 +89,7 @@ function part(parent: HTMLElement, tag: string, className: string): HTMLElement 
 export type LiveIcons = Record<'hits' | 'deaths' | 'score' | LiveNotice['kind'], DocumentFragment>;
 
 export function readIcons(element: HTMLElement): LiveIcons {
-	const names = ['hits', 'deaths', 'score', 'lead', 'closing', 'streak', 'ended', 'lastMinute'] as const;
+	const names = ['hits', 'deaths', 'score', 'lead', 'closing', 'streak', 'ended', 'lastMinute', ...POWER_ICONS] as const;
 	return Object.fromEntries(names.map(name => [
 		name,
 		element.querySelector<HTMLTemplateElement>(`template[data-icon="${name}"]`)!.content,
@@ -129,6 +133,11 @@ function createRow(player: LivePlayer, gate: boolean, icons: LiveIcons | undefin
 	part(item, 'span', 'live-rank-position');
 	const avatar = part(item, 'span', 'live-rank-avatar');
 	part(item, 'span', 'live-rank-name');
+	if (gate) {
+		// The place of the power stays when there is none: nothing moves when one comes or goes.
+		part(item, 'span', 'live-rank-power');
+		part(item, 'span', 'live-rank-glow');
+	}
 	const title = part(item, 'span', 'live-rank-title');
 	const streak = part(item, 'span', 'live-rank-streak');
 	if (gate) {
@@ -166,6 +175,50 @@ function stopDeath(row: Row): void {
 	row.element.classList.remove('live-dead', 'live-hit-flash', 'live-respawn');
 }
 
+/** The icon of a power; `power` is for one the screens do not know. */
+export function powerKind(type: string): typeof POWER_ICONS[number] {
+	return (POWER_ICONS as readonly string[]).includes(type) ? type as typeof POWER_ICONS[number] : 'power';
+}
+
+/** The border and the icon of the power on the pack, until its time is up. */
+function showPower(row: Row, player: LivePlayer, view: LiveView, icons: LiveIcons | undefined, receivedAt: number): void {
+	if (row.powerTimer !== null) {
+		clearTimeout(row.powerTimer);
+		row.powerTimer = null;
+	}
+	const power = player.power ?? null;
+	// A frozen picture keeps its power: it stands still.
+	const left = power === null || power.left === null || view.hidden ? null : power.left * 1000 - (performance.now() - receivedAt);
+	const kind = power === null || (left !== null && left <= 0) ? null : powerKind(power.type);
+	const icon = row.element.querySelector<HTMLElement>('.live-rank-power')!;
+	if ((icon.dataset.kind ?? '') !== (kind ?? '')) {
+		row.element.classList.remove('live-power', ...POWER_ICONS.map(name => `live-power-${name}`));
+		icon.dataset.kind = kind ?? '';
+		if (kind === null) {
+			icon.replaceChildren();
+		} else {
+			row.element.classList.add('live-power', `live-power-${kind}`);
+			icon.replaceChildren(...(icons ? [icons[kind].cloneNode(true)] : []));
+		}
+	}
+	if (kind !== null && left !== null) {
+		row.powerTimer = window.setTimeout(() => {
+			row.powerTimer = null;
+			row.element.classList.remove('live-power', `live-power-${kind}`);
+			icon.dataset.kind = '';
+			icon.replaceChildren();
+		}, left);
+	}
+}
+
+function stopRow(row: Row): void {
+	stopDeath(row);
+	if (row.powerTimer !== null) {
+		clearTimeout(row.powerTimer);
+		row.powerTimer = null;
+	}
+}
+
 /**
  * The pack of the player is out: a white flash, the row dimmed for the rest of the time, then the flashes of a respawn.
  * No box flashes more than three times in a second.
@@ -192,7 +245,15 @@ function setValue(row: HTMLElement, cell: string, text: string): void {
 	setText(row.querySelector(`.live-rank-${cell} .live-value`)!, text);
 }
 
-function fillRow(row: Row, player: LivePlayer, view: LiveView, index: number, gate: boolean, receivedAt: number): void {
+function fillRow(
+	row: Row,
+	player: LivePlayer,
+	view: LiveView,
+	index: number,
+	gate: boolean,
+	icons: LiveIcons | undefined,
+	receivedAt: number,
+): void {
 	const cell = (name: string) => row.element.querySelector<HTMLElement>(`.live-rank-${name}`)!;
 	const position = cell('position');
 	const team = `team-${view.systemType}-${player.team}`;
@@ -235,6 +296,7 @@ function fillRow(row: Row, player: LivePlayer, view: LiveView, index: number, ga
 	if (!gate) {
 		return;
 	}
+	showPower(row, player, view, icons, receivedAt);
 	// A frozen picture stands still: nobody dies or returns under the blur.
 	if (view.phase !== 'playing' || view.hidden) {
 		stopDeath(row);
@@ -272,7 +334,7 @@ export function renderRanking(list: HTMLElement, view: LiveView | null, labels: 
 	const game = view === null ? '' : `${view.systemId}/${view.run}/${view.gameSeq}`;
 	let rows = rankingRows.get(list);
 	if (rows === undefined || list.dataset.game !== game) {
-		rows?.forEach(stopDeath);
+		rows?.forEach(stopRow);
 		rows = new Map();
 		rankingRows.set(list, rows);
 		list.dataset.game = game;
@@ -283,7 +345,7 @@ export function renderRanking(list: HTMLElement, view: LiveView | null, labels: 
 
 	if (view === null || players.length === 0) {
 		if (list.querySelector('.live-empty') === null) {
-			rows.forEach(stopDeath);
+			rows.forEach(stopRow);
 			rows.clear();
 			const empty = document.createElement('li');
 			empty.className = 'live-empty';
@@ -314,10 +376,17 @@ export function renderRanking(list: HTMLElement, view: LiveView | null, labels: 
 		// The account of a player may be known only after the row is there.
 		if (row === undefined || (gate && row.player !== null && row.player.code !== player.code)) {
 			if (row) {
-				stopDeath(row);
+				stopRow(row);
 				row.element.remove();
 			}
-			row = {element: createRow(player, gate, options.icons), player: null, hitAt: null, timer: null, respawnedAt: -Infinity};
+			row = {
+				element: createRow(player, gate, options.icons),
+				player: null,
+				hitAt: null,
+				timer: null,
+				powerTimer: null,
+				respawnedAt: -Infinity,
+			};
 			rows.set(player.vest, row);
 			list.append(row.element);
 		}
@@ -325,11 +394,11 @@ export function renderRanking(list: HTMLElement, view: LiveView | null, labels: 
 		row.element.style.order = String(index);
 		// The last of an odd number in two columns stands in the middle.
 		row.element.classList.toggle('live-rank-alone', index === players.length - 1 && index % 2 === 0 && list.classList.contains('live-cols-2'));
-		fillRow(row, player, view, index, gate, options.receivedAt ?? performance.now());
+		fillRow(row, player, view, index, gate, options.icons, options.receivedAt ?? performance.now());
 	});
 	rows.forEach((row, vest) => {
 		if (!present.has(vest)) {
-			stopDeath(row);
+			stopRow(row);
 			row.element.remove();
 			rows.delete(vest);
 		}

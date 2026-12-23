@@ -34,12 +34,18 @@
 	--power-blast: #ff6a00;
 	--power-stealth: #6c757d;
 	--power-power: #495057;
+	--power-bonus: #495057;
+	// The hit log is read from across the arena: its size and its column.
+	--log-scale: 1.6;
+	--col-info: 16fr;
+	--col-ranking: 54fr;
+	--col-log: 30fr;
 
 	font-size: clamp(11px, min(1.25vw, 2vh), 24px);
 	grid-gap: 1.5em;
 	// The logo lies over the top of the first column, the clock stands in the middle of the whole height.
 	grid-template-areas: 'info ranking hits';
-	grid-template-columns: minmax(0, 18fr) minmax(0, 58fr) minmax(0, 24fr);
+	grid-template-columns: minmax(0, var(--col-info)) minmax(0, var(--col-ranking)) minmax(0, var(--col-log));
 	grid-template-rows: minmax(0, 1fr);
 	// The tip at the bottom of the gate lies under the content, with the same gap as at the top.
 	padding-bottom: 4rem;
@@ -52,6 +58,9 @@
 	.live-info {
 		align-items: center;
 		color: var(--white-forced);
+		container-type: inline-size;
+		// Its width comes from the grid, not from what is in it.
+		justify-self: stretch;
 		display: flex;
 		flex-direction: column;
 		gap: 1em;
@@ -84,7 +93,8 @@
 	}
 
 	.live-clock-time {
-		font-size: min(6vw, 5em);
+		// The whole clock stays inside its column, which the log narrows.
+		font-size: min(6vw, 5em, 31cqw);
 		font-variant-numeric: tabular-nums;
 		font-weight: bold;
 		line-height: 1;
@@ -348,6 +358,7 @@
 
 	// A line that does not fit wraps into a next column, out of sight: only whole lines show.
 	.live-hits {
+		container-type: inline-size;
 		display: flex;
 		flex: 1;
 		flex-flow: column wrap;
@@ -574,10 +585,14 @@
 
 	// Invisible: the row is half there, inside a dashed border; a dead one is dark instead.
 	.live-power-stealth:not(.live-dead) {
-		background-color: rgba(255, 255, 255, .55);
+		background-color: rgba(255, 255, 255, .78);
 
-		> :not(.live-rank-glow, .live-rank-power) {
-			opacity: .45;
+		.live-rank-avatar, .live-rank-title {
+			opacity: .3;
+		}
+
+		.live-rank-position, .live-rank-hits, .live-rank-deaths, .live-rank-streak {
+			opacity: .6;
 		}
 
 		.live-rank-glow {
@@ -657,7 +672,8 @@
 	// results. The counts have their own widths, so that two and three digits never touch the next icon.
 	.live-cols-2 .live-rank {
 		column-gap: .4em;
-		font-size: clamp(1em, min(100cqh / var(--rows, 6) / 3.6, 100cqw / 48), 1.2em);
+		// Follows the width of the list, so that a long score stays inside its row.
+		font-size: clamp(.85em, min(100cqh / var(--rows, 6) / 3.6, 100cqw / 50), 1.2em);
 		grid-template-areas: 'position avatar name name   name   score'
 		                     'position avatar hits deaths streak score';
 		grid-template-columns: 2.2em 2.4em 4.35em 3.6em minmax(2.5em, 1fr) auto;
@@ -851,14 +867,28 @@
 	}
 
 	.live-hit {
+		align-items: baseline;
 		display: grid;
 		flex: none;
-		font-size: .8em;
-		gap: .35em;
-		// The names share the width by their lengths, so that none is cut while the other has room to spare.
-		grid-template-columns: 3em minmax(0, auto) auto minmax(0, auto);
-		justify-content: start;
-		padding: .25em .5em;
+		font-size: calc(.8em * var(--log-scale));
+		gap: .3em;
+		grid-template-columns: auto minmax(0, 1fr);
+		line-height: 1.2;
+		padding: .2em .4em;
+	}
+
+	// The two names on one line when they fit, else the one hit on the next: no name is cut.
+	.live-hit-who {
+		column-gap: .3em;
+		display: flex;
+		flex-wrap: wrap;
+		min-width: 0;
+	}
+
+	.live-hit-target {
+		display: flex;
+		gap: .3em;
+		min-width: 0;
 	}
 
 	// What happened among the hits: an icon and the sentence in the team's colour on a tinted row, no arrow.
@@ -867,7 +897,8 @@
 		border-left: .4em solid var(--pack, var(--bs-warning, #ffc107));
 		color: var(--pack, var(--bs-dark, #212529));
 		font-weight: bold;
-		grid-template-columns: 3em 1.4em minmax(0, 1fr);
+		font-size: calc(.88em * var(--log-scale));
+		grid-template-columns: auto 1.2em minmax(0, 1fr);
 
 		.live-hit-time {
 			color: var(--bs-dark, #212529);
@@ -898,13 +929,14 @@
 
 	.live-hit-time {
 		color: var(--grey-text, #6c757d);
+		font-size: .65em;
 		font-variant-numeric: tabular-nums;
 	}
 
+	// A long name is set smaller, so that it is not cut: `--length` characters in the width of the list.
 	.live-hit-player {
+		font-size: min(1em, calc(118cqw / max(var(--length, 1), 1)));
 		font-weight: bold;
-		overflow: hidden;
-		text-overflow: ellipsis;
 		text-shadow: 0 0 5px var(--white-forced);
 		white-space: nowrap;
 	}

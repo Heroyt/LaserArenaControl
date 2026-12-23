@@ -541,6 +541,7 @@ export function renderHits(
 			element.classList.add(`text-team-${view.systemType}-${teamIndex}`);
 		}
 		element.textContent = playerName({name: player?.name ?? '', vest});
+		element.style.setProperty('--length', String(element.textContent.length));
 		return element;
 	};
 
@@ -561,9 +562,11 @@ export function renderHits(
 			part(item, 'span', 'live-event-text').textContent = entry.text;
 		} else {
 			item.className = entry.seq > known ? 'live-hit live-hit-new' : 'live-hit';
-			item.append(person(entry.shooter, null));
-			part(item, 'span', 'live-hit-arrow').textContent = '→';
-			item.append(person(entry.target, entry.targetTeam));
+			const who = part(item, 'span', 'live-hit-who');
+			who.append(person(entry.shooter, null));
+			const target = part(who, 'span', 'live-hit-target');
+			part(target, 'span', 'live-hit-arrow').textContent = '→';
+			target.append(person(entry.target, entry.targetTeam));
 		}
 		return item;
 	}));

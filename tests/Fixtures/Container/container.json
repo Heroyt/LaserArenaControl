@@ -970,6 +970,14 @@
             "type": "Lsr\\Logging\\FsHelper",
             "tags": []
         },
+        "game.repository": {
+            "type": "App\\Game\\Infrastructure\\DibiGameRepository",
+            "tags": []
+        },
+        "game.timelineRepository": {
+            "type": "App\\Game\\Infrastructure\\DibiTimelineRepository",
+            "tags": []
+        },
         "gameHighlight": {
             "type": "App\\Services\\GameHighlight\\GameHighlightService",
             "tags": []
@@ -2450,6 +2458,16 @@
                 "lasermaxx.regression"
             ]
         ],
+        "App\\Game\\Infrastructure\\DibiGameRepository": [
+            [
+                "game.repository"
+            ]
+        ],
+        "App\\Game\\Infrastructure\\DibiTimelineRepository": [
+            [
+                "game.timelineRepository"
+            ]
+        ],
         "App\\Gate\\Gate": [
             [
                 "gate"
@@ -3600,6 +3618,16 @@
         "Lsr\\LaserLiga\\PlayerProviderInterface": [
             [
                 "playersProvider"
+            ]
+        ],
+        "Lsr\\LgDomain\\Repository\\GameRepository": [
+            [
+                "game.repository"
+            ]
+        ],
+        "Lsr\\LgDomain\\Repository\\TimelineRepository": [
+            [
+                "game.timelineRepository"
             ]
         ],
         "Lsr\\Lg\\Results\\AbstractResultsGenerator": [

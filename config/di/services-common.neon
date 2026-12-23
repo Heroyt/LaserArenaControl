@@ -25,3 +25,4 @@ includes:
 	- configs/gate.neon
 	- configs/tables.neon
 	- configs/competition.neon
+	- configs/game.neon

@@ -5,26 +5,21 @@ declare(strict_types=1);
 namespace Tests\Integration;
 
 use App\Core\App;
-use App\Core\Workers\HttpWorker;
 use App\Core\Workers\JobsWorker;
 use App\Core\Workers\OpenTransaction;
 use App\Cron\CronJob;
-use Lsr\Core\Requests\RequestFactory;
 use Lsr\Db\DB;
-use Lsr\Interfaces\RequestInterface;
 use Lsr\Roadrunner\Tasks\TaskDispatcherInterface;
 use Lsr\Roadrunner\Tasks\TaskPayloadInterface;
 use Lsr\Scheduler\SchedulerJobContext;
-use Nyholm\Psr7\Factory\Psr17Factory;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ResponseInterface;
 use ReflectionClass;
-use ReflectionProperty;
 use RuntimeException;
-use Spiral\RoadRunner\Http\PSR7Worker;
 use Spiral\RoadRunner\Jobs\Task\ReceivedTaskInterface;
 use Spiral\RoadRunner\Metrics\Metrics;
 use Tests\Support\DisposableDatabase;
+use Tests\Support\DrivesHttpWorker;
 use Tests\Support\RecordingLogger;
 use Tracy\Debugger;
 
@@ -36,6 +31,7 @@ use Tracy\Debugger;
 class OpenTransactionTest extends TestCase
 {
     use DisposableDatabase;
+    use DrivesHttpWorker;
 
     private const string PREFIX = 'open-transaction-';
 
@@ -63,16 +59,16 @@ class OpenTransactionTest extends TestCase
 
     public function test_a_save_after_a_failed_request_is_kept(): void {
         $responses = [];
-        $worker = $this->httpWorker($responses);
+        $worker = $this->httpWorker($responses, $this->logger);
 
         // A date that does not exist: the request fails in the middle of saving the print settings.
-        $worker->handleRequest($this->post('/settings/print', [
+        $worker->handleRequest($this->workerRequest('POST', '/settings/print', [
             'default-template' => 'default',
             'default-style'    => 1,
             'styles'           => [1 => ['name' => 'S', 'primary' => '#000000', 'dark' => '#000000', 'light' => '#ffffff']],
             'dateRange'        => [['style' => 1, 'dates' => '99.99.2026 - 99.99.2026']],
         ]));
-        $worker->handleRequest($this->post('/gameGroups', ['name' => self::PREFIX . 'after-request']));
+        $worker->handleRequest($this->workerRequest('POST', '/gameGroups', ['name' => self::PREFIX . 'after-request']));
 
         self::assertSame([500, 200], array_map(static fn (ResponseInterface $r) => $r->getStatusCode(), $responses));
         self::assertSame([self::LOGGED . 'POST /settings/print.'], $this->loggedTransactions());
@@ -81,8 +77,8 @@ class OpenTransactionTest extends TestCase
 
     public function test_a_normal_request_is_saved_as_before(): void {
         $responses = [];
-        $this->httpWorker($responses)
-            ->handleRequest($this->post('/gameGroups', ['name' => self::PREFIX . 'normal']));
+        $this->httpWorker($responses, $this->logger)
+            ->handleRequest($this->workerRequest('POST', '/gameGroups', ['name' => self::PREFIX . 'normal']));
 
         self::assertSame(200, $responses[0]->getStatusCode());
         self::assertSame([], $this->loggedTransactions());
@@ -141,36 +137,6 @@ class OpenTransactionTest extends TestCase
 
         self::assertSame(1, $this->savedGroups(self::PREFIX . 'after-scheduled-job'));
         self::assertSame(0, $this->savedGroups(self::PREFIX . 'lost'));
-    }
-
-    /**
-     * @param list<ResponseInterface> $responses Filled with what the worker answers
-     */
-    private function httpWorker(array &$responses): HttpWorker {
-        $worker = App::getService('roadrunner.worker.http');
-        self::assertInstanceOf(HttpWorker::class, $worker);
-        $psr7 = $this->createStub(PSR7Worker::class);
-        $psr7->method('respond')->willReturnCallback(static function (ResponseInterface $response) use (&$responses): void {
-            $responses[] = $response;
-        });
-        new ReflectionProperty(\Lsr\Roadrunner\Workers\HttpWorker::class, 'psr7')->setValue($worker, $psr7);
-        $worker->setLogger($this->logger);
-        return $worker;
-    }
-
-    /**
-     * @param array<string, mixed> $body
-     */
-    private function post(string $path, array $body): RequestInterface {
-        $factory = new Psr17Factory();
-        $request = $factory->createServerRequest('POST', 'https://localhost' . $path)
-            ->withHeader('X-Requested-With', 'XMLHttpRequest')
-            ->withHeader('Accept', 'application/json')
-            ->withHeader('Content-Type', 'application/json')
-            ->withBody($factory->createStream((string) json_encode($body)));
-        $requestFactory = App::getServiceByType(RequestFactory::class);
-        self::assertInstanceOf(RequestFactory::class, $requestFactory);
-        return $requestFactory->fromPsrRequest($request);
     }
 
     public function test_a_transaction_after_a_failed_rollback_is_stored(): void {

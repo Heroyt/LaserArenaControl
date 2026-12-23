@@ -33,6 +33,7 @@ use SensitiveParameter;
 use Spiral\RoadRunner\Metrics\Metrics;
 use Symfony\Component\Serializer\Exception\UnexpectedValueException;
 use Symfony\Component\Serializer\Serializer;
+use Throwable;
 
 /**
  * Singleton service for handling public API calls
@@ -43,6 +44,8 @@ class LigaApi
 
     public Client $client;
     private Logger $logger;
+
+    private bool $reloadFailed = false;
 
     /** @var LigaApiExtensionInterface[] */
     private array $extensions;
@@ -66,17 +69,30 @@ class LigaApi
     /**
      * Take the API URL and key from the settings again.
      *
-     * The instance outlives the settings (it is created once per process); a long-lived process (the scheduler) calls
-     * this before it works, so a URL or key saved since is used.
+     * The instance outlives the settings (it is created once per process); a long-lived process (a worker, the
+     * scheduler) calls this before it works, so a URL or key saved since is used.
      */
     public function reloadSettings(): void {
-        /** @var string $url */
-        $url = Info::get('liga_api_url', '');
-        /** @var string $key */
-        $key = Info::get('liga_api_key', '');
-        $this->url = $url;
-        $this->apiKey = $key;
-        $this->makeClient();
+        try {
+            /** @var string $url */
+            $url = Info::read('liga_api_url') ?? '';
+            /** @var string $key */
+            $key = Info::read('liga_api_key') ?? '';
+            if ($url !== $this->url || $key !== $this->apiKey) {
+                // The client first: an address it refuses changes nothing.
+                $client = $this->guzzleFactory->makeClient($url, $key);
+                $this->url = $url;
+                $this->apiKey = $key;
+                $this->client = $client;
+            }
+            $this->reloadFailed = false;
+        } catch (Throwable $e) {
+            // The address and key in use stay; the next call tries again. Logged once until it works.
+            if ( ! $this->reloadFailed) {
+                $this->logger->warning('Cannot use the saved LaserLiga settings.', ['exception' => $e]);
+            }
+            $this->reloadFailed = true;
+        }
     }
 
     /**

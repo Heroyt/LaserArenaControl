@@ -49,6 +49,7 @@ class HttpWorker extends \Lsr\Roadrunner\Workers\HttpWorker
                 $this->respondHealth();
                 return;
             }
+            SavedSettings::reload();
             parent::handleRequest($request);
             $this->fontAwesome->saveIcons();
         } finally {

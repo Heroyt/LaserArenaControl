@@ -30,6 +30,7 @@ final class LogRedactionFilter implements LogFilterInterface
         'Cannot connect to the database! (',
         'Cannot execute command',
         'Cannot save a game that is not finished yet.',
+        'Cannot use the saved LaserLiga settings.',
         'Cleared stale ORM model config cache after parser failure; retrying result import parse.',
         'EventService: Failed to trigger event',
         'Failed saving game into DB. ',

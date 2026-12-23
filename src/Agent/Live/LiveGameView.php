@@ -544,7 +544,7 @@ final readonly class LiveGameView
             $player['hitAt'] = $down[$vest][1] ?? null;
             $player['power'] = $powers[$vest] ?? null;
             // The forms of the name a notice needs, as the highlights take them: the browser inflects nothing.
-            $player['genitive'] = NameInflectionService::czechGenitive($player['name']);
+            $player['genitive'] = NameInflectionService::czechGenitive($player['name']) ?? '';
             $player['gender'] = GenderService::rankWord($player['name'])->value;
             $players[] = $player;
         }

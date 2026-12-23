@@ -153,7 +153,10 @@ export class LiveNoticeWatcher {
 				if (shooter) {
 					const verb = labels[shooter.gender === 'f' ? 'notice.ended.f' : 'notice.ended.m'] ?? '';
 					notices.push({
-						text: `${playerName(shooter)} ${verb} ${player.genitive || playerName(player)}`,
+						// A name without a certain genitive follows a colon.
+						text: player.genitive
+							? `${playerName(shooter)} ${verb} ${player.genitive}`
+							: `${playerName(shooter)} ${verb}: ${playerName(player)}`,
 						team: shooter.team,
 						kind: 'ended',
 						t: hit!.t,

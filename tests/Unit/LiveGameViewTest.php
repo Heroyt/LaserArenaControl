@@ -157,7 +157,7 @@ final class LiveGameViewTest extends TestCase
         self::assertSame(
             [
                 ['vest' => 4, 'name' => 'Jana', 'team' => 2, 'position' => 1] + $none + ['genitive' => 'Jany', 'gender' => 'f'],
-                ['vest' => 6, 'name' => 'Petr', 'team' => 0, 'position' => null] + $none + ['genitive' => 'Petra', 'gender' => 'm'],
+                ['vest' => 6, 'name' => 'Petr', 'team' => 0, 'position' => null] + $none + ['genitive' => '', 'gender' => 'm'],
             ],
             $view?->players,
         );

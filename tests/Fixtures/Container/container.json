@@ -1912,6 +1912,10 @@
                 "gameDataExtension": true
             }
         },
+        "tables.gameLinks": {
+            "type": "App\\Arena\\Tables\\Services\\TableGameLinks",
+            "tags": []
+        },
         "tables.menu": {
             "type": "App\\Arena\\Tables\\Services\\MenuExtension",
             "tags": {
@@ -2164,6 +2168,11 @@
         "App\\Arena\\Tables\\Services\\ResultParserExtension": [
             [
                 "tables.resultParser"
+            ]
+        ],
+        "App\\Arena\\Tables\\Services\\TableGameLinks": [
+            [
+                "tables.gameLinks"
             ]
         ],
         "App\\CQRS\\AsyncCommandBus": [

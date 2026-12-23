@@ -16,6 +16,11 @@ use Lsr\Orm\Exceptions\ModelNotFoundException;
 
 class GameDataExtension implements GameDataExtensionInterface
 {
+    public function __construct(
+        private readonly TableGameLinks $links,
+    ) {
+    }
+
     public function init(Game|Team|Player $game): void {
     }
 
@@ -44,6 +49,10 @@ class GameDataExtension implements GameDataExtensionInterface
     }
 
     public function save(Game|Team|Player $game): bool {
+        // Beside `id_table` in the game's row, which this is saved with in one transaction.
+        if ($game instanceof Game && ! empty($game->code)) {
+            $this->links->link($game->code, $game->table?->id);
+        }
         return true;
     }
 }

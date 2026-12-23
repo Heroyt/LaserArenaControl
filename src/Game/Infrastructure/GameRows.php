@@ -157,6 +157,7 @@ final class GameRows
             'system'               => $player->system->value,
             'user_id'              => $player->userId,
             'tournament_player_id' => $player->tournamentPlayerId,
+            'roster_member_id'     => $player->rosterMemberId,
             'name'                 => $player->name,
             'score'                => $player->score,
             'skill'                => $player->skill,
@@ -192,6 +193,7 @@ final class GameRows
             $row->intOrNull('user_id'),
             $row->intOrNull('tournament_player_id'),
             $stats,
+            $row->intOrNull('roster_member_id'),
         );
         $player->assignId($row->int('id'));
 

@@ -176,15 +176,10 @@ jobs:
   consume: [ "tasks" ]
   pipelines:
     tasks: # RoadRunner queue identifier
-      # `memory` loses the waiting jobs on a restart, `boltdb` keeps them in a file. docker/Dockerfile sets `boltdb`: its
-      # stock RoadRunner has the driver, the velox builds of older images do not and would not start with it.
-      driver: ${RR_JOBS_DRIVER:-memory}
+      driver: memory    # - Queue driver name
       config:
         priority: 10
         prefetch: 10
-        file: temp/jobs/tasks.db
-boltdb:
-  permissions: 0660
 # The scheduler (config/di/extensions/scheduler.neon) replaces crond + bin/scheduler.php: one long-lived process per job group, so a slow
 # job (gamesSync) cannot delay the time-critical results import. RoadRunner starts a process again after restart_sec.
 # timeout_stop_sec: a running job is let to finish after SIGTERM (the command stops after it).

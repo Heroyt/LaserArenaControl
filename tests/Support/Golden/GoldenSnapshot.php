@@ -140,10 +140,12 @@ final readonly class GoldenSnapshot
     }
 
     /**
+     * The parsed game as the golden files see it: the input of the domain import comparison too.
+     *
      * @return Game<*, *>
      * @throws ResultsParseException
      */
-    private function parse(string $system, string $fixtureName, string $contents): Game {
+    public function parse(string $system, string $fixtureName, string $contents): Game {
         $parser = ParserFactory::create($system, new GoldenGameModes());
         $parser->setSource($fixtureName, $contents, self::FILE_MTIME);
         $game = $parser->parse();

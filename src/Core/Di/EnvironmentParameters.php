@@ -39,6 +39,7 @@ final class EnvironmentParameters
         'LAC_MODE_SNAPSHOT'                             => ['modeSnapshot.enabled', 'bool'],
         'LAC_MODE_MAPPING'                              => ['modeSnapshot.mappingFile', 'string'],
         'LAC_TLS_CERT'                                  => ['telemetry.certificate', 'string'],
+        'LAC_DOMAIN_IMPORT_SHADOW'                      => ['domainImport.shadow', 'bool'],
     ];
 
     /**

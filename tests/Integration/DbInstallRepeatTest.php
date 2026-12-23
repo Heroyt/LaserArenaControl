@@ -15,15 +15,19 @@ use Lsr\Serializer\Mapper;
 use Nette\Caching\Storages\MemoryStorage;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use Tests\Support\DisposableDatabase;
 
 /**
  * The installer runs on every start of an arena, so a repeated run must not change the schema. It cached the "no such
  * foreign key" answer of the run that created a key and added the key again on every later run.
  *
- * Needs the database installed (`bin/console install`) and Redis; run with `composer test:integration`.
+ * Needs the database installed (`bin/console install`) and Redis; run with `composer test:integration`. The tests change
+ * the schema, so they run only on a test database ({@see DisposableDatabase}).
  */
 final class DbInstallRepeatTest extends TestCase
 {
+    use DisposableDatabase;
+
     private Connection $connection;
 
     protected function setUp(): void {
@@ -33,6 +37,7 @@ final class DbInstallRepeatTest extends TestCase
         self::assertInstanceOf(Mapper::class, $mapper);
         $config = App::getContainer()->getParameters()['db'];
         DB::init(new Connection(new Cache(new MemoryStorage()), $mapper, $config));
+        $this->requireDisposableDatabase();
     }
 
     protected function tearDown(): void {
@@ -69,6 +74,7 @@ final class DbInstallRepeatTest extends TestCase
 
     #[Test]
     public function an_installation_of_lg_domain_alpha1_gets_the_roster_link_of_alpha2(): void {
+        $this->requireDisposableDatabase('group_payments', 'session_group_reservations', 'roster_members', 'session_groups', 'rosters');
         // Back to what alpha.1 installed: no roster tables, no roster link, no applied version of `game_players`.
         foreach ($this->keys('roster_member_id', 'game_players') as $name) {
             DB::query('ALTER TABLE [game_players] DROP FOREIGN KEY %n', $name);

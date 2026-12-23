@@ -175,6 +175,21 @@ final class ResultsImportJobTest extends TestCase
     }
 
     #[Test]
+    public function a_second_lost_pack_keeps_the_game_imported_with_a_first_one_missing(): void {
+        // The result parser stores the hits of such a file under shifted targets
+        $short = self::withoutVest(self::survival(), 4);
+        $this->import($short);
+        $code = $this->imports[0]->gameCode;
+        self::assertNotNull($code);
+        $imported = $this->storedScores($code, 'evo6');
+
+        $this->import(self::withoutVest($short, 8));
+
+        self::assertSame('players-missing', $this->imports[1]->event);
+        self::assertSame($imported, $this->storedScores($code, 'evo6'));
+    }
+
+    #[Test]
     public function shots_missing_in_both_versions_do_not_hold_the_new_one_back(): void {
         $content = (string) preg_replace('/^(PACKX\{1,-?\d+),\d+,/m', '$1,,', self::survival());
         $this->import($content);

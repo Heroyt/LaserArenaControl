@@ -14,6 +14,7 @@ use App\Services\ResultFileImportStateRepository;
 use App\Services\ResultPrintService;
 use App\Services\ResultsDirectoryScanner;
 use App\Services\ResultsPrecacheService;
+use Lsr\Caching\Cache;
 use Lsr\CQRS\CommandBus;
 use Lsr\Db\DB;
 use Lsr\Orm\ModelRepository;
@@ -43,6 +44,9 @@ final class PageWorld
 
     /** @var list<string> */
     private array $hashes = [];
+
+    /** @var list<string> The result files' names, which the stored games carry */
+    private array $files = [];
 
     private string $dir = '';
 
@@ -118,8 +122,12 @@ final class PageWorld
 
     public function destroy(): void {
         ModelRepository::clearInstances();
-        foreach ($this->codes as $code) {
-            GameFactory::getByCode($code)?->delete();
+        // By the file, not by the code: an import that fails after it saved its game answers without a code.
+        foreach (self::SYSTEMS as $system) {
+            $ids = DB::select($system . '_games', '[id_game]')->where('[results_file] IN %in', $this->files)->fetchPairs(cache: false);
+            foreach ($ids as $id) {
+                GameFactory::getById((int) $id, ['system' => $system])?->delete();
+            }
         }
         foreach ($this->hashes as $hash) {
             DB::delete(ResultFileImportStateRepository::TABLE, ['path_hash = %s', $hash]);
@@ -127,7 +135,7 @@ final class PageWorld
         DB::delete('game_groups', ['id_group > %i', $this->lastIds['game_groups'] ?? 0]);
         foreach ($this->settings as $key => $value) {
             if ($value === null) {
-                DB::delete(Info::TABLE, ['[key] = %s', $key]);
+                self::forget($key);
             } else {
                 Info::set($key, $value);
             }
@@ -140,6 +148,18 @@ final class PageWorld
         if ($this->dir !== '') {
             array_map(unlink(...), glob($this->dir . '/*') ?: []);
             rmdir($this->dir);
+        }
+    }
+
+    /** Removes stored settings, from the caches of `Info` too: they would answer with the removed value. */
+    private static function forget(string ...$keys): void {
+        DB::delete(Info::TABLE, ['[key] IN %in', $keys]);
+        Info::clearStaticCache();
+        $cache = App::getService('cache');
+        assert($cache instanceof Cache);
+        foreach ($keys as $key) {
+            $cache->remove('info.' . $key);
+            $cache->clean([Cache::Tags => ['info/' . $key]]);
         }
     }
 
@@ -165,6 +185,7 @@ final class PageWorld
         $this->dir = (string) realpath($this->dir);
         try {
             foreach ($games as $name => $fixture) {
+                $this->files[] = $name;
                 $file = $this->dir . '/' . $name . '.game';
                 copy(ROOT . 'tests/Golden/games/' . $fixture . '.game', $file);
                 $this->hashes[] = sha1($file);

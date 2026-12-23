@@ -104,7 +104,7 @@ final class ResultsPageTest extends TestCase
             $header = $this->printPage($name, 'cs_CZ', 'default')->document->querySelector('.results-players thead tr');
             self::assertNotNull($header, $name);
             $names = [];
-            foreach ($header->children as $cell) {
+            foreach (PageText::elements($header) as $cell) {
                 $names[] = PageText::inline($cell);
             }
             self::assertSame($expected, array_slice($names, 1), $name);

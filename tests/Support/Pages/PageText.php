@@ -27,6 +27,21 @@ final class PageText
         return $lines;
     }
 
+    /**
+     * The child elements: `Dom\Element::$children` only exists from PHP 8.5.
+     *
+     * @return list<Element>
+     */
+    public static function elements(Element $element): array {
+        $elements = [];
+        foreach ($element->childNodes as $child) {
+            if ($child instanceof Element) {
+                $elements[] = $child;
+            }
+        }
+        return $elements;
+    }
+
     /** The text of one element on a single line, with the team colours it shows. */
     public static function inline(Element $element): string {
         $parts = [];
@@ -38,7 +53,7 @@ final class PageText
     private static function walk(Element $element, array &$lines): void {
         if (strtolower($element->tagName) === 'tr') {
             $cells = [];
-            foreach ($element->children as $cell) {
+            foreach (self::elements($element) as $cell) {
                 $cells[] = self::inline($cell);
             }
             $lines[] = implode(' | ', $cells);

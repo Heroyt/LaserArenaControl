@@ -16,6 +16,7 @@
   },
   "scripts": {
     "test": "phpunit",
+    "test:js": "node --test tests/js/",
     "build": "node esbuild.mjs",
     "watch": "node esbuild.mjs watch"
   },

@@ -1,6 +1,7 @@
 import DefaultScreen from './defaultScreen';
 import GateScreen from './gateScreen';
 import {clockSeconds, formatClock, LiveSnapshot, HubLiveSource, LiveSource} from '../includes/liveFeed';
+import {takeReloadTurn} from '../includes/reloadPause';
 import {
 	clockLabel,
 	LiveLabels,
@@ -20,8 +21,6 @@ const HITS_SHOWN = 40;
 /** No answer of LAC for this long: what the screen shows is not live. */
 const SILENCE_MS = 10_000;
 const MESSAGE_MS = 5000;
-/** The gate is not asked to reload more often than this by one screen. */
-const RELOAD_REQUEST_PAUSE_MS = 10_000;
 
 /**
  * The live screen of a running game (LAC-91). The server draws the first state; this polls the live feed and keeps the
@@ -33,7 +32,6 @@ export default class LiveGame extends DefaultScreen {
 	private clockTimer: ReturnType<typeof setInterval> | null = null;
 	private snapshot: LiveSnapshot | null = null;
 	private labels: LiveLabels = {};
-	private lastReloadRequest = 0;
 	private startedAt = 0;
 	private readonly streaks = new Map<number, number>();
 	private streaksGame = '';
@@ -190,19 +188,18 @@ export default class LiveGame extends DefaultScreen {
 
 	/**
 	 * The game is over (`over`, `results`) or gone for the screens (the console is idle again, the feed went quiet): ask
-	 * the gate for the screen that fits now, at most once in a while. After an import the gate reloads on its own event;
-	 * this is the way out when that is missed. A game that is still being played (`entry`, `playing`) is left alone.
+	 * the gate for the screen that fits now, at most once in a while, also across the screens it loads. After an import
+	 * the gate reloads on its own event; this is the way out when that is missed. A game that is still being played
+	 * (`entry`, `playing`) is left alone.
 	 */
 	private reloadWhenOver(snapshot: LiveSnapshot): void {
 		const view = snapshot.view;
 		if (view?.shown && view.phase !== 'over' && view.phase !== 'results') {
 			return;
 		}
-		const now = Date.now();
-		if (now - this.lastReloadRequest < RELOAD_REQUEST_PAUSE_MS) {
+		if (!takeReloadTurn(Date.now())) {
 			return;
 		}
-		this.lastReloadRequest = now;
 		document.dispatchEvent(new CustomEvent(GATE_RELOAD_REQUEST));
 	}
 }

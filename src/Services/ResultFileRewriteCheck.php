@@ -14,7 +14,7 @@ use Lsr\Db\DB;
  * others drop by what they had with that vest. Importing that version would replace the lost player's results with zeros.
  *
  * Such a version is a pure loss when it has results for fewer vests, none new, and for every other vest the same shots
- * and the same hits among them. The matrix is read from the file here: its columns are the vests with results, while
+ * and the same hits among them. Shots the file does not give are unknown, and unknown is never the same. The matrix is read from the file here: its columns are the vests with results, while
  * the result parser counts them by the PACK rows and so reads shifted hits from such a file. The imported game of a preliminary version (written from live counting, with no shots
  * for anybody) is always replaced: the real result follows it, with or without the lost pack.
  */
@@ -49,11 +49,13 @@ readonly class ResultFileRewriteCheck
         }
 
         $file = $content();
-        preg_match_all('/^\s*PACKX\{\s*(\d+)\s*,/m', $file, $matches);
+        // [vest, score, shots, ...]
+        preg_match_all('/^\s*PACKX\{\s*(\d+)\s*,[^,}]*,\s*([^,}]*?)\s*,/m', $file, $matches);
         $vests = array_map(intval(...), $matches[1]);
-        if ($vests === []) {
+        if ($vests === [] || count(array_unique($vests)) !== count($vests)) {
             return [];
         }
+        $fileShots = array_combine($vests, $matches[2]);
 
         /** @var array<int, int> $shots Shots of the stored players that have any result, by vest */
         $shots = [];
@@ -75,8 +77,8 @@ readonly class ResultFileRewriteCheck
             return [];
         }
 
-        foreach ($game->players as $player) {
-            if (in_array($player->vest, $vests, true) && $player->shots !== $shots[$player->vest]) {
+        foreach ($fileShots as $vest => $value) {
+            if ( ! ctype_digit($value) || (int) $value !== $shots[$vest]) {
                 return [];
             }
         }

@@ -175,6 +175,26 @@ final class ResultsImportJobTest extends TestCase
     }
 
     #[Test]
+    public function shots_missing_in_both_versions_do_not_hold_the_new_one_back(): void {
+        $content = (string) preg_replace('/^(PACKX\{1,-?\d+),\d+,/m', '$1,,', self::survival());
+        $this->import($content);
+
+        $this->import(self::withoutVest($content, 4));
+
+        self::assertSame(ResultFileImportStatus::IMPORTED, $this->imports[1]->status);
+    }
+
+    #[Test]
+    public function a_vest_listed_twice_in_the_imported_version_is_not_a_lost_vest(): void {
+        $content = self::survival();
+        $this->import((string) preg_replace('/^PACKX\{4,[^\r\n]*\R/m', '$0$0', $content));
+
+        $this->import($content);
+
+        self::assertSame(ResultFileImportStatus::IMPORTED, $this->imports[1]->status);
+    }
+
+    #[Test]
     public function a_preliminary_version_never_holds_back_the_final_one_that_lost_a_pack(): void {
         $content = self::survival();
         // Written from live counting: no shots for anybody

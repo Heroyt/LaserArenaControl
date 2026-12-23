@@ -413,9 +413,9 @@
 		font-size: clamp(1em, min(100cqh / var(--rows, 12) / 3.6, 100cqw / 46), 1.2em);
 		gap: 0 .55em;
 		// The LaserLiga title stands under the name: the longest ones are wider than a column of their own would be.
-		grid-template-areas: 'position avatar name  power streak hits deaths score'
-		                     'position avatar title power streak hits deaths score';
-		grid-template-columns: 2.4em 3em minmax(0, 1fr) 1.4em 3.6em 4.4em 3.4em 5.8em;
+		grid-template-areas: 'position avatar name  streak hits deaths score'
+		                     'position avatar title streak hits deaths score';
+		grid-template-columns: 2.4em 3em minmax(0, 1fr) 3.6em 4.4em 3.4em 5.8em;
 		grid-template-rows: minmax(0, 1.4fr) minmax(0, 1fr);
 		isolation: isolate;
 		min-height: 0;
@@ -525,17 +525,19 @@
 	}
 
 	// The power on a pack: a soft border and its icon. The icon is always there, so the colour is never the only sign;
-	// its white disc keeps it readable over a dimmed row. A dead pack shows only the icon.
+	// its white disc keeps it readable over a dimmed row. A dead pack shows only the icon. It sits on the corner of the
+	// avatar (also where there is none), so that the name and title have the row's width.
 	.live-rank-power {
 		align-items: center;
-		align-self: center;
+		align-self: end;
 		background-color: #fff;
 		border-radius: 50%;
 		display: flex;
-		grid-area: power;
+		grid-area: avatar;
 		height: 1.4em;
 		justify-content: center;
-		justify-self: center;
+		justify-self: end;
+		margin-bottom: .2em;
 		position: relative;
 		width: 1.4em;
 		z-index: 3;
@@ -575,18 +577,21 @@
 		}
 	}
 
-	// A protective shell: a double line, a soft glow around it and a faint tint inside. Steady.
+	// A protective shell: the row is a bubble, with a glow around it and a tint from its rim. Steady.
 	.live-rank.live-power-shield .live-rank-power {
 		color: var(--power-shield-icon);
 	}
 
+	.live-rank.live-power-shield:not(.live-dead) {
+		border-radius: 2em;
+	}
+
 	.live-power-shield:not(.live-dead) .live-rank-glow {
-		background-color: rgba(60, 207, 255, .12);
+		background: radial-gradient(ellipse at center, transparent 50%, rgba(60, 207, 255, .4) 100%);
+		border: .2em solid var(--power-shield);
 		box-shadow:
-			inset 0 0 0 .16em var(--power-shield),
-			inset 0 0 0 .3em #fff,
-			inset 0 0 0 .42em var(--power-shield),
-			0 0 .9em .2em var(--power-shield);
+			inset 0 0 1.1em .25em rgba(60, 207, 255, .6),
+			0 0 1.3em .35em var(--power-shield);
 	}
 
 	// A spy passes for another team: the border has the colours of the other teams (`--spy`), standing still. The name
@@ -717,14 +722,6 @@
 
 		.live-rank-position {
 			font-size: 1.15em;
-		}
-
-		// On the corner of the avatar: the low rows have no width to give away.
-		.live-rank-power {
-			align-self: end;
-			grid-area: avatar;
-			justify-self: end;
-			margin-bottom: .2em;
 		}
 
 		.live-rank-name {

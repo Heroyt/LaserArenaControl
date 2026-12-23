@@ -1,0 +1,20 @@
+# The unified game schema of lsr/lg-domain (ADR-P04, LAC-30), beside the legacy per-system tables.
+# Nothing reads or writes these tables yet.
+includes:
+	- vendor/lsr/lg-domain/migrations.neon
+# The package declares no foreign keys into tables of the application. These are the ones LAC can honour, with the
+# same behaviour as on the legacy tables. LAC has no arenas table, so `games.arena_id` stays NULL.
+# `game_players.user_id` gets none: the package documents it for LaserLiga only, and the installer never removes a key.
+tables:
+	games:
+		foreignKeys:
+			-
+				column: music_id
+				refTable: App\Models\MusicMode
+				refColumn: id_music
+				onDelete: 'SET NULL'
+			-
+				column: group_id
+				refTable: App\Models\GameGroup
+				refColumn: id_group
+				onDelete: 'SET NULL'

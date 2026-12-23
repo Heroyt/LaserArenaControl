@@ -4,7 +4,7 @@
     "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
     "This file is @generated automatically"
   ],
-  "content-hash": "40c934a26e63531ae72c7b398abaf621",
+  "content-hash": "30a3b2969f162e79840ea83cfd5030ca",
   "packages": [
     {
       "name": "ayesh/php-timer",
@@ -1983,6 +1983,74 @@
         "issues": "https://github.com/Heroyt/lsr-laserliga-api/issues"
       },
       "time": "2026-12-11T15:13:01+00:00"
+    },
+    {
+      "name": "lsr/lg-domain",
+      "version": "v0.1.0-alpha.1",
+      "source": {
+        "type": "git",
+        "url": "git@github.com:eSoul-cz/LaserGameDomain.git",
+        "reference": "c626ed0824dc681971bf41e28cce8862fe38b9e0"
+      },
+      "dist": {
+        "type": "tar",
+        "url": "https://packages.esoul.cz/dist/lsr/lg-domain/lsr-lg-domain-v0.1.0-alpha.1-a961c5.tar",
+        "reference": "c626ed0824dc681971bf41e28cce8862fe38b9e0"
+      },
+      "require": {
+        "php": ">=8.4"
+      },
+      "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.95",
+        "nette/neon": "^3.4",
+        "opis/json-schema": "^2.4",
+        "phpstan/extension-installer": "^1.4",
+        "phpstan/phpstan": "^2.0",
+        "phpstan/phpstan-phpunit": "^2.0",
+        "phpunit/phpunit": "^12"
+      },
+      "suggest": {
+        "opis/json-schema": "Testing\\ContractV2ProducerTestCase checks the messages against contract/v2/games.schema.json",
+        "phpunit/phpunit": "The contract tests in Testing\\ (repositories, contract V2) extend PHPUnit's TestCase"
+      },
+      "type": "library",
+      "autoload": {
+        "psr-4": {
+          "Lsr\\LgDomain\\": "src/"
+        }
+      },
+      "autoload-dev": {
+        "psr-4": {
+          "Lsr\\LgDomain\\Tests\\": "tests/",
+          "Lsr\\LgDomain\\Tools\\Migration\\": "tools/migration/"
+        }
+      },
+      "scripts": {
+        "test": [
+          "./vendor/bin/phpunit"
+        ],
+        "phpstan": [
+          "./vendor/bin/phpstan analyse --memory-limit=1G --no-progress"
+        ],
+        "cs:fix": [
+          "./vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php"
+        ],
+        "cs": [
+          "./vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php --dry-run --diff"
+        ]
+      },
+      "license": [
+        "GPL-3.0-or-later"
+      ],
+      "authors": [
+        {
+          "name": "Tomáš Vojík",
+          "email": "vojik@wboy.cz"
+        }
+      ],
+      "description": "Shared laser game domain: Game aggregate, systems, modes, scoring and the unified game schema.",
+      "time": "2026-12-23T00:42:36+00:00",
+      "published-time": "2026-12-23T00:57:09+00:00"
     },
     {
       "name": "lsr/lg-result-parsing",

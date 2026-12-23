@@ -237,7 +237,7 @@ class DbInstall implements InstallInterface
                         $output,
                     );
 
-                    // Check current foreign keys
+                    // Check current foreign keys. Never cached: a cached "no such key" adds the key again on every run.
                     $fks = $connection
                         ->select(null, 'CONSTRAINT_NAME')
                         ->from('INFORMATION_SCHEMA.KEY_COLUMN_USAGE')
@@ -249,7 +249,7 @@ class DbInstall implements InstallInterface
                             $refTable,
                             $foreignKey->refColumn,
                         )
-                        ->fetchPairs();
+                        ->fetchPairs(cache: false);
                     $count = count($fks);
                     if ($count === 1) {
                         // FK already exists

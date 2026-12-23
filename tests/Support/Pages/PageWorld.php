@@ -50,6 +50,9 @@ final class PageWorld
 
     private string $dir = '';
 
+    /** @var array<string, string> The stored regression models before the world, by their keys */
+    private array $models = [];
+
     /** @var array<string, mixed> Stored settings before the world, `null` for a missing one */
     private array $settings = [];
 
@@ -74,6 +77,10 @@ final class PageWorld
             $world->settings[$key] = Info::get($key, useCache: false);
             Info::set($key, $value);
         }
+        // The skill of a player comes from the stored regression models, which earlier games shaped: without them the
+        // import computes them from the games of this world alone.
+        $world->models = self::models();
+        self::forget(...array_keys($world->models));
         try {
             $world->import($games);
         } catch (Throwable $e) {
@@ -81,6 +88,22 @@ final class PageWorld
             throw $e;
         }
         return $world;
+    }
+
+    /**
+     * The arena state the gate reads, as on an installation that never played: no stored rows. A stored empty value
+     * takes a different number of queries than a missing one.
+     */
+    public static function idleArena(): void {
+        self::forget(
+            'gate-game',
+            'gate-time',
+            'gate-event',
+            'evo5-game-loaded',
+            'evo5-game-started',
+            'evo6-game-loaded',
+            'evo6-game-started',
+        );
     }
 
     public static function hasGames(): bool {
@@ -140,10 +163,11 @@ final class PageWorld
                 Info::set($key, $value);
             }
         }
-        foreach (self::SYSTEMS as $system) {
-            Info::set($system . '-game-started', null);
-            Info::set($system . '-game-loaded', null);
+        self::forget(...array_keys(self::models()));
+        foreach ($this->models as $key => $value) {
+            DB::insert(Info::TABLE, ['key' => $key, 'value%bin' => $value]);
         }
+        self::idleArena();
         ModelRepository::clearInstances();
         if ($this->dir !== '') {
             array_map(unlink(...), glob($this->dir . '/*') ?: []);
@@ -151,8 +175,18 @@ final class PageWorld
         }
     }
 
+    /** @return array<string, string> */
+    private static function models(): array {
+        /** @var array<string, string> $models */
+        $models = DB::select(Info::TABLE, '[key], [value]')->where('[key] LIKE %~like~', 'Model')->fetchPairs(cache: false);
+        return $models;
+    }
+
     /** Removes stored settings, from the caches of `Info` too: they would answer with the removed value. */
     private static function forget(string ...$keys): void {
+        if ($keys === []) {
+            return;
+        }
         DB::delete(Info::TABLE, ['[key] IN %in', $keys]);
         Info::clearStaticCache();
         $cache = App::getService('cache');

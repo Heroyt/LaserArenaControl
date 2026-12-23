@@ -89,7 +89,7 @@ final class PageText
             return;
         }
         $class = (string) $node->getAttribute('class');
-        if (preg_match('/\b(?:bg|text)-team-(\d+)\b/', $class, $match) === 1) {
+        if (preg_match('/(?:bg|text)-team-(?:evo\d-)?(\d+)\b/', $class, $match) === 1) {
             $parts[] = '[team ' . $match[1] . ']';
         }
         if (preg_match('/--team-color:\s*var\((--[\w-]+)\)/', (string) $node->getAttribute('style'), $match) === 1) {

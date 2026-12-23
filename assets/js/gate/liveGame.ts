@@ -16,6 +16,7 @@ import {
 	TWO_COLUMNS_FROM,
 } from '../includes/liveRender';
 import {LiveEventLog, LiveNotice, LiveNoticeWatcher} from '../includes/liveNotices';
+import {groupTeamPickups} from '../includes/liveTeamPickups';
 
 /** Event that asks the gate (`pages/gate.ts`) to load the screen that fits the state of the game now. */
 const GATE_RELOAD_REQUEST = 'gate-reload-request';
@@ -151,7 +152,9 @@ export default class LiveGame extends DefaultScreen {
 		}
 		const hits = root.querySelector<HTMLElement>('[data-live="hits"]');
 		if (hits && snapshot) {
-			renderHits(hits, snapshot.hits, view, this.labels, HITS_SHOWN, this.events, this.icons);
+			renderHits(
+				hits, snapshot.hits, view, this.labels, HITS_SHOWN, groupTeamPickups(this.events, view, this.labels), this.icons,
+			);
 		}
 		const set = (name: string, value: string | number | null | undefined) => {
 			const element = root.querySelector<HTMLElement>(`[data-live="${name}"]`);

@@ -32,8 +32,9 @@ final readonly class LiveGameState
      * @param array<int, string> $downedAt By vest: the console's time of the latest hit that put the pack out
      * @param array<string, mixed>|null $frozen The state of the last moment before the hidden end, empty when the game
      *     was not seen before it; null while the game has had no event in its hidden end
-     * @param array<int, array{type: string, at: string, off: string|null, count: int}> $powers By vest: the power the pack
+     * @param array<int, array{type: string, at: string, off: string|null, count: int, pod: int|null}> $powers By vest: the power the pack
      *     got last (the console's local time of its "on" and "off"), and how many it has picked up
+     * @param array<int, array<string, int>> $pods Seconds the timed powers last, by the unit of the minipod and the power
      */
     public function __construct(
         public int     $systemId,
@@ -66,6 +67,7 @@ final readonly class LiveGameState
         public array   $downedAt = [],
         public ?array  $frozen = null,
         public array   $powers = [],
+        public array   $pods = [],
     ) {
     }
 
@@ -163,6 +165,9 @@ final readonly class LiveGameState
                     }
                 }
                 break;
+            case 'pods':
+                $state['pods'] = self::podDurations($data);
+                break;
             case 'power':
                 $powers = self::powered($powers, $data);
                 break;
@@ -209,6 +214,7 @@ final readonly class LiveGameState
             $downedAt,
             $this->frozen,
             $powers,
+            $state['pods'] ?? $this->pods,
         );
     }
 
@@ -315,6 +321,7 @@ final readonly class LiveGameState
             'downedAt'         => $this->downedAt,
             'frozen'           => $this->frozen,
             'powers'           => $this->powers,
+            'pods'             => $this->pods,
         ];
     }
 
@@ -353,6 +360,7 @@ final readonly class LiveGameState
             array_map(strval(...), is_array($data['downedAt'] ?? null) ? $data['downedAt'] : []),
             is_array($data['frozen'] ?? null) ? $data['frozen'] : null,
             self::powers($data['powers'] ?? null),
+            self::storedPods($data['pods'] ?? null),
         );
     }
 
@@ -373,12 +381,13 @@ final readonly class LiveGameState
 
     /**
      * The powers after a `power` event of the agent. A pack has one power: a new one replaces the old, whose "off" then
-     * ends nothing. An "on" older than the current one only counts as picked up.
+     * ends nothing. An "on" older than the current one only counts as picked up. A pickup whose power the agent could not
+     * tell (`unknown`) comes late, with the time of the pickup, and any "off" ends it.
      *
-     * @param array<int, array{type: string, at: string, off: string|null, count: int}> $powers
+     * @param array<int, array{type: string, at: string, off: string|null, count: int, pod: int|null}> $powers
      * @param array<string, mixed> $data
      *
-     * @return array<int, array{type: string, at: string, off: string|null, count: int}>
+     * @return array<int, array{type: string, at: string, off: string|null, count: int, pod: int|null}>
      */
     private static function powered(array $powers, array $data): array {
         $vest = $data['vest'] ?? null;
@@ -393,16 +402,22 @@ final readonly class LiveGameState
         if ($on) {
             $count = ($power['count'] ?? 0) + 1;
             $powers[$vest] = $power === null || $at >= $power['at']
-                ? ['type' => $type, 'at' => $at, 'off' => null, 'count' => $count]
+                ? [
+                    'type'  => $type,
+                    'at'    => $at,
+                    'off'   => null,
+                    'count' => $count,
+                    'pod'   => is_int($data['pod'] ?? null) ? $data['pod'] : null,
+                ]
                 : ['count' => $count] + $power;
-        } elseif ($power !== null && $power['type'] === $type && $at >= $power['at']) {
+        } elseif ($power !== null && ($power['type'] === $type || $power['type'] === 'unknown') && $at >= $power['at']) {
             $powers[$vest] = ['off' => $at] + $power;
         }
         return $powers;
     }
 
     /**
-     * @return array<int, array{type: string, at: string, off: string|null, count: int}>
+     * @return array<int, array{type: string, at: string, off: string|null, count: int, pod: int|null}>
      */
     private static function powers(mixed $data): array {
         $powers = [];
@@ -413,10 +428,47 @@ final readonly class LiveGameState
                     'at'    => $power['at'],
                     'off'   => is_string($power['off'] ?? null) ? $power['off'] : null,
                     'count' => (int) ($power['count'] ?? 1),
+                    'pod'   => is_int($power['pod'] ?? null) ? $power['pod'] : null,
                 ];
             }
         }
         return $powers;
+    }
+
+    /**
+     * How long the timed powers of the minipods of the game last, as their profiles on the console say (a `pods` event,
+     * once per game). A shield has no time.
+     *
+     * @param array<string, mixed> $data The event, or what {@see toArray()} gave back from the store
+     *
+     * @return array<int, array<string, int>> Seconds by the unit of the pod and the power
+     */
+    private static function podDurations(array $data): array {
+        $pods = [];
+        foreach (is_array($data['pods'] ?? null) ? $data['pods'] : [] as $pod) {
+            if ( ! is_array($pod) || ! is_int($pod['unit'] ?? null) || ! is_array($pod['powers'] ?? null)) {
+                continue;
+            }
+            foreach ($pod['powers'] as $power) {
+                $type = is_array($power) && is_string($power['power'] ?? null) ? mb_strtolower(trim($power['power'])) : '';
+                $seconds = is_array($power) ? $power['seconds'] ?? null : null;
+                if ($type !== '' && is_int($seconds) && $seconds > 0 && $seconds <= 600) {
+                    $pods[$pod['unit']][mb_substr($type, 0, 40)] = $seconds;
+                }
+            }
+        }
+        return $pods;
+    }
+
+    /**
+     * @return array<int, array<string, int>>
+     */
+    private static function storedPods(mixed $data): array {
+        $pods = [];
+        foreach (is_array($data) ? $data : [] as $unit => $powers) {
+            $pods[(int) $unit] = array_map(intval(...), is_array($powers) ? $powers : []);
+        }
+        return $pods;
     }
 
     /**

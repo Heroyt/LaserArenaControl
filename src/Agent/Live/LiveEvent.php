@@ -13,7 +13,7 @@ namespace App\Agent\Live;
  */
 final readonly class LiveEvent
 {
-    public const array EVENTS = ['phase', 'remaining', 'hit', 'ranking', 'peers', 'scores', 'power', 'podHit', 'card'];
+    public const array EVENTS = ['phase', 'remaining', 'hit', 'ranking', 'peers', 'scores', 'power', 'pods', 'podHit', 'card'];
     /** The agent drops an event whose payload is larger (a ranking of 63 players is about 6 KiB). */
     public const int MAX_DATA_BYTES = 65536;
     /**

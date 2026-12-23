@@ -10,6 +10,8 @@ export interface LiveNotice {
 	/** Game time (seconds since the start) and sequence of the hit that made the news */
 	t: number,
 	seq: number,
+	/** The pickup the notice tells of, so that one for a whole team shows as one row ({@see groupTeamPickups}) */
+	pickup?: { vest: number, type: string, at: number, pod: number | null },
 }
 
 /** The hit a notice is dated by */
@@ -110,7 +112,15 @@ export class LiveNoticeWatcher {
 			if (power !== null && had !== since) {
 				const kind = powerKind(power.type);
 				const name = labels[`power.${power.type}`] ?? power.type;
-				notices.push({text: `${playerName(player)}: ${name}`, team: player.team, kind, t, seq});
+				notices.push({
+					text: `${playerName(player)}: ${name}`,
+					team: player.team,
+					kind,
+					// A pickup the agent tells of late stands at its own time.
+					t: power.t ?? t,
+					seq,
+					pickup: {vest: player.vest, type: power.type, at: Date.parse(power.since), pod: power.pod ?? null},
+				});
 			}
 			if (before >= ENDED_FROM && player.streak < before) {
 				// The streak ended at the first new hit on the player, or at a hit of theirs on a teammate, which nobody

@@ -141,13 +141,17 @@ final class LiveHiddenEndTest extends TestCase
         $this->clock->modify('2026-12-23 19:13:10');
         $this->feed(4, 'power', ['vest' => 1, 'power' => 'spy', 'on' => false, 'at' => '2026-12-23T19:13:10+01:00']);
         $this->feed(5, 'power', ['vest' => 3, 'power' => 'shield', 'on' => true, 'at' => '2026-12-23T19:13:10+01:00']);
+        // A pickup told of late, from before the hidden end.
+        $this->feed(6, 'power', ['vest' => 4, 'power' => 'unknown', 'on' => true, 'at' => '2026-12-23T19:12:55+01:00']);
         $this->clock->modify('2026-12-23 19:14:30');
 
         $hidden = $this->view();
         self::assertTrue($hidden->frozen);
         $powers = array_column($hidden->players, 'power', 'vest');
-        self::assertSame(['left' => null, 'type' => 'spy', 'since' => '2026-12-23T19:12:50+01:00'], $powers[1]);
+        self::assertIsArray($powers[1]);
+        self::assertSame(['spy', '2026-12-23T19:12:50+01:00'], [$powers[1]['type'], $powers[1]['since']]);
         self::assertNull($powers[3]);
+        self::assertNull($powers[4]);
     }
 
     #[Test]

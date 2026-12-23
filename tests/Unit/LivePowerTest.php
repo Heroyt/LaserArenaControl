@@ -49,7 +49,7 @@ final class LivePowerTest extends TestCase
         $this->power(1, 'spy', true, '19:00:00');
 
         $player = $this->player(1);
-        self::assertSame(['type' => 'spy', 'since' => '2026-12-23T19:00:00+01:00', 'left' => 31], $player['power']);
+        self::assertSame(['type' => 'spy', 'since' => '2026-12-23T19:00:00+01:00', 'left' => 31, 't' => 0, 'pod' => null], $player['power']);
         self::assertSame(75, $player['score']);
     }
 
@@ -111,7 +111,7 @@ final class LivePowerTest extends TestCase
         $this->clock->sleep(600);
         // Its own hits do not use it up.
         $this->hit(1, 3, '19:10:00');
-        self::assertSame(['type' => 'shield', 'since' => '2026-12-23T19:00:00+01:00', 'left' => null], $this->player(1)['power']);
+        self::assertSame(['type' => 'shield', 'since' => '2026-12-23T19:00:00+01:00', 'left' => null, 't' => 0, 'pod' => null], $this->player(1)['power']);
 
         $this->hit(3, 1, '19:10:01');
         self::assertNull($this->player(1)['power']);
@@ -155,6 +155,30 @@ final class LivePowerTest extends TestCase
         $this->feed('phase', ['phase' => 'over']);
 
         self::assertNull($this->player(1)['power']);
+    }
+
+    #[Test]
+    public function an_unknown_pickup_ends_by_the_off_of_any_power(): void {
+        $this->feed('power', ['vest' => 1, 'power' => 'unknown', 'on' => true, 'at' => '2026-12-23T19:00:00+01:00', 'pod' => 59]);
+
+        self::assertSame(59, $this->player(1)['power']['pod']);
+
+        $this->power(1, 'shield', false, '19:00:05');
+
+        self::assertNull($this->player(1)['power']);
+    }
+
+    #[Test]
+    public function a_power_lasts_as_long_as_its_pod_s_profile_says(): void {
+        $this->feed('pods', ['pods' => [
+            ['unit' => 59, 'powers' => [['power' => 'spy', 'seconds' => 45]]],
+            ['unit' => 60, 'powers' => [['power' => 'blast', 'seconds' => 12], ['power' => 'shield', 'strength' => 25]]],
+        ]]);
+        $this->feed('power', ['vest' => 1, 'power' => 'spy', 'on' => true, 'at' => '2026-12-23T19:00:00+01:00', 'pod' => 59]);
+        // Without its pod named: the profile of any pod of the game that gives the power.
+        $this->power(2, 'blast', true, '19:00:00');
+
+        self::assertSame([46, 13], [$this->player(1)['power']['left'], $this->player(2)['power']['left']]);
     }
 
     #[Test]

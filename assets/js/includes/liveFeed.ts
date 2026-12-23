@@ -31,7 +31,8 @@ export interface LivePlayer {
 	/** The console's time of the hit that put the pack out */
 	hitAt?: string | null,
 	/** The one power on the pack now; `left` are the seconds it still lasts, null for a shield (until a hit) */
-	power?: { type: string, since: string, left: number | null } | null,
+	/** `t` is the game time of the pickup, `pod` the minipod it came from when the agent saw it */
+	power?: { type: string, since: string, left: number | null, t?: number | null, pod?: number | null } | null,
 	/** The 2nd case of the name, from the server */
 	genitive?: string,
 	/** `m`, `f` or `o`, guessed from the name by the server */

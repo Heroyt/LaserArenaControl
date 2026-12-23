@@ -27,6 +27,9 @@ final class TmaSoloLoadTest extends TestCase
 {
     private string $loadDir;
 
+    /** @var array<string,mixed> The metadata of the last load */
+    private array $meta = [];
+
     protected function setUp(): void {
         $this->loadDir = sys_get_temp_dir() . '/lac-tma-solo-' . bin2hex(random_bytes(4)) . '/';
         mkdir($this->loadDir);
@@ -96,6 +99,19 @@ final class TmaSoloLoadTest extends TestCase
         }
     }
 
+    /** The console selects a style only by its exact name; the result parser hashes the name in lower case. */
+    #[Test]
+    #[DataProvider('provideSystems')]
+    public function keeps_the_configured_spelling_of_the_style(string $loaderName): void {
+        $this->load($loaderName, '3-TEAM-TMA', [
+            2 => ['name' => 'Bob', 'team' => '1'],
+            1 => ['name' => 'Anna', 'team' => '0'],
+        ]);
+
+        self::assertSame('3-TEAM-TMA', $this->meta['mode']);
+        self::assertSame(md5('3-team-tma;1-Anna;2-Bob'), $this->meta['hash']);
+    }
+
     /**
      * @param  array<int, array{name:string, team?:string}>  $players
      * @param  array<int, array{name:string}>  $teams
@@ -115,7 +131,7 @@ final class TmaSoloLoadTest extends TestCase
             ->fetchSingle();
         self::assertNotFalse($modeId, 'The installation seeds the game mode ' . $loadName);
 
-        $loader->loadGame([
+        $this->meta = $loader->loadGame([
             'game-mode' => (string) $modeId,
             'player'    => array_map(static fn (array $player) => $player + ['code' => ''], $players),
             'team'      => $teams,

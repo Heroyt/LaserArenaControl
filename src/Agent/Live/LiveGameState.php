@@ -26,9 +26,9 @@ final readonly class LiveGameState
      * @param string|null $incompleteSince When hits of the game may first have been missed; null when the feed has seen it all
      * @param string|null $lastAt The console's time of the last event
      * @param string|null $rulesVersion The version of the result file last read for the rules, readable or not
-     * @param array<int, array{int, int}> $streaks By vest: hits on opponents in a row without being hit, now and at best
+     * @param array<int, array{int, int}> $streaks By vest: hits on opponents in a row without being hit or hitting a teammate, now and at best
      * @param string|null $overAt When LAC heard of the end of the game
-     * @param bool $resultsImported The result file of the game has been imported
+     * @param bool $resultsImported The results of the game are settled: imported, or there are none
      * @param array<int, string> $downedAt By vest: the console's time of the latest hit that put the pack out
      * @param array<string, mixed>|null $frozen The state of the last moment before the hidden end, empty when the game
      *     was not seen before it; null while the game has had no event in its hidden end
@@ -144,12 +144,12 @@ final readonly class LiveGameState
                 }
                 if ($counts && is_int($shooter) && is_int($target)) {
                     $hitMatrix[$shooter][$target] = ($hitMatrix[$shooter][$target] ?? 0) + 1;
-                    // Being hit ends a streak, also by a teammate; a hit on a teammate does not add to one.
+                    // Being hit ends a streak, also by a teammate; so does hitting a teammate, for the one who did.
                     $streaks[$target] = [0, $streaks[$target][1] ?? 0];
                     // A late batch may bring a hit made before the shooter was hit: it belongs to the streak that ended.
                     $late = is_string($hitAt) && $hitAt < ($downedAt[$shooter] ?? '');
-                    if ( ! $late && ! $this->teammates($shooter, $target)) {
-                        $current = ($streaks[$shooter][0] ?? 0) + 1;
+                    if ( ! $late) {
+                        $current = $this->teammates($shooter, $target) ? 0 : ($streaks[$shooter][0] ?? 0) + 1;
                         $streaks[$shooter] = [$current, max($current, $streaks[$shooter][1] ?? 0)];
                     }
                 }

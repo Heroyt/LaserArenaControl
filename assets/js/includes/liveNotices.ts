@@ -25,6 +25,11 @@ const CLOSING_SHARE = 1 / 3;
 const CLOSING_FROM = 500;
 const LAST_MINUTE_SECONDS = 60;
 
+/** Whether the pack of the vest plays in the team of the player; a solo game has no teams. */
+function teammate(view: LiveView, player: LivePlayer, vest: number): boolean {
+	return view.teams.length > 0 && view.players.some(other => other.vest === vest && other.team === player.team);
+}
+
 /**
  * Compares each view of a game with the one before. The first view of a game announces nothing, and nothing is
  * announced during the hidden end.
@@ -95,8 +100,12 @@ export class LiveNoticeWatcher {
 				continue;
 			}
 			if (before >= ENDED_FROM && player.streak < before) {
-				const hit = news.findLast(one => one.target === player.vest);
-				const shooter = view.players.find(other => other.vest === hit?.shooter);
+				// The streak ended at the first new hit on the player, or at a hit of theirs on a teammate, which nobody
+				// else is named for.
+				const hit = news
+					.filter(one => one.target === player.vest || (one.shooter === player.vest && teammate(view, player, one.target)))
+					.sort((a, b) => a.t - b.t || a.seq - b.seq)[0];
+				const shooter = hit?.target === player.vest ? view.players.find(other => other.vest === hit.shooter) : undefined;
 				if (shooter) {
 					const verb = labels[shooter.gender === 'f' ? 'notice.ended.f' : 'notice.ended.m'] ?? '';
 					notices.push({

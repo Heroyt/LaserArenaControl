@@ -100,7 +100,6 @@ final class LiveScoreStateTest extends TestCase
         $this->feed(1, 'phase', ['phase' => 'playing']);
         $this->hit(2, 1, 3);
         $this->hit(3, 1, 4);
-        $this->hit(4, 1, 2); // a teammate: no part of the streak, and it does not end it
         $this->hit(5, 1, 3);
         $players = array_column($this->view()->players, null, 'vest');
         self::assertSame([3, 3], [$players[1]['streak'], $players[1]['bestStreak']]);
@@ -109,6 +108,35 @@ final class LiveScoreStateTest extends TestCase
         $this->hit(7, 1, 3);
         $players = array_column($this->view()->players, null, 'vest');
         self::assertSame([1, 3], [$players[1]['streak'], $players[1]['bestStreak']]);
+    }
+
+    #[Test]
+    public function a_hit_on_a_teammate_ends_the_streak(): void {
+        $this->feed(1, 'phase', ['phase' => 'playing']);
+        $this->hit(2, 1, 3);
+        $this->hit(3, 1, 4);
+        $this->hit(4, 1, 2);
+        self::assertSame(0, array_column($this->view()->players, null, 'vest')[1]['streak']);
+    }
+
+    #[Test]
+    public function the_next_hit_after_a_teammate_starts_a_new_streak(): void {
+        $this->feed(1, 'phase', ['phase' => 'playing']);
+        $this->hit(2, 1, 3);
+        $this->hit(3, 1, 4);
+        $this->hit(4, 1, 2);
+        $this->hit(5, 1, 3);
+        self::assertSame(1, array_column($this->view()->players, null, 'vest')[1]['streak']);
+    }
+
+    #[Test]
+    public function a_streak_ended_by_a_hit_on_a_teammate_stays_the_best(): void {
+        $this->feed(1, 'phase', ['phase' => 'playing']);
+        $this->hit(2, 1, 3);
+        $this->hit(3, 1, 4);
+        $this->hit(4, 1, 2);
+        $this->hit(5, 1, 3);
+        self::assertSame(2, array_column($this->view()->players, null, 'vest')[1]['bestStreak']);
     }
 
     #[Test]

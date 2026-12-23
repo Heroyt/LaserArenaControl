@@ -10,6 +10,7 @@ use Lsr\Db\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use Tests\Support\InProcessClient;
 use Tests\Support\Pages\PageGolden;
 use Tests\Support\Pages\PageProbe;
 use Tests\Support\Pages\PageText;
@@ -121,6 +122,42 @@ final class ResultsPageTest extends TestCase
         $sheet = $this->printPage('evo5-no-mode', 'cs_CZ', 'default')->document->querySelector('.results-header');
         self::assertNotNull($sheet);
         self::assertContains('Herní mód: Team deathmatch', PageText::lines($sheet), 'A game without a mode is shown as a team deathmatch');
+    }
+
+    #[Test]
+    public function a_player_without_a_team_is_printed_without_php_warnings(): void {
+        $game = $this->world()->game('evo5-team');
+        $teams = DB::select('evo5_players', '[id_player], [id_team]')->where('[id_game] = %i', $game->id)
+            ->fetchPairs(cache: false);
+        DB::update('evo5_players', ['id_team' => null], ['id_game = %i', $game->id]);
+        $warnings = [];
+        set_error_handler(static function (int $code, string $message) use (&$warnings): bool {
+            $warnings[] = $message;
+            return true;
+        }, E_WARNING);
+        try {
+            $response = InProcessClient::send(
+                'GET',
+                '/results/' . $game->code . '/print/cs_CZ/1/1/default?html=1&nocache=1',
+                headers: ['X-Requested-With' => null, 'Accept' => 'text/html'],
+            );
+        } finally {
+            restore_error_handler();
+            foreach ($teams as $player => $team) {
+                DB::update('evo5_players', ['id_team' => $team], ['id_player = %i', $player]);
+            }
+        }
+
+        self::assertSame(200, $response->getStatusCode());
+        self::assertSame([], array_values(array_unique($warnings)));
+    }
+
+    #[Test]
+    public function the_results_page_of_an_unknown_game_is_not_found(): void {
+        $page = PageProbe::get('/results/unknown');
+
+        self::assertSame(404, $page->status, $page->body);
+        self::assertStringContainsString('stránka nenalezena', $page->body);
     }
 
     public static function resultPages(): Generator {

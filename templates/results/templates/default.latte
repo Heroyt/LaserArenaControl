@@ -93,9 +93,9 @@
             <th colspan="3">{_'Tým', domain: 'results', context: 'player'}</th>
 			<td n:foreach="$game->playersSorted as $player">
 				{if $colorless}
-					{$player->team->name}
+					{$player->team?->name}
 				{else}
-					{include teamColor, teamColor: $player->team->color}
+					{include teamColor, teamColor: $player->team?->color}
 				{/if}
 			</td>
 		</tr>
@@ -333,7 +333,7 @@
 				<div class="w-50 p-1 {if $iterator->counter0 % 4 < 2}print-light{/if}">
 					{if $game->mode?->isTeam()}
 						{if !$colorless}
-							{include teamColor, teamColor: $player->team->color}
+							{include teamColor, teamColor: $player->team?->color}
 						{/if}
 					{/if}
 				{$player->name}

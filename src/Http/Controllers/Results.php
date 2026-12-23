@@ -53,6 +53,9 @@ class Results extends Controller
         $this->params['games'] = [];
         if (isset($request->params['code'])) {
             $this->params['selected'] = GameFactory::getByCode($request->params['code']);
+            if ($this->params['selected'] === null) {
+                return $this->view('errors/E404')->withStatus(404);
+            }
             // Check if game already exists
             $found = false;
             foreach ($rows as $row) {

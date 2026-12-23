@@ -946,6 +946,10 @@
             "type": "App\\Devices\\DibiDeviceStore",
             "tags": []
         },
+        "domainImport.logger": {
+            "type": "Lsr\\Logging\\Logger",
+            "tags": []
+        },
         "events": {
             "type": "App\\Services\\EventService",
             "tags": []
@@ -982,6 +986,14 @@
             "type": "Lsr\\Logging\\FsHelper",
             "tags": []
         },
+        "game.domainImport": {
+            "type": "App\\Game\\Application\\DomainImport",
+            "tags": []
+        },
+        "game.domainImportShadow": {
+            "type": "App\\Game\\Application\\DomainImportShadow",
+            "tags": []
+        },
         "game.gameSnapshots": {
             "type": "App\\Game\\Infrastructure\\DibiGameSnapshots",
             "tags": []
@@ -1004,6 +1016,10 @@
         },
         "game.modeCatalogue": {
             "type": "App\\Game\\Infrastructure\\DibiModeCatalogue",
+            "tags": []
+        },
+        "game.parsedMapper": {
+            "type": "App\\Game\\Application\\ParsedGameMapper",
             "tags": []
         },
         "game.readOnlyRun": {
@@ -2591,6 +2607,16 @@
                 "lasermaxx.regression"
             ]
         ],
+        "App\\Game\\Application\\DomainImport": [
+            [
+                "game.domainImport"
+            ]
+        ],
+        "App\\Game\\Application\\DomainImportShadow": [
+            [
+                "game.domainImportShadow"
+            ]
+        ],
         "App\\Game\\Application\\GameMigration": [
             [
                 "game.migration"
@@ -2599,6 +2625,11 @@
         "App\\Game\\Application\\LoadSnapshotRecorder": [
             [
                 "game.loadSnapshotRecorder"
+            ]
+        ],
+        "App\\Game\\Application\\ParsedGameMapper": [
+            [
+                "game.parsedMapper"
             ]
         ],
         "App\\Game\\Infrastructure\\DibiGameRepository": [
@@ -3971,6 +4002,7 @@
             ],
             "2": [
                 "db.logger",
+                "domainImport.logger",
                 "lsr.logger",
                 "modeSnapshot.logger",
                 "results.logger",
@@ -4291,6 +4323,7 @@
             ],
             "2": [
                 "db.logger",
+                "domainImport.logger",
                 "lsr.logger",
                 "modeSnapshot.logger",
                 "results.logger",
@@ -4309,6 +4342,7 @@
             ],
             "2": [
                 "db.logger",
+                "domainImport.logger",
                 "lsr.logger",
                 "modeSnapshot.logger",
                 "results.logger",
@@ -4979,6 +5013,9 @@
             "password": "laser-arena-control",
             "port": 3306,
             "user": "root"
+        },
+        "domainImport": {
+            "shadow": false
         },
         "fairTeams": {
             "maxIterations": 1000,

@@ -8,6 +8,7 @@ use App\Cli\Colors;
 use App\Cli\Enums\ForegroundColors;
 use App\Core\Info;
 use App\DataObjects\Import\ResultFileImportResult;
+use App\Game\Application\DomainImportShadow;
 use App\GameModels\Factory\GameFactory;
 use App\GameModels\Game\Game;
 use DateTimeInterface;
@@ -23,7 +24,8 @@ use TypeError;
 readonly class ResultFileImporter
 {
     public function __construct(
-        private Cache $cache,
+        private Cache               $cache,
+        private ?DomainImportShadow $domainImport = null,
     ) {
     }
 
@@ -202,6 +204,7 @@ readonly class ResultFileImporter
             'Finished game save from import loop',
             ['file' => $file, 'system' => $system, 'code' => $this->getGameCode($game)],
         );
+        $this->domainImport?->run($game);
 
         $this->clearImportedGameState($game, $system, $logger);
 

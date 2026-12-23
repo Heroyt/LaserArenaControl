@@ -175,6 +175,7 @@ final class ContainerSnapshotTest extends TestCase
             'text as a port'          => ['GOTENBERG_PORT', 'mysql'],
             'a float as an integer'   => ['GAMES_SYNC_LIMIT', '1.5'],
             'text as a number'        => ['RR_MEMORY_GUARD', 'high'],
+            'text as a switch'        => ['LAC_DOMAIN_IMPORT_SHADOW', 'maybe'],
         ];
     }
 

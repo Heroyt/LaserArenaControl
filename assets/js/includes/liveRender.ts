@@ -553,8 +553,9 @@ export function renderHits(
 		if (vest >= FIRST_MINE) {
 			const mine = document.createElement('span');
 			mine.className = 'live-hit-player live-hit-mine';
-			mine.textContent = labels['mine'] ?? '';
-			if (mines.size > 1) {
+			const name = view?.mines?.[vest];
+			mine.textContent = name ?? labels['mine'] ?? '';
+			if (name === undefined && mines.size > 1) {
 				part(mine, 'small', 'live-hit-mine-number').textContent = String(vest);
 			}
 			return mine;

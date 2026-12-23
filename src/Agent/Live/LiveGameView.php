@@ -44,6 +44,7 @@ final readonly class LiveGameView
      * @param string|null $unscored Why there are no scores: `rules` (not known) or a {@see LiveRules} reason
      * @param string|null $incompleteSince `H:i`: hits from then on may be missing from the counts
      * @param bool $awaitingResults The game is over and its result file is not imported yet, within the set time
+     * @param array<int, string> $mines The names of the minipods by their unit, where the result file has one
      */
     public function __construct(
         public int     $systemId,
@@ -73,6 +74,7 @@ final readonly class LiveGameView
         public bool    $frozen = false,
         public ?int    $cutSeq = null,
         public ?string $cutAt = null,
+        public array   $mines = [],
     ) {
     }
 
@@ -156,6 +158,7 @@ final readonly class LiveGameView
             true,
             $seq,
             $before->updatedAt,
+            $before->mines,
         );
     }
 
@@ -288,6 +291,7 @@ final readonly class LiveGameView
             ! $awaitingResults && $now->getTimestamp() - $heardAt > self::INTERRUPTED_AFTER_SECONDS,
             $rules?->gameNumber,
             awaitingResults: $awaitingResults,
+            mines: $rules->mines ?? [],
         );
     }
 
@@ -337,6 +341,7 @@ final readonly class LiveGameView
             'gameNumber'       => $this->gameNumber,
             'hidden'           => $this->hidden,
             'frozen'           => $this->frozen,
+            'mines'            => $this->mines,
         ];
     }
 

@@ -31,6 +31,7 @@ final readonly class LiveRules
      * @param array<int, array{name: string, team: int, code: string|null, hitSeconds?: int|null}> $players By vest;
      *     `hitSeconds` is how long a hit puts the pack of the player out, null when the file does not say
      * @param array<int, string> $teams Names by team number (colour)
+     * @param array<int, string> $mines Names of the minipods by their unit ({@see LiveScores::FIRST_MINE})
      */
     public function __construct(
         public bool    $solo,
@@ -46,6 +47,7 @@ final readonly class LiveRules
         public ?int    $minutes = null,
         public int     $hitByMine = 0,
         public int     $powerPoints = 0,
+        public array   $mines = [],
     ) {
     }
 
@@ -101,6 +103,15 @@ final readonly class LiveRules
             };
         }
 
+        // `MINESTYLE{index,…,name}` of every minipod; "Unnamed Unit" is the console's for none.
+        $mines = [];
+        foreach ($lines['MINESTYLE'] ?? [] as $mine) {
+            $name = trim(implode(',', array_slice($mine, 4)));
+            if (ctype_digit($mine[0]) && $name !== '' && $name !== 'Unnamed Unit') {
+                $mines[LiveScores::FIRST_MINE + (int) $mine[0]] = mb_substr($name, 0, 30);
+            }
+        }
+
         // A style that is on and gives points for what no hit says.
         $awards = static fn (string $key): bool => (int) ($lines[$key][0][0] ?? 0) !== 0 && (int) ($lines[$key][0][1] ?? 0) !== 0;
         $unsupported = match (true) {
@@ -134,6 +145,7 @@ final readonly class LiveRules
             // `SCORING[4]`, death from a pod, and `SCORING[16]`, a power picked up.
             (int) $scoring[4],
             (int) $scoring[16],
+            $mines,
         );
     }
 
@@ -227,6 +239,7 @@ final readonly class LiveRules
             'minutes'     => $this->minutes,
             'hitByMine'   => $this->hitByMine,
             'powerPoints' => $this->powerPoints,
+            'mines'       => $this->mines,
         ];
     }
 
@@ -259,6 +272,7 @@ final readonly class LiveRules
             is_int($data['minutes'] ?? null) ? $data['minutes'] : null,
             (int) ($data['hitByMine'] ?? 0),
             (int) ($data['powerPoints'] ?? 0),
+            array_map(strval(...), (array) ($data['mines'] ?? [])),
         );
     }
 }

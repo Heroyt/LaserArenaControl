@@ -66,6 +66,8 @@ export interface LiveView {
 	partial: boolean,
 	players: LivePlayer[],
 	teams: LiveTeam[],
+	/** Names of the minipods by their unit, where the result file has one */
+	mines?: Record<string, string>,
 	lostEvents: number,
 	updatedAt: string | null,
 	/** Why there are no scores; null when there are */

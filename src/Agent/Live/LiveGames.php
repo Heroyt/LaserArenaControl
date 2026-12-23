@@ -52,9 +52,18 @@ readonly class LiveGames
             // As long as the results would be shown.
             (int) ($this->config?->getConfig('ENV')['GAME_RESULTS_TIME'] ?? Constants::GAME_RESULTS_TIME),
         );
-        return ! $full && LiveGameView::isSecret($view->remainingSeconds, $this->hiddenEnd?->minutes() ?? 0)
+        if ($full || ! LiveGameView::isSecret($view->remainingSeconds, $this->hiddenEnd?->minutes() ?? 0)) {
+            return $view;
+        }
+        // Without an event in the hidden end the stored state is still the one from before it.
+        $before = match ($game->frozen) {
+            null    => $game,
+            []      => null,
+            default => LiveGameState::fromArray($game->frozen),
+        };
+        return $before === null
             ? $view->secret()
-            : $view;
+            : $view->frozen(LiveGameView::fromState($before, $systemType, $this->clock->now()), $before->lastSeq);
     }
 
     /**

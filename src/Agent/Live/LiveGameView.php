@@ -64,6 +64,9 @@ final readonly class LiveGameView
         public ?int    $gameNumber = null,
         public bool    $hidden = false,
         public bool    $awaitingResults = false,
+        public bool    $frozen = false,
+        public ?int    $cutSeq = null,
+        public ?string $cutAt = null,
     ) {
     }
 
@@ -103,6 +106,45 @@ final readonly class LiveGameView
      */
     public static function isSecret(?int $remaining, int $minutes): bool {
         return $minutes > 0 && $remaining !== null && $remaining <= $minutes * 60;
+    }
+
+    /**
+     * The hidden end with the picture from before it: the players, teams and counts of `$before`, the clock and the
+     * state of the feed of this view. Nobody is shown out of play, the picture stands still.
+     *
+     * @param self $before The view of the state from before the hidden end
+     * @param int $seq The last event that state has seen
+     */
+    public function frozen(self $before, int $seq): self {
+        return new self(
+            $this->systemId,
+            $this->systemType,
+            $this->run,
+            $this->gameSeq,
+            $this->game,
+            $this->phase,
+            $this->ended,
+            $this->stale,
+            $this->remainingSeconds,
+            $this->startsInSeconds,
+            $this->lengthSeconds,
+            $before->hits,
+            $before->mode,
+            $before->partial,
+            array_map(static fn (array $player): array => [...$player, 'deadFor' => null, 'hitAt' => null], $before->players),
+            $before->teams,
+            $before->lostEvents,
+            $this->updatedAt,
+            $before->unscored,
+            $before->incompleteSince,
+            $this->interrupted,
+            $before->gameNumber ?? $this->gameNumber,
+            true,
+            $this->awaitingResults,
+            true,
+            $seq,
+            $before->updatedAt,
+        );
     }
 
     /**
@@ -253,12 +295,14 @@ final readonly class LiveGameView
             'players'          => $this->players,
             'teams'            => $this->teams,
             'lostEvents'       => $this->lostEvents,
-            'updatedAt'        => $this->updatedAt,
+            // In the hidden end nothing later than the picture is told, not even when the last event came.
+            'updatedAt'        => $this->hidden ? $this->cutAt : $this->updatedAt,
             'unscored'         => $this->unscored,
             'incompleteSince'  => $this->incompleteSince,
             'interrupted'      => $this->interrupted,
             'gameNumber'       => $this->gameNumber,
             'hidden'           => $this->hidden,
+            'frozen'           => $this->frozen,
         ];
     }
 

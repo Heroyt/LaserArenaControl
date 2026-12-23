@@ -123,7 +123,10 @@ transport) reads `GET /api/live/{system id}`, at once when the hub pushes an upd
   result file. Without rules, or for a game whose points depend on more than hits, there is no score. Not every hit arrives, so the result
   file stays the score. Console times are local and zoneless and are read in LAC's time zone.
 - **Hidden end**: from the minutes set on the live gate screen (`GateLiveHiddenEnd`, default 1, 0 = off) before the end of a game until
-  its results, the gate page, `GET /api/live/{id}` and the hub carry only the clock and the team names; the staff panel shows everything.
+  its results, the gate page, `GET /api/live/{id}` and the hub tell nothing later than that moment; the staff panel shows everything.
+  The state keeps the picture of the last moment before it (`LiveGameState::freezing()`, decided by the first event in the hidden
+  end): the screen shows it frozen under a blur with the clock and a box over it, and the API gives that picture and the events up to
+  it. A game first heard of in its hidden end has no picture: only the clock and the team names.
 - **Dead time**: a hit pack is out for the `HitTime` of the game file (`STYLEX[0]`; `ASSISTEDSTYLE[6]` for assisted
   players, unknown for special ones). `view.players[].deadFor` is the rest of it at the time of the answer, counted from the console's
   time of the hit (`hitAt`); null without a known time or outside a running game.

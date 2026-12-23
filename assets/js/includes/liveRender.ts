@@ -220,7 +220,7 @@ function fillRow(row: Row, player: LivePlayer, view: LiveView, index: number, ga
 	score.classList.toggle('live-no-score', player.score === null);
 
 	const before = row.player;
-	if (before !== null) {
+	if (before !== null && !view.hidden) {
 		const highlight = player.hits > before.hits ? 'scored' : !gate && player.deaths > before.deaths ? 'was-hit' : null;
 		if (highlight !== null) {
 			row.element.classList.remove('scored', 'was-hit');
@@ -233,7 +233,8 @@ function fillRow(row: Row, player: LivePlayer, view: LiveView, index: number, ga
 	if (!gate) {
 		return;
 	}
-	if (view.phase !== 'playing') {
+	// A frozen picture stands still: nobody dies or returns under the blur.
+	if (view.phase !== 'playing' || view.hidden) {
 		stopDeath(row);
 		return;
 	}
@@ -332,7 +333,7 @@ export function renderRanking(list: HTMLElement, view: LiveView | null, labels: 
 		}
 	});
 
-	if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+	if (view.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) {
 		return;
 	}
 	places.forEach((place, vest) => {
@@ -353,7 +354,7 @@ export function renderRanking(list: HTMLElement, view: LiveView | null, labels: 
 export function renderTeams(box: HTMLElement, view: LiveView | null, labels: LiveLabels, icons?: LiveIcons): void {
 	const teams = view?.teams ?? [];
 	box.classList.toggle('d-none', teams.length === 0);
-	const signature = `${view?.systemType ?? ''}|${view?.hidden}|${JSON.stringify(teams)}`;
+	const signature = `${view?.systemType ?? ''}|${view?.hidden}|${view?.frozen}|${JSON.stringify(teams)}`;
 	if (box.dataset.signature === signature) {
 		return;
 	}
@@ -366,7 +367,7 @@ export function renderTeams(box: HTMLElement, view: LiveView | null, labels: Liv
 		const item = document.createElement('div');
 		item.className = `live-team text-bg-team-${view?.systemType}-${team.team}`;
 		part(item, 'span', 'live-team-name').textContent = team.name;
-		if (view?.hidden) {
+		if (view?.hidden && !view.frozen) {
 			return item;
 		}
 		const score = part(item, 'span', 'live-team-score');

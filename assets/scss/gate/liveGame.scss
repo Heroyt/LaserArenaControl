@@ -163,35 +163,85 @@
 		color: var(--white-forced);
 	}
 
+	// The box of the hidden end.
 	.live-surprise {
-		background-color: rgba(255, 255, 255, .92);
+		align-items: center;
+		background-color: rgba(255, 255, 255, .94);
 		border-radius: .6em;
+		box-shadow: 0 .3em 2em rgba(0, 0, 0, .45);
+		color: var(--bs-dark, #212529);
 		display: none;
-		font-size: 2em;
-		font-weight: bold;
-		left: 0;
-		padding: 1.5em 1em;
-		position: absolute;
-		right: 0;
+		flex-direction: column;
+		gap: .2em;
+		grid-area: ranking;
+		place-self: center;
+		padding: 1.2em 2em;
 		text-align: center;
-		top: 50%;
-		translate: 0 -50%;
+		z-index: 4;
+
+		i {
+			font-size: 2.6em;
+		}
+	}
+
+	.live-surprise-title {
+		font-size: 2.2em;
+		font-weight: bold;
+		line-height: 1.2;
+	}
+
+	.live-surprise-text {
+		font-size: 1.4em;
 	}
 
 	// The hidden end of the game: the clock, the team names and the announcement only.
 	.live-secret {
 		.live-surprise {
-			display: block;
+			display: flex;
+		}
+
+		.live-team-name {
+			text-align: center;
+		}
+
+		.live-facts-count {
+			display: none;
 		}
 
 		// Hidden, not removed: the teams keep their place.
-		.live-ranking, .live-approx, .live-hits-wrapper {
-			visibility: hidden;
+		&:not(.live-frozen) {
+			.live-ranking, .live-approx, .live-hits-wrapper {
+				visibility: hidden;
+			}
+
+			.live-team {
+				padding: .8em;
+				text-align: center;
+			}
 		}
 
-		.live-team {
-			padding: .8em;
-			text-align: center;
+		// Frozen before the hidden end, under a blur too strong to read anything from. The blur is on the still
+		// content itself, so a weak TV box draws it once.
+		&.live-frozen {
+			.live-surprise {
+				grid-column: ranking-start / hits-end;
+			}
+
+			.live-teams, .live-ranking, .live-approx, .live-hits-wrapper {
+				filter: blur(var(--live-blur, 1.1em));
+				transition: filter 1s ease;
+				// A layer of its own: blurred in raster tiles, faint steps show where they meet.
+				will-change: filter;
+			}
+
+			.live-flame {
+				animation: none;
+				display: none;
+			}
+
+			.live-hit-new {
+				animation: none;
+			}
 		}
 	}
 
@@ -856,6 +906,12 @@
 		animation: none;
 		transition: none;
 	}
+
+	#gate main .content.live-game-screen .live-secret.live-frozen {
+		.live-teams, .live-ranking, .live-approx, .live-hits-wrapper {
+			transition: none;
+		}
+	}
 }
 
 @keyframes live-hit-new {
@@ -888,6 +944,10 @@
 
 		.live-hits {
 			flex: none;
+		}
+
+		.live-secret.live-frozen .live-surprise, .live-surprise {
+			grid-column: 1;
 		}
 
 		// The page scrolls here: the rows have their own height, not a share of the screen's.

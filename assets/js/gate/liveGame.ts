@@ -132,6 +132,8 @@ export default class LiveGame extends DefaultScreen {
 		if (phase) {
 			renderPhase(phase, snapshot, this.labels);
 		}
+		// A frozen picture is drawn first and blurred then, so that it fades into the blur.
+		root.classList.toggle('live-frozen', view?.frozen ?? false);
 		root.classList.toggle('live-secret', view?.hidden ?? false);
 		const ranking = root.querySelector<HTMLElement>('[data-live="ranking"]');
 		if (ranking) {
@@ -161,8 +163,21 @@ export default class LiveGame extends DefaultScreen {
 		set('mode', view?.mode);
 		set('player-count', view?.hidden ? null : view?.players.length);
 		set('hit-count', view?.hidden ? null : view?.hits);
+		this.renderSurprise(root);
 		this.renderFreshness(root);
 		this.renderClock(root);
+	}
+
+	/** The box over the hidden end: once the game is over, only the results are awaited. */
+	private renderSurprise(root: HTMLElement): void {
+		const view = this.snapshot?.view ?? null;
+		const over = view !== null && (view.phase !== 'playing' || view.remainingSeconds === 0);
+		const title = root.querySelector('[data-live="surprise-title"]');
+		const text = root.querySelector('[data-live="surprise-text"]');
+		if (title && text) {
+			title.textContent = this.labels[over ? 'hiddenOver' : 'hidden'] ?? '';
+			text.textContent = over ? '' : this.labels['hiddenText'] ?? '';
+		}
 	}
 
 	/** What happened since the last view goes to the bar of the tips; the hidden end says nothing. */

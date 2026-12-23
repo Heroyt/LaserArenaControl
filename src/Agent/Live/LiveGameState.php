@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Agent\Live;
 
+use DateTimeImmutable;
+
 /**
  * What the live events say about one game of one agent run: the state the gate and operator screens draw from. It is
  * rebuilt from the events as they arrive and lives in Redis for a few hours, no longer than a game is interesting.
@@ -28,6 +30,8 @@ final readonly class LiveGameState
      * @param string|null $overAt When LAC heard of the end of the game
      * @param bool $resultsImported The result file of the game has been imported
      * @param array<int, string> $downedAt By vest: the console's time of the latest hit that put the pack out
+     * @param array<string, mixed>|null $frozen The state of the last moment before the hidden end, empty when the game
+     *     was not seen before it; null while the game has had no event in its hidden end
      */
     public function __construct(
         public int     $systemId,
@@ -58,6 +62,7 @@ final readonly class LiveGameState
         public ?string $overAt = null,
         public bool    $resultsImported = false,
         public array   $downedAt = [],
+        public ?array  $frozen = null,
     ) {
     }
 
@@ -190,6 +195,7 @@ final readonly class LiveGameState
             $overAt,
             $this->resultsImported,
             $downedAt,
+            $this->frozen,
         );
     }
 
@@ -206,6 +212,23 @@ final readonly class LiveGameState
         }
         $teams = array_column((array) ($this->ranking['players'] ?? []), 'team', 'vest');
         return count(array_unique($teams)) > 1 && isset($teams[$first], $teams[$second]) && $teams[$first] === $teams[$second];
+    }
+
+    /**
+     * This state with the picture for the hidden end kept, decided once: at the first event that reaches the game in its
+     * hidden end. `$before` is the state without that event, the last one the screens were shown.
+     */
+    public function freezing(self $before, DateTimeImmutable $now, int $minutes): self {
+        if (
+            $this->frozen !== null
+            || ( ! LiveGameView::isSecret(LiveGameView::remaining($before, $now), $minutes)
+                && ! LiveGameView::isSecret(LiveGameView::remaining($this, $now), $minutes))
+        ) {
+            return $this;
+        }
+        // A game first heard of in its hidden end has no picture from before it.
+        $snapshot = $before->lastSeq > 0 ? ['frozen' => null] + $before->toArray() : [];
+        return self::fromArray(['frozen' => $snapshot] + $this->toArray());
     }
 
     /**
@@ -269,6 +292,7 @@ final readonly class LiveGameState
             'overAt'           => $this->overAt,
             'resultsImported'  => $this->resultsImported,
             'downedAt'         => $this->downedAt,
+            'frozen'           => $this->frozen,
         ];
     }
 
@@ -305,6 +329,7 @@ final readonly class LiveGameState
             is_string($data['overAt'] ?? null) ? $data['overAt'] : null,
             (bool) ($data['resultsImported'] ?? false),
             array_map(strval(...), is_array($data['downedAt'] ?? null) ? $data['downedAt'] : []),
+            is_array($data['frozen'] ?? null) ? $data['frozen'] : null,
         );
     }
 

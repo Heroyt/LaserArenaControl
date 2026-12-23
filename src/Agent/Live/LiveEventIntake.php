@@ -246,7 +246,8 @@ readonly class LiveEventIntake
                 [$version, $rules] = $files[$event->game ?? ''];
                 $game = $game->withRules($rules?->toArray(), $version);
             }
-            $games[$gameSeq] = $game->apply($event, $now, $gap, $missed);
+            $applied = $game->apply($event, $now, $gap, $missed);
+            $games[$gameSeq] = $minutes > 0 ? $applied->freezing($game, $this->clock->now(), $minutes) : $applied;
             if ($current === null || $gameSeq > $current) {
                 $current = $gameSeq;
             }

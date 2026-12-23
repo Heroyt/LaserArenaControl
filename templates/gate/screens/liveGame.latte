@@ -10,7 +10,7 @@
 
 {define content}
 	<meta data-hash="{$screenHash}">
-	<div n:class="live-game, $live?->hidden ? live-secret" data-system="{$live?->systemId}" data-labels="{$labels|json}">
+	<div n:class="live-game, $live?->hidden ? live-secret, $live?->frozen ? live-frozen" data-system="{$live?->systemId}" data-labels="{$labels|json}">
 		{* The icons of the results, for the rows the script draws. *}
 		<template data-icon="hits">{svgIcon 'kill', 'auto', '1em'}</template>
 		<template data-icon="deaths">{svgIcon 'skull', 'auto', '1em'}</template>
@@ -31,17 +31,16 @@
 				<dt>{$labels['game']}</dt>
 				<dd data-live="game-number">{$live?->gameNumber ?? '–'}</dd>
 				<dd class="live-facts-mode" data-live="mode">{$live?->mode ?? '–'}</dd>
-				<dt>{$labels['players']}</dt>
-				<dd data-live="player-count">{$live?->hidden ? '–' : count($live?->players ?? [])}</dd>
-				<dt>{$labels['hitCount']}</dt>
-				<dd data-live="hit-count">{$live?->hidden ? '–' : $live?->hits ?? 0}</dd>
+				<dt class="live-facts-count">{$labels['players']}</dt>
+				<dd class="live-facts-count" data-live="player-count">{$live?->hidden ? '–' : count($live?->players ?? [])}</dd>
+				<dt class="live-facts-count">{$labels['hitCount']}</dt>
+				<dd class="live-facts-count" data-live="hit-count">{$live?->hidden ? '–' : $live?->hits ?? 0}</dd>
 			</dl>
 		</div>
 		{* Teams and players stand as one block in the middle of the height. *}
 		<section class="live-ranking-wrapper">
 			<h2 class="visually-hidden">{$labels['ranking']}</h2>
 			<div class="live-teams d-none" data-live="teams"></div>
-			<div class="live-surprise">{$labels['hidden']}</div>
 			<ol class="live-ranking" data-live="ranking">
 				<li class="live-empty">{$labels['noRanking']}</li>
 			</ol>
@@ -51,6 +50,13 @@
 				<div class="live-approx">{$labels['approx']}</div>
 			</div>
 		</section>
+		{* The box of the hidden end, over the frozen and blurred picture of the game. *}
+		{var $over = $live !== null && ($live->phase !== 'playing' || $live->remainingSeconds === 0)}
+		<div class="live-surprise">
+			{faSolid 'eye-slash'}
+			<span class="live-surprise-title" data-live="surprise-title">{$labels[$over ? 'hiddenOver' : 'hidden']}</span>
+			<span class="live-surprise-text" data-live="surprise-text">{$over ? '' : $labels['hiddenText']}</span>
+		</div>
 		<section class="live-hits-wrapper">
 			<h2 class="visually-hidden">{$labels['hits']}</h2>
 			<ul class="live-hits" data-live="hits">

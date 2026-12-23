@@ -208,9 +208,21 @@
 			display: none;
 		}
 
-		// Hidden, not removed: the teams keep their place.
+		// No picture from before it: the team names, the box in the middle under them.
 		&:not(.live-frozen) {
-			.live-ranking, .live-approx, .live-hits-wrapper {
+			.live-surprise {
+				grid-area: surprise;
+			}
+
+			.live-ranking-wrapper {
+				justify-content: flex-end;
+			}
+
+			.live-ranking, .live-approx {
+				display: none;
+			}
+
+			.live-hits-wrapper {
 				visibility: hidden;
 			}
 
@@ -243,6 +255,11 @@
 				animation: none;
 			}
 		}
+	}
+
+	&:has(.live-secret:not(.live-frozen)) {
+		grid-template-areas: 'info ranking hits' 'info surprise hits' 'info . hits';
+		grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
 	}
 
 	// Old numbers must not look live.
@@ -937,6 +954,11 @@
 		grid-template-columns: minmax(0, 1fr);
 		grid-template-rows: max-content max-content max-content;
 		overflow: auto;
+
+		&:has(.live-secret:not(.live-frozen)) {
+			grid-template-areas: 'info' 'ranking' 'surprise' 'hits';
+			grid-template-rows: repeat(4, max-content);
+		}
 
 		.live-ranking-wrapper, .live-hits-wrapper {
 			min-height: auto;

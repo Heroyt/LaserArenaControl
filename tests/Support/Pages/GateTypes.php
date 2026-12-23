@@ -19,7 +19,15 @@ use Throwable;
  */
 final class GateTypes
 {
-    /** Every screen type of an arena (the tournament screens need a tournament) */
+    /** The screens of a tournament, asked for at `/tournament/{id}/gate/{slug}` */
+    public const array TOURNAMENT_SCREENS = [
+        'tournament.results',
+        'tournament.games',
+        'tournament.standings',
+        'tournament.players',
+    ];
+
+    /** Every screen type of an arena */
     public const array SCREENS = [
         'vests',
         'timer',
@@ -48,10 +56,11 @@ final class GateTypes
     /** @var list<int> */
     private array $ids = [];
 
-    public static function create(): self {
+    /** @param list<string> $screens */
+    public static function create(array $screens = self::SCREENS): self {
         $types = new self();
         try {
-            $types->add();
+            $types->add($screens);
         } catch (Throwable $e) {
             $types->destroy();
             throw $e;
@@ -59,8 +68,9 @@ final class GateTypes
         return $types;
     }
 
-    private function add(): void {
-        foreach (self::SCREENS as $key) {
+    /** @param list<string> $screens */
+    private function add(array $screens): void {
+        foreach ($screens as $key) {
             $gate = new GateType();
             $gate->name = 'Page test ' . $key;
             $gate->slug = self::slug($key);
@@ -93,7 +103,7 @@ final class GateTypes
     }
 
     private static function screen(string $key): GateScreen {
-        $screen = App::getService('gate.screens.' . $key);
+        $screen = App::getService((str_starts_with($key, 'tournament.') ? 'gate.' : 'gate.screens.') . $key);
         if ( ! $screen instanceof GateScreen) {
             throw new RuntimeException('No gate screen ' . $key);
         }

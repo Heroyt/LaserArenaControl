@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Game\Infrastructure;
 
+use Lsr\LgDomain\Db\DibiGameSnapshots;
 use Lsr\LgDomain\Migration\GameSnapshotRecord;
 use Lsr\LgDomain\Migration\MappedGame;
 use Lsr\LgDomain\Migration\MappedGameStage;

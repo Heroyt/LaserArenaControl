@@ -995,7 +995,7 @@
             "tags": []
         },
         "game.gameSnapshots": {
-            "type": "App\\Game\\Infrastructure\\DibiGameSnapshots",
+            "type": "Lsr\\LgDomain\\Db\\DibiGameSnapshots",
             "tags": []
         },
         "game.guns": {
@@ -1031,11 +1031,11 @@
             "tags": []
         },
         "game.repository": {
-            "type": "App\\Game\\Infrastructure\\DibiGameRepository",
+            "type": "Lsr\\LgDomain\\Db\\DibiGameRepository",
             "tags": []
         },
         "game.timelineRepository": {
-            "type": "App\\Game\\Infrastructure\\DibiTimelineRepository",
+            "type": "Lsr\\LgDomain\\Db\\DibiTimelineRepository",
             "tags": []
         },
         "gameHighlight": {
@@ -2649,16 +2649,6 @@
                 "game.parsedMapper"
             ]
         ],
-        "App\\Game\\Infrastructure\\DibiGameRepository": [
-            [
-                "game.repository"
-            ]
-        ],
-        "App\\Game\\Infrastructure\\DibiGameSnapshots": [
-            [
-                "game.gameSnapshots"
-            ]
-        ],
         "App\\Game\\Infrastructure\\DibiLoadSnapshots": [
             [
                 "game.loadSnapshots"
@@ -2667,11 +2657,6 @@
         "App\\Game\\Infrastructure\\DibiModeCatalogue": [
             [
                 "game.modeCatalogue"
-            ]
-        ],
-        "App\\Game\\Infrastructure\\DibiTimelineRepository": [
-            [
-                "game.timelineRepository"
             ]
         ],
         "App\\Game\\Infrastructure\\LacGuns": [
@@ -3849,6 +3834,21 @@
         "Lsr\\LaserLiga\\PlayerProviderInterface": [
             [
                 "playersProvider"
+            ]
+        ],
+        "Lsr\\LgDomain\\Db\\DibiGameRepository": [
+            [
+                "game.repository"
+            ]
+        ],
+        "Lsr\\LgDomain\\Db\\DibiGameSnapshots": [
+            [
+                "game.gameSnapshots"
+            ]
+        ],
+        "Lsr\\LgDomain\\Db\\DibiTimelineRepository": [
+            [
+                "game.timelineRepository"
             ]
         ],
         "Lsr\\LgDomain\\Migration\\Verify\\MigratedGameReader": [

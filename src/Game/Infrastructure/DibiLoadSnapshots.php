@@ -9,6 +9,7 @@ use Dibi\Exception;
 use InvalidArgumentException;
 use JsonException;
 use Lsr\Db\Connection;
+use Lsr\LgDomain\Db\QueryRows;
 use Lsr\LgDomain\Mode\SettingsSnapshot;
 
 /**

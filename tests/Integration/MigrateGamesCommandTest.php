@@ -8,10 +8,6 @@ use App\Cli\Commands\Games\MigrateGamesCommand;
 use App\Core\Info;
 use App\Game\Application\GameMigration;
 use App\Game\Application\GameMigrationOptions;
-use App\Game\Infrastructure\DibiGameRepository;
-use App\Game\Infrastructure\DibiGameSnapshots;
-use App\Game\Infrastructure\DibiGameWriter;
-use App\Game\Infrastructure\DibiLegacyIdMap;
 use App\Game\Infrastructure\DibiModeCatalogue;
 use App\Game\Infrastructure\LegacyModeMappingFile;
 use App\Game\Infrastructure\MigrationLock;
@@ -30,6 +26,10 @@ use Lsr\Db\Connection;
 use Lsr\Db\DB;
 use Lsr\Lg\Results\AbstractResultsParser;
 use Lsr\Lg\Results\Enums\GameModeType;
+use Lsr\LgDomain\Db\DibiGameRepository;
+use Lsr\LgDomain\Db\DibiGameSnapshots;
+use Lsr\LgDomain\Db\Migration\DibiGameWriter;
+use Lsr\LgDomain\Db\Migration\DibiLegacyIdMap;
 use Lsr\LgDomain\Game\System;
 use Lsr\LgDomain\Migration\LegacyEntity;
 use Lsr\LgDomain\Mode\GameMode;
@@ -522,7 +522,7 @@ final class MigrateGamesCommandTest extends TestCase
             LegacyModeMappingFile::load($this->mapping),
             write    : true,
             heartbeat: static function () use (&$held): void {
-                $held[] = DB::query('SELECT IS_USED_LOCK(%s)', DibiGameWriter::COMMIT_LOCK)->fetchSingle() !== null;
+                $held[] = DB::query('SELECT IS_USED_LOCK(CONCAT(%s, MD5(DATABASE())))', DibiGameWriter::COMMIT_LOCK)->fetchSingle() !== null;
             },
         );
 

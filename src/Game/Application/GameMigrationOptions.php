@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Game\Application;
 
-use App\Game\Infrastructure\DryRunCodes;
 use Closure;
+use Lsr\LgDomain\Db\Migration\UniqueKeys;
 use Lsr\LgDomain\Migration\DeathOwnTable;
 use Lsr\LgDomain\Migration\LegacyModeMapping;
 
@@ -26,7 +26,7 @@ final readonly class GameMigrationOptions
         public bool              $write = false,
         public int               $batch = 500,
         public ?Closure          $heartbeat = null,
-        public DryRunCodes       $dryRunCodes = new DryRunCodes(),
+        public UniqueKeys       $uniqueKeys = new UniqueKeys(),
     ) {
     }
 }

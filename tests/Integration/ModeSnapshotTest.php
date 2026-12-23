@@ -6,7 +6,6 @@ namespace Tests\Integration;
 
 use App\Cron\ClearGroupsJob;
 use App\Game\Application\LoadSnapshotRecorder;
-use App\Game\Infrastructure\DibiGameSnapshots;
 use App\Game\Infrastructure\DibiLoadSnapshots;
 use App\Game\Infrastructure\DibiModeCatalogue;
 use App\Models\SystemType;
@@ -14,6 +13,7 @@ use DateTimeImmutable;
 use InvalidArgumentException;
 use Lsr\Core\App;
 use Lsr\CQRS\CommandBus;
+use Lsr\LgDomain\Db\DibiGameSnapshots;
 use Lsr\LgDomain\Game\System;
 use Lsr\LgDomain\Migration\GameSnapshotRecord;
 use Lsr\LgDomain\Mode\GameMode;

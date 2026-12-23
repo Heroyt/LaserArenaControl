@@ -22,6 +22,7 @@ readonly class LiveGames
         private ?AgentStatusReader   $agents = null,
         private ?LiveHiddenEnd       $hiddenEnd = null,
         private ?Config              $config = null,
+        private ?LiveModeNames       $modeNames = null,
     ) {
     }
 
@@ -51,6 +52,7 @@ readonly class LiveGames
             $this->agents?->forSystem($game->systemId)->connection?->stateAt,
             // As long as the results would be shown.
             (int) ($this->config?->getConfig('ENV')['GAME_RESULTS_TIME'] ?? Constants::GAME_RESULTS_TIME),
+            $this->modeNames,
         );
         if ($full || ! LiveGameView::isSecret($view->remainingSeconds, $this->hiddenEnd?->minutes() ?? 0)) {
             return $view;
@@ -63,7 +65,10 @@ readonly class LiveGames
         };
         return $before === null
             ? $view->secret()
-            : $view->frozen(LiveGameView::fromState($before, $systemType, $this->clock->now()), $before->lastSeq);
+            : $view->frozen(
+                LiveGameView::fromState($before, $systemType, $this->clock->now(), modeNames: $this->modeNames),
+                $before->lastSeq,
+            );
     }
 
     /**

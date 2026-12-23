@@ -194,6 +194,7 @@ final readonly class LiveGameView
         DateTimeImmutable  $now,
         ?DateTimeImmutable $agentSeenAt = null,
         int                $resultsWaitSeconds = 0,
+        ?LiveModeNames     $modeNames = null,
     ): self {
         $zone = $now->getTimezone();
         $start = self::parse($state->start, $zone);
@@ -230,6 +231,12 @@ final readonly class LiveGameView
             $stale = false;
         }
 
+        // The console and the rules give the code of the mode; without the names it stays.
+        $mode = is_string($ranking['mode'] ?? null) && $ranking['mode'] !== '' ? $ranking['mode'] : $rules?->mode;
+        if ($mode !== null && $modeNames !== null) {
+            $mode = $modeNames->name($mode);
+        }
+
         return new self(
             $state->systemId,
             $systemType,
@@ -243,7 +250,7 @@ final readonly class LiveGameView
             $startsIn,
             $start !== null && $plannedEnd !== null ? max(0, $plannedEnd->getTimestamp() - $start->getTimestamp()) : null,
             $state->hits,
-            is_string($ranking['mode'] ?? null) && $ranking['mode'] !== '' ? $ranking['mode'] : $rules?->mode,
+            $mode,
             $state->partial,
             $players,
             self::teams($ranking['teams'] ?? null, $rules, $players, $scores['teams'] ?? null),

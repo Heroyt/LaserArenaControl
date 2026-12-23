@@ -141,6 +141,19 @@ final class LiveEventIntakeTest extends TestCase
     }
 
     #[Test]
+    public function the_screens_name_the_mode_as_the_results_do(): void {
+        $ranking = static fn (int $seq, string $mode): array => [
+            'type' => 'liveEvent', 'seq' => $seq, 'gameSeq' => 1, 'event' => 'ranking', 'data' => ['ranking' => ['mode' => $mode, 'players' => []]],
+        ];
+        // A load name of the seeded modes, with the suffixes of variations.
+        $this->send($this->playing(), $ranking(2, '1-team-deathmach-10-BM'));
+        self::assertSame(lang('Team Deathmatch', domain: 'gameModes'), self::json($this->full(''))['view']['mode']);
+
+        $this->send($ranking(3, '09-NEW-10'));
+        self::assertSame('09-NEW-10', self::json($this->full(''))['view']['mode']);
+    }
+
+    #[Test]
     public function the_event_list_is_clipped_by_after_and_limit(): void {
         $this->send($this->playing(), ...self::hits(2, 10));
 

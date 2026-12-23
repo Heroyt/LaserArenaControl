@@ -566,6 +566,15 @@
 		}
 	}
 
+	// The borders of a shield and a spy lie behind the text, so that no accent of a name is painted over.
+	.live-rank:is(.live-power-shield, .live-power-spy) {
+		isolation: isolate;
+
+		.live-rank-glow {
+			z-index: -1;
+		}
+	}
+
 	// A protective shell: a double line, a soft glow around it and a faint tint inside. Steady.
 	.live-rank.live-power-shield .live-rank-power {
 		color: var(--power-shield-icon);
@@ -578,7 +587,6 @@
 			inset 0 0 0 .3em #fff,
 			inset 0 0 0 .42em var(--power-shield),
 			0 0 .9em .2em var(--power-shield);
-		z-index: 2;
 	}
 
 	// A spy passes for another team: the border has the colours of the other teams (`--spy`), standing still. The name
@@ -588,7 +596,6 @@
 		mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
 		mask-composite: exclude;
 		padding: .24em;
-		z-index: 2;
 	}
 
 	.live-rank.live-spy-one:not(.live-dead) {

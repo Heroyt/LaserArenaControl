@@ -272,8 +272,8 @@ readonly class ImportResultFileCommandHandler implements CommandHandlerInterface
     }
 
     /**
-     * A version without the results of players the imported game has is not imported; the state row says why, and the
-     * version counts as processed, so it is not tried again.
+     * A version that only lost results of the imported game is not imported; the state row says why, and the version
+     * counts as processed, so it is not tried again.
      *
      * @param non-empty-list<int> $lost
      */
@@ -284,7 +284,7 @@ readonly class ImportResultFileCommandHandler implements CommandHandlerInterface
         Logger                  $logger,
     ): ImportResultFileCommandResult {
         $reason = sprintf(
-            'This version of the file has no results of vest(s) %s that the imported game has, and changes nothing else. Not imported; import it with --force to apply it.',
+            'This version of the file lost the results of vest(s) %s that the imported game has; the shots and hits of the other vests are the same. Not imported; import it with --force to apply it.',
             implode(', ', $lost),
         );
         $this->stateRepository->markSkipped($version, new DateTimeImmutable(), self::EVENT_PLAYERS_MISSING, $reason);

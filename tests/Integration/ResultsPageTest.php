@@ -1,0 +1,234 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Integration;
+
+use Dom\Element;
+use Generator;
+use Lsr\Db\DB;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\TestCase;
+use Tests\Support\Pages\PageGolden;
+use Tests\Support\Pages\PageProbe;
+use Tests\Support\Pages\PageText;
+use Tests\Support\Pages\UsesPageWorld;
+
+/**
+ * Characterisation of the results page of a game and of the HTML of its print (what is sent to the PDF service) before
+ * they read from query services (LAC-32): names, order, scores, teams, the winner, the hits table, the places of the
+ * day and the best-of block, as recorded in `tests/Golden/pages/game-results/`.
+ *
+ * Needs an installed database without games, made for tests, and Redis; run with `composer test:integration`.
+ */
+final class ResultsPageTest extends TestCase
+{
+    use UsesPageWorld;
+
+    /** The print templates of an installation, by their slugs */
+    private const array TEMPLATES = ['default', 'graphical'];
+
+    /**
+     * Every language the application offers
+     */
+    private const array LANGUAGES = ['cs_CZ', 'en_US', 'de_DE', 'fr_FR', 'sk_SK', 'es_ES', 'uk_UA'];
+
+    private static function games(): array {
+        return [
+            'evo5-team'      => 'evo5-0504013-pardubice-0154-1-dm',
+            'evo5-bases'     => 'evo5-0504013-0957_archive-3-team-zakladny',
+            'evo5-solo'      => 'evo5-0504011-0721_archive-2-solo-deathmach',
+            'evo5-one-team'  => 'evo5-0504011-0035_archive-3-team-apokalypsa',
+            'evo5-no-mode'   => 'evo5-0504010-0086_archive-3-team-csgo',
+            'evo6-team'      => 'evo6-0602022-fs-0589-01-t-dm-13-bm',
+            'evo6-solo'      => 'evo6-0602022-fs-0174-02-s-dm-bm',
+            'evo6-no-team'   => 'evo6-0602022-0010-new-team-play',
+            'evo6-survival'  => 'evo6-0602022-fs-0115-04-t-survival-bm',
+            // One more than the ten games the results page lists
+            'evo5-oldest'    => 'evo5-0504006-0615_archive-2-solo-dubstep',
+        ];
+    }
+
+    protected function setUp(): void {
+        parent::setUp();
+        $this->world();
+        // A game without a mode, as old records have it: the parser always finds one.
+        DB::update('evo5_games', ['id_mode' => null, 'mode_name' => null], ['code = %s', $this->world()->code('evo5-no-mode')]);
+    }
+
+    public static function prints(): Generator {
+        foreach (array_keys(self::games()) as $game) {
+            foreach (self::TEMPLATES as $template) {
+                yield $game . ' ' . $template => [$game, $template];
+            }
+        }
+    }
+
+    #[Test]
+    #[DataProvider('prints')]
+    public function the_print_of_a_game_shows_what_it_showed(string $game, string $template): void {
+        $page = $this->printPage($game, 'cs_CZ', $template);
+
+        self::assertSame(200, $page->status, $page->body);
+        PageGolden::assert('game-results/print-' . $game . '-' . $template, $this->world()->anonymise($this->printed($page)));
+    }
+
+    public static function languages(): Generator {
+        foreach (self::LANGUAGES as $language) {
+            foreach (self::TEMPLATES as $template) {
+                yield $language . ' ' . $template => [$language, $template];
+            }
+        }
+    }
+
+    #[Test]
+    #[DataProvider('languages')]
+    public function the_print_is_translated(string $language, string $template): void {
+        $page = $this->printPage('evo5-bases', $language, $template);
+
+        self::assertSame(200, $page->status, $page->body);
+        PageGolden::assert(
+            'game-results/print-' . $language . '-' . $template,
+            $this->world()->anonymise($this->printed($page)),
+        );
+    }
+
+    #[Test]
+    public function the_print_shows_the_players_of_the_game_from_the_best_score_and_a_player_without_a_team(): void {
+        foreach (['evo5-team', 'evo5-solo', 'evo6-team', 'evo6-no-team'] as $name) {
+            $players = $this->world()->game($name)->players->getAll();
+            usort($players, static fn ($a, $b): int => $b->score <=> $a->score);
+            $expected = array_values(array_map(static fn ($player): string => $player->name, $players));
+
+            $header = $this->printPage($name, 'cs_CZ', 'default')->document->querySelector('.results-players thead tr');
+            self::assertNotNull($header, $name);
+            $names = [];
+            foreach (PageText::elements($header) as $cell) {
+                $names[] = PageText::inline($cell);
+            }
+            self::assertSame($expected, array_slice($names, 1), $name);
+        }
+
+        $game = $this->world()->game('evo6-no-team');
+        $without = array_values(array_filter($game->players->getAll(), static fn ($player): bool => $player->team === null));
+        self::assertCount(1, $without, 'The fixture has a player without a team');
+        self::assertContains(0, array_map(static fn ($player): int => $player->hits, $game->players->getAll()));
+        self::assertCount(1, $this->world()->game('evo5-one-team')->teams->getAll());
+        $stored = DB::select('evo5_games', '[id_mode], [mode_name]')->where('[code] = %s', $this->world()->code('evo5-no-mode'))
+            ->fetch(cache: false);
+        self::assertSame([null, null], [$stored?->id_mode, $stored?->mode_name]);
+        $sheet = $this->printPage('evo5-no-mode', 'cs_CZ', 'default')->document->querySelector('.results-header');
+        self::assertNotNull($sheet);
+        self::assertContains('Herní mód: Team deathmatch', PageText::lines($sheet), 'A game without a mode is shown as a team deathmatch');
+    }
+
+    public static function resultPages(): Generator {
+        yield 'the latest game' => ['latest', null];
+        yield 'a listed game' => ['listed', 'evo5-bases'];
+        yield 'a game older than the listed ten' => ['older', 'evo5-oldest'];
+        yield 'a game without a mode' => ['no-mode', 'evo5-no-mode'];
+    }
+
+    #[Test]
+    #[DataProvider('resultPages')]
+    public function the_results_page_lists_the_games_and_shows_the_selected_one(string $case, ?string $game): void {
+        $page = PageProbe::get('/results' . ($game === null ? '' : '/' . $this->world()->code($game)));
+
+        self::assertSame(200, $page->status, $page->body);
+        PageGolden::assert('game-results/page-' . $case, $this->world()->anonymise($this->resultsPage($page)));
+    }
+
+    #[Test]
+    public function the_print_of_the_last_game_is_the_one_of_the_game_played_latest_and_an_unknown_code_is_not_found(): void {
+        $last = PageProbe::get('/results/last/print/cs_CZ/1/1/default?html=1&nocache=1');
+        self::assertSame(200, $last->status, $last->body);
+        self::assertSame(
+            $this->printed($this->printPage('evo6-solo', 'cs_CZ', 'default'))['sheets'],
+            $this->printed($last)['sheets'],
+        );
+
+        self::assertSame(404, PageProbe::get('/results/unknown/print?html=1')->status);
+    }
+
+    #[Test]
+    public function every_copy_of_the_print_is_a_sheet_of_its_own(): void {
+        $path = '/results/' . $this->world()->code('evo5-solo') . '/print/cs_CZ/';
+        $one = $this->printed(PageProbe::get($path . '1/1/default?html=1&nocache=1'))['sheets'];
+        $three = $this->printed(PageProbe::get($path . '3/1/default?html=1&nocache=1'))['sheets'];
+
+        self::assertCount(1, $one);
+        self::assertSame([$one[0], $one[0], $one[0]], $three);
+    }
+
+    public static function queryCounts(): Generator {
+        yield 'results page' => [124, '/results', null];
+        yield 'results page of a game older than the listed ten' => [125, '/results/%s', 'evo5-oldest'];
+        yield 'print evo5 team' => [101, '/results/%s/print/cs_CZ/1/1/default?html=1&nocache=1', 'evo5-team'];
+        yield 'print evo5 solo' => [116, '/results/%s/print/cs_CZ/1/1/default?html=1&nocache=1', 'evo5-solo'];
+        yield 'print evo6 team' => [92, '/results/%s/print/cs_CZ/1/1/default?html=1&nocache=1', 'evo6-team'];
+        yield 'print evo6 solo' => [62, '/results/%s/print/cs_CZ/1/1/default?html=1&nocache=1', 'evo6-solo'];
+        yield 'graphical print evo5 team' => [29, '/results/%s/print/cs_CZ/1/1/graphical?html=1&nocache=1', 'evo5-team'];
+        yield 'graphical print evo6 team' => [28, '/results/%s/print/cs_CZ/1/1/graphical?html=1&nocache=1', 'evo6-team'];
+    }
+
+    #[Test]
+    #[DataProvider('queryCounts')]
+    public function a_page_of_the_results_runs_no_more_queries_than_today(int $queries, string $path, ?string $game): void {
+        $page = PageProbe::get($game === null ? $path : sprintf($path, $this->world()->code($game)));
+
+        self::assertSame(200, $page->status, $page->body);
+        self::assertCount($queries, $page->queries, implode("\n", $page->queries));
+    }
+
+    private function printPage(string $game, string $language, string $template): PageProbe {
+        return PageProbe::get(
+            '/results/' . $this->world()->code($game) . '/print/' . $language . '/1/1/' . $template . '?html=1&nocache=1',
+        );
+    }
+
+    /**
+     * Every printed sheet, without the random tip at its foot and the QR code.
+     *
+     * @return array{title: string, sheets: list<list<string>>}
+     */
+    private function printed(PageProbe $page): array {
+        $sheets = [];
+        foreach ($page->document->querySelectorAll('.container-print') as $sheet) {
+            assert($sheet instanceof Element);
+            $sheets[] = PageText::lines($sheet);
+        }
+        return ['title' => (string) $page->document->querySelector('title')?->textContent, 'sheets' => $sheets];
+    }
+
+    /** @return array<string, mixed> */
+    private function resultsPage(PageProbe $page): array {
+        $options = static function (string $select) use ($page): array {
+            $list = [];
+            foreach ($page->document->querySelectorAll($select . ' option') as $option) {
+                assert($option instanceof Element);
+                $list[] = ($option->hasAttribute('selected') ? '> ' : '') . $option->getAttribute('value') . ': '
+                    . PageText::inline($option);
+            }
+            return $list;
+        };
+        $links = [];
+        foreach ($page->document->querySelectorAll('a.print-btn') as $link) {
+            assert($link instanceof Element);
+            $links[] = PageText::inline($link) . ' ' . parse_url((string) $link->getAttribute('href'), PHP_URL_PATH);
+        }
+        $languages = [];
+        foreach ($page->document->querySelectorAll('input[name=lang]') as $input) {
+            assert($input instanceof Element);
+            $languages[] = ($input->hasAttribute('checked') ? '> ' : '') . $input->getAttribute('value');
+        }
+        return [
+            'games'     => $options('#selectGame'),
+            'styles'    => $options('#selectStyle'),
+            'templates' => $options('#selectTemplate'),
+            'languages' => $languages,
+            'print'     => $links,
+            'preview'   => (string) $page->document->querySelector('#print-iframe')?->getAttribute('src'),
+        ];
+    }
+}

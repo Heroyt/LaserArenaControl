@@ -1,0 +1,43 @@
+{
+    "games": [
+        "> <evo6-solo>: 174: 09:56 - Team deathmatch (5)",
+        "<evo6-survival>: 115: 16:56 - Team deathmatch (8)",
+        "<evo5-team>: 154: 10:27 - Team deathmatch (9)",
+        "<evo6-team>: 589: 13:28 - Team deathmatch (8)",
+        "<evo6-no-team>: 10: 21:26 - Team deathmatch (2)",
+        "<evo5-bases>: 957: 11:22 - Základny (8)",
+        "<evo5-one-team>: 35: 17:20 - Apokalypsa (10)",
+        "<evo5-solo>: 721: 16:32 - Deathmatch (9)",
+        "<evo5-no-mode>: 86: 17:45 - Team deathmatch (6)",
+        "<evo5-oldest>: 615: 15:41 - Deathmatch (2)"
+    ],
+    "styles": [
+        "> 1: Výchozí"
+    ],
+    "templates": [
+        "default: Tabulkové",
+        "> graphical: Grafické"
+    ],
+    "languages": [
+        "> cs",
+        "en",
+        "de",
+        "fr",
+        "sk",
+        "es",
+        "uk"
+    ],
+    "print": [
+        "1× /results/<evo6-solo>/print/cs/1/1/graphical",
+        "2× /results/<evo6-solo>/print/cs/2/1/graphical",
+        "3× /results/<evo6-solo>/print/cs/3/1/graphical",
+        "4× /results/<evo6-solo>/print/cs/4/1/graphical",
+        "5× /results/<evo6-solo>/print/cs/5/1/graphical",
+        "6× /results/<evo6-solo>/print/cs/6/1/graphical",
+        "7× /results/<evo6-solo>/print/cs/7/1/graphical",
+        "8× /results/<evo6-solo>/print/cs/8/1/graphical",
+        "9× /results/<evo6-solo>/print/cs/9/1/graphical",
+        "10× /results/<evo6-solo>/print/cs/10/1/graphical"
+    ],
+    "preview": "/results/<evo6-solo>/print/cs/1/1/graphical?view=1&html=1&nocache=1"
+}

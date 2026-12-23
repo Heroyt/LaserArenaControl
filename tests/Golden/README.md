@@ -286,3 +286,15 @@ real load date, is imported as before.
   metadata names a tournament needs the database and cannot be a fixture of this suite.
 * The ~340 other EVO-5 files are variations of the same modes and console versions.
 * The existing `results-test/*_archive.game` + `.out.json` pairs stay as they are (`ResultParserTest`).
+
+## Pages
+
+`pages/` holds what staff and players see on the pages of these games: the text of every table row and block, with team
+colours as `[team N]` and game codes replaced by the game's name in the test. The tests are in `tests/Integration`
+(`ResultsPageTest` and the others that use `Tests\Support\Pages\PageWorld`): they need a database made for tests with
+no games in it, and are skipped otherwise. Every page is rendered in a process of its own (`tests/bin/page-probe.php`),
+and each test also holds the number of database queries the page runs.
+
+```sh
+UPDATE_PAGE_GOLDEN=1 composer test:integration   # record the pages again, then review the diff
+```

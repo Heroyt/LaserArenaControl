@@ -64,8 +64,12 @@ final readonly class RedactedSpanData implements SpanDataInterface
         'messaging.system'                    => true,
     ];
 
-    /** A frame of the stack trace of the SDK: `at Name.space.Class.method(File.php:12)` */
-    private const string FRAME = '/^\t(?:\.\.\. \d+ more|at (?:[A-Za-z_]\w*\.)*(?:[A-Za-z_]\w*|\{closure[^{}]*\}|\{main\})\((?:[\w.-]+\.php(?::\d+)?|Unknown Source)\))$/D';
+    /** A frame as the SDK writes it: `at Name.space.Class.method(File.php:12)` */
+    private const string FRAME = '/^\tat (?:(?<class>[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)\.)?(?<function>\{closure.*\}|\{main\}|[A-Za-z_]\w*)'
+        . '\((?:(?<file>[^()\/]+\.php)(?::(?<line>\d{1,6}))?|Unknown Source)\)$/D';
+
+    /** What a frame without a class may call besides a function */
+    private const array CONSTRUCTS = ['{closure}', '{main}', 'include', 'include_once', 'require', 'require_once', 'eval'];
 
     public function __construct(private SpanDataInterface $span) {
     }
@@ -87,16 +91,55 @@ final readonly class RedactedSpanData implements SpanDataInterface
 
     /** The class and the frames, the causes with theirs; the lines of the messages are dropped */
     private static function stackTrace(string $type, string $trace): string {
+        $files = array_flip(array_map(basename(...), get_included_files()));
         $lines = [$type];
         foreach (explode("\n", $trace) as $line) {
-            if (preg_match(self::FRAME, $line) === 1) {
-                $lines[] = $line;
+            $frame = self::frame($line, $files);
+            if ($frame !== null) {
+                $lines[] = $frame;
             } elseif (preg_match('/^Caused by: ([A-Za-z_][\w.]*)(?=:|$)/', $line, $cause) === 1
                 && is_a(str_replace('.', '\\', $cause[1]), Throwable::class, true)) {
                 $lines[] = $cause[0];
             }
         }
         return implode("\n", $lines);
+    }
+
+    /**
+     * A frame written from the class, function and file PHP has loaded, null for any other line. Of a closure only that
+     * it is one.
+     *
+     * @param array<string,int> $files Names of the files PHP has loaded, as keys
+     */
+    private static function frame(string $line, array $files): ?string {
+        if (preg_match('/^\t\.\.\. \d{1,4} more$/D', $line) === 1) {
+            return $line;
+        }
+        if (preg_match(self::FRAME, $line, $frame, PREG_UNMATCHED_AS_NULL) !== 1) {
+            return null;
+        }
+        $class = $frame['class'] ?? '';
+        $function = str_starts_with($frame['function'], '{closure') ? '{closure}' : $frame['function'];
+        if ( ! self::exists(str_replace('.', '\\', $class), $function)) {
+            return null;
+        }
+        $source = 'Unknown Source';
+        if (isset($frame['file'], $files[$frame['file']])) {
+            $source = $frame['file'] . (isset($frame['line']) ? ':' . $frame['line'] : '');
+        }
+        return "\tat " . ($class === '' ? '' : $class . '.') . $function . '(' . $source . ')';
+    }
+
+    private static function exists(string $class, string $function): bool {
+        if ($class === '') {
+            return in_array($function, self::CONSTRUCTS, true) || function_exists($function);
+        }
+        // The classes of a trace are loaded already: no autoloading
+        if (class_exists($class, false) || trait_exists($class, false)) {
+            return $function === '{closure}' || method_exists($class, $function);
+        }
+        // A namespaced function is written like a method: `Name.space.function`
+        return function_exists($class . '\\' . $function);
     }
 
     public function getName(): string {

@@ -1,0 +1,37 @@
+{
+    "heading": "Dnešní hry - 18. 9. 2022",
+    "rows": [
+        {
+            "results": "/public/games/<evo6>",
+            "cells": [
+                "12:00",
+                "Team deathmatch",
+                "[team 0] 1. Player 06 [team 0] 2. Player 08 [team 0] 3. Player 05 [team 0] 4. Player 01 [team 1] 5. Player 02 [team 1] 6. Player 04 [team 1] 7. Player 03 [team 1] 8. Player 07"
+            ]
+        },
+        {
+            "results": "/public/games/<bases>",
+            "cells": [
+                "11:22",
+                "Základny",
+                "[team 2] 1. Player 01 [team 3] 2. Player 03 [team 3] 3. Player 05 [team 3] 4. Player 04 [team 3] 5. Player 08 [team 2] 6. Player 02 [team 2] 7. Player 06 [team 2] 8. Player 07"
+            ]
+        },
+        {
+            "results": "/public/games/<survival>",
+            "cells": [
+                "10:55",
+                "Survival",
+                "[team 5] 2. Player 01 [team 5] 1. Player 10 [team 5] 3. Player 05 [team 5] 4. Player 06 [team 5] 5. Player 09 [team 5] 6. Player 04 [team 5] 7. Player 07 [team 5] 8. Player 03 [team 5] 10. Player 02 [team 5] 9. Player 11 [team 5] 11. Player 08"
+            ]
+        },
+        {
+            "results": "/public/games/<tma>",
+            "cells": [
+                "10:34",
+                "T.M.A",
+                "[team 3] 1. Player 04 [team 1] 2. Player 01 [team 3] 3. Player 10 [team 3] 4. Player 02 [team 1] 5. Player 06 [team 2] 6. Player 03 [team 1] 7. Player 09 [team 2] 8. Player 07 [team 1] 9. Player 05 [team 2] 10. Player 11 [team 2] 11. Player 08"
+            ]
+        }
+    ]
+}

@@ -4,6 +4,7 @@ services:
 	resultFileImporter: App\Services\ResultFileImporter
 	resultFileSettling: App\Services\ResultFileSettling
 	resultFileImportFinalizer: App\Services\ResultFileImportFinalizer
+	resultFileRewriteCheck: App\Services\ResultFileRewriteCheck
 	resultFileImportStateRepository: App\Services\ResultFileImportStateRepository
 	resultFileVersionFactory: App\Services\ResultFileVersionFactory
 	resultsDirectoryScanner: App\Services\ResultsDirectoryScanner

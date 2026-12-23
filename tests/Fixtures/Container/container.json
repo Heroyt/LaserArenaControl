@@ -1411,6 +1411,10 @@
             "type": "App\\Services\\ResultFileImporter",
             "tags": []
         },
+        "resultFileRewriteCheck": {
+            "type": "App\\Services\\ResultFileRewriteCheck",
+            "tags": []
+        },
         "resultFileSettling": {
             "type": "App\\Services\\ResultFileSettling",
             "tags": []
@@ -3127,6 +3131,11 @@
         "App\\Services\\ResultFileImporter": [
             [
                 "resultFileImporter"
+            ]
+        ],
+        "App\\Services\\ResultFileRewriteCheck": [
+            [
+                "resultFileRewriteCheck"
             ]
         ],
         "App\\Services\\ResultFileSettling": [

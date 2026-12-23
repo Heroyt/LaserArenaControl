@@ -10,11 +10,13 @@ use App\DataObjects\Import\ImportResultFileCommandResult;
 use App\DataObjects\Import\ResultFileImportResult;
 use App\DataObjects\Import\ResultFileImportState;
 use App\DataObjects\Import\ResultFileImportStatus;
+use App\DataObjects\Import\ResultFileVersion;
 use App\DataObjects\Import\ResultGameStatus;
 use App\GameModels\Game\Game;
 use App\Services\ResultFileImporter;
 use App\Services\ResultFileImportFinalizer;
 use App\Services\ResultFileImportStateRepository;
+use App\Services\ResultFileRewriteCheck;
 use App\Services\ResultFileVersionFactory;
 use App\Tools\ResultParsing\Evo5\ResultsParser as Evo5ResultsParser;
 use App\Tools\ResultParsing\Evo6\ResultsParser as Evo6ResultsParser;
@@ -35,6 +37,7 @@ readonly class ImportResultFileCommandHandler implements CommandHandlerInterface
     private const int IMPORT_LOCK_TTL_SECONDS = 60;
     private const int IMPORT_LOCK_TTL_MARGIN_SECONDS = 30;
     private const string EVENT_CLOCK_UNSET = 'clock-2000';
+    private const string EVENT_PLAYERS_MISSING = 'players-missing';
     private int $gameLoadedTime;
     private int $gameStartedTime;
 
@@ -43,6 +46,7 @@ readonly class ImportResultFileCommandHandler implements CommandHandlerInterface
         private ResultFileVersionFactory        $versionFactory,
         private ResultFileImporter              $importer,
         private ResultFileImportFinalizer       $finalizer,
+        private ResultFileRewriteCheck          $rewriteCheck,
         private LockFactory                     $lockFactory,
         private Metrics $metrics,
         Config                                  $config,
@@ -200,6 +204,17 @@ readonly class ImportResultFileCommandHandler implements CommandHandlerInterface
                 return $this->recordMetrics($command, $this->stale($command, 'stale-after-import', $state), $startedAt);
             }
 
+            $lost = $command->force || ! $game->isFinished()
+                ? []
+                : $this->rewriteCheck->lostVests(
+                    $game,
+                    $command->system,
+                    static fn (): string => $command->content ?? (string) file_get_contents($command->path),
+                );
+            if ($lost !== []) {
+                return $this->recordMetrics($command, $this->keepImported($command, $version, $lost, $logger), $startedAt);
+            }
+
             $lock->refresh($this->getImportLockTtl($command->timeoutSeconds));
             $saveStartedAt = microtime(true);
             $result = $this->importer->importParsed(
@@ -254,6 +269,33 @@ readonly class ImportResultFileCommandHandler implements CommandHandlerInterface
         };
 
         return $status?->hasUnsetClock() ? $status : null;
+    }
+
+    /**
+     * A version that only lost results of the imported game is not imported; the state row says why, and the version
+     * counts as processed, so it is not tried again.
+     *
+     * @param non-empty-list<int> $lost
+     */
+    private function keepImported(
+        ImportResultFileCommand $command,
+        ResultFileVersion       $version,
+        array                   $lost,
+        Logger                  $logger,
+    ): ImportResultFileCommandResult {
+        $reason = sprintf(
+            'This version of the file lost the results of vest(s) %s that the imported game has; the shots and hits of the other vests are the same. Not imported; import it with --force to apply it.',
+            implode(', ', $lost),
+        );
+        $this->stateRepository->markSkipped($version, new DateTimeImmutable(), self::EVENT_PLAYERS_MISSING, $reason);
+        $logger->warning($reason, ['file' => $command->path, 'system' => $command->system]);
+
+        return new ImportResultFileCommandResult(
+            $command->path,
+            $command->version,
+            ResultFileImportStatus::SKIPPED,
+            event: self::EVENT_PLAYERS_MISSING,
+        );
     }
 
     private function stale(

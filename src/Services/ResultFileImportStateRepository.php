@@ -176,6 +176,7 @@ readonly class ResultFileImportStateRepository
         ?string                $gameCode = null,
         ?string                $event = null,
         ?string                $processedHash = null,
+        ?string                $reason = null,
     ): bool {
         return DB::update(
             self::TABLE,
@@ -188,7 +189,7 @@ readonly class ResultFileImportStateRepository
                 'processed_at' => $now,
                 'last_game_code' => $gameCode,
                 'last_event' => $event,
-                'last_error' => null,
+                'last_error' => $reason,
             ],
             ['path_hash = %s AND seen_version = %s', $version->pathHash, $version->version],
         ) > 0;
@@ -197,8 +198,13 @@ readonly class ResultFileImportStateRepository
     /**
      * @throws Exception
      */
-    public function markSkipped(ResultFileVersion $version, DateTimeInterface $now, string $event = 'skipped'): bool {
-        return $this->markCompleted($version, ResultFileImportStatus::SKIPPED, $now, event: $event);
+    public function markSkipped(
+        ResultFileVersion $version,
+        DateTimeInterface $now,
+        string            $event = 'skipped',
+        ?string           $reason = null,
+    ): bool {
+        return $this->markCompleted($version, ResultFileImportStatus::SKIPPED, $now, event: $event, reason: $reason);
     }
 
     /**

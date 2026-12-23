@@ -8,6 +8,7 @@ use App\Agent\Live\LiveEvent;
 use App\Agent\Live\LiveEventIntake;
 use App\Agent\Live\LiveEventPublisher;
 use App\Agent\Live\LiveUpdate;
+use App\Services\EventService;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -47,6 +48,23 @@ final class LiveEventIntakeTest extends TestCase
 
     private static function hit(int $seq, int $t, int $gameSeq = 1): LiveEvent {
         return self::event($seq, 'hit', ['t' => $t, 'shooter' => 3, 'target' => 5, 'targetTeam' => 1], $gameSeq);
+    }
+
+    #[Test]
+    public function the_gates_are_told_once_when_a_game_starts_to_be_played(): void {
+        $events = $this->createMock(EventService::class);
+        $events->expects(self::once())->method('trigger')->with('gate-reload', self::anything())->willReturn(true);
+        $intake = new LiveEventIntake(
+            $this->store,
+            new InProcessLiveEventPublisher(),
+            new MockClock('2026-12-22 19:00:00', 'Europe/Prague'),
+            new LockFactory(new InMemoryStore()),
+            events: $events,
+        );
+
+        foreach (['setup', 'entry', 'playing', 'playing', 'over', 'idle'] as $seq => $phase) {
+            $intake->accept(self::SYSTEM, self::RUN, [new LiveEvent($seq + 1, 'phase', ['phase' => $phase], null, 1, '0259.game')]);
+        }
     }
 
     #[Test]

@@ -25,6 +25,7 @@ final readonly class LiveGameState
      * @param string|null $lastAt The console's time of the last event
      * @param string|null $rulesVersion The version of the result file last read for the rules, readable or not
      * @param array<int, array{int, int}> $streaks By vest: hits on opponents in a row without being hit, now and at best
+     * @param string|null $overAt When LAC heard of the end of the game
      */
     public function __construct(
         public int     $systemId,
@@ -52,6 +53,7 @@ final readonly class LiveGameState
         public ?string $lastAt = null,
         public array   $streaks = [],
         public ?string $rulesVersion = null,
+        public ?string $overAt = null,
     ) {
     }
 
@@ -79,6 +81,7 @@ final readonly class LiveGameState
         }
         $hitMatrix = $this->hitMatrix;
         $streaks = $this->streaks;
+        $overAt = $this->overAt;
         $state = [
             'game'          => $event->game ?? $this->game,
             'phase'         => $this->phase,
@@ -105,6 +108,10 @@ final readonly class LiveGameState
                 $state['plannedEnd'] = is_string($data['plannedEnd'] ?? null) ? $data['plannedEnd'] : $this->plannedEnd;
                 // A new game begins in `setup`: a repeated phase of an old one must not revive it.
                 $state['ended'] = in_array($phase, ['results', 'idle'], true);
+                // The end of a game that was played; a cancelled loading or arming goes to `idle` without one.
+                if (in_array($phase, ['over', 'results'], true) || ($phase === 'idle' && $this->phase === 'playing')) {
+                    $overAt ??= $now;
+                }
                 break;
             case 'remaining':
                 if (is_int($data['seconds'] ?? null)) {
@@ -168,6 +175,7 @@ final readonly class LiveGameState
             $at ?? $this->lastAt,
             $streaks,
             $this->rulesVersion,
+            $overAt,
         );
     }
 
@@ -240,6 +248,7 @@ final readonly class LiveGameState
             'lastAt'           => $this->lastAt,
             'streaks'          => $this->streaks,
             'rulesVersion'     => $this->rulesVersion,
+            'overAt'           => $this->overAt,
         ];
     }
 
@@ -273,6 +282,7 @@ final readonly class LiveGameState
             is_string($data['lastAt'] ?? null) ? $data['lastAt'] : null,
             self::streaks($data['streaks'] ?? null),
             is_string($data['rulesVersion'] ?? null) ? $data['rulesVersion'] : null,
+            is_string($data['overAt'] ?? null) ? $data['overAt'] : null,
         );
     }
 

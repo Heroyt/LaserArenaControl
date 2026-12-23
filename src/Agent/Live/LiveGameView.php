@@ -35,6 +35,7 @@ final readonly class LiveGameView
      * @param list<array{team: int, name: string, players: int, hits: int, score: int|null}> $teams Best first; none in a solo game
      * @param string|null $unscored Why there are no scores: `rules` (not known) or a {@see LiveRules} reason
      * @param string|null $incompleteSince `H:i`: hits from then on may be missing from the counts
+     * @param bool $awaitingResults The game is over and its result file has had no time to be imported yet
      */
     public function __construct(
         public int     $systemId,
@@ -60,6 +61,7 @@ final readonly class LiveGameView
         public bool    $interrupted = false,
         public ?int    $gameNumber = null,
         public bool    $hidden = false,
+        public bool    $awaitingResults = false,
     ) {
     }
 
@@ -134,17 +136,20 @@ final readonly class LiveGameView
             $this->interrupted,
             $this->gameNumber,
             true,
+            $this->awaitingResults,
         );
     }
 
     /**
      * @param DateTimeImmutable|null $agentSeenAt The last heartbeat of the agent of the system
+     * @param int $resultsWaitSeconds How long after its end a game stays on the screens while its results are not in
      */
     public static function fromState(
         LiveGameState      $state,
         string             $systemType,
         DateTimeImmutable  $now,
         ?DateTimeImmutable $agentSeenAt = null,
+        int                $resultsWaitSeconds = 0,
     ): self {
         $zone = $now->getTimezone();
         $start = self::parse($state->start, $zone);
@@ -168,6 +173,16 @@ final readonly class LiveGameView
         $scores = $rules === null ? null : LiveScores::scores($rules, $state->hitMatrix);
         $players = self::players($ranked, $rules, $state->hitMatrix, $scores['players'] ?? null, $state->streaks);
         $incompleteSince = self::parse($state->incompleteSince, $zone);
+        // Only a game with a known result file: without its name the screens could not tell that the results are in.
+        $overAt = self::parse($state->overAt, $zone);
+        $awaitingResults = $state->game !== null && $overAt !== null
+            && in_array($phase, ['over', 'results', 'idle'], true)
+            && $now->getTimestamp() - $overAt->getTimestamp() <= $resultsWaitSeconds;
+        // The console is `idle` long before the import, and its agent may be silent meanwhile: the game stays over.
+        if ($awaitingResults) {
+            $phase = $phase === 'idle' ? 'over' : $phase;
+            $stale = false;
+        }
 
         return new self(
             $state->systemId,
@@ -190,8 +205,9 @@ final readonly class LiveGameView
             $state->updatedAt,
             $scores !== null ? null : ($rules->unsupported ?? 'rules'),
             $incompleteSince?->setTimezone($zone)->format('H:i'),
-            $now->getTimestamp() - $heardAt > self::INTERRUPTED_AFTER_SECONDS,
+            ! $awaitingResults && $now->getTimestamp() - $heardAt > self::INTERRUPTED_AFTER_SECONDS,
             $rules?->gameNumber,
+            awaitingResults: $awaitingResults,
         );
     }
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agent\Live;
 
+use App\Services\EventService;
 use DateTimeImmutable;
 use DateTimeZone;
 use Exception;
@@ -41,6 +42,7 @@ readonly class LiveEventIntake
         private LockFactory        $locks,
         private ?LiveRulesSource   $rules = null,
         private ?LiveHiddenEnd     $hiddenEnd = null,
+        private ?EventService      $events = null,
     ) {
     }
 
@@ -70,9 +72,14 @@ readonly class LiveEventIntake
         $lock = $this->locks->createLock('live-intake-' . $systemId, self::LOCK_TTL_SECONDS);
         $lock->acquire(true);
         try {
-            $updates = $this->apply($systemId, $run, $events, $files, $minutes);
+            [$updates, $started] = $this->apply($systemId, $run, $events, $files, $minutes);
         } finally {
             $lock->release();
+        }
+
+        // A gate showing other results has nothing else to tell it that the next game is being played.
+        if ($started) {
+            $this->events?->trigger('gate-reload', ['type' => 'live-playing', 'time' => $this->clock->now()->getTimestamp()]);
         }
 
         foreach ($updates as $update) {
@@ -135,7 +142,7 @@ readonly class LiveEventIntake
     /**
      * @param list<LiveEvent> $events
      * @param array<string, array{string, LiveRules|null}> $files
-     * @return list<LiveUpdate> One per new event
+     * @return array{list<LiveUpdate>, bool} One update per new event, and whether a game has just started to be played
      */
     private function apply(int $systemId, string $run, array $events, array $files, int $minutes): array {
         $now = $this->clock->now()->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d\TH:i:s.v\Z');
@@ -157,6 +164,7 @@ readonly class LiveEventIntake
         $ring = [];
         /** @var list<LiveUpdate> $updates */
         $updates = [];
+        $started = false;
 
         foreach ($events as $event) {
             if ($lastSeq > 0 && $event->seq <= $lastSeq) {
@@ -208,6 +216,9 @@ readonly class LiveEventIntake
             if ($current === null || $gameSeq > $current) {
                 $current = $gameSeq;
             }
+            if ( ! $replayed && $gameSeq === $current && $game->phase !== 'playing' && $games[$gameSeq]->phase === 'playing') {
+                $started = true;
+            }
             if ($event->event !== 'ranking') {
                 $ring[$gameSeq][] = $event;
             }
@@ -215,7 +226,7 @@ readonly class LiveEventIntake
         }
 
         if ($updates === []) {
-            return [];
+            return [[], false];
         }
 
         foreach ($games as $gameSeq => $game) {
@@ -248,7 +259,7 @@ readonly class LiveEventIntake
             }
         }
 
-        return $updates;
+        return [$updates, $started];
     }
 
     private function isReplay(LiveEvent $event): bool {

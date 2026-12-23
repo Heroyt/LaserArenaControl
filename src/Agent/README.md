@@ -127,8 +127,13 @@ transport) reads `GET /api/live/{system id}`, at once when the hub pushes an upd
 - **Gate screen** `gate.screens.live_game` (`LiveGameScreen`, `templates/gate/screens/liveGame.latte`, `assets/js/gate/liveGame.ts`): phase,
   clock, players, teams and the last hits. It is assigned to a trigger like any gate screen (the installer adds it to the default
   gate under *game playing* when nothing is set there) and is active only while `LiveGames::current()` finds a game in the phases `entry`,
-  `playing`, `over` or `results` on a system of the gate that is not stale. After the import the gate's own trigger moves to *game ended*
-  and the results screen follows; when the feed reports the game over (the console idle again) the screen asks the gate to reload itself.
+  `playing`, `over` or `results` on a system of the gate that is not stale, or one that waits for its results.
+- **What the gate shows** (`Gate::getCurrentScreen()`), on a gate with the live screen under *game playing* or as its default: a custom
+  event, then results asked for by the staff (`TMP_GAME_RESULTS_TIME`, unless a load or idle call clears them), then the live game, then
+  the imported games. The live game takes over once it is `playing` and the agent is heard from; at loading (`setup`) and arming
+  (`entry`) the results of the last game stay. From the end of a game until its results are imported, at most `GAME_RESULTS_TIME`, the
+  live screen stays on the ended game (`idle` included) and reports no missing heartbeat. The intake triggers `gate-reload` when a game
+  starts to be played. The imported result of the game is recognised by the file name the events carry.
 - **Operator panel** on the control page (`templates/pages/new-game/helpers/livePanel.latte`, `assets/js/pages/newGame/livePanel.ts`): the
   connection state of the system's agent (`GET /api/agents`), phase, clock, ranking and the lost, dropped and merged event counters. It
   starts polling only for a system that has an agent and folds its body away while no game is in the arena.

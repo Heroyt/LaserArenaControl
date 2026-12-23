@@ -102,7 +102,7 @@ final class GateScreensTest extends TestCase
             'music'                       => [null, 23],
             'vest_gun_after_game'         => [null, 22],
             'game_status'                 => ['tma', 11],
-            'live_game'                   => [null, 23],
+            'live_game'                   => [null, 24],
             'idle.stats'                  => [null, 36],
             'idle.stats_cameras'          => [null, 36],
             'idle.highlights'             => [null, 36],
@@ -209,9 +209,10 @@ final class GateScreensTest extends TestCase
 
     public static function stateQueries(): Generator {
         // Only the states that show the game: what the idle screens run depends on which one the clock picked.
-        yield 'a game loaded' => ['loaded', 16];
-        yield 'a game just finished' => ['just-finished', 29];
-        yield 'a game finished a minute ago' => ['finished', 41];
+        // The default gate has a live screen, so it asks for the active systems once (cached outside the tests).
+        yield 'a game loaded' => ['loaded', 17];
+        yield 'a game just finished' => ['just-finished', 30];
+        yield 'a game finished a minute ago' => ['finished', 42];
         yield 'results asked for by the staff' => ['manual', 49];
     }
 

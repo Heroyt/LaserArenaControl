@@ -47,7 +47,7 @@ class Gate extends Controller
             $this->params['screens'][$screen::getGroup()][$key] = $screen;
         }
 
-        $this->params['addCss'][] = 'pages/gateSettings.css';
+        $this->params['addCss'] = ['pages/gateSettings.css'];
 
         return $this->view('pages/settings/gate');
     }

@@ -64,6 +64,8 @@ trait NewGameTrait
     protected function initNewGameParams(Request $request): void {
         $this->hookedTemplates = new HookedTemplates();
         $this->params->addedTemplates = $this->hookedTemplates;
+        // Decorators append their scripts; without this every request would add them once more.
+        $this->params->addJs = [];
         $this->params->featureConfig = $this->featureConfig;
 
         $this->params->systems = System::getActive();

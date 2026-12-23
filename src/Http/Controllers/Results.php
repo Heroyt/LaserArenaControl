@@ -48,6 +48,8 @@ class Results extends Controller
         if (count($rows) === 0) {
             return $this->view('pages/results/noGames');
         }
+        // The controller is one service for every request of a worker: nothing an earlier one chose may stay.
+        $this->params['selected'] = null;
         $this->params['games'] = [];
         if (isset($request->params['code'])) {
             $this->params['selected'] = GameFactory::getByCode($request->params['code']);

@@ -57,7 +57,7 @@
     "lsr/db": "^0.3.20",
     "lsr/laser-liga-api": "^0.1.5",
     "lsr/lg-result-parsing": "^0.1.6",
-    "lsr/lg-domain": "0.1.0-alpha.1",
+    "lsr/lg-domain": "0.1.0-alpha.2",
     "lsr/roadrunner": "^0.1.23",
     "lsr/orm": "^0.4.3",
     "lsr/object-validation": "^0.3.11",

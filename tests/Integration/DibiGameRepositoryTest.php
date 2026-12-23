@@ -53,6 +53,13 @@ final class DibiGameRepositoryTest extends GameRepositoryTestCase
         return $repository;
     }
 
+    protected function createRosterMemberId(): int {
+        $this->db->insert('session_groups', ['name' => 'Repository test', 'created_at' => '2026-12-01 10:00:00']);
+        $this->db->insert('roster_members', ['session_group_id' => $this->db->getInsertId(), 'name' => 'Member']);
+
+        return $this->db->getInsertId();
+    }
+
     /** @return iterable<string, array{System, GameSettings|null, PlayerStats|null}> */
     public static function systems(): iterable {
         $scoring = new ScoringRules(1, -2, 3, -4, 5, -6, 7, 8, 9, 10, 11, 12, 13, 14);

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration;
 
+use App\Core\Info;
 use App\Install\DbInstall;
 use App\Install\DropLegacyGroupKey;
 use Lsr\Caching\Cache;
@@ -66,18 +67,49 @@ final class DbInstallRepeatTest extends TestCase
         self::assertSame([], $this->keys('group_id'));
     }
 
+    #[Test]
+    public function an_installation_of_lg_domain_alpha1_gets_the_roster_link_of_alpha2(): void {
+        // Back to what alpha.1 installed: no roster tables, no roster link, no applied version of `game_players`.
+        foreach ($this->keys('roster_member_id', 'game_players') as $name) {
+            DB::query('ALTER TABLE [game_players] DROP FOREIGN KEY %n', $name);
+        }
+        DB::query('ALTER TABLE [game_players] DROP INDEX IF EXISTS [roster_member_id], DROP COLUMN [roster_member_id]');
+        foreach (['group_payments', 'session_group_reservations', 'roster_members', 'session_groups', 'rosters'] as $table) {
+            DB::query('DROP TABLE %n', $table);
+        }
+        $versions = (array) Info::get('db_version', []);
+        unset($versions['game_players']);
+        Info::set('db_version', $versions);
+        DB::insert('games', ['code' => 'upgrade-alpha1', 'system' => 'evo5', 'start' => '2026-12-01 10:00:00']);
+        $game = DB::getInsertId();
+        DB::insert('game_players', ['game_id' => $game, 'system' => 'evo5', 'vest' => 1, 'name' => 'Kept']);
+
+        try {
+            self::assertTrue(DbInstall::install());
+            self::assertTrue(DbInstall::install());
+
+            self::assertCount(1, $this->keys('roster_member_id', 'game_players'));
+            $player = DB::query('SELECT [name], [roster_member_id] FROM [game_players] WHERE [game_id] = %i', $game)->fetch(false);
+            self::assertNotNull($player);
+            self::assertSame('Kept', $player->name);
+            self::assertNull($player->roster_member_id);
+        } finally {
+            DB::delete('games', ['[id] = %i', $game]);
+        }
+    }
+
     /** @return list<string> The foreign keys of `games.music_id` */
     private function musicKeys(): array {
         return $this->keys('music_id');
     }
 
-    /** @return list<string> The foreign keys of a column of `games` */
-    private function keys(string $column): array {
+    /** @return list<string> The foreign keys of a column */
+    private function keys(string $column, string $table = 'games'): array {
         $keys = [];
         $rows = DB::query(
             'SELECT [CONSTRAINT_NAME] AS [name] FROM [INFORMATION_SCHEMA.KEY_COLUMN_USAGE]
              WHERE [TABLE_SCHEMA] = DATABASE() AND [TABLE_NAME] = %s AND [COLUMN_NAME] = %s AND [REFERENCED_TABLE_NAME] IS NOT NULL',
-            'games',
+            $table,
             $column,
         )->fetchAll();
         foreach ($rows as $row) {

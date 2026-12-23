@@ -7,6 +7,7 @@ namespace Tests\Integration;
 use App\Core\App;
 use App\Core\Workers\HttpWorker;
 use App\Core\Workers\JobsWorker;
+use App\Core\Workers\OpenTransaction;
 use App\Cron\CronJob;
 use Lsr\Core\Requests\RequestFactory;
 use Lsr\Db\DB;
@@ -170,6 +171,25 @@ class OpenTransactionTest extends TestCase
         $requestFactory = App::getServiceByType(RequestFactory::class);
         self::assertInstanceOf(RequestFactory::class, $requestFactory);
         return $requestFactory->fromPsrRequest($request);
+    }
+
+    public function test_a_transaction_after_a_failed_rollback_is_stored(): void {
+        DB::getConnection()->begin();
+        DB::getConnection()->begin();
+        // Without its savepoint the nested level cannot be rolled back.
+        DB::getConnection()->query('RELEASE SAVEPOINT %n', 'lsr_nested_1');
+
+        OpenTransaction::rollback($this->logger, 'the test');
+        DB::getConnection()->transaction(static function (): bool {
+            DB::insert('game_groups', ['name' => 'open-transaction-after-failed-rollback']);
+            return true;
+        });
+
+        self::assertSame(
+            [self::LOGGED . 'the test.', 'A database transaction was left open and could not be rolled back after the test.'],
+            $this->loggedTransactions(),
+        );
+        self::assertSame(1, $this->savedGroups(self::PREFIX . 'after-failed-rollback'));
     }
 
     /**

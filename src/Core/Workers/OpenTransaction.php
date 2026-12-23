@@ -40,7 +40,7 @@ final class OpenTransaction
                     $connection->rollback();
                 } while (self::isOpenOn($connection));
             } catch (Throwable $e) {
-                $connection->connection->disconnect();
+                $connection->close();
                 throw $e;
             }
         } catch (Throwable $e) {

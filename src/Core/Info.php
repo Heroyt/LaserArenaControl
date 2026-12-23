@@ -66,15 +66,41 @@ class Info
         return self::getUnserialized($value, $key);
     }
 
+    /**
+     * The value of {@see self::get()} without its default: null means the setting is not there, a failed read throws.
+     *
+     * @throws Throwable
+     */
+    public static function read(string $key): mixed {
+        if (isset(self::$info[$key])) {
+            return self::$info[$key];
+        }
+        /** @var Cache $cache */
+        $cache = App::getService('cache');
+        /** @var string|null $value */
+        $value = $cache->load(
+            'info.' . $key,
+            static fn () => self::queryValue($key),
+            [
+                'tags' => ['info', 'info/' . $key],
+            ],
+        );
+        return self::getUnserialized($value, $key);
+    }
+
     private static function getValue(string $key): ?string {
         try {
-            return DB::select(self::TABLE, '[value]')
-                ->where('[key] = %s', $key)
-                ->cacheTags('info', 'info/' . $key)
-                ->fetchSingle(false);
+            return self::queryValue($key);
         } catch (Exception) {
             return null;
         }
+    }
+
+    private static function queryValue(string $key): ?string {
+        return DB::select(self::TABLE, '[value]')
+            ->where('[key] = %s', $key)
+            ->cacheTags('info', 'info/' . $key)
+            ->fetchSingle(false);
     }
 
     private static function getUnserialized(?string $value, string $key): mixed {

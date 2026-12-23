@@ -7,10 +7,12 @@ namespace Tests\Integration;
 use App\Core\App;
 use App\Core\Info;
 use App\Core\Workers\JobsWorker;
+use App\Core\Workers\SavedSettings;
 use App\Cron\CronJob;
 use App\DataObjects\Theme;
 use App\Services\LaserLiga\LigaApi;
 use ArrayObject;
+use Lsr\Db\DB;
 use Lsr\Roadrunner\Tasks\TaskDispatcherInterface;
 use Lsr\Roadrunner\Tasks\TaskPayloadInterface;
 use Lsr\Scheduler\SchedulerJobContext;
@@ -40,6 +42,8 @@ class SavedSettingsTest extends TestCase
 
     private string $ligaUrl;
 
+    private string $ligaKey;
+
     protected function setUp(): void {
         $this->outputBuffers = ob_get_level();
         $this->requireDisposableDatabase();
@@ -47,6 +51,8 @@ class SavedSettingsTest extends TestCase
         $this->theme = Info::get(Theme::INFO_KEY, useCache: false);
         $url = Info::get('liga_api_url', useCache: false);
         $this->ligaUrl = is_string($url) ? $url : '';
+        $key = Info::get('liga_api_key', useCache: false);
+        $this->ligaKey = is_string($key) ? $key : '';
         Info::set(Theme::INFO_KEY, new Theme('#111111'));
         Info::set('liga_api_url', 'http://127.0.0.1:9/');
         Theme::clearStaticCache();
@@ -62,6 +68,7 @@ class SavedSettingsTest extends TestCase
         }
         Info::set(Theme::INFO_KEY, $this->theme);
         Info::set('liga_api_url', $this->ligaUrl);
+        Info::set('liga_api_key', $this->ligaKey);
         Theme::clearStaticCache();
         LigaApi::$instance->reloadSettings();
     }
@@ -116,6 +123,63 @@ class SavedSettingsTest extends TestCase
         }
 
         self::assertSame(['new', '#aa0011', 'http://127.0.0.1:10/'], $dispatcher->seen);
+    }
+
+    public function test_a_failed_read_keeps_the_address_and_key(): void {
+        Info::set('liga_api_key', 'key-one');
+        SavedSettings::reload();
+        $client = $this->ligaClient();
+        $job = new readonly class ($this->createStub(Metrics::class)) extends CronJob {
+            protected function metricLabel(): string {
+                return 'test';
+            }
+
+            protected function execute(): void {
+            }
+        };
+
+        // The settings cannot be read while their table is away.
+        DB::query('RENAME TABLE %n TO %n', Info::TABLE, Info::TABLE . '_away');
+        try {
+            SavedSettings::reload();
+            $job->run((new ReflectionClass(SchedulerJobContext::class))->newInstanceWithoutConstructor());
+        } finally {
+            DB::query('RENAME TABLE %n TO %n', Info::TABLE . '_away', Info::TABLE);
+        }
+
+        self::assertSame('http://127.0.0.1:9/', LigaApi::$instance->url);
+        self::assertSame('key-one', LigaApi::$instance->apiKey);
+        self::assertSame($client, $this->ligaClient());
+
+        Info::set('liga_api_url', 'http://127.0.0.1:10/');
+        SavedSettings::reload();
+        self::assertSame('http://127.0.0.1:10/', LigaApi::$instance->url);
+    }
+
+    public function test_a_valid_address_saved_after_an_invalid_one_is_used(): void {
+        Info::set('liga_api_key', 'key-one');
+        SavedSettings::reload();
+        $client = $this->ligaClient();
+
+        Info::set('liga_api_url', 'http:///example.com');
+        Info::set('liga_api_key', 'key-two');
+        SavedSettings::reload();
+
+        self::assertSame('http://127.0.0.1:9/', LigaApi::$instance->url);
+        self::assertSame('key-one', LigaApi::$instance->apiKey);
+        self::assertSame($client, $this->ligaClient());
+
+        Info::set('liga_api_url', 'http://127.0.0.1:10/');
+        SavedSettings::reload();
+        self::assertSame('http://127.0.0.1:10/', LigaApi::$instance->url);
+        self::assertSame('key-two', LigaApi::$instance->apiKey);
+        self::assertNotSame($client, $this->ligaClient());
+    }
+
+    private function ligaClient(): object {
+        $client = (new ReflectionProperty(LigaApi::class, 'client'))->getValue(LigaApi::$instance);
+        self::assertIsObject($client);
+        return $client;
     }
 
     public function test_the_next_scheduled_job_uses_the_saved_theme(): void {

@@ -47,15 +47,25 @@ class NameInflectionService
     }
 
     /**
+     * The 2nd case for a caller that writes Czech and asks for the ending itself (the notices of the live screen), with
+     * the mistakes the endings make. The other forms follow {@see self::checkLang()}, which no installation passes (its
+     * locale is `cs_CZ`, the list says `cs`): the highlights keep names as typed until that is decided (D-139).
+     */
+    public static function czechGenitive(string $name): string {
+        return App::getInstance()->translations->getLangId() === 'cs' ? self::transform($name, 2, true) : $name;
+    }
+
+    /**
      * @param  string  $name
      * @param  int<1,7>  $case
+     * @param  bool  $czech  Add the ending whatever {@see self::checkLang()} says
      *
      * @return string
      */
-    private static function transform(string $name, int $case): string {
+    private static function transform(string $name, int $case, bool $czech = false): string {
         $name = trim($name);
         // Without the Czech endings a name stays as it is written, with its number.
-        if ( ! self::checkLang()) {
+        if ( ! $czech && ! self::checkLang()) {
             return $name;
         }
         $memoryKey = $name;

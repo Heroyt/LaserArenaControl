@@ -124,8 +124,13 @@ transport) reads `GET /api/live/{system id}`, at once when the hub pushes an upd
   file stays the score. Console times are local and zoneless and are read in LAC's time zone.
 - **Hidden end**: from the minutes set on the live gate screen (`GateLiveHiddenEnd`, default 1, 0 = off) before the end of a game until
   its results, the gate page, `GET /api/live/{id}` and the hub carry only the clock and the team names; the staff panel shows everything.
-- **Gate screen** `gate.screens.live_game` (`LiveGameScreen`, `templates/gate/screens/liveGame.latte`, `assets/js/gate/liveGame.ts`): phase,
-  clock, players, teams and the last hits. It is assigned to a trigger like any gate screen (the installer adds it to the default
+- **Dead time**: a hit pack is out for the `HitTime` of the game file (`STYLEX[0]`; `ASSISTEDSTYLE[6]` for assisted
+  players, unknown for special ones). `view.players[].deadFor` is the rest of it at the time of the answer, counted from the console's
+  time of the hit (`hitAt`); null without a known time or outside a running game.
+- **Gate screen** `gate.screens.live_game` (`LiveGameScreen`, `templates/gate/screens/liveGame.latte`, `assets/js/gate/liveGame.ts`):
+  clock, players as on the regular results (coloured names and LaserLiga avatar; titles up to 12 players, two columns without them
+  from 13), teams and the last hits. A player whose pack is out is flashed and dimmed, and flashes three times in the team's colour on the way back. Lead changes,
+  a team closing in, streaks and the last minute take the place of the tip at the bottom for 4 s (`assets/js/includes/liveNotices.ts`). It is assigned to a trigger like any gate screen (the installer adds it to the default
   gate under *game playing* when nothing is set there) and is active only while `LiveGames::current()` finds a game in the phases `entry`,
   `playing`, `over` or `results` on a system of the gate that is not stale, or one that waits for its results.
 - **What the gate shows** (`Gate::getCurrentScreen()`), on a gate with the live screen under *game playing* or as its default: a custom

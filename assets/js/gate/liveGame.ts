@@ -4,15 +4,18 @@ import {clockSeconds, formatClock, LiveSnapshot, HubLiveSource, LiveSource} from
 import {takeReloadTurn} from '../includes/reloadPause';
 import {
 	clockLabel,
+	LiveIcons,
 	LiveLabels,
+	readIcons,
 	readLabels,
 	renderHits,
 	renderPhase,
 	renderRanking,
 	renderTeams,
 	renderWarnings,
-	streakMessage,
+	TWO_COLUMNS_FROM,
 } from '../includes/liveRender';
+import {LiveNotice, LiveNoticeWatcher} from '../includes/liveNotices';
 
 /** Event that asks the gate (`pages/gate.ts`) to load the screen that fits the state of the game now. */
 const GATE_RELOAD_REQUEST = 'gate-reload-request';
@@ -20,7 +23,12 @@ const GATE_RELOAD_REQUEST = 'gate-reload-request';
 const HITS_SHOWN = 40;
 /** No answer of LAC for this long: what the screen shows is not live. */
 const SILENCE_MS = 10_000;
-const MESSAGE_MS = 5000;
+/** A notice stands in place of the tip this long. */
+const NOTICE_MS = 4000;
+/** The fading of a notice; matches `.live-notice` */
+const NOTICE_FADE_MS = 300;
+/** Notices waiting for the bar; an older one gives way to a newer one. */
+const NOTICES_WAITING = 3;
 
 /**
  * The live screen of a running game (LAC-91). The server draws the first state; this polls the live feed and keeps the
@@ -32,10 +40,12 @@ export default class LiveGame extends DefaultScreen {
 	private clockTimer: ReturnType<typeof setInterval> | null = null;
 	private snapshot: LiveSnapshot | null = null;
 	private labels: LiveLabels = {};
+	private icons?: LiveIcons;
 	private startedAt = 0;
-	private readonly streaks = new Map<number, number>();
-	private streaksGame = '';
-	private messageTimer: ReturnType<typeof setTimeout> | null = null;
+	private readonly notices = new LiveNoticeWatcher();
+	private waiting: LiveNotice[] = [];
+	private notice: HTMLElement | null = null;
+	private noticeTimer: ReturnType<typeof setTimeout> | null = null;
 
 	isSame(active: GateScreen): boolean {
 		if (!(active instanceof LiveGame)) {
@@ -66,12 +76,13 @@ export default class LiveGame extends DefaultScreen {
 			return;
 		}
 		this.labels = readLabels(root);
+		this.icons = readIcons(root);
 		// A screen opened by hand (a TV, a tablet) goes full screen on a double click.
 		root.parentElement?.addEventListener('dblclick', () => {
 			void (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.());
 		});
 		this.startedAt = performance.now();
-		this.source = new HubLiveSource(systemId, {intervalMs: 1000, withHits: true});
+		this.source = this.createSource(systemId);
 		this.source.start(snapshot => {
 			this.snapshot = snapshot;
 			this.render(root);
@@ -84,6 +95,16 @@ export default class LiveGame extends DefaultScreen {
 		this.renderClock(root);
 	}
 
+	/** Where the live state comes from. */
+	protected createSource(systemId: number): LiveSource {
+		return new HubLiveSource(systemId, {intervalMs: 1000, withHits: true});
+	}
+
+	/** From this many players on the ranking has two columns. */
+	protected twoColumnsFrom(): number {
+		return TWO_COLUMNS_FROM;
+	}
+
 	private stop(): void {
 		this.source?.stop();
 		this.source = null;
@@ -91,6 +112,8 @@ export default class LiveGame extends DefaultScreen {
 			clearInterval(this.clockTimer);
 			this.clockTimer = null;
 		}
+		this.waiting = [];
+		this.clearNotice();
 	}
 
 	private render(root: HTMLElement): void {
@@ -109,16 +132,17 @@ export default class LiveGame extends DefaultScreen {
 		root.classList.toggle('live-secret', view?.hidden ?? false);
 		const ranking = root.querySelector<HTMLElement>('[data-live="ranking"]');
 		if (ranking) {
-			ranking.classList.toggle('live-crowded', (view?.players.length ?? 0) > 16);
-			renderRanking(ranking, view, this.labels, true);
+			renderRanking(ranking, view, this.labels, {
+				gate: true,
+				icons: this.icons,
+				twoColumnsFrom: this.twoColumnsFrom(),
+				receivedAt: snapshot?.receivedAt,
+			});
 		}
-		if (view?.hidden) {
-			root.querySelector('[data-live="message"]')?.classList.remove('live-message-shown');
-		}
-		this.announce(root);
+		this.announce();
 		const teams = root.querySelector<HTMLElement>('[data-live="teams"]');
 		if (teams) {
-			renderTeams(teams, view, this.labels);
+			renderTeams(teams, view, this.labels, this.icons);
 		}
 		const hits = root.querySelector<HTMLElement>('[data-live="hits"]');
 		if (hits && snapshot) {
@@ -138,24 +162,59 @@ export default class LiveGame extends DefaultScreen {
 		this.renderClock(root);
 	}
 
-	private announce(root: HTMLElement): void {
+	/** What happened since the last view goes to the bar of the tips; the hidden end says nothing. */
+	private announce(): void {
 		const view = this.snapshot?.view ?? null;
-		const game = view === null ? '' : `${view.systemId}/${view.run}/${view.gameSeq}`;
-		if (game !== this.streaksGame) {
-			this.streaksGame = game;
-			this.streaks.clear();
-		}
-		const text = streakMessage(this.streaks, view, this.labels);
-		const box = root.querySelector<HTMLElement>('[data-live="message"]');
-		if (text === null || !box) {
+		const clock = this.snapshot ? clockSeconds(this.snapshot) : null;
+		const news = this.notices.update(
+			view,
+			clock?.kind === 'remaining' ? Math.ceil(clock.seconds) : null,
+			this.labels,
+			this.snapshot?.hits ?? [],
+		);
+		if (view === null || view.hidden || view.phase !== 'playing') {
+			this.waiting = [];
+			this.clearNotice();
 			return;
 		}
-		box.textContent = text;
-		box.classList.add('live-message-shown');
-		if (this.messageTimer !== null) {
-			clearTimeout(this.messageTimer);
+		this.waiting = [...this.waiting, ...news].slice(-NOTICES_WAITING);
+		if (this.noticeTimer === null) {
+			this.showNotice();
 		}
-		this.messageTimer = setTimeout(() => box.classList.remove('live-message-shown'), MESSAGE_MS);
+	}
+
+	private showNotice(): void {
+		const bar = document.querySelector<HTMLElement>('.tip');
+		const next = bar ? this.waiting.shift() : undefined;
+		if (!bar || !next) {
+			return;
+		}
+		const view = this.snapshot?.view ?? null;
+		const element = document.createElement('span');
+		element.className = next.team === null || view === null
+			? 'live-notice'
+			: `live-notice text-bg-team-${view.systemType}-${next.team}`;
+		element.setAttribute('role', 'status');
+		element.textContent = next.text;
+		bar.append(element);
+		this.notice = element;
+		this.noticeTimer = setTimeout(() => {
+			element.classList.add('live-notice-out');
+			this.noticeTimer = setTimeout(() => {
+				this.noticeTimer = null;
+				element.remove();
+				this.showNotice();
+			}, NOTICE_FADE_MS);
+		}, NOTICE_MS);
+	}
+
+	private clearNotice(): void {
+		if (this.noticeTimer !== null) {
+			clearTimeout(this.noticeTimer);
+			this.noticeTimer = null;
+		}
+		this.notice?.remove();
+		this.notice = null;
 	}
 
 	/** An interrupted feed must not look live: the numbers fade and the reason is written over them. */
@@ -181,7 +240,8 @@ export default class LiveGame extends DefaultScreen {
 		if (clock === null) {
 			return;
 		}
-		label.textContent = clockLabel(clock.kind, this.labels);
+		// The timer alone says enough; only the countdown to a start needs words.
+		label.textContent = clock.kind === 'startsIn' ? clockLabel(clock.kind, this.labels) : '';
 		time.textContent = formatClock(clock.seconds);
 		time.classList.toggle('live-clock-low', clock.kind === 'remaining' && clock.seconds <= 60 && clock.seconds > 0);
 	}

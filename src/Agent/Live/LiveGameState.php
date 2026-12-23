@@ -27,6 +27,7 @@ final readonly class LiveGameState
      * @param array<int, array{int, int}> $streaks By vest: hits on opponents in a row without being hit, now and at best
      * @param string|null $overAt When LAC heard of the end of the game
      * @param bool $resultsImported The result file of the game has been imported
+     * @param array<int, string> $downedAt By vest: the console's time of the latest hit that put the pack out
      */
     public function __construct(
         public int     $systemId,
@@ -56,6 +57,7 @@ final readonly class LiveGameState
         public ?string $rulesVersion = null,
         public ?string $overAt = null,
         public bool    $resultsImported = false,
+        public array   $downedAt = [],
     ) {
     }
 
@@ -84,6 +86,7 @@ final readonly class LiveGameState
         $hitMatrix = $this->hitMatrix;
         $streaks = $this->streaks;
         $overAt = $this->overAt;
+        $downedAt = $this->downedAt;
         $state = [
             'game'          => $event->game ?? $this->game,
             'phase'         => $this->phase,
@@ -129,11 +132,18 @@ final readonly class LiveGameState
                 $counts = ($data['t'] ?? 0) >= 0 && ($shooter === null || $shooter !== $target);
                 // The total agrees with the players' sum.
                 $state['hits'] = $this->hits + (int) $counts;
+                // Also a teammate's hit puts a pack out; a late batch brings older hits.
+                $hitAt = $data['at'] ?? null;
+                if ($counts && is_int($target) && is_string($hitAt) && $hitAt > ($downedAt[$target] ?? '')) {
+                    $downedAt[$target] = $hitAt;
+                }
                 if ($counts && is_int($shooter) && is_int($target)) {
                     $hitMatrix[$shooter][$target] = ($hitMatrix[$shooter][$target] ?? 0) + 1;
                     // Being hit ends a streak, also by a teammate; a hit on a teammate does not add to one.
                     $streaks[$target] = [0, $streaks[$target][1] ?? 0];
-                    if ( ! $this->teammates($shooter, $target)) {
+                    // A late batch may bring a hit made before the shooter was hit: it belongs to the streak that ended.
+                    $late = is_string($hitAt) && $hitAt < ($downedAt[$shooter] ?? '');
+                    if ( ! $late && ! $this->teammates($shooter, $target)) {
                         $current = ($streaks[$shooter][0] ?? 0) + 1;
                         $streaks[$shooter] = [$current, max($current, $streaks[$shooter][1] ?? 0)];
                     }
@@ -179,6 +189,7 @@ final readonly class LiveGameState
             $this->rulesVersion,
             $overAt,
             $this->resultsImported,
+            $downedAt,
         );
     }
 
@@ -257,6 +268,7 @@ final readonly class LiveGameState
             'rulesVersion'     => $this->rulesVersion,
             'overAt'           => $this->overAt,
             'resultsImported'  => $this->resultsImported,
+            'downedAt'         => $this->downedAt,
         ];
     }
 
@@ -292,6 +304,7 @@ final readonly class LiveGameState
             is_string($data['rulesVersion'] ?? null) ? $data['rulesVersion'] : null,
             is_string($data['overAt'] ?? null) ? $data['overAt'] : null,
             (bool) ($data['resultsImported'] ?? false),
+            array_map(strval(...), is_array($data['downedAt'] ?? null) ? $data['downedAt'] : []),
         );
     }
 

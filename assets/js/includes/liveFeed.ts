@@ -26,6 +26,14 @@ export interface LivePlayer {
 	/** Hits on opponents in a row without being hit */
 	streak: number,
 	bestStreak: number,
+	/** Seconds until the pack of a hit player is back in play; null when in play or unknown */
+	deadFor?: number | null,
+	/** The console's time of the hit that put the pack out */
+	hitAt?: string | null,
+	/** The 2nd case of the name, from the server */
+	genitive?: string,
+	/** `m`, `f` or `o`, guessed from the name by the server */
+	gender?: string,
 }
 
 export interface LiveTeam {

@@ -28,7 +28,8 @@ final readonly class LiveRules
     public const string UNSUPPORTED_ACTIVITY = 'activity';
 
     /**
-     * @param array<int, array{name: string, team: int, code: string|null}> $players By vest
+     * @param array<int, array{name: string, team: int, code: string|null, hitSeconds?: int|null}> $players By vest;
+     *     `hitSeconds` is how long a hit puts the pack of the player out, null when the file does not say
      * @param array<int, string> $teams Names by team number (colour)
      */
     public function __construct(
@@ -58,6 +59,9 @@ final readonly class LiveRules
             return null;
         }
         $meta = self::metadata($lines['GROUP'][0][1] ?? '');
+        // How long a hit pack is out: the console's `HitTime`, and `AssistHitTime` for assisted players.
+        $hitSeconds = self::seconds($lines['STYLEX'][0][0] ?? '');
+        $assistedSeconds = self::seconds($lines['ASSISTEDSTYLE'][0][6] ?? '');
 
         $players = [];
         $special = $junior = false;
@@ -71,6 +75,12 @@ final readonly class LiveRules
                 'name' => mb_substr($pack[1], 0, 60),
                 'team' => (int) $pack[2],
                 'code' => is_string($code) && preg_match('/^\d+-[A-Z\d]{5}$/', $code) === 1 ? $code : null,
+                // A special player's pack may be out for a time of its role, which is not read.
+                'hitSeconds' => match (true) {
+                    (int) $pack[4] !== 0 => null,
+                    (int) $pack[6] !== 0 => $assistedSeconds,
+                    default              => $hitSeconds,
+                },
             ];
             $special = $special || (int) $pack[4] !== 0;
             $junior = $junior || (int) $pack[6] !== 0;
@@ -120,6 +130,12 @@ final readonly class LiveRules
             $unsupported,
             $minutes > 0 ? $minutes : null,
         );
+    }
+
+    /** A time the console allows for a pack that is out, else null. */
+    private static function seconds(string $value): ?int {
+        $seconds = ctype_digit($value) ? (int) $value : 0;
+        return $seconds > 0 && $seconds <= 120 ? $seconds : null;
     }
 
     /**
@@ -218,6 +234,7 @@ final readonly class LiveRules
                     'name' => (string) ($player['name'] ?? ''),
                     'team' => (int) ($player['team'] ?? 0),
                     'code' => is_string($player['code'] ?? null) ? $player['code'] : null,
+                    'hitSeconds' => is_int($player['hitSeconds'] ?? null) ? $player['hitSeconds'] : null,
                 ];
             }
         }

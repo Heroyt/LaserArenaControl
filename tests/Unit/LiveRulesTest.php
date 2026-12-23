@@ -117,6 +117,20 @@ final class LiveRulesTest extends TestCase
     }
 
     #[Test]
+    public function the_time_a_hit_pack_is_out_comes_from_the_game_file(): void {
+        $file = (string) file_get_contents(GoldenFixtures::dir() . 'evo6-0602022-0064-06-csgo.game');
+        $with = static fn (string $stylex): ?LiveRules => LiveRules::fromContents(
+            (string) preg_replace('/^STYLEX\{.*\}#/m', $stylex, $file),
+        );
+        $seconds = static fn (?LiveRules $rules): array => array_values(array_unique(array_column($rules->players ?? [], 'hitSeconds')));
+
+        self::assertSame([8], $seconds($with('STYLEX{8,9999,999}#')));
+        // Unknown time: no pack is shown out.
+        self::assertSame([null], $seconds($with('STYLEX{0,9999,999}#')));
+        self::assertSame([null], $seconds($with('')));
+    }
+
+    #[Test]
     public function the_players_account_comes_from_the_note_lac_wrote_into_the_group(): void {
         $file = (string) file_get_contents(GoldenFixtures::dir() . 'evo6-0602022-0064-06-csgo.game');
         $vest = array_key_first(LiveRules::fromContents($file)->players ?? []);

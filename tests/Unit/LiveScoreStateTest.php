@@ -233,6 +233,55 @@ final class LiveScoreStateTest extends TestCase
     }
 
     #[Test]
+    public function a_hit_pack_is_out_for_the_rest_of_its_time_counted_from_the_hit(): void {
+        $this->feed(1, 'phase', ['phase' => 'playing', 'start' => '2026-12-23T19:00:00', 'at' => '2026-12-23T19:00:00']);
+        // A teammate's hit puts a pack out as any other.
+        $this->feed(2, 'hit', ['shooter' => 1, 'target' => 2, 't' => 10, 'at' => '2026-12-23T19:00:10']);
+        // A late batch: an older hit must not move the pack's time back.
+        $this->feed(3, 'hit', ['shooter' => 3, 'target' => 2, 't' => 2, 'at' => '2026-12-23T19:00:02']);
+        $this->clock->modify('+13 seconds');
+
+        $players = array_column($this->view()->players, null, 'vest');
+
+        self::assertSame([2.5, '2026-12-23T19:00:10'], [$players[2]['deadFor'], $players[2]['hitAt']]);
+        self::assertNull($players[1]['deadFor']);
+
+        $this->clock->modify('+3 seconds');
+        self::assertNull(array_column($this->view()->players, null, 'vest')[2]['deadFor']);
+    }
+
+    #[Test]
+    public function a_late_hit_made_before_the_shooter_was_hit_does_not_revive_the_ended_streak(): void {
+        $this->feed(1, 'phase', ['phase' => 'playing', 'start' => '2026-12-23T19:00:00', 'at' => '2026-12-23T19:00:00']);
+        $this->feed(2, 'hit', ['shooter' => 1, 'target' => 3, 't' => 5, 'at' => '2026-12-23T19:00:05']);
+        $this->feed(3, 'hit', ['shooter' => 2, 'target' => 1, 't' => 20, 'at' => '2026-12-23T19:00:20']);
+        $this->feed(4, 'hit', ['shooter' => 1, 'target' => 4, 't' => 9, 'at' => '2026-12-23T19:00:09']);
+
+        $players = array_column($this->view()->players, null, 'vest');
+
+        self::assertSame([0, 1], [$players[1]['streak'], $players[1]['bestStreak']]);
+    }
+
+    #[Test]
+    public function nobody_is_out_without_rules_that_say_for_how_long_or_once_the_game_is_over(): void {
+        $this->rules->rules = null;
+        $this->feed(1, 'phase', ['phase' => 'playing', 'start' => '2026-12-23T19:00:00', 'at' => '2026-12-23T19:00:00']);
+        $this->feed(2, 'ranking', ['ranking' => ['players' => [['vest' => 1, 'team' => 0], ['vest' => 2, 'team' => 0]]]]);
+        $this->feed(3, 'hit', ['shooter' => 1, 'target' => 2, 't' => 10, 'at' => '2026-12-23T19:00:10']);
+        $this->clock->modify('+11 seconds');
+
+        self::assertNull(array_column($this->view()->players, null, 'vest')[2]['deadFor']);
+
+        $this->rules->rules = FixedLiveRules::teams();
+        $this->rules->version = '2';
+        $this->feed(4, 'hit', ['shooter' => 1, 'target' => 2, 't' => 11, 'at' => '2026-12-23T19:00:11']);
+        self::assertSame(5.5, array_column($this->view()->players, null, 'vest')[2]['deadFor']);
+
+        $this->feed(5, 'phase', ['phase' => 'over', 'at' => '2026-12-23T19:00:11']);
+        self::assertNull(array_column($this->view()->players, null, 'vest')[2]['deadFor']);
+    }
+
+    #[Test]
     public function a_feed_that_starts_with_a_hit_is_incomplete(): void {
         // LAC lost its state (a restart of its store) while the game went on.
         $this->hit(5, 1, 3);

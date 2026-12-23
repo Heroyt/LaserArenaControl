@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Agent\Live;
 
+use App\Services\GenderService;
+use App\Services\NameInflectionService;
 use DateTimeImmutable;
 use DateTimeZone;
 use Throwable;
@@ -31,7 +33,7 @@ final readonly class LiveGameView
     public const int INTERRUPTED_AFTER_SECONDS = 20;
 
     /**
-     * @param list<array{vest: int, name: string, team: int, position: int|null, code: string|null, hits: int, deaths: int, ownHits: int, score: int|null, streak: int, bestStreak: int}> $players In the order to show them
+     * @param list<array{vest: int, name: string, team: int, position: int|null, code: string|null, hits: int, deaths: int, ownHits: int, score: int|null, streak: int, bestStreak: int, deadFor: float|null, hitAt: string|null, genitive: string, gender: string}> $players In the order to show them
      * @param list<array{team: int, name: string, players: int, hits: int, score: int|null}> $teams Best first; none in a solo game
      * @param string|null $unscored Why there are no scores: `rules` (not known) or a {@see LiveRules} reason
      * @param string|null $incompleteSince `H:i`: hits from then on may be missing from the counts
@@ -171,7 +173,9 @@ final readonly class LiveGameView
             $rules = null;
         }
         $scores = $rules === null ? null : LiveScores::scores($rules, $state->hitMatrix);
-        $players = self::players($ranked, $rules, $state->hitMatrix, $scores['players'] ?? null, $state->streaks);
+        // Nobody is out once the game is not being played, or its end is not known to be still ahead.
+        $down = $phase === 'playing' && ! $state->ended && ! $stale ? self::down($state->downedAt, $rules, $now) : [];
+        $players = self::players($ranked, $rules, $state->hitMatrix, $scores['players'] ?? null, $state->streaks, $down);
         $incompleteSince = self::parse($state->incompleteSince, $zone);
         // Only a game with a known result file: without its name the screens could not tell that the results are in.
         $overAt = self::parse($state->overAt, $zone);
@@ -259,6 +263,31 @@ final readonly class LiveGameView
     }
 
     /**
+     * The players whose pack is out now, by vest: the seconds left of it and the console's time of the hit. A hit of a
+     * late batch or a page loaded in the middle shows only the rest. Without rules that say the time, nobody is out.
+     *
+     * @param array<int, string> $downedAt
+     * @return array<int, array{float, string}>
+     */
+    private static function down(array $downedAt, ?LiveRules $rules, DateTimeImmutable $now): array {
+        $down = [];
+        $moment = (float) $now->format('U.u');
+        foreach ($downedAt as $vest => $at) {
+            $seconds = $rules->players[$vest]['hitSeconds'] ?? null;
+            $hit = $seconds === null ? null : self::parse($at, $now->getTimezone());
+            if ($hit === null) {
+                continue;
+            }
+            // The console's times are whole seconds: the middle of the second is the best guess.
+            $rest = $hit->getTimestamp() + .5 + $seconds - $moment;
+            if ($rest > 0) {
+                $down[$vest] = [round($rest, 1), $at];
+            }
+        }
+        return $down;
+    }
+
+    /**
      * The `remaining` event of the console is a checkpoint (at 5 min and 1 min), good enough when the planned end of
      * the game is unknown.
      */
@@ -318,9 +347,10 @@ final readonly class LiveGameView
      * @param array<int, array<int, int>> $matrix
      * @param array<int, int>|null $scores
      * @param array<int, array{int, int}> $streaks
-     * @return list<array{vest: int, name: string, team: int, position: int|null, code: string|null, hits: int, deaths: int, ownHits: int, score: int|null, streak: int, bestStreak: int}>
+     * @param array<int, array{float, string}> $down
+     * @return list<array{vest: int, name: string, team: int, position: int|null, code: string|null, hits: int, deaths: int, ownHits: int, score: int|null, streak: int, bestStreak: int, deadFor: float|null, hitAt: string|null, genitive: string, gender: string}>
      */
-    private static function players(array $ranked, ?LiveRules $rules, array $matrix, ?array $scores, array $streaks): array {
+    private static function players(array $ranked, ?LiveRules $rules, array $matrix, ?array $scores, array $streaks, array $down): array {
         $counts = LiveScores::counts($matrix, $rules);
         $byVest = [];
         foreach ($ranked as $player) {
@@ -346,6 +376,11 @@ final readonly class LiveGameView
             $player['score'] = $scores === null ? null : $scores[$vest] ?? 0;
             $player['streak'] = $streaks[$vest][0] ?? 0;
             $player['bestStreak'] = $streaks[$vest][1] ?? 0;
+            $player['deadFor'] = $down[$vest][0] ?? null;
+            $player['hitAt'] = $down[$vest][1] ?? null;
+            // The forms of the name a notice needs, as the highlights take them: the browser inflects nothing.
+            $player['genitive'] = NameInflectionService::czechGenitive($player['name']);
+            $player['gender'] = GenderService::rankWord($player['name'])->value;
             $players[] = $player;
         }
 
@@ -369,7 +404,7 @@ final readonly class LiveGameView
     }
 
     /**
-     * @param list<array{vest: int, name: string, team: int, position: int|null, code: string|null, hits: int, deaths: int, ownHits: int, score: int|null, streak: int, bestStreak: int}> $players
+     * @param list<array{vest: int, name: string, team: int, position: int|null, code: string|null, hits: int, deaths: int, ownHits: int, score: int|null, streak: int, bestStreak: int, deadFor: float|null, hitAt: string|null, genitive: string, gender: string}> $players
      * @param array<int, int>|null $scores
      * @return list<array{team: int, name: string, players: int, hits: int, score: int|null}>
      */

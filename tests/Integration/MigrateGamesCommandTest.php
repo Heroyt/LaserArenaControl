@@ -5,25 +5,51 @@ declare(strict_types=1);
 namespace Tests\Integration;
 
 use App\Cli\Commands\Games\MigrateGamesCommand;
+use App\Core\Info;
+use App\Game\Application\GameMigration;
+use App\Game\Application\GameMigrationOptions;
+use App\Game\Infrastructure\DibiGameRepository;
+use App\Game\Infrastructure\DibiGameSnapshots;
+use App\Game\Infrastructure\DibiLegacyIdMap;
+use App\Game\Infrastructure\DibiModeCatalogue;
+use App\Game\Infrastructure\LegacyModeMappingFile;
+use App\Game\Infrastructure\MigrationLock;
+use App\Game\Infrastructure\ReadOnlyRun;
 use App\GameModels\Factory\GameFactory;
+use App\GameModels\Factory\GameModeFactory;
 use App\GameModels\Game\Game;
+use App\GameModels\Tools\Lasermaxx\RegressionStatCalculator;
 use App\Services\GameSaver;
 use DateTimeImmutable;
+use Lsr\Caching\Cache;
 use Lsr\Core\App;
+use Lsr\Db\Connection;
 use Lsr\Db\DB;
 use Lsr\Lg\Results\AbstractResultsParser;
+use Lsr\Lg\Results\Enums\GameModeType;
+use Lsr\LgDomain\Game\System;
+use Lsr\LgDomain\Migration\LegacyEntity;
+use Lsr\LgDomain\Mode\GameMode;
 use Lsr\Orm\ModelRepository;
+use Lsr\Serializer\Mapper;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\NullLogger;
+use Redis;
+use RuntimeException;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
+use Tests\Support\DisposableDatabase;
 
 /**
  * `games:migrate` on golden result files stored by today's import. Needs the database installed (`bin/console
- * install`) and Redis; run with `composer test:integration`. Everything runs in a rolled-back transaction.
+ * install`) and Redis; run with `composer test:integration`. The runs that must only read have a connection of their
+ * own, so the data is committed: the tests run on a `_test` database only and remove what they stored.
  */
 final class MigrateGamesCommandTest extends TestCase
 {
+    use DisposableDatabase;
+
     private const string FIXTURES = __DIR__ . '/../Golden/games/';
 
     private const array GAMES = [
@@ -31,35 +57,35 @@ final class MigrateGamesCommandTest extends TestCase
         'evo6' => 'evo6-0602022-fs-0115-04-t-survival-bm.game',
     ];
 
-    private string $mapping;
+    private const string TEAM_GAME = 'evo5-0504010-0030_archive-1-team-deathmach.game';
+
+    private string $mapping = '';
 
     protected function setUp(): void {
-        DB::getConnection()->begin();
-        foreach (['evo5_games', 'evo6_games', 'games', 'game_legacy_ids'] as $table) {
-            DB::delete($table, ['1 = 1']);
-        }
-        ModelRepository::clearInstances();
+        $this->requireDisposableDatabase();
+        $this->clean();
         foreach (self::GAMES as $system => $file) {
             $this->store($system, $file);
         }
         $this->mapping = (string) tempnam(sys_get_temp_dir(), 'mapping');
-        file_put_contents($this->mapping, '{"byTitle": {}}');
+        file_put_contents($this->mapping, '{"byTitle": {"a title no game has": ["migration-test", null]}}');
     }
 
     protected function tearDown(): void {
-        unlink($this->mapping);
-        DB::getConnection()->rollback();
-        ModelRepository::clearInstances();
-        GameFactory::clearStaticCache();
+        if ($this->mapping !== '') {
+            unlink($this->mapping);
+            $this->clean();
+        }
     }
 
     #[Test]
-    public function a_run_without_write_stores_nothing_and_writing_needs_the_mapping(): void {
+    public function a_run_without_write_stores_nothing_and_writing_and_verifying_need_the_mapping(): void {
         $dry = $this->run_([]);
         self::assertSame(Command::SUCCESS, $dry->getStatusCode(), $dry->getDisplay());
         self::assertStringContainsString('evo5 new games: read 1, inserted 1', $dry->getDisplay());
 
         self::assertSame(Command::INVALID, $this->run_(['--write' => true])->getStatusCode());
+        self::assertSame(Command::INVALID, $this->run_(['--verify' => true])->getStatusCode());
 
         self::assertSame(0, $this->count_('games'));
         self::assertSame(0, $this->count_('game_legacy_ids'));
@@ -108,6 +134,234 @@ final class MigrateGamesCommandTest extends TestCase
         self::assertSame([3110, $member], [(int) $player?->score, (int) $player?->roster_member_id]);
     }
 
+    #[Test]
+    public function no_run_stores_a_regression_model_and_a_run_that_only_reads_writes_nothing_at_all(): void {
+        $this->storeGamesForRegression();
+        $this->clearCaches();
+        $before = $this->stored();
+
+        $dry = $this->run_(['--mode-mapping' => $this->mapping]);
+        self::assertSame(Command::SUCCESS, $dry->getStatusCode(), $dry->getDisplay());
+        self::assertStringContainsString('evo5 new games: read 14, inserted 14', $dry->getDisplay());
+        $this->run_(['--verify' => true, '--mode-mapping' => $this->mapping]);
+        self::assertSame($before, $this->stored());
+
+        $written = $this->run_(['--write' => true, '--mode-mapping' => $this->mapping]);
+        self::assertSame(Command::SUCCESS, $written->getStatusCode(), $written->getDisplay());
+        self::assertSame(15, $this->count_('games'));
+        self::assertSame(0, $this->count_('page_info'), 'The arena counts live games with its own stored models.');
+    }
+
+    #[Test]
+    public function a_run_that_only_reads_works_for_a_database_user_who_may_only_read(): void {
+        $this->storeGamesForRegression();
+        $app = App::getServiceByType(Connection::class);
+        self::assertNotNull($app);
+        DB::query("CREATE USER IF NOT EXISTS 'lac_migrate_ro'@'%' IDENTIFIED BY 'ro'");
+        DB::query("GRANT SELECT, SHOW VIEW ON %n.* TO 'lac_migrate_ro'@'%'", (string) DB::query('SELECT DATABASE()')->fetchSingle());
+        $config = App::getContainer()->getParameters()['db'];
+        self::assertIsArray($config);
+        /** @var array<string, mixed> $config */
+        $config = ['user' => 'lac_migrate_ro', 'password' => 'ro'] + $config;
+        $cache = App::getServiceByType(Cache::class);
+        $mapper = App::getServiceByType(Mapper::class);
+        $regression = App::getServiceByType(RegressionStatCalculator::class) ?? new RegressionStatCalculator();
+        self::assertNotNull($cache);
+        self::assertNotNull($mapper);
+        $readOnly = new Connection($cache, $mapper, $config, 'select-only', new NullLogger());
+        $command = new MigrateGamesCommand(
+            new GameMigration($readOnly, new DibiGameRepository($readOnly), new DibiGameSnapshots($readOnly), $regression),
+            new MigrationLock($this->redis()),
+            new ReadOnlyRun($mapper, $config),
+        );
+
+        // Whatever still goes through the application's connection is that user's too
+        DB::init($readOnly);
+        try {
+            $dry = new CommandTester($command);
+            $dry->execute(['--mode-mapping' => $this->mapping]);
+            $verify = new CommandTester($command);
+            $verify->execute(['--verify' => true, '--mode-mapping' => $this->mapping]);
+        } finally {
+            DB::init($app);
+            $readOnly->close();
+            DB::query("DROP USER 'lac_migrate_ro'@'%'");
+        }
+
+        self::assertSame(Command::SUCCESS, $dry->getStatusCode(), $dry->getDisplay());
+        self::assertStringContainsString('evo5 new games: read 14, inserted 14', $dry->getDisplay());
+        self::assertStringContainsString('evo5: checked 14, match 0, mismatches 0, missing 14', $verify->getDisplay());
+    }
+
+    #[Test]
+    public function the_read_only_run_refuses_to_write_and_leaves_the_application_as_it_was(): void {
+        $readOnly = App::getServiceByType(ReadOnlyRun::class);
+        self::assertNotNull($readOnly);
+        $cache = App::getService('cache');
+
+        try {
+            $readOnly(static fn () => DB::insert('page_info', ['key' => 'migration-test', 'value' => '1']));
+            self::fail('The database accepted a write.');
+        } catch (Throwable $e) {
+            self::assertStringContainsString('READ ONLY', $e->getMessage());
+        }
+
+        self::assertSame($cache, App::getService('cache'));
+        DB::insert('page_info', ['key' => 'migration-test', 'value' => '1']);
+        self::assertSame(1, $this->count_('page_info'));
+    }
+
+    #[Test]
+    public function only_one_run_writes_the_lock_of_a_killed_one_can_be_taken_over(): void {
+        $options = ['--write' => true, '--mode-mapping' => $this->mapping];
+        // A run that was killed: nothing renews or releases its lock
+        $killed = new MigrationLock($this->redis());
+        self::assertTrue($killed->acquire());
+        self::assertLessThanOrEqual(MigrationLock::TTL, $this->redis()->ttl('games-migrate:lock'));
+
+        $refused = $this->run_($options);
+        self::assertSame(Command::FAILURE, $refused->getStatusCode(), $refused->getDisplay());
+        self::assertStringContainsString('process ' . getmypid() . ' on ' . gethostname(), $refused->getDisplay());
+        self::assertStringContainsString('--take-over', $refused->getDisplay());
+        self::assertSame(0, $this->count_('games'));
+
+        $taken = $this->run_($options + ['--take-over' => true]);
+        self::assertSame(Command::SUCCESS, $taken->getStatusCode(), $taken->getDisplay());
+        self::assertSame(2, $this->count_('games'));
+        self::assertNull($killed->holder(), 'A finished run releases the lock.');
+
+        // Had the other run been alive, it would stop before its next game
+        $this->expectException(RuntimeException::class);
+        $killed->renew();
+    }
+
+    #[Test]
+    public function a_signal_stops_the_run_before_the_next_game_and_releases_the_lock(): void {
+        $command = App::getServiceByType(MigrateGamesCommand::class);
+        self::assertNotNull($command);
+        self::assertFalse($command->handleSignal(SIGTERM));
+
+        $stopped = $this->run_(['--write' => true, '--mode-mapping' => $this->mapping]);
+
+        self::assertSame(Command::FAILURE, $stopped->getStatusCode(), $stopped->getDisplay());
+        self::assertStringContainsString('Stopped.', $stopped->getDisplay());
+        self::assertSame([0, 0], [$this->count_('games'), $this->count_('game_legacy_ids')]);
+        self::assertNull(new MigrationLock($this->redis())->holder());
+    }
+
+    #[Test]
+    public function a_run_that_fails_inside_a_batch_keeps_the_batches_before_it_and_continues_there(): void {
+        $this->store('evo5', self::TEAM_GAME);
+        $migration = App::getServiceByType(GameMigration::class);
+        self::assertNotNull($migration);
+        $calls = 0;
+        // Two calls per game (mapped, written): the fourth is inside the transaction of the second batch
+        $failing = new GameMigrationOptions(
+            LegacyModeMappingFile::load($this->mapping),
+            write    : true,
+            batch    : 1,
+            heartbeat: static function () use (&$calls): void {
+                if (++$calls === 4) {
+                    throw new RuntimeException('The process died.');
+                }
+            },
+        );
+        try {
+            $migration->backfill(System::Evo5, $failing);
+            self::fail('The run did not fail.');
+        } catch (RuntimeException $e) {
+            self::assertSame('The process died.', $e->getMessage());
+        }
+        self::assertSame([1, 1], [$this->count_('games'), $this->count_games_mapped()]);
+
+        $again = $this->run_(['--write' => true, '--mode-mapping' => $this->mapping, '--system' => 'evo5']);
+
+        self::assertStringContainsString('evo5 new games: read 1, inserted 1', $again->getDisplay());
+        self::assertSame(2, $this->count_('games'));
+    }
+
+    #[Test]
+    public function a_game_the_tables_cannot_hold_is_named_left_out_and_migrated_by_a_delta_run_once_repaired(): void {
+        // The first evo5 game is broken, a later one is fine; the evo6 game has the code of that later one
+        $this->store('evo5', self::TEAM_GAME);
+        $broken = (int) DB::query('SELECT MIN([id_game]) FROM [evo5_games]')->fetchSingle();
+        // A column the legacy table holds and the unified one does not
+        DB::query('UPDATE [evo5_games] SET [file_number] = 70000 WHERE [id_game] = %i', $broken);
+        DB::query('UPDATE [evo6_games] SET [code] = (SELECT [code] FROM [evo5_games] WHERE [id_game] <> %i)', $broken);
+        $expected = 'evo5 new games: read 2, inserted 1, updated 0, left out 1 {"unstorable":1}';
+        $named = 'The legacy evo5 game ' . $broken . ' cannot be stored: games.file_number = 70000 does not fit the column';
+        $options = ['--write' => true, '--mode-mapping' => $this->mapping];
+
+        foreach ([[], $options] as $run) {
+            $display = $this->run_($run)->getDisplay();
+            self::assertStringContainsString($expected, $display);
+            self::assertStringContainsString($named, $display);
+        }
+        self::assertStringContainsString('evo6 new games: read 1, inserted 0, updated 0, left out 1 {"duplicate-code":1}', $display);
+        self::assertSame(1, $this->count_('games'));
+
+        DB::query('UPDATE [evo5_games] SET [file_number] = 7 WHERE [id_game] = %i', $broken);
+        $delta = $this->run_($options + ['--delta' => true]);
+
+        self::assertStringContainsString('evo5 passed games: read 1, inserted 1', $delta->getDisplay());
+        self::assertSame(2, $this->count_('games'));
+    }
+
+    #[Test]
+    public function verify_reports_a_snapshot_that_is_not_the_one_the_mapping_gives(): void {
+        $catalogue = App::getServiceByType(DibiModeCatalogue::class);
+        self::assertNotNull($catalogue);
+        $catalogue->save(GameMode::fromArray([
+            'code'     => 'migration-test',
+            'name'     => 'Migration test',
+            'type'     => 'SOLO',
+            'rankable' => false,
+            'presets'  => [],
+        ]));
+        $title = (string) DB::query('SELECT [mode_name] FROM [evo5_games]')->fetchSingle();
+        file_put_contents($this->mapping, json_encode(['byTitle' => [$title => ['migration-test', null]]], JSON_THROW_ON_ERROR));
+        $this->run_(['--write' => true, '--mode-mapping' => $this->mapping, '--system' => 'evo5']);
+        self::assertSame(1, $this->count_('game_snapshots'));
+        $verify = ['--verify' => true, '--mode-mapping' => $this->mapping, '--system' => 'evo5'];
+        self::assertSame(Command::SUCCESS, $this->run_($verify)->getStatusCode());
+
+        DB::query('UPDATE [game_snapshots] SET [rankable] = 1 - [rankable]');
+        $changed = $this->run_($verify);
+
+        self::assertSame(Command::FAILURE, $changed->getStatusCode(), $changed->getDisplay());
+        self::assertStringContainsString('snapshots differing 1', $changed->getDisplay());
+    }
+
+    #[Test]
+    public function the_id_map_of_a_run_that_writes_nothing_stays_the_same_size(): void {
+        DB::insert('game_legacy_ids', ['entity' => 'game', 'system' => 'evo5', 'legacy_id' => 1_000_000, 'id' => 7]);
+        $connection = App::getServiceByType(Connection::class);
+        self::assertNotNull($connection);
+        $map = new DibiLegacyIdMap($connection, 100);
+        $lookUp = static function (int $from, int $to) use ($map): int {
+            for ($id = $from; $id < $to; ++$id) {
+                $map->find(LegacyEntity::Game, System::Evo5, $id);
+            }
+            gc_collect_cycles();
+
+            return memory_get_usage();
+        };
+
+        $after = $lookUp(1, 1_000);
+        // 5 000 more ids would be about 400 kB if they were all kept
+        self::assertLessThan($after + 100_000, $lookUp(1_000, 6_000));
+        self::assertSame(7, $map->find(LegacyEntity::Game, System::Evo5, 1_000_000));
+
+        // An entry waiting to be written is not forgotten, so it is neither written twice nor given another id
+        $map->record(LegacyEntity::Game, System::Evo5, 6_500, 8);
+        $lookUp(1, 500);
+        $map->record(LegacyEntity::Game, System::Evo5, 6_500, 8);
+        $map->flush();
+        $lookUp(1, 500);
+        self::assertSame(8, $map->find(LegacyEntity::Game, System::Evo5, 6_500));
+        self::assertSame(2, $this->count_games_mapped());
+    }
+
     /** @param array<string, string|bool> $options */
     private function run_(array $options): CommandTester {
         $command = App::getServiceByType(MigrateGamesCommand::class);
@@ -120,6 +374,104 @@ final class MigrateGamesCommandTest extends TestCase
 
     private function count_(string $table): int {
         return (int) DB::query('SELECT COUNT(*) FROM %n', $table)->fetchSingle();
+    }
+
+    private function count_games_mapped(): int {
+        return (int) DB::query("SELECT COUNT(*) FROM [game_legacy_ids] WHERE [entity] = 'game'")->fetchSingle();
+    }
+
+    private function redis(): Redis {
+        $redis = App::getService('redis');
+        self::assertInstanceOf(Redis::class, $redis);
+
+        return $redis;
+    }
+
+    /**
+     * Team games that differ enough for the regression models to be computed from them: copies of one golden game with
+     * other lengths, team sizes and hits.
+     */
+    private function storeGamesForRegression(): void {
+        $this->store('evo5', self::TEAM_GAME);
+        $original = (int) DB::query('SELECT MAX([id_game]) FROM [evo5_games]')->fetchSingle();
+        $rows = fn (string $table): array => array_map(
+            static fn ($row): array => $row->toArray(),
+            DB::query('SELECT * FROM %n WHERE [id_game] = %i', $table, $original)->fetchAll(),
+        );
+        [$game] = $rows('evo5_games');
+        $teams = $rows('evo5_teams');
+        // Without the column the database computes
+        $players = array_map(static fn (array $player): array => array_diff_key($player, ['kd' => true]), $rows('evo5_players'));
+        for ($i = 1; $i <= 12; ++$i) {
+            DB::insert('evo5_games', [
+                'id_game' => null,
+                'code'    => 'migration-test-' . $i,
+                'start'   => $game['start']->modify('+' . $i . ' days'),
+                'end'     => $game['end']->modify('+' . $i . ' days')->modify('+' . (($i * 7) % 11) . ' minutes'),
+            ] + $game);
+            $id = DB::getInsertId();
+            foreach ($teams as $index => $team) {
+                DB::insert('evo5_teams', ['id_team' => null, 'id_game' => $id] + $team);
+                $teamId = DB::getInsertId();
+                // The first team loses up to two players, the second up to three
+                $lost = $index === 0 ? $i % 3 : $i % 4;
+                foreach ($players as $player) {
+                    if ($player['id_team'] !== $team['id_team'] || $lost-- > 0) {
+                        continue;
+                    }
+                    DB::insert('evo5_players', [
+                        'id_player' => null,
+                        'id_game'   => $id,
+                        'id_team'   => $teamId,
+                        'hits'      => $player['hits'] + ($i * $player['vest']) % 13,
+                        'deaths'    => $player['deaths'] + ($i + $player['vest']) % 7,
+                    ] + $player);
+                }
+            }
+        }
+        $calculator = new RegressionStatCalculator();
+        self::assertNotSame([], $calculator->calculateHitRegression(GameModeType::TEAM), 'The models cannot be computed.');
+    }
+
+    /**
+     * Everything a run could write to: every table of the database and every Redis key.
+     *
+     * @return array<string, mixed>
+     */
+    private function stored(): array {
+        $stored = [];
+        foreach (DB::query('SHOW FULL TABLES WHERE [Table_type] = %s', 'BASE TABLE')->fetchAll() as $row) {
+            $table = (string) array_values($row->toArray())[0];
+            $stored['table ' . $table] = DB::query('CHECKSUM TABLE %n', $table)->fetch()?->Checksum;
+        }
+        $keys = $this->redis()->keys('*');
+        self::assertIsArray($keys);
+        sort($keys);
+        foreach ($keys as $key) {
+            $stored['redis ' . $key] = $this->redis()->dump($key);
+        }
+
+        return $stored;
+    }
+
+    private function clearCaches(): void {
+        Info::clearStaticCache();
+        GameModeFactory::clearStaticCache();
+        GameFactory::clearStaticCache();
+        ModelRepository::clearInstances();
+        $cache = App::getServiceByType(Cache::class);
+        self::assertNotNull($cache);
+        $cache->clean([Cache::All => true]);
+    }
+
+    private function clean(): void {
+        foreach (['evo5_games', 'evo6_games', 'games', 'game_legacy_ids', 'page_info'] as $table) {
+            DB::delete($table, ['1 = 1']);
+        }
+        DB::delete('session_groups', ['[name] = %s', 'Migration test']);
+        DB::query("DELETE FROM [mode_catalogue] WHERE [code] = 'migration-test'");
+        $this->redis()->del('games-migrate:lock');
+        $this->clearCaches();
     }
 
     /** Store a golden result file as today's import does, without the meta data naming music and groups. */

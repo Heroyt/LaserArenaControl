@@ -4,16 +4,19 @@ declare(strict_types=1);
 
 namespace App\Game\Infrastructure;
 
+use Closure;
 use Dibi\Exception;
 use Lsr\Db\Connection;
 use Lsr\LgDomain\Game\System;
 use Lsr\LgDomain\Migration\Legacy\LegacyGame;
 use Lsr\LgDomain\Migration\Legacy\LegacyGameSource;
 use Lsr\LgDomain\Migration\Legacy\LegacyRow;
+use Throwable;
 
 /**
  * The games of LAC's legacy per-system tables (`evo5_games`, `evo5_teams`, `evo5_players`, `evo5_hits`, the same for
- * EVO-6), for the migration into the unified schema. A batch is read with four queries.
+ * EVO-6), for the migration into the unified schema. A batch is read with four queries in one transaction, so a game
+ * imported again meanwhile is never read half old, half new.
  */
 final readonly class DibiLegacyGameSource implements LegacyGameSource
 {
@@ -22,41 +25,57 @@ final readonly class DibiLegacyGameSource implements LegacyGameSource
 
     /**
      * @return list<LegacyGame>
-     * @throws Exception
+     * @throws Throwable
      */
     public function gamesAfter(System $system, int $afterLegacyId, int $limit): array {
-        return $this->assemble($system, QueryRows::fetch(
+        return $this->consistently(fn (): array => $this->assemble($system, QueryRows::fetch(
             $this->db,
             'SELECT * FROM %n WHERE [id_game] > %i ORDER BY [id_game] LIMIT %i',
             $system->value . '_games',
             $afterLegacyId,
             max(1, $limit),
-        ));
+        )));
     }
 
     /**
      * @param list<int> $legacyIds
      *
      * @return list<LegacyGame>
-     * @throws Exception
+     * @throws Throwable
      */
     public function games(System $system, array $legacyIds): array {
         if ($legacyIds === []) {
             return [];
         }
 
-        return $this->assemble($system, QueryRows::fetch(
+        return $this->consistently(fn (): array => $this->assemble($system, QueryRows::fetch(
             $this->db,
             'SELECT * FROM %n WHERE [id_game] IN %in ORDER BY [id_game]',
             $system->value . '_games',
             $legacyIds,
-        ));
+        )));
     }
 
     public function highestLegacyId(System $system): ?int {
         $id = $this->db->query('SELECT MAX([id_game]) FROM %n', $system->value . '_games')->fetchSingle();
 
         return is_numeric($id) ? (int) $id : null;
+    }
+
+    /**
+     * @param Closure(): list<LegacyGame> $read
+     *
+     * @return list<LegacyGame>
+     * @throws Throwable
+     */
+    private function consistently(Closure $read): array {
+        $games = [];
+        $this->db->transaction(static function () use ($read, &$games): bool {
+            $games = $read();
+            return true;
+        });
+
+        return $games;
     }
 
     /**

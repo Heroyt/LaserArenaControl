@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Game\Infrastructure;
 
+use App\Core\Info;
 use App\Exceptions\GameModeNotFoundException;
 use App\Exceptions\InsufficientRegressionDataException;
 use App\GameModels\Factory\GameModeFactory;
@@ -21,6 +22,9 @@ use WeakMap;
  * LAC's regression models for recalculating the skill of migrated games (D-128): the models fitted on the arena's own
  * games, one set per mode for modes that are not rankable. As a stage it notes the legacy mode of each game, so it has
  * to run before the recalculation.
+ *
+ * A stored model is used as it is; a missing one is computed for this run only. The migration never stores a model
+ * ({@see RegressionStatCalculator::getHitsModel()} would), so it does not change how the arena counts live games.
  */
 final class LegacyRegressionModels implements RegressionModels, MappedGameStage
 {
@@ -64,13 +68,24 @@ final class LegacyRegressionModels implements RegressionModels, MappedGameStage
         if (array_key_exists($key, $this->models)) {
             return $this->models[$key];
         }
+        // The key the calculator stores the model under
+        $suffix = $mode !== null && ! $mode->rankable ? (string) $mode->id : '';
+        $stored = Info::get(
+            match ($target) {
+                RegressionTarget::Hits      => 'hitModel' . $type->value . $suffix,
+                RegressionTarget::Deaths    => 'deathModel' . $type->value . $suffix,
+                RegressionTarget::HitsOwn   => 'hitsOwnModel' . $suffix,
+                RegressionTarget::DeathsOwn => 'deathsOwnModel' . $suffix,
+            },
+        );
         try {
-            $model = match ($target) {
-                RegressionTarget::Hits      => $this->calculator->getHitsModel($type, $mode),
-                RegressionTarget::Deaths    => $this->calculator->getDeathsModel($type, $mode),
-                RegressionTarget::HitsOwn   => $this->calculator->getHitsOwnModel($mode),
-                RegressionTarget::DeathsOwn => $this->calculator->getDeathsOwnModel($mode),
-            };
+            /** @var numeric[] $model */
+            $model = empty($stored) ? match ($target) {
+                RegressionTarget::Hits      => $this->calculator->calculateHitRegression($type, $mode),
+                RegressionTarget::Deaths    => $this->calculator->calculateDeathRegression($type, $mode),
+                RegressionTarget::HitsOwn   => $this->calculator->calculateHitOwnRegression($mode),
+                RegressionTarget::DeathsOwn => $this->calculator->calculateDeathOwnRegression($mode),
+            } : $stored;
         } catch (InsufficientRegressionDataException) {
             return $this->models[$key] = null;
         }

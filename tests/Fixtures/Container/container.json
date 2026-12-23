@@ -994,8 +994,16 @@
             "type": "App\\Game\\Application\\GameMigration",
             "tags": []
         },
+        "game.migrationLock": {
+            "type": "App\\Game\\Infrastructure\\MigrationLock",
+            "tags": []
+        },
         "game.modeCatalogue": {
             "type": "App\\Game\\Infrastructure\\DibiModeCatalogue",
+            "tags": []
+        },
+        "game.readOnlyRun": {
+            "type": "App\\Game\\Infrastructure\\ReadOnlyRun",
             "tags": []
         },
         "game.repository": {
@@ -2532,6 +2540,16 @@
         "App\\Game\\Infrastructure\\DibiTimelineRepository": [
             [
                 "game.timelineRepository"
+            ]
+        ],
+        "App\\Game\\Infrastructure\\MigrationLock": [
+            [
+                "game.migrationLock"
+            ]
+        ],
+        "App\\Game\\Infrastructure\\ReadOnlyRun": [
+            [
+                "game.readOnlyRun"
             ]
         ],
         "App\\Gate\\Gate": [

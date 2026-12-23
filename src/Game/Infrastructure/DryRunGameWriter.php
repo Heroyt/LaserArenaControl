@@ -11,12 +11,12 @@ use Lsr\LgDomain\Migration\LegacyAnomaly;
 use Lsr\LgDomain\Migration\MappedGame;
 
 /**
- * Writes nothing: reports the games the writer would leave out because another stored game, or an earlier one of the
- * batch, has their code.
+ * Writes nothing: reports the games the writer would leave out, because the tables cannot hold them or because another
+ * stored game, or an earlier one of the batch, has their code.
  */
 final readonly class DryRunGameWriter implements GameWriter
 {
-    public function __construct(private Connection $db) {
+    public function __construct(private Connection $db, private UnstorableGames $unstorable) {
     }
 
     /**
@@ -25,6 +25,10 @@ final readonly class DryRunGameWriter implements GameWriter
      * @return list<LegacyAnomaly>
      */
     public function write(array $games): array {
+        $games = $this->unstorable->filter($games);
+        if ($games === []) {
+            return [];
+        }
         $codes = array_map(static fn (MappedGame $mapped): string => $mapped->game->code, $games);
         $stored = [];
         foreach (QueryRows::fetch($this->db, 'SELECT [id], [code] FROM [games] WHERE [code] IN %in', $codes) as $row) {

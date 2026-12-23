@@ -16,3 +16,5 @@ services:
 		autowired: false
 	game.loadSnapshotRecorder: App\Game\Application\LoadSnapshotRecorder(logger: @modeSnapshot.logger, enabled: %modeSnapshot.enabled%, mappingFile: %modeSnapshot.mappingFile%)
 	game.migration: App\Game\Application\GameMigration
+	game.migrationLock: App\Game\Infrastructure\MigrationLock(@redis)
+	game.readOnlyRun: App\Game\Infrastructure\ReadOnlyRun

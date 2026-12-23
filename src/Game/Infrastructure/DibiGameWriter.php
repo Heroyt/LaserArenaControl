@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Game\Infrastructure;
 
+use Closure;
 use Lsr\Db\Connection;
 use Lsr\LgDomain\Exception\DuplicateGameCode;
 use Lsr\LgDomain\Game\Game;
@@ -11,12 +12,13 @@ use Lsr\LgDomain\Migration\AnomalyKind;
 use Lsr\LgDomain\Migration\GameWriter;
 use Lsr\LgDomain\Migration\LegacyAnomaly;
 use Lsr\LgDomain\Migration\MappedGame;
+use RuntimeException;
 use Throwable;
 
 /**
  * Writes a batch of migrated games through the game repository, with their snapshots and id map entries, in one
  * transaction: an interrupted run leaves whole batches and continues after them. A game whose code belongs to another
- * game is left out and reported.
+ * game is left out and reported, as is one the tables cannot hold; any other failure ends the run and names the game.
  */
 final readonly class DibiGameWriter implements GameWriter
 {
@@ -25,6 +27,9 @@ final readonly class DibiGameWriter implements GameWriter
         private DibiGameRepository  $games,
         private DibiGameSnapshots   $snapshots,
         private DibiLegacyIdMap     $ids,
+        private UnstorableGames     $unstorable,
+        /** Called before each game is written; it may end the run, which rolls the batch back */
+        private Closure             $beforeGame,
     ) {
     }
 
@@ -36,9 +41,11 @@ final readonly class DibiGameWriter implements GameWriter
      */
     public function write(array $games): array {
         $rejected = [];
+        $games = $this->unstorable->filter($games);
         try {
             $this->db->transaction(function () use ($games, &$rejected): bool {
                 foreach ($games as $mapped) {
+                    ($this->beforeGame)();
                     $game = $mapped->game;
                     if ($game->id !== null) {
                         $this->keepRosterLinks($game);
@@ -53,6 +60,11 @@ final readonly class DibiGameWriter implements GameWriter
                             'the code ' . $game->code . ' belongs to another game',
                         );
                         continue;
+                    } catch (Throwable $e) {
+                        throw new RuntimeException(
+                            sprintf('The legacy %s game %d could not be stored: %s', $game->system->value, $mapped->legacyId, $e->getMessage()),
+                            previous: $e,
+                        );
                     }
                     assert($game->id !== null);
                     if ($mapped->snapshot !== null) {

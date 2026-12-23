@@ -14,23 +14,32 @@ use Lsr\LgDomain\Migration\LegacyIdMap;
 /**
  * The legacy id map in `game_legacy_ids`. New entries are collected and written with {@see self::flush()}, inside the
  * transaction of the rows they point to; {@see self::reset()} forgets what was learned, after each batch.
+ *
+ * A run that writes nothing (a dry refresh, `--verify`) has no batch to reset after, so only so many looked up ids are
+ * remembered; a forgotten one is read again. Entries waiting for the flush are never forgotten.
  */
 final class DibiLegacyIdMap implements LegacyIdMap
 {
-    /** @var array<string, int|null> Looked up and recorded ids */
+    /** @var array<string, int|null> Looked up ids, at most {@see self::$remembered} */
     private array $known = [];
 
     /** @var array<string, int|null> Highest mapped legacy id by entity and system */
     private array $highest = [];
 
-    /** @var list<array{entity: string, system: string, legacy_id: int, id: int}> */
+    /** @var array<string, array{entity: string, system: string, legacy_id: int, id: int}> Recorded, not written yet */
     private array $pending = [];
 
-    public function __construct(private readonly Connection $db) {
+    /**
+     * @param int<1, max> $remembered A batch of 500 games asks for about 7 000 ids
+     */
+    public function __construct(private readonly Connection $db, private readonly int $remembered = 50_000) {
     }
 
     public function find(LegacyEntity $entity, System $system, int $legacyId): ?int {
         $key = $entity->value . ':' . $system->value . ':' . $legacyId;
+        if (isset($this->pending[$key])) {
+            return $this->pending[$key]['id'];
+        }
         if (array_key_exists($key, $this->known)) {
             return $this->known[$key];
         }
@@ -45,6 +54,9 @@ final class DibiLegacyIdMap implements LegacyIdMap
             $system->value,
             $legacyId,
         )->fetchSingle();
+        if (count($this->known) >= $this->remembered) {
+            $this->known = [];
+        }
 
         return $this->known[$key] = is_numeric($id) ? (int) $id : null;
     }
@@ -59,8 +71,12 @@ final class DibiLegacyIdMap implements LegacyIdMap
                 'The legacy ' . $entity->value . ' ' . $system->value . '#' . $legacyId . ' is already mapped to ' . $known . '.',
             );
         }
-        $this->pending[] = ['entity' => $entity->value, 'system' => $system->value, 'legacy_id' => $legacyId, 'id' => $id];
-        $this->known[$entity->value . ':' . $system->value . ':' . $legacyId] = $id;
+        $this->pending[$entity->value . ':' . $system->value . ':' . $legacyId] = [
+            'entity'    => $entity->value,
+            'system'    => $system->value,
+            'legacy_id' => $legacyId,
+            'id'        => $id,
+        ];
         $group = $entity->value . ':' . $system->value;
         $this->highest[$group] = max($this->highest[$group] ?? 0, $legacyId);
     }
@@ -83,9 +99,11 @@ final class DibiLegacyIdMap implements LegacyIdMap
      * @throws Exception
      */
     public function flush(): void {
-        foreach (array_chunk($this->pending, 500) as $entries) {
+        foreach (array_chunk(array_values($this->pending), 500) as $entries) {
             $this->db->insert('game_legacy_ids', ...$entries);
         }
+        // What was looked up before is out of date for these now
+        $this->known = array_diff_key($this->known, $this->pending);
         $this->pending = [];
     }
 

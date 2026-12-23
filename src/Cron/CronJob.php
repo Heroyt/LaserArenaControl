@@ -10,6 +10,7 @@ use App\Core\Telemetry\Telemetry;
 use App\Services\LaserLiga\LigaApi;
 use Lsr\Scheduler\SchedulerJobContext;
 use Lsr\Scheduler\SchedulerJobInterface;
+use RuntimeException;
 use Spiral\RoadRunner\Metrics\Metrics;
 use Throwable;
 
@@ -36,14 +37,19 @@ abstract readonly class CronJob implements SchedulerJobInterface
         } catch (Throwable $e) {
             $logger = Telemetry::logger(LOG_DIR, 'cron');
             $logger->exception($e);
-            FlushingSchedulerHook::fail($e);
             try {
-                $this->metrics->add('cron_job_error', 1, [$this->metricLabel()]);
+                $this->reportFailure($e);
             } catch (Throwable $metricsError) {
                 // Counting the failure must not stop the scheduler either.
                 $logger->exception($metricsError);
             }
         }
+    }
+
+    /** A failed run, or part of one: counted in `cron_job_error` and as a failed execution in telemetry */
+    protected function reportFailure(?Throwable $exception = null): void {
+        FlushingSchedulerHook::fail($exception ?? new RuntimeException('The scheduled job reported a failure.'));
+        $this->metrics->add('cron_job_error', 1, [$this->metricLabel()]);
     }
 
     /**

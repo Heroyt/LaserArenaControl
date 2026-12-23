@@ -123,7 +123,7 @@ final readonly class ResultsImportJob extends CronJob
                 $response = $this->commandBus->dispatch(new ScanResultsDirectoryCommand($dir, files: $batch));
             } catch (Throwable $e) {
                 $this->logger->exception($e);
-                $this->metrics->add('cron_job_error', 1, [$this->metricLabel()]);
+                $this->reportFailure($e);
                 $ok = false;
                 continue;
             }

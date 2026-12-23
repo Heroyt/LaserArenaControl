@@ -36,6 +36,6 @@ final readonly class VestSyncJob extends CronJob
             return;
         }
         Telemetry::logger(LOG_DIR, 'cron')->warning('Vest sync failed');
-        $this->metrics->add('cron_job_error', 1, [$this->metricLabel()]);
+        $this->reportFailure();
     }
 }

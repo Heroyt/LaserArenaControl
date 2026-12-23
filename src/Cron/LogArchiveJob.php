@@ -29,6 +29,10 @@ final readonly class LogArchiveJob extends CronJob
             $logger->warning('Log archive failed, the files were kept: ' . $error);
         }
         $logger->debug('Log archive done');
-        $this->metrics->add($errors === [] ? 'cron_job_ok' : 'cron_job_error', 1, [$this->metricLabel()]);
+        if ($errors !== []) {
+            $this->reportFailure();
+            return;
+        }
+        $this->metrics->add('cron_job_ok', 1, [$this->metricLabel()]);
     }
 }

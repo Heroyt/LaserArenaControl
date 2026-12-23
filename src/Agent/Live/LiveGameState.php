@@ -62,8 +62,10 @@ final readonly class LiveGameState
         $data = $event->data;
         $at = is_string($data['at'] ?? null) ? $data['at'] : $event->at;
         // Everything of the game is seen only from its start on; a `playing` of an agent that joined it late is not one.
+        // A `playing` repeated during the game (its end moved) is not a start either.
         $atStart = $event->event === 'phase' && in_array($data['phase'] ?? null, ['setup', 'entry', 'playing'], true)
-            && ($data['reason'] ?? null) !== 'joined-mid-game';
+            && ($data['reason'] ?? null) !== 'joined-mid-game'
+            && ! ($data['phase'] === 'playing' && ($this->phase === 'playing' || $this->hits > 0));
         $incompleteSince = $this->incompleteSince;
         if (
             $incompleteSince === null
@@ -174,10 +176,11 @@ final readonly class LiveGameState
      * colour for everybody) has no teammates, and without either source nobody is taken for one.
      */
     private function teammates(int $first, int $second): bool {
-        if ($this->rules !== null) {
-            $players = $this->rules['players'] ?? [];
-            return ! ($this->rules['solo'] ?? false) && isset($players[$first]['team'], $players[$second]['team'])
-                && $players[$first]['team'] === $players[$second]['team'];
+        $rules = $this->rules === null ? null : LiveRules::fromArray($this->rules);
+        // The same rules the screen takes: it drops ones that disagree with the console's ranking.
+        if ($rules !== null && $rules->agreesWith((array) ($this->ranking['players'] ?? []))) {
+            return ! $rules->solo && isset($rules->players[$first], $rules->players[$second])
+                && $rules->players[$first]['team'] === $rules->players[$second]['team'];
         }
         $teams = array_column((array) ($this->ranking['players'] ?? []), 'team', 'vest');
         return count(array_unique($teams)) > 1 && isset($teams[$first], $teams[$second]) && $teams[$first] === $teams[$second];

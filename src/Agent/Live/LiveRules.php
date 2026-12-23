@@ -171,6 +171,24 @@ final readonly class LiveRules
     }
 
     /**
+     * Whether every player of a `ranking` is in the rules, and in the same team.
+     *
+     * @param array<mixed> $ranked The players of the ranking
+     */
+    public function agreesWith(array $ranked): bool {
+        foreach ($ranked as $player) {
+            if ( ! is_array($player) || ! is_int($player['vest'] ?? null)) {
+                continue;
+            }
+            $known = $this->players[$player['vest']] ?? null;
+            if ($known === null || ( ! $this->solo && $known['team'] !== (is_int($player['team'] ?? null) ? $player['team'] : 0))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public function toArray(): array {

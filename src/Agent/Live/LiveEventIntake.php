@@ -31,6 +31,8 @@ readonly class LiveEventIntake
     public const int REPLAY_AFTER_SECONDS = 10;
     /** The lock is released by then even when the worker dies holding it. */
     public const float LOCK_TTL_SECONDS = 15.0;
+    /** A result file that gave no rules this many times in a row is not read again until it changes. */
+    public const int MAX_FAILED_READS = 10;
 
     public function __construct(
         private LiveStateStore     $store,
@@ -115,10 +117,17 @@ readonly class LiveEventIntake
             $known = $system !== null && $system->run === $run && $gameSeq !== null
                 ? $this->store->game($systemId, $run, $gameSeq)
                 : null;
-            if ($known?->game === $game && $known->rulesVersion === $version) {
+            // What is remembered of the file: its version once read, `version#failures` while it gives nothing (a read
+            // may fail while the console writes it or the share hiccups).
+            [$seen, $failures] = explode('#', ($known?->game === $game ? $known->rulesVersion : null) ?? '') + [1 => null];
+            if ($seen === $version && ($failures === null || (int) $failures >= self::MAX_FAILED_READS)) {
                 continue;
             }
-            $files[$game] = [$version, $this->rules->rulesFor($systemId, $game, $time)];
+            $rules = $this->rules->rulesFor($systemId, $game, $time);
+            $files[$game] = [
+                $rules !== null ? $version : $version . '#' . (($seen === $version ? (int) $failures : 0) + 1),
+                $rules,
+            ];
         }
         return $files;
     }
@@ -185,7 +194,8 @@ readonly class LiveEventIntake
             if (
                 $game->lastSeq === 0 && $game->plannedEnd === null && $runningUntil !== null
                 && ! ($event->event === 'phase' && in_array($event->data['phase'] ?? null, ['setup', 'entry'], true))
-                && new DateTimeImmutable($runningUntil, $this->clock->now()->getTimezone()) > $this->clock->now()
+                // The agent sent this time: one that says nothing must not fail the batch, again on every resend.
+                && LiveGameView::parse($runningUntil, $this->clock->now()->getTimezone()) > $this->clock->now()
             ) {
                 $game = $game->withPlannedEnd($runningUntil);
             }

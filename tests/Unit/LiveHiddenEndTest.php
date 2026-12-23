@@ -176,6 +176,45 @@ final class LiveHiddenEndTest extends TestCase
         self::assertTrue($view->hidden);
     }
 
+    /**
+     * @return iterable<string, array{string, array<string, mixed>}>
+     */
+    public static function firstAfterARestart(): iterable {
+        yield 'a ranking' => ['ranking', ['ranking' => ['players' => []]]];
+        yield 'a time checkpoint' => ['remaining', ['seconds' => 30]];
+    }
+
+    /**
+     * @param array<string, mixed> $data
+     */
+    #[Test]
+    #[DataProvider('firstAfterARestart')]
+    public function the_end_stays_hidden_before_the_restarted_agent_says_a_phase_or_a_hit(string $event, array $data): void {
+        $this->playing();
+        $this->clock->modify('2026-12-23 19:14:30');
+        $this->intake->accept(1, 'again', [new LiveEvent(1, $event, $data, '2026-12-23T18:14:30.000Z', 1)]);
+
+        self::assertTrue($this->view()->hidden);
+    }
+
+    #[Test]
+    public function an_end_that_is_no_time_does_not_fail_the_batch(): void {
+        $this->playing('soon');
+
+        self::assertSame(1, $this->intake->accept(1, 'again', [new LiveEvent(1, 'hit', ['t' => 5], null, 1)]));
+    }
+
+    #[Test]
+    public function reading_the_setting_leaves_the_shared_screen_as_it_is(): void {
+        $stored = new GateScreenModel();
+        $stored->screenSerialized = LiveGameScreen::getDiKey();
+        $stored->setSettings(new LiveGameSettings(3));
+
+        // Only the stored key is looked at: no screen service is fetched, so none gets this model's trigger.
+        self::assertSame(3, GateLiveHiddenEnd::longest([$stored]));
+        self::assertFalse(new ReflectionProperty(GateScreenModel::class, 'screen')->isInitialized($stored));
+    }
+
     #[Test]
     public function a_game_whose_start_of_play_was_lost_ends_by_its_length(): void {
         $intake = new LiveEventIntake(

@@ -74,7 +74,8 @@ final readonly class LiveGameView
         if (in_array($state->phase, ['over', 'results', 'idle'], true)) {
             return 0;
         }
-        if ($state->phase !== 'playing' && $state->hits === 0) {
+        // Before the start there is nothing to hide. A game joined mid-way has no phase yet, only maybe its end.
+        if ($state->phase !== 'playing' && $state->hits === 0 && ($state->phase !== null || $state->plannedEnd === null)) {
             return null;
         }
         $zone = $now->getTimezone();
@@ -161,11 +162,8 @@ final readonly class LiveGameView
         $rules = $state->rules === null ? null : LiveRules::fromArray($state->rules);
         $ranked = self::ranked($ranking['players'] ?? null);
         // Rules that do not know the players of the ranking are another game's: the screen does without them.
-        foreach ($ranked as $player) {
-            $known = $rules?->players[$player['vest']] ?? null;
-            if ($rules !== null && ($known === null || ( ! $rules->solo && $known['team'] !== $player['team']))) {
-                $rules = null;
-            }
+        if ($rules !== null && ! $rules->agreesWith($ranked)) {
+            $rules = null;
         }
         $scores = $rules === null ? null : LiveScores::scores($rules, $state->hitMatrix);
         $players = self::players($ranked, $rules, $state->hitMatrix, $scores['players'] ?? null, $state->streaks);
@@ -259,7 +257,7 @@ final readonly class LiveGameView
         return $state->remainingSeconds - ($now->getTimestamp() - $at->getTimestamp());
     }
 
-    private static function parse(?string $time, DateTimeZone $zone): ?DateTimeImmutable {
+    public static function parse(?string $time, DateTimeZone $zone): ?DateTimeImmutable {
         if ($time === null || $time === '') {
             return null;
         }

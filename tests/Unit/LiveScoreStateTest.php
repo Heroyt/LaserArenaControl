@@ -144,7 +144,7 @@ final class LiveScoreStateTest extends TestCase
     }
 
     #[Test]
-    public function the_rules_are_read_again_only_when_the_file_changes_and_a_failed_read_keeps_them(): void {
+    public function a_file_read_once_is_not_read_again_and_a_failed_read_keeps_the_rules(): void {
         $this->feed(1, 'phase', ['phase' => 'playing']);
         $this->hit(2, 1, 3);
         $this->feed(3, 'phase', ['phase' => 'over']);
@@ -154,8 +154,48 @@ final class LiveScoreStateTest extends TestCase
         $this->rules->rules = null;
         $this->hit(4, 1, 3);
         $this->hit(5, 1, 3);
-        self::assertSame(2, $this->rules->reads);
+        // The failed read is tried again with the next batch.
+        self::assertSame(3, $this->rules->reads);
         self::assertNull($this->view()->unscored);
+    }
+
+    #[Test]
+    public function a_failed_read_of_the_rules_is_tried_again_but_not_for_ever(): void {
+        $rules = $this->rules->rules;
+        $this->rules->rules = null;
+        $this->feed(1, 'phase', ['phase' => 'playing']);
+        $this->rules->rules = $rules;
+        $this->hit(2, 1, 3);
+        self::assertNull($this->view()->unscored);
+
+        $this->rules->version = '2';
+        $this->rules->rules = null;
+        $reads = $this->rules->reads;
+        for ($seq = 3; $seq < 20; $seq++) {
+            $this->hit($seq, 1, 3);
+        }
+        self::assertSame($reads + LiveEventIntake::MAX_FAILED_READS, $this->rules->reads);
+    }
+
+    #[Test]
+    public function hits_lost_before_a_repeated_playing_are_said(): void {
+        $this->feed(1, 'phase', ['phase' => 'playing']);
+        $this->feed(4, 'phase', ['phase' => 'playing', 'plannedEnd' => '2026-12-23T19:10:00']);
+
+        self::assertNotNull($this->view()->incompleteSince);
+    }
+
+    #[Test]
+    public function rules_the_screen_rejects_do_not_count_the_streaks_either(): void {
+        $this->feed(1, 'phase', ['phase' => 'playing']);
+        // The console has vests 1 and 2 in different teams, the rules in one.
+        $this->feed(2, 'ranking', ['ranking' => ['players' => [
+            ['vest' => 1, 'name' => 'Alfa', 'team' => 0],
+            ['vest' => 2, 'name' => 'Bravo', 'team' => 1],
+        ]]]);
+        $this->hit(3, 1, 2);
+
+        self::assertSame(1, array_column($this->view()->players, null, 'vest')[1]['streak']);
     }
 
     #[Test]

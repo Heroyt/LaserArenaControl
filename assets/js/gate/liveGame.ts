@@ -99,7 +99,8 @@ export default class LiveGame extends DefaultScreen {
 		const snapshot = this.snapshot;
 		const view = snapshot?.view ?? null;
 		// A game that is no longer the screen's (idle, gone quiet) is not drawn over what is there: the gate reloads.
-		if (view !== null && !view.shown) {
+		// A hidden view is drawn all the same: it is what takes the numbers off the screen.
+		if (view !== null && !view.shown && !view.hidden) {
 			this.renderFreshness(root);
 			return;
 		}

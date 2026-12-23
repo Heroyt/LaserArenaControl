@@ -10,6 +10,7 @@ use App\Game\Application\GameMigration;
 use App\Game\Application\GameMigrationOptions;
 use App\Game\Infrastructure\DibiGameRepository;
 use App\Game\Infrastructure\DibiGameSnapshots;
+use App\Game\Infrastructure\DibiGameWriter;
 use App\Game\Infrastructure\DibiLegacyIdMap;
 use App\Game\Infrastructure\DibiModeCatalogue;
 use App\Game\Infrastructure\LegacyModeMappingFile;
@@ -22,6 +23,7 @@ use App\GameModels\Game\Game;
 use App\GameModels\Tools\Lasermaxx\RegressionStatCalculator;
 use App\Services\GameSaver;
 use DateTimeImmutable;
+use Dibi\Event;
 use Lsr\Caching\Cache;
 use Lsr\Core\App;
 use Lsr\Db\Connection;
@@ -37,10 +39,12 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use Redis;
+use ReflectionProperty;
 use RuntimeException;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\BufferedOutput;
+use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Tester\CommandTester;
 use Tests\Support\DisposableDatabase;
 use Throwable;
@@ -194,6 +198,9 @@ final class MigrateGamesCommandTest extends TestCase
     #[Test]
     public function no_run_stores_a_regression_model_and_a_run_that_only_reads_writes_nothing_at_all(): void {
         $this->storeGamesForRegression();
+        // A model the arena stored long ago, in PHP's serialization: Info::get() would write it back in the new one
+        $old = serialize(new RegressionStatCalculator()->calculateHitRegression(GameModeType::TEAM));
+        DB::insert('page_info', ['key' => 'hitModelTEAM', 'value' => $old]);
         $this->clearCaches();
         $before = $this->stored();
 
@@ -206,7 +213,14 @@ final class MigrateGamesCommandTest extends TestCase
         $written = $this->run_(['--write' => true, '--mode-mapping' => $this->mapping]);
         self::assertSame(Command::SUCCESS, $written->getStatusCode(), $written->getDisplay());
         self::assertSame(15, $this->count_('games'));
-        self::assertSame(0, $this->count_('page_info'), 'The arena counts live games with its own stored models.');
+        self::assertSame(
+            [['hitModelTEAM', $old]],
+            array_map(
+                static fn ($row): array => [$row->key, $row->value],
+                DB::query('SELECT [key], [value] FROM [page_info]')->fetchAll(),
+            ),
+            'The arena counts live games with its own stored models.',
+        );
     }
 
     #[Test]
@@ -418,6 +432,78 @@ final class MigrateGamesCommandTest extends TestCase
         $lookUp(1, 500);
         self::assertSame(8, $map->find(LegacyEntity::Game, System::Evo5, 6_500));
         self::assertSame(2, $this->count_games_mapped());
+    }
+
+    #[Test]
+    public function a_failure_while_a_signal_waits_is_reported_with_the_game_not_as_a_stop(): void {
+        $catalogue = App::getServiceByType(DibiModeCatalogue::class);
+        self::assertNotNull($catalogue);
+        $catalogue->save(GameMode::fromArray(['code' => 'migration-test', 'name' => 'Migration test', 'type' => 'SOLO', 'rankable' => false, 'presets' => []]));
+        $title = (string) DB::query('SELECT [mode_name] FROM [evo5_games]')->fetchSingle();
+        file_put_contents($this->mapping, json_encode(['byTitle' => [$title => ['migration-test', null]]], JSON_THROW_ON_ERROR));
+        $command = App::getServiceByType(MigrateGamesCommand::class);
+        $connection = App::getServiceByType(Connection::class);
+        self::assertNotNull($command);
+        self::assertNotNull($connection);
+        // The snapshot cannot be stored, and the signal arrives while the game is being written
+        DB::query("CREATE TRIGGER [migration_test] BEFORE INSERT ON [game_snapshots] FOR EACH ROW SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'no room'");
+        $signal = static function (Event $event) use ($command): void {
+            if (str_starts_with(ltrim($event->sql), 'INSERT INTO `games`')) {
+                $command->handleSignal(SIGTERM);
+            }
+        };
+        $connection->connection->onEvent[] = $signal;
+        try {
+            $this->run_(['--write' => true, '--mode-mapping' => $this->mapping, '--system' => 'evo5']);
+            self::fail('The failure was swallowed.');
+        } catch (RuntimeException $e) {
+            self::assertStringContainsString('The legacy evo5 game', $e->getMessage());
+            self::assertStringContainsString('no room', $e->getMessage());
+        } finally {
+            array_pop($connection->connection->onEvent);
+            DB::query('DROP TRIGGER [migration_test]');
+            // The flag of the signal is the command's; a later run must not inherit it
+            new ReflectionProperty($command, 'stopRequested')->setValue($command, false);
+        }
+        self::assertSame(0, $this->count_('games'));
+    }
+
+    #[Test]
+    public function every_game_left_out_is_listed_with_verbose_output(): void {
+        $columns = array_diff_key(DB::query('SELECT * FROM [evo5_games]')->fetch()?->toArray() ?? [], ['id_game' => true]);
+        for ($i = 1; $i <= 21; ++$i) {
+            DB::insert('evo5_games', ['code' => 'migration-test-' . $i, 'start' => $columns['start']->modify('+' . $i . ' days'), 'file_number' => 70000] + $columns);
+        }
+
+        $short = $this->run_(['--system' => 'evo5'])->getDisplay();
+        $command = App::getServiceByType(MigrateGamesCommand::class);
+        self::assertNotNull($command);
+        $verbose = new CommandTester($command);
+        $verbose->execute(['--system' => 'evo5'], ['verbosity' => OutputInterface::VERBOSITY_VERBOSE]);
+
+        self::assertStringContainsString('(20 of 21 shown; -v shows all)', $short);
+        self::assertSame(20, substr_count($short, 'cannot be stored'));
+        self::assertSame(21, substr_count($verbose->getDisplay(), 'cannot be stored'));
+    }
+
+    #[Test]
+    public function a_batch_is_committed_under_a_database_lock_that_a_run_taking_over_waits_for(): void {
+        $migration = App::getServiceByType(GameMigration::class);
+        self::assertNotNull($migration);
+        $held = [];
+        $options = new GameMigrationOptions(
+            LegacyModeMappingFile::load($this->mapping),
+            write    : true,
+            heartbeat: static function () use (&$held): void {
+                $held[] = DB::query('SELECT IS_USED_LOCK(%s)', DibiGameWriter::COMMIT_LOCK)->fetchSingle() !== null;
+            },
+        );
+
+        $migration->backfill(System::Evo5, $options);
+
+        // Mapped without it, written and checked before the commit with it
+        self::assertSame([false, true, true], $held);
+        self::assertNull(DB::query('SELECT IS_USED_LOCK(%s)', DibiGameWriter::COMMIT_LOCK)->fetchSingle());
     }
 
     /** @param array<string, string|bool> $options */

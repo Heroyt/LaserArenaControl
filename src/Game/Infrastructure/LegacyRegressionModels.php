@@ -10,6 +10,7 @@ use App\Exceptions\InsufficientRegressionDataException;
 use App\GameModels\Factory\GameModeFactory;
 use App\GameModels\Game\GameModes\AbstractMode;
 use App\GameModels\Tools\Lasermaxx\RegressionStatCalculator;
+use Lsr\Db\DB;
 use Lsr\Lg\Results\Enums\GameModeType;
 use Lsr\LgDomain\Game\Game;
 use Lsr\LgDomain\Migration\MappedGame;
@@ -70,7 +71,7 @@ final class LegacyRegressionModels implements RegressionModels, MappedGameStage
         }
         // The key the calculator stores the model under
         $suffix = $mode !== null && ! $mode->rankable ? (string) $mode->id : '';
-        $stored = Info::get(
+        $stored = $this->stored(
             match ($target) {
                 RegressionTarget::Hits      => 'hitModel' . $type->value . $suffix,
                 RegressionTarget::Deaths    => 'deathModel' . $type->value . $suffix,
@@ -91,5 +92,18 @@ final class LegacyRegressionModels implements RegressionModels, MappedGameStage
         }
 
         return $this->models[$key] = array_values(array_map(floatval(...), $model));
+    }
+
+    /**
+     * A stored model, only read: {@see Info::get()} writes a value of the old serialization back in the new one.
+     */
+    private function stored(string $key): mixed {
+        $value = DB::select(Info::TABLE, '[value]')->where('[key] = %s', $key)->fetchSingle(false);
+        if ( ! is_string($value)) {
+            return null;
+        }
+        $model = @igbinary_unserialize($value);
+
+        return is_array($model) ? $model : @unserialize($value, ['allowed_classes' => false]);
     }
 }

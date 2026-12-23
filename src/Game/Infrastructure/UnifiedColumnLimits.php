@@ -46,8 +46,9 @@ final class UnifiedColumnLimits
                 if ($type === 'varchar') {
                     $limit = $size;
                 } elseif ($type === 'decimal') {
-                    $max = 10.0 ** ($size - (int) ($column[4] ?? 0));
-                    $limit = [-$max + 1, $max - 1];
+                    $scale = (int) ($column[4] ?? 0);
+                    $max = 10.0 ** ($size - $scale) - 10.0 ** -$scale;
+                    $limit = [-$max, $max];
                 } else {
                     $half = 2.0 ** (self::INTEGER_BITS[$type] - 1);
                     $limit = isset($column[5]) ? [0.0, 2 * $half - 1] : [-$half, $half - 1];

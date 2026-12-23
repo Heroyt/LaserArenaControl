@@ -10,15 +10,16 @@ use App\Game\Application\GameMigrationResult;
 use App\Game\Infrastructure\LegacyModeMappingFile;
 use App\Game\Infrastructure\MigrationLock;
 use App\Game\Infrastructure\MigrationLockLost;
+use App\Game\Infrastructure\MigrationStopped;
 use App\Game\Infrastructure\ReadOnlyRun;
 use InvalidArgumentException;
 use JsonException;
 use Lsr\Db\Connection;
 use Lsr\LgDomain\Game\System;
 use Lsr\LgDomain\Migration\DeathOwnTable;
+use Lsr\LgDomain\Migration\LegacyAnomaly;
 use Lsr\LgDomain\Migration\NoLegacyModeMapping;
 use Lsr\LgDomain\Migration\Verify\LegacyKey;
-use RuntimeException;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Command\SignalableCommandInterface;
 use Symfony\Component\Console\Input\InputInterface;
@@ -69,8 +70,11 @@ class MigrateGamesCommand extends Command implements SignalableCommandInterface
             With <info>--write</info> the games are stored, batch by batch in transactions: a stopped run continues
             after its last batch, a repeated run adds only new games. The legacy tables are never changed.
             <info>--delta</info> first updates the migrated games imported again, regrouped or sent since, and reads
-            again the games passed by (left out before). Other changes of a migrated game (recalculated scores, edits
-            made without an import) need <info>--refresh</info>. Give every run that writes, and <info>--verify</info>, the same mapping and
+            again the games passed by (left out before). It does not see every change of an old game (recalculated
+            scores, edits, a forced import that keeps the time of the file need <info>--refresh</info>) and never a deleted
+            one: at the cutover, empty the unified game tables and migrate everything again.
+
+            Each list shows its first 20 entries; <info>-v</info> shows all of them. Give every run that writes, and <info>--verify</info>, the same mapping and
             death-own files.
 
             Only one run writes at a time. The lock of a killed run expires in two minutes; <info>--take-over</info>
@@ -127,10 +131,7 @@ class MigrateGamesCommand extends Command implements SignalableCommandInterface
             $output->writeln('<error>' . $e->getMessage() . '</error>');
             $output->writeln('<comment>The batch in progress was not stored.</comment>');
             return self::FAILURE;
-        } catch (RuntimeException $e) {
-            if ( ! $this->stopRequested) {
-                throw $e;
-            }
+        } catch (MigrationStopped) {
             $output->writeln('<comment>Stopped. The batch in progress was not stored; run again to continue.</comment>');
             return self::FAILURE;
         } finally {
@@ -225,7 +226,7 @@ class MigrateGamesCommand extends Command implements SignalableCommandInterface
 
         $heartbeat = function (): void {
             if ($this->stopRequested) {
-                throw new RuntimeException('Stopped by a signal.');
+                throw new MigrationStopped('Stopped by a signal.');
             }
             $this->lock->renew();
         };
@@ -250,10 +251,11 @@ class MigrateGamesCommand extends Command implements SignalableCommandInterface
                 ),
             ),
         );
-        foreach (array_slice($report->anomalies, 0, self::SHOWN_ISSUES) as $anomaly) {
-            $output->writeln('  ' . $anomaly->getMessage());
-        }
-        foreach (array_slice($result->unstorable, 0, self::SHOWN_ISSUES) as $message) {
+        $leftOut = [
+            ...array_map(static fn (LegacyAnomaly $anomaly): string => $anomaly->getMessage(), $report->anomalies),
+            ...$result->unstorable,
+        ];
+        foreach ($this->shown($leftOut, $output) as $message) {
             $output->writeln('  ' . $message);
         }
         if ($report->notes !== []) {
@@ -289,7 +291,7 @@ class MigrateGamesCommand extends Command implements SignalableCommandInterface
                     $migration->orphans($system),
                 ),
             );
-            foreach (array_slice($report->mismatches, 0, self::SHOWN_ISSUES) as $mismatch) {
+            foreach ($this->shown($report->mismatches, $output) as $mismatch) {
                 $output->writeln(
                     '  game ' . $mismatch['legacyId'] . ': '
                     . implode(', ', array_map(static fn ($difference): string => $difference->path, array_slice($mismatch['differences'], 0, 5))),
@@ -297,17 +299,34 @@ class MigrateGamesCommand extends Command implements SignalableCommandInterface
             }
             if ($report->missing !== []) {
                 $output->writeln(
-                    '  missing games: ' . implode(', ', array_map(
-                        static fn (LegacyKey $key): int => $key->legacyId,
-                        array_slice($report->missing, 0, self::SHOWN_ISSUES),
+                    '  missing games: ' . implode(', ', $this->shown(
+                        array_map(static fn (LegacyKey $key): int => $key->legacyId, $report->missing),
+                        $output,
                     )),
                 );
             }
             if ($snapshots !== []) {
-                $output->writeln('  snapshots differ: ' . implode(', ', array_slice($snapshots, 0, self::SHOWN_ISSUES)));
+                $output->writeln('  snapshots differ: ' . implode(', ', $this->shown($snapshots, $output)));
             }
         }
 
         return $clean ? self::SUCCESS : self::FAILURE;
+    }
+
+    /**
+     * The first entries of a list, all of them with -v; says how many are not shown.
+     *
+     * @template T
+     * @param list<T> $entries
+     *
+     * @return list<T>
+     */
+    private function shown(array $entries, OutputInterface $output): array {
+        if ($output->isVerbose() || count($entries) <= self::SHOWN_ISSUES) {
+            return $entries;
+        }
+        $output->writeln(sprintf('  (%d of %d shown; -v shows all)', self::SHOWN_ISSUES, count($entries)));
+
+        return array_slice($entries, 0, self::SHOWN_ISSUES);
     }
 }

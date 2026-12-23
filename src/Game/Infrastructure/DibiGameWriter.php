@@ -22,6 +22,8 @@ use Throwable;
  */
 final readonly class DibiGameWriter implements GameWriter
 {
+    public const string COMMIT_LOCK = 'lac-games-migrate';
+
     public function __construct(
         private Connection          $db,
         private DibiGameRepository  $games,
@@ -42,35 +44,42 @@ final readonly class DibiGameWriter implements GameWriter
     public function write(array $games): array {
         $rejected = [];
         $games = $this->unstorable->filter($games);
+        // Held until the batch is committed: a run that takes the lock over waits for it, so that a batch committed just
+        // after the last check of the lock cannot overwrite what the new run writes
+        if ((int) $this->db->query('SELECT GET_LOCK(%s, %i)', self::COMMIT_LOCK, MigrationLock::TTL)->fetchSingle() !== 1) {
+            throw new RuntimeException('Another migration is still storing its batch.');
+        }
         try {
             $this->db->transaction(function () use ($games, &$rejected): bool {
                 foreach ($games as $mapped) {
                     ($this->beforeGame)();
                     $game = $mapped->game;
-                    if ($game->id !== null) {
-                        $this->keepRosterLinks($game);
-                    }
                     try {
-                        $this->games->save($game);
-                    } catch (DuplicateGameCode) {
-                        $rejected[] = new LegacyAnomaly(
-                            $game->system,
-                            $mapped->legacyId,
-                            AnomalyKind::DuplicateCode,
-                            'the code ' . $game->code . ' belongs to another game',
-                        );
-                        continue;
+                        if ($game->id !== null) {
+                            $this->keepRosterLinks($game);
+                        }
+                        try {
+                            $this->games->save($game);
+                        } catch (DuplicateGameCode) {
+                            $rejected[] = new LegacyAnomaly(
+                                $game->system,
+                                $mapped->legacyId,
+                                AnomalyKind::DuplicateCode,
+                                'the code ' . $game->code . ' belongs to another game',
+                            );
+                            continue;
+                        }
+                        assert($game->id !== null);
+                        if ($mapped->snapshot !== null) {
+                            $this->snapshots->save($game->id, $mapped->snapshot);
+                        }
+                        $mapped->recordIds($this->ids);
                     } catch (Throwable $e) {
                         throw new RuntimeException(
                             sprintf('The legacy %s game %d could not be stored: %s', $game->system->value, $mapped->legacyId, $e->getMessage()),
                             previous: $e,
                         );
                     }
-                    assert($game->id !== null);
-                    if ($mapped->snapshot !== null) {
-                        $this->snapshots->save($game->id, $mapped->snapshot);
-                    }
-                    $mapped->recordIds($this->ids);
                 }
                 $this->ids->flush();
                 // Once more before the commit: a run whose lock was taken over must not store its last batch
@@ -80,6 +89,7 @@ final readonly class DibiGameWriter implements GameWriter
             });
         } finally {
             $this->ids->reset();
+            $this->db->query('SELECT RELEASE_LOCK(%s)', self::COMMIT_LOCK)->fetchSingle();
         }
 
         return $rejected;

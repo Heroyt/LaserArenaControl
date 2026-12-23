@@ -10,8 +10,8 @@ use OpenTelemetry\SDK\Trace\SpanDataInterface;
 use OpenTelemetry\SDK\Trace\SpanExporterInterface;
 
 /**
- * Exception events of spans carry the exception message and a stack trace headed by it, which may hold personal data or
- * SQL values (`Span::recordException()`, used by every instrumentation): they are redacted before the export.
+ * Spans carry whatever an instrumentation put into them, exception messages among it. Only what
+ * {@see RedactedSpanData} lists is exported.
  */
 final readonly class RedactingSpanExporter implements SpanExporterInterface
 {
@@ -26,7 +26,7 @@ final readonly class RedactingSpanExporter implements SpanExporterInterface
     public function export(iterable $batch, ?CancellationInterface $cancellation = null): FutureInterface {
         $redacted = [];
         foreach ($batch as $span) {
-            $redacted[] = $span->getEvents() === [] ? $span : new RedactedSpanData($span);
+            $redacted[] = new RedactedSpanData($span);
         }
         return $this->exporter->export($redacted, $cancellation);
     }
@@ -38,5 +38,4 @@ final readonly class RedactingSpanExporter implements SpanExporterInterface
     public function forceFlush(?CancellationInterface $cancellation = null): bool {
         return $this->exporter->forceFlush($cancellation);
     }
-
 }

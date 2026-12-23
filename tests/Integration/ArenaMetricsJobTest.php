@@ -83,13 +83,6 @@ final class ArenaMetricsJobTest extends TestCase
         self::assertArrayNotHasKey('lac.outbox.pending', $values);
     }
 
-    #[Test]
-    public function reports_nothing_while_telemetry_is_off(): void {
-        $this->job('', enabled: false)->run($this->context());
-
-        self::assertSame([], $this->values());
-    }
-
     private function importState(int $index, string $status, string $updated): void {
         DB::insert(ResultFileImportStateRepository::TABLE, [
             'path'       => '/results/' . $index . '.game',
@@ -101,13 +94,12 @@ final class ArenaMetricsJobTest extends TestCase
         ]);
     }
 
-    private function job(string $certificate, bool $enabled = true): ArenaMetricsJob {
+    private function job(string $certificate): ArenaMetricsJob {
         $container = App::getContainer();
 
         return $container->createInstance(ArenaMetricsJob::class, [
             'instrumentation' => new InstrumentationRegistry(new TracerProvider(), $this->meters, new NoopLoggerProvider()),
             'metrics'         => $this->createStub(Metrics::class),
-            'enabled'         => $enabled,
             'certificate'     => $certificate,
         ]);
     }

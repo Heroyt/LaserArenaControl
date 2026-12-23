@@ -1718,10 +1718,6 @@
             "type": "Lsr\\Scheduler\\Internal\\SchedulerJobMessageProvider",
             "tags": []
         },
-        "scheduler.job.72d8fdf023e5ee1131b7d15ef8d32ff3": {
-            "type": "Lsr\\Scheduler\\Internal\\SchedulerJobMessageProvider",
-            "tags": []
-        },
         "scheduler.job.8b34c9ed2216c2fe99849b8abdf89e6d": {
             "type": "Lsr\\Scheduler\\Internal\\SchedulerJobMessageProvider",
             "tags": []
@@ -4072,7 +4068,6 @@
             "2": [
                 "scheduler.job.4bce0cf2f722bb082ba1d07f90083e94",
                 "scheduler.job.6ed520f80a92b109fab4e0a84de7ee11",
-                "scheduler.job.72d8fdf023e5ee1131b7d15ef8d32ff3",
                 "scheduler.job.8b34c9ed2216c2fe99849b8abdf89e6d",
                 "scheduler.job.9198e0044f22b7993ae1bd6fc6a64161",
                 "scheduler.job.96370c12fbcaa5f957355748e8819561",
@@ -4342,7 +4337,6 @@
             "2": [
                 "scheduler.job.4bce0cf2f722bb082ba1d07f90083e94",
                 "scheduler.job.6ed520f80a92b109fab4e0a84de7ee11",
-                "scheduler.job.72d8fdf023e5ee1131b7d15ef8d32ff3",
                 "scheduler.job.8b34c9ed2216c2fe99849b8abdf89e6d",
                 "scheduler.job.9198e0044f22b7993ae1bd6fc6a64161",
                 "scheduler.job.96370c12fbcaa5f957355748e8819561",
@@ -4713,7 +4707,6 @@
             "2": [
                 "scheduler.job.4bce0cf2f722bb082ba1d07f90083e94",
                 "scheduler.job.6ed520f80a92b109fab4e0a84de7ee11",
-                "scheduler.job.72d8fdf023e5ee1131b7d15ef8d32ff3",
                 "scheduler.job.8b34c9ed2216c2fe99849b8abdf89e6d",
                 "scheduler.job.9198e0044f22b7993ae1bd6fc6a64161",
                 "scheduler.job.96370c12fbcaa5f957355748e8819561",

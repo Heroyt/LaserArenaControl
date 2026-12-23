@@ -41,7 +41,6 @@ final readonly class ArenaMetricsJob extends CronJob
         private LaserLigaOutbox                 $outbox,
         private OutboxRepository                $outboxRepository,
         Metrics                                 $metrics,
-        private bool                            $enabled = false,
         private string                         $certificate = '',
     ) {
         parent::__construct($metrics);
@@ -80,10 +79,6 @@ final readonly class ArenaMetricsJob extends CronJob
     }
 
     protected function execute(): void {
-        if ( ! $this->enabled) {
-            return;
-        }
-
         // One part failing (Redis down, a certificate that cannot be read) does not hide the others
         $failure = null;
         foreach ([$this->agents(...), $this->imports(...), $this->outbox(...), $this->certificate(...)] as $measure) {

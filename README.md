@@ -97,10 +97,17 @@ console commands go to an OTLP/HTTP collector through `lsr/otel`. **Off unless `
 configure it; set them in the environment of the `php` container, for the web workers and the scheduler alike.
 
 - Name the arena in `OTEL_RESOURCE_ATTRIBUTES` (e.g. `lac.arena=pisek`); the service name is `laser-arena-control`.
-- Nothing personal is meant to leave: no SQL text, no query strings; texts of log messages and exceptions are stripped
-  of quoted values, e-mail and IP addresses, player codes and tokens, and of a log context only the exception is sent.
+- What leaves is listed, everything else is dropped. Spans and metrics name the route pattern (`/results/{code}`),
+  never the path or query, and no SQL; of an exception the class and the trace, never the message. A log record is
+  exported as its listed message template (`LogRedactionFilter::MESSAGES`, otherwise `Message not exported`), the
+  place in the code that logged it, the context keys `attempt`, `kind`, `status` and `system`, and the class, code and
+  trace places of an exception. A new log message or span attribute is exported only once it is listed.
+- Metrics are exported with delta temporality. A backend that wants cumulative series (Prometheus) needs the
+  `deltatocumulative` processor in the collector. `service.instance.id` is `<host>:<mode>-<n>` (`http`, `jobs`, `cli`):
+  a numbered slot that the next process takes over, so restarting workers do not add series. Sum over it.
+- The variables are read when the DI container is compiled, like the ones above: restart the container after a change.
 - A collector that does not answer is not retried; the export gives up after 250 ms and pauses, 5 s up to 5 min. What
-  would have been sent in a pause is dropped.
+  would have been sent in a pause is dropped, the metric increments of that time too.
 
 Gauges for alerts, reported every minute by the scheduler:
 

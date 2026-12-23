@@ -164,6 +164,8 @@ final class LiveScoreStateTest extends TestCase
 
         self::assertArrayNotHasKey(59, $players);
         self::assertSame([0, 2, 1, 2], [$players[1]['streak'], $players[1]['bestStreak'], $players[1]['deaths'], $view->hits]);
+        // Two hits on opponents and one death by a mine.
+        self::assertSame(2 * 100 - 50, $players[1]['score']);
     }
 
     #[Test]

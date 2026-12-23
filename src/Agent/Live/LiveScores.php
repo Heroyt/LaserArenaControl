@@ -20,8 +20,8 @@ use Lsr\LgDomain\Score\ScoreCalculator;
 /**
  * The hit counters and the score of a running game, from the hits of the live feed and the rules of the game. The score
  * is computed by the same {@see ScoreCalculator} as a recalculated result, i.e. the console's formula; only hits are
- * known live, so it is approximate: the bus does not carry every hit (about 9 in 10 arrive), and no shots, hits by
- * mines (the agent drops `ONPODHIT`), powers and penalties.
+ * known live, so it is approximate: the bus does not carry every hit (about 9 in 10 arrive), and no shots,
+ * powers and penalties.
  */
 final class LiveScores
 {
@@ -43,7 +43,7 @@ final class LiveScores
      * @return array<int, array{hits: int, deaths: int, hitsOwn: int, hitsOther: int, deathsOwn: int, deathsOther: int}>
      */
     public static function counts(array $matrix, ?LiveRules $rules): array {
-        $empty = ['hits' => 0, 'deaths' => 0, 'hitsOwn' => 0, 'hitsOther' => 0, 'deathsOwn' => 0, 'deathsOther' => 0];
+        $empty = ['hits' => 0, 'deaths' => 0, 'hitsOwn' => 0, 'hitsOther' => 0, 'deathsOwn' => 0, 'deathsOther' => 0, 'mines' => 0];
         $counts = [];
         foreach ($matrix as $shooter => $targets) {
             foreach ($targets as $target => $count) {
@@ -53,6 +53,7 @@ final class LiveScores
                 if (self::isMine($shooter)) {
                     $of = $counts[$target] ?? $empty;
                     $of['deaths'] += $count;
+                    $of['mines'] += $count;
                     $counts[$target] = $of;
                     continue;
                 }
@@ -95,7 +96,7 @@ final class LiveScores
             new DateTimeImmutable('@0'),
             $rules->solo ? GameType::Solo : GameType::Team,
             settings: new Evo6Settings(
-                new ScoringRules($rules->hitOther, $rules->hitOwn, $rules->deathOther, $rules->deathOwn, hitPod: 0, shot: 0),
+                new ScoringRules($rules->hitOther, $rules->hitOwn, $rules->deathOther, $rules->deathOwn, hitPod: $rules->hitByMine, shot: 0),
             ),
         );
         /** @var array<int, Team> $teams */
@@ -121,7 +122,7 @@ final class LiveScores
                 hitsOwn    : $count['hitsOwn'] ?? 0,
                 deathsOther: $count['deathsOther'] ?? 0,
                 deathsOwn  : $count['deathsOwn'] ?? 0,
-                stats      : new Evo6PlayerStats(),
+                stats      : new Evo6PlayerStats(minesHits: $count['mines'] ?? 0),
             );
             $game->addPlayer($players[$vest], $team);
         }

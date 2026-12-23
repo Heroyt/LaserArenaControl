@@ -8,6 +8,7 @@ use Dibi\Exception;
 use LogicException;
 use Lsr\Db\Connection;
 use Lsr\LgDomain\Game\System;
+use Lsr\LgDomain\Migration\Legacy\LegacyRow;
 use Lsr\LgDomain\Migration\LegacyEntity;
 use Lsr\LgDomain\Migration\LegacyIdMap;
 
@@ -93,6 +94,26 @@ final class DibiLegacyIdMap implements LegacyIdMap
         }
 
         return $this->highest[$group];
+    }
+
+    /**
+     * The stored ids: the migrator asks only above what it has written, so none of a batch in progress is missed.
+     *
+     * @return list<int>
+     * @throws Exception
+     */
+    public function mappedIds(LegacyEntity $entity, System $system, int $afterLegacyId, int $limit): array {
+        $rows = QueryRows::fetch(
+            $this->db,
+            'SELECT [legacy_id] FROM [game_legacy_ids] WHERE [entity] = %s AND [system] = %s AND [legacy_id] > %i
+             ORDER BY [legacy_id] LIMIT %i',
+            $entity->value,
+            $system->value,
+            $afterLegacyId,
+            max(1, $limit),
+        );
+
+        return array_map(static fn (LegacyRow $row): int => $row->int('legacy_id'), $rows);
     }
 
     /**

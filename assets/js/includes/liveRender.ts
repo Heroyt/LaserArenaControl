@@ -53,7 +53,7 @@ const STREAK_TIERS = [3, 5, 10, 20];
 const MOVE_MS = 400;
 /** A death with less left than this is over before it can be seen (and its flashes would crowd each other) */
 const DEAD_MIN_MS = 1500;
-/** How long the glow of a respawn takes; matches `live-respawn` in the gate's styles */
+/** How long the flashes of a respawn take; matches `live-respawn` in the gate's styles */
 const RESPAWN_MS = 250;
 /** How long the flash of a hit takes; matches `live-hit-flash` */
 const HIT_FLASH_MS = 400;
@@ -165,7 +165,7 @@ function stopDeath(row: Row): void {
 }
 
 /**
- * The pack of the player is out: a white flash, the row dimmed for the rest of the time, then the glow of a respawn.
+ * The pack of the player is out: a white flash, the row dimmed for the rest of the time, then the flashes of a respawn.
  * No box flashes more than three times in a second.
  */
 function die(row: Row, restMs: number, flash: boolean): void {

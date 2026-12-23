@@ -438,9 +438,9 @@
 			box-shadow: 0 0 .2em .15em #fff, 0 0 1.3em .45em #fff;
 		}
 
-		// One short, soft glow in the pack's colour: with many players more of it is restless.
+		// Three very quick, weak flashes of the pack's colour: longer or stronger ones are restless with many players.
 		&.live-respawn::after {
-			animation: live-respawn .25s ease-out;
+			animation: live-respawn 80ms linear 3;
 			background-color: var(--pack);
 			box-shadow: 0 0 .5em .1em var(--pack);
 		}
@@ -862,7 +862,7 @@
 	}
 
 	50% {
-		opacity: .3;
+		opacity: .45;
 	}
 }
 

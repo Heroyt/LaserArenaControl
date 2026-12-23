@@ -36,18 +36,6 @@ final class LoadSnapshotRecorder
     }
 
     /**
-     * The id of a load, from the meta data the load file carries and the result file gives back.
-     *
-     * @param array<string, mixed> $meta
-     */
-    public static function loadId(array $meta): ?string {
-        $hash = $meta['hash'] ?? null;
-        $time = $meta['loadTime'] ?? null;
-
-        return is_string($hash) && $hash !== '' && is_numeric($time) ? $hash . '-' . (int) $time : null;
-    }
-
-    /**
      * @param array<string, mixed> $meta The meta data of the load file
      */
     public function record(SystemType $systemType, array $meta, ?int $legacyModeId): void {
@@ -55,7 +43,7 @@ final class LoadSnapshotRecorder
             return;
         }
         try {
-            $loadId = self::loadId($meta);
+            $loadId = DibiLoadSnapshots::loadId($meta);
             $title = $meta['mode'] ?? null;
             if ($loadId === null) {
                 return;

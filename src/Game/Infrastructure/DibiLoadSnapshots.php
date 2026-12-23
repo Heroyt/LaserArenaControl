@@ -4,19 +4,33 @@ declare(strict_types=1);
 
 namespace App\Game\Infrastructure;
 
+use DateTimeImmutable;
 use Dibi\Exception;
+use InvalidArgumentException;
 use JsonException;
 use Lsr\Db\Connection;
 use Lsr\LgDomain\Mode\SettingsSnapshot;
 
 /**
  * The settings of a load, from the load until its result file is imported (`mode_load_snapshots`, LAC's own table: a
- * load has no row in `games` yet). `game_snapshots` holds them once there is a game. Nothing reads them from the import
- * yet, so a row goes away by age.
+ * load has no row in `games` yet). `game_snapshots` holds them once there is a game. Nothing moves them there yet, so a
+ * load a game was played from stays.
  */
 final readonly class DibiLoadSnapshots
 {
-    public function __construct(private Connection $db) {
+    public function __construct(private Connection $db, private LacLegacyMetaDecoder $meta = new LacLegacyMetaDecoder()) {
+    }
+
+    /**
+     * The id of a load, from the meta data the load file carries and the result file gives back.
+     *
+     * @param array<array-key, mixed> $meta
+     */
+    public static function loadId(array $meta): ?string {
+        $hash = $meta['hash'] ?? null;
+        $time = $meta['loadTime'] ?? null;
+
+        return is_string($hash) && $hash !== '' && is_numeric($time) ? $hash . '-' . (int) $time : null;
     }
 
     /**
@@ -33,13 +47,54 @@ final readonly class DibiLoadSnapshots
     }
 
     /**
-     * Drop the loads older than the given days: of games never played, or imported long ago.
+     * Drop the loads older than the given days that no imported game was played from, matched as the import will: by the
+     * load id in the meta data of the game. A load with a game stays, with the code of the game, until the unified import
+     * moves it to `game_snapshots`.
      *
      * @throws Exception
      */
-    public function removeOlderThan(int $days): void {
+    public function removeUnplayed(int $days): void {
         // Both times are the database's own
-        $this->db->query('DELETE FROM [mode_load_snapshots] WHERE [created_at] < NOW() - INTERVAL %i DAY', $days);
+        $rows = QueryRows::fetch(
+            $this->db,
+            'SELECT [load_id] FROM [mode_load_snapshots] WHERE [game_code] IS NULL AND [created_at] < NOW() - INTERVAL %i DAY',
+            $days,
+        );
+        if ($rows === []) {
+            return;
+        }
+        $unplayed = [];
+        $firstLoad = PHP_INT_MAX;
+        foreach ($rows as $row) {
+            $loadId = $row->string('load_id');
+            $unplayed[$loadId] = true;
+            $firstLoad = min($firstLoad, (int) substr($loadId, (int) strrpos($loadId, '-') + 1));
+        }
+
+        // A game starts after its load; the day of margin covers any time zone
+        $from = new DateTimeImmutable('@' . ($firstLoad - 86400));
+        foreach (['evo5_games', 'evo6_games'] as $table) {
+            $games = QueryRows::fetch(
+                $this->db,
+                'SELECT [code], [meta] FROM %n WHERE [start] >= %dt AND [meta] IS NOT NULL',
+                $table,
+                $from,
+            );
+            foreach ($games as $game) {
+                try {
+                    $loadId = self::loadId($this->meta->decode($game->string('meta')));
+                } catch (InvalidArgumentException) {
+                    continue;
+                }
+                if ($loadId !== null && isset($unplayed[$loadId])) {
+                    $this->db->update('mode_load_snapshots', ['game_code' => $game->string('code')], ['[load_id] = %s', $loadId]);
+                    unset($unplayed[$loadId]);
+                }
+            }
+        }
+        if ($unplayed !== []) {
+            $this->db->delete('mode_load_snapshots', ['[load_id] IN %in', array_keys($unplayed)]);
+        }
     }
 
     /**

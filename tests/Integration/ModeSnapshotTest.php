@@ -13,6 +13,7 @@ use App\Models\SystemType;
 use DateTimeImmutable;
 use InvalidArgumentException;
 use Lsr\Core\App;
+use Lsr\CQRS\CommandBus;
 use Lsr\LgDomain\Game\System;
 use Lsr\LgDomain\Migration\GameSnapshotRecord;
 use Lsr\LgDomain\Mode\GameMode;
@@ -22,6 +23,7 @@ use Lsr\Logging\Logger;
 use Lsr\Scheduler\SchedulerJobContext;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use Spiral\RoadRunner\Metrics\Metrics;
 use Tests\Support\UnifiedGamesSandbox;
 
 /**
@@ -98,16 +100,30 @@ final class ModeSnapshotTest extends TestCase
     }
 
     #[Test]
-    public function the_daily_job_drops_the_loads_older_than_a_week(): void {
+    public function the_daily_job_drops_only_old_loads_that_no_game_was_played_from(): void {
+        $played = time() - 8 * 86400;
         $insert = 'INSERT INTO [mode_load_snapshots] ([load_id], [snapshot], [created_at]) VALUES (%s, \'{}\', NOW() - INTERVAL %i DAY)';
-        $this->db->query($insert, 'old', 8);
-        $this->db->query($insert, 'recent', 6);
-        $job = App::getServiceByType(ClearGroupsJob::class);
-        self::assertNotNull($job);
+        $this->db->query($insert, 'played-' . $played, 8);
+        $this->db->query($insert, 'unplayed-' . $played, 8);
+        $this->db->query($insert, 'recent-' . (time() - 6 * 86400), 6);
+        $this->db->insert('evo5_games', [
+            'code'  => 'load-played',
+            'start' => new DateTimeImmutable('@' . ($played + 300)),
+            // As the legacy models store it
+            'meta'  => base64_encode((string) igbinary_serialize(['hash' => 'played', 'loadTime' => $played])),
+        ]);
+        // The job of the application, without the RoadRunner metrics a test run has not got
+        $bus = App::getServiceByType(CommandBus::class);
+        self::assertNotNull($bus);
+        $job = new ClearGroupsJob($bus, new DibiLoadSnapshots($this->db), $this->createStub(Metrics::class));
 
         $job->run(new SchedulerJobContext('clearGroups', new DateTimeImmutable(), null));
 
-        self::assertSame('recent', $this->db->query('SELECT GROUP_CONCAT([load_id]) FROM [mode_load_snapshots]')->fetchSingle());
+        $left = [];
+        foreach ($this->db->query('SELECT [load_id], [game_code] FROM [mode_load_snapshots] ORDER BY [load_id]')->fetchAll() as $row) {
+            $left[(string) strtok((string) $row->load_id, '-')] = $row->game_code;
+        }
+        self::assertSame(['played' => 'load-played', 'recent' => null], $left);
     }
 
     #[Test]

@@ -15,7 +15,7 @@ use Spiral\RoadRunner\Metrics\Metrics;
  */
 final readonly class ClearGroupsJob extends CronJob
 {
-    private const int KEEP_LOADS_DAYS = 7;
+    private const int KEEP_UNPLAYED_LOADS_DAYS = 7;
 
     public function __construct(
         private CommandBus        $commandBus,
@@ -32,7 +32,7 @@ final readonly class ClearGroupsJob extends CronJob
     protected function execute(): void {
         $this->metrics->add('cron_job_started', 1, [$this->metricLabel()]);
         $response = $this->commandBus->dispatch(new ClearGroupsCommand());
-        $this->loads->removeOlderThan(self::KEEP_LOADS_DAYS);
+        $this->loads->removeUnplayed(self::KEEP_UNPLAYED_LOADS_DAYS);
         new Logger(LOG_DIR, 'cron')
             ->debug(
                 'Cleared old groups',

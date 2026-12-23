@@ -14,6 +14,9 @@ use DateTimeImmutable;
  */
 final readonly class LiveGameState
 {
+    /** The screen writes each into its log at once; more than these are never new to it. */
+    private const int MAX_LIVES_KEPT = 20;
+
     /** The phases the LMXlink bus state machine of the agent reports. */
     public const array PHASES = ['idle', 'setup', 'entry', 'playing', 'over', 'results'];
 
@@ -32,9 +35,11 @@ final readonly class LiveGameState
      * @param array<int, string> $downedAt By vest: the console's time of the latest hit that put the pack out
      * @param array<string, mixed>|null $frozen The state of the last moment before the hidden end, empty when the game
      *     was not seen before it; null while the game has had no event in its hidden end
-     * @param array<int, array{type: string, at: string, off: string|null, count: int, pod: int|null}> $powers By vest: the power the pack
+     * @param array<int, array{type: string, at: string, off: string|null, count: int, pod: int|null, stray: bool}> $powers By vest: the power the pack
      *     got last (the console's local time of its "on" and "off"), and how many it has picked up
      * @param array<int, array<string, int>> $pods Seconds the timed powers last, by the unit of the minipod and the power
+     * @param list<array{seq: int, at: string, team: int|null, vest: int|null, taken: int|null}> $lives What minipods
+     *     took from the packs
      */
     public function __construct(
         public int     $systemId,
@@ -68,6 +73,7 @@ final readonly class LiveGameState
         public ?array  $frozen = null,
         public array   $powers = [],
         public array   $pods = [],
+        public array   $lives = [],
     ) {
     }
 
@@ -168,6 +174,9 @@ final readonly class LiveGameState
             case 'pods':
                 $state['pods'] = self::podDurations($data);
                 break;
+            case 'lives':
+                $state['lives'] = self::livesTaken($this->lives, $event);
+                break;
             case 'power':
                 $powers = self::powered($powers, $data);
                 break;
@@ -215,6 +224,7 @@ final readonly class LiveGameState
             $this->frozen,
             $powers,
             $state['pods'] ?? $this->pods,
+            $state['lives'] ?? $this->lives,
         );
     }
 
@@ -322,6 +332,7 @@ final readonly class LiveGameState
             'frozen'           => $this->frozen,
             'powers'           => $this->powers,
             'pods'             => $this->pods,
+            'lives'            => $this->lives,
         ];
     }
 
@@ -361,6 +372,7 @@ final readonly class LiveGameState
             is_array($data['frozen'] ?? null) ? $data['frozen'] : null,
             self::powers($data['powers'] ?? null),
             self::storedPods($data['pods'] ?? null),
+            self::storedLives($data['lives'] ?? null),
         );
     }
 
@@ -384,10 +396,10 @@ final readonly class LiveGameState
      * ends nothing. An "on" older than the current one only counts as picked up. A pickup whose power the agent could not
      * tell (`unknown`) comes late, with the time of the pickup, and any "off" ends it.
      *
-     * @param array<int, array{type: string, at: string, off: string|null, count: int, pod: int|null}> $powers
+     * @param array<int, array{type: string, at: string, off: string|null, count: int, pod: int|null, stray: bool}> $powers
      * @param array<string, mixed> $data
      *
-     * @return array<int, array{type: string, at: string, off: string|null, count: int, pod: int|null}>
+     * @return array<int, array{type: string, at: string, off: string|null, count: int, pod: int|null, stray: bool}>
      */
     private static function powered(array $powers, array $data): array {
         $vest = $data['vest'] ?? null;
@@ -408,6 +420,8 @@ final readonly class LiveGameState
                     'off'   => null,
                     'count' => $count,
                     'pod'   => is_int($data['pod'] ?? null) ? $data['pod'] : null,
+                    // No hit on the pod was reported: it is off and gave by settings its profile no longer says.
+                    'stray' => ($data['stray'] ?? null) === true,
                 ]
                 : ['count' => $count] + $power;
         } elseif ($power !== null && ($power['type'] === $type || $power['type'] === 'unknown') && $at >= $power['at']) {
@@ -417,7 +431,7 @@ final readonly class LiveGameState
     }
 
     /**
-     * @return array<int, array{type: string, at: string, off: string|null, count: int, pod: int|null}>
+     * @return array<int, array{type: string, at: string, off: string|null, count: int, pod: int|null, stray: bool}>
      */
     private static function powers(mixed $data): array {
         $powers = [];
@@ -429,10 +443,56 @@ final readonly class LiveGameState
                     'off'   => is_string($power['off'] ?? null) ? $power['off'] : null,
                     'count' => (int) ($power['count'] ?? 1),
                     'pod'   => is_int($power['pod'] ?? null) ? $power['pod'] : null,
+                    'stray' => ($power['stray'] ?? null) === true,
                 ];
             }
         }
         return $powers;
+    }
+
+    /**
+     * The lives a minipod took from a team or a pack (a hit base). The pack's own report of its count (`left`) tells of
+     * no amount and is not kept.
+     *
+     * @param list<array{seq: int, at: string, team: int|null, vest: int|null, taken: int|null}> $lives
+     *
+     * @return list<array{seq: int, at: string, team: int|null, vest: int|null, taken: int|null}> The last of them
+     */
+    private static function livesTaken(array $lives, LiveEvent $event): array {
+        $data = $event->data;
+        $team = is_int($data['team'] ?? null) ? $data['team'] : null;
+        $vest = is_int($data['vest'] ?? null) ? $data['vest'] : null;
+        $at = is_string($data['at'] ?? null) ? substr($data['at'], 0, 19) : '';
+        if (($team === null && $vest === null) || isset($data['left']) || $at === '') {
+            return $lives;
+        }
+        $lives[] = [
+            'seq'   => $event->seq,
+            'at'    => $at,
+            'team'  => $team,
+            'vest'  => $vest,
+            'taken' => is_int($data['taken'] ?? null) ? $data['taken'] : null,
+        ];
+        return array_slice($lives, -self::MAX_LIVES_KEPT);
+    }
+
+    /**
+     * @return list<array{seq: int, at: string, team: int|null, vest: int|null, taken: int|null}>
+     */
+    private static function storedLives(mixed $data): array {
+        $lives = [];
+        foreach (is_array($data) ? $data : [] as $one) {
+            if (is_array($one) && is_string($one['at'] ?? null)) {
+                $lives[] = [
+                    'seq'   => (int) ($one['seq'] ?? 0),
+                    'at'    => $one['at'],
+                    'team'  => is_int($one['team'] ?? null) ? $one['team'] : null,
+                    'vest'  => is_int($one['vest'] ?? null) ? $one['vest'] : null,
+                    'taken' => is_int($one['taken'] ?? null) ? $one['taken'] : null,
+                ];
+            }
+        }
+        return $lives;
     }
 
     /**

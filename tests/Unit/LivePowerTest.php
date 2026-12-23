@@ -182,6 +182,25 @@ final class LivePowerTest extends TestCase
     }
 
     #[Test]
+    public function the_profile_of_a_stray_pod_does_not_time_its_power(): void {
+        $this->feed('pods', ['pods' => [['unit' => 59, 'powers' => [['power' => 'spy', 'seconds' => 45]]]]]);
+        $this->feed('power', ['vest' => 1, 'power' => 'spy', 'on' => true, 'at' => '2026-12-23T19:00:00+01:00', 'pod' => 59, 'stray' => true]);
+
+        self::assertSame(31, $this->player(1)['power']['left']);
+    }
+
+    #[Test]
+    public function a_base_hit_is_told_once_and_the_pack_s_receipt_is_not(): void {
+        $this->feed('lives', ['at' => '2026-12-23T19:01:00+01:00', 'pod' => 59, 'team' => 0, 'taken' => 100]);
+        $this->feed('lives', ['at' => '2026-12-23T19:01:01+01:00', 'pod' => 59, 'vest' => 1, 'left' => 897]);
+
+        $view = new LiveGames($this->store, new FixedLiveSystemDirectory([1 => 'evo6']), $this->clock)->forSystem(1, 'evo6');
+
+        self::assertInstanceOf(LiveGameView::class, $view);
+        self::assertSame([['seq' => 2, 't' => 60, 'team' => 0, 'vest' => null, 'taken' => 100]], $view->lives);
+    }
+
+    #[Test]
     public function a_state_stored_before_powers_reads_without_them(): void {
         $this->power(1, 'spy', true, '19:00:00');
         $state = $this->store->game(1, 'run', 1);

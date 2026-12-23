@@ -92,7 +92,7 @@ function part(parent: HTMLElement, tag: string, className: string): HTMLElement 
 export type LiveIcons = Record<'hits' | 'deaths' | 'score' | LiveNotice['kind'], DocumentFragment>;
 
 export function readIcons(element: HTMLElement): LiveIcons {
-	const names = ['hits', 'deaths', 'score', 'lead', 'closing', 'streak', 'ended', 'lastMinute', ...POWER_ICONS] as const;
+	const names = ['hits', 'deaths', 'score', 'lead', 'closing', 'streak', 'ended', 'lastMinute', 'base', ...POWER_ICONS] as const;
 	return Object.fromEntries(names.map(name => [
 		name,
 		element.querySelector<HTMLTemplateElement>(`template[data-icon="${name}"]`)!.content,

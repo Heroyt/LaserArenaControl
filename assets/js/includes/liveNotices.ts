@@ -6,7 +6,7 @@ export interface LiveNotice {
 	text: string,
 	/** Colour of the team the notice is about; null for the accent colour */
 	team: number | null,
-	kind: 'lead' | 'closing' | 'streak' | 'ended' | 'lastMinute' | 'shield' | 'stealth' | 'spy' | 'blast' | 'power' | 'bonus',
+	kind: 'lead' | 'closing' | 'streak' | 'ended' | 'lastMinute' | 'shield' | 'stealth' | 'spy' | 'blast' | 'power' | 'bonus' | 'base',
 	/** Game time (seconds since the start) and sequence of the hit that made the news */
 	t: number,
 	seq: number,
@@ -41,6 +41,8 @@ export class LiveNoticeWatcher {
 	private streaks = new Map<number, number>();
 	/** The power each pack showed last, by its start */
 	private powers = new Map<number, string>();
+	/** The last lives taken that are written */
+	private lifeSeq = 0;
 	private leader: number | null = null;
 	private leadingTeam: number | null = null;
 	private largestGap = 0;
@@ -55,6 +57,7 @@ export class LiveNoticeWatcher {
 			this.game = game;
 			this.streaks.clear();
 			this.powers.clear();
+			this.lifeSeq = view?.lives?.at(-1)?.seq ?? 0;
 			this.leader = null;
 			this.leadingTeam = null;
 			this.largestGap = 0;
@@ -96,6 +99,24 @@ export class LiveNoticeWatcher {
 				}
 				this.leader = best.vest;
 			}
+		}
+
+		// A base hit: the pod takes lives from a team (or a pack), the amount only where its profile proves it.
+		for (const life of view.lives ?? []) {
+			if (life.seq <= this.lifeSeq) {
+				continue;
+			}
+			this.lifeSeq = life.seq;
+			const player = view.players.find(one => one.vest === life.vest);
+			const team = life.team ?? player?.team ?? null;
+			const name = life.team === null
+				? (player ? playerName(player) : '')
+				: view.teams.find(one => one.team === life.team)?.name ?? '';
+			const taken = life.taken === null ? '' : `−${life.taken} ${labels['lives'] ?? ''}`;
+			const what = life.team === null
+				? taken || (labels['livesTaken'] ?? '')
+				: [labels['base.hit'] ?? '', taken].filter(Boolean).join(', ');
+			notices.push({text: `${name}: ${what}`, team, kind: 'base', t: life.t, seq});
 		}
 
 		for (const player of view.players) {

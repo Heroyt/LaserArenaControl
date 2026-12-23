@@ -68,6 +68,8 @@ export interface LiveView {
 	teams: LiveTeam[],
 	/** Names of the minipods by their unit, where the result file has one */
 	mines?: Record<string, string>,
+	/** Lives minipods took from a team or a pack, the last of them */
+	lives?: { seq: number, t: number, team: number | null, vest: number | null, taken: number | null }[],
 	lostEvents: number,
 	updatedAt: string | null,
 	/** Why there are no scores; null when there are */

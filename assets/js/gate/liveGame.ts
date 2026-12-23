@@ -200,7 +200,7 @@ export default class LiveGame extends DefaultScreen {
 			return;
 		}
 		// Powers stand in the hit log and on the rows only.
-		const announced = news.filter(one => !['shield', 'stealth', 'spy', 'blast', 'power', 'bonus'].includes(one.kind));
+		const announced = news.filter(one => !['shield', 'stealth', 'spy', 'blast', 'power', 'bonus', 'base'].includes(one.kind));
 		this.waiting = [...this.waiting, ...announced].slice(-NOTICES_WAITING);
 		if (this.noticeTimer === null) {
 			this.showNotice();

@@ -45,6 +45,7 @@ final readonly class LiveGameView
      * @param string|null $incompleteSince `H:i`: hits from then on may be missing from the counts
      * @param bool $awaitingResults The game is over and its result file is not imported yet, within the set time
      * @param array<int, string> $mines The names of the minipods by their unit, where the result file has one
+     * @param list<array{seq: int, t: int, team: int|null, vest: int|null, taken: int|null}> $lives What minipods took
      */
     public function __construct(
         public int     $systemId,
@@ -75,6 +76,7 @@ final readonly class LiveGameView
         public ?int    $cutSeq = null,
         public ?string $cutAt = null,
         public array   $mines = [],
+        public array   $lives = [],
     ) {
     }
 
@@ -159,6 +161,7 @@ final readonly class LiveGameView
             $seq,
             $before->updatedAt,
             $before->mines,
+            $before->lives,
         );
     }
 
@@ -292,6 +295,7 @@ final readonly class LiveGameView
             $rules?->gameNumber,
             awaitingResults: $awaitingResults,
             mines: $rules->mines ?? [],
+            lives: self::lives($state->lives, self::parse($state->gameStart, $zone) ?? $start, $zone),
         );
     }
 
@@ -342,14 +346,38 @@ final readonly class LiveGameView
             'hidden'           => $this->hidden,
             'frozen'           => $this->frozen,
             'mines'            => $this->mines,
+            'lives'            => $this->lives,
         ];
+    }
+
+    /**
+     * @param list<array{seq: int, at: string, team: int|null, vest: int|null, taken: int|null}> $lives
+     *
+     * @return list<array{seq: int, t: int, team: int|null, vest: int|null, taken: int|null}> `t` is the game time, as
+     *     the hits have it
+     */
+    private static function lives(array $lives, ?DateTimeImmutable $gameStart, DateTimeZone $zone): array {
+        $taken = [];
+        foreach ($lives as ['seq' => $seq, 'at' => $at, 'team' => $team, 'vest' => $vest, 'taken' => $amount]) {
+            $time = self::parse($at, $zone);
+            if ($gameStart !== null && $time !== null) {
+                $taken[] = [
+                    'seq'   => $seq,
+                    't'     => $time->getTimestamp() - $gameStart->getTimestamp(),
+                    'team'  => $team,
+                    'vest'  => $vest,
+                    'taken' => $amount,
+                ];
+            }
+        }
+        return $taken;
     }
 
     /**
      * The powers on the packs now. A shield lasts until it is used up: the next hit on its pack (none is logged while
      * it holds). The others end after their time when no "off" came; a death does not end them.
      *
-     * @param array<int, array{type: string, at: string, off: string|null, count: int, pod: int|null}> $powers
+     * @param array<int, array{type: string, at: string, off: string|null, count: int, pod: int|null, stray: bool}> $powers
      * @param array<int, string> $downedAt
      * @param array<int, array<string, int>> $pods Times of the timed powers by the pod's unit and type
      * @param array<string, int> $seconds Times of the timed powers by type, where no pod of the game says
@@ -374,8 +402,12 @@ final readonly class LiveGameView
             $shield = $power['type'] === 'shield';
             // The console's times are whole seconds: one of grace.
             // The pod's profile says it; else any pod of the game with that power; else the installation's setting.
-            $time = $pods[$power['pod'] ?? 0][$power['type']]
-                ?? array_column($pods, $power['type'])[0]
+            $known = $pods;
+            if ($power['stray']) {
+                unset($known[$power['pod'] ?? 0]);
+            }
+            $time = $known[$power['pod'] ?? 0][$power['type']]
+                ?? array_column($known, $power['type'])[0]
                 ?? $seconds[$power['type']]
                 ?? self::POWER_DEFAULT_SECONDS;
             $left = $shield ? null : $since->getTimestamp() + $time + 1 - $now->getTimestamp();

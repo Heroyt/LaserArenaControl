@@ -5,15 +5,22 @@ declare(strict_types=1);
 namespace App\Cron;
 
 use App\CQRS\Commands\ClearGroupsCommand;
+use App\Game\Infrastructure\DibiLoadSnapshots;
 use Lsr\CQRS\CommandBus;
 use Lsr\Logging\Logger;
 use Spiral\RoadRunner\Metrics\Metrics;
 
+/**
+ * Daily housekeeping of what games leave behind: old groups and the settings of old loads.
+ */
 final readonly class ClearGroupsJob extends CronJob
 {
+    private const int KEEP_LOADS_DAYS = 7;
+
     public function __construct(
-        private CommandBus $commandBus,
-        Metrics $metrics,
+        private CommandBus        $commandBus,
+        private DibiLoadSnapshots $loads,
+        Metrics                   $metrics,
     ) {
         parent::__construct($metrics);
     }
@@ -25,6 +32,7 @@ final readonly class ClearGroupsJob extends CronJob
     protected function execute(): void {
         $this->metrics->add('cron_job_started', 1, [$this->metricLabel()]);
         $response = $this->commandBus->dispatch(new ClearGroupsCommand());
+        $this->loads->removeOlderThan(self::KEEP_LOADS_DAYS);
         new Logger(LOG_DIR, 'cron')
             ->debug(
                 'Cleared old groups',

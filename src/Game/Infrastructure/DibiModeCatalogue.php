@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Game\Infrastructure;
 
 use Dibi\Exception;
+use InvalidArgumentException;
 use JsonException;
 use Lsr\Db\Connection;
 use Lsr\LgDomain\Game\System;
@@ -66,12 +67,18 @@ final readonly class DibiModeCatalogue implements ModeLookup
     /**
      * Put a mode into the cache, replacing the one with its code.
      *
-     * @param bool $local A mode of the arena only; the schema refuses a rankable one
+     * @param bool $local A mode of one arena only; the schema refuses a rankable one
      *
+     * @throws InvalidArgumentException A local mode without an arena: it would replace the central mode of its code
      * @throws Exception
      * @throws JsonException
      */
     public function save(GameMode $mode, bool $local = false, ?int $arenaId = null): void {
+        if ($local && $arenaId === null) {
+            throw new InvalidArgumentException(
+                'The local mode ' . $mode->code . ' needs an arena: without one it would replace the central mode with the same code.',
+            );
+        }
         $values = [
             'arena_id'   => $arenaId,
             'origin'     => $local ? 'local' : 'central',

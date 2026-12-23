@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Integration;
 
+use App\Cron\ClearGroupsJob;
 use App\Game\Application\LoadSnapshotRecorder;
 use App\Game\Infrastructure\DibiGameSnapshots;
 use App\Game\Infrastructure\DibiLoadSnapshots;
 use App\Game\Infrastructure\DibiModeCatalogue;
 use App\Models\SystemType;
+use DateTimeImmutable;
+use InvalidArgumentException;
 use Lsr\Core\App;
 use Lsr\LgDomain\Game\System;
 use Lsr\LgDomain\Migration\GameSnapshotRecord;
@@ -16,6 +19,7 @@ use Lsr\LgDomain\Mode\GameMode;
 use Lsr\LgDomain\Mode\SettingDifference;
 use Lsr\LgDomain\Mode\SettingsSnapshot;
 use Lsr\Logging\Logger;
+use Lsr\Scheduler\SchedulerJobContext;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Tests\Support\UnifiedGamesSandbox;
@@ -77,6 +81,33 @@ final class ModeSnapshotTest extends TestCase
         self::assertSame('Of the arena', $catalogue->byCode('house', 7)?->name);
         self::assertSame(['csgo'], array_map(static fn (GameMode $mode): string => $mode->code, $catalogue->modes()));
         self::assertCount(2, $catalogue->modes(7));
+    }
+
+    #[Test]
+    public function a_local_mode_without_an_arena_does_not_replace_the_central_one(): void {
+        $catalogue = $this->catalogue();
+        $catalogue->save($this->mode('csgo', 'Central'));
+
+        try {
+            $catalogue->save($this->mode('csgo', 'Mine', false), true);
+            self::fail('A local mode without an arena was saved.');
+        } catch (InvalidArgumentException) {
+        }
+
+        self::assertSame('Central', $catalogue->byCode('csgo')?->name);
+    }
+
+    #[Test]
+    public function the_daily_job_drops_the_loads_older_than_a_week(): void {
+        $insert = 'INSERT INTO [mode_load_snapshots] ([load_id], [snapshot], [created_at]) VALUES (%s, \'{}\', NOW() - INTERVAL %i DAY)';
+        $this->db->query($insert, 'old', 8);
+        $this->db->query($insert, 'recent', 6);
+        $job = App::getServiceByType(ClearGroupsJob::class);
+        self::assertNotNull($job);
+
+        $job->run(new SchedulerJobContext('clearGroups', new DateTimeImmutable(), null));
+
+        self::assertSame('recent', $this->db->query('SELECT GROUP_CONCAT([load_id]) FROM [mode_load_snapshots]')->fetchSingle());
     }
 
     #[Test]

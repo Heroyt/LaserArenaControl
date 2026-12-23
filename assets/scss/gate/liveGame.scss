@@ -438,11 +438,11 @@
 			box-shadow: 0 0 .2em .15em #fff, 0 0 1.3em .45em #fff;
 		}
 
-		// Three flashes of the pack's colour, as a pack shows it is back.
+		// One short, soft glow in the pack's colour: with many players more of it is restless.
 		&.live-respawn::after {
-			animation: live-respawn .19s ease-in-out 3;
+			animation: live-respawn .25s ease-out;
 			background-color: var(--pack);
-			box-shadow: 0 0 .2em .15em var(--pack), 0 0 1.3em .45em var(--pack);
+			box-shadow: 0 0 .5em .1em var(--pack);
 		}
 	}
 
@@ -862,7 +862,7 @@
 	}
 
 	50% {
-		opacity: .8;
+		opacity: .3;
 	}
 }
 

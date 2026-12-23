@@ -14,6 +14,8 @@ final readonly class LiveSystemState
     /**
      * @param list<mixed> $peers The clients on the bus, as the last `peers` event listed them
      * @param int $dropped Running total of events the agent discarded unsent in this run (the only way a hit is lost without a broken connection)
+     * @param string|null $runningUntil The planned end of the game being played (console time), kept when the agent
+     *                                  restarts: its new run joins the game without knowing when it ends
      * @param int $merged Running total of snapshots (`ranking`, `remaining`, `peers`) replaced by a newer one before they were sent (harmless)
      */
     public function __construct(
@@ -26,6 +28,7 @@ final readonly class LiveSystemState
         public ?string $updatedAt = null,
         public int     $dropped = 0,
         public int     $merged = 0,
+        public ?string $runningUntil = null,
     ) {
     }
 
@@ -40,6 +43,7 @@ final readonly class LiveSystemState
         string $now,
         int    $dropped,
         int    $merged,
+        ?string $runningUntil = null,
     ): self {
         return new self(
             $this->systemId,
@@ -51,6 +55,7 @@ final readonly class LiveSystemState
             $now,
             $dropped,
             $merged,
+            $runningUntil,
         );
     }
 
@@ -68,6 +73,7 @@ final readonly class LiveSystemState
             'updatedAt'      => $this->updatedAt,
             'dropped'        => $this->dropped,
             'merged'         => $this->merged,
+            'runningUntil'   => $this->runningUntil,
         ];
     }
 
@@ -85,6 +91,7 @@ final readonly class LiveSystemState
             is_string($data['updatedAt'] ?? null) ? $data['updatedAt'] : null,
             (int) ($data['dropped'] ?? 0),
             (int) ($data['merged'] ?? 0),
+            is_string($data['runningUntil'] ?? null) ? $data['runningUntil'] : null,
         );
     }
 }

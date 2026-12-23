@@ -108,8 +108,10 @@ class TimerScreen extends GateScreen implements WithSettings
         $screen->setReloadTime($timeRemaining)
             ->setGame($this->game)
             ->setParams($this->params);
-        if ($screen instanceof WithSettings) {
-            $screen->setSettings($screenModel->getSettings() ?? new TimerSettings());
+        // A child stored without settings keeps the screen's own defaults: another screen's settings would not fit it.
+        $settings = $screenModel->getSettings();
+        if ($screen instanceof WithSettings && $settings !== null) {
+            $screen->setSettings($settings);
         }
 
         return $screen->run();

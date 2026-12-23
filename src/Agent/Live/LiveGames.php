@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agent\Live;
 
+use App\Agent\AgentStatusReader;
 use Psr\Clock\ClockInterface;
 
 /**
@@ -16,6 +17,8 @@ readonly class LiveGames
         private LiveStateStore       $store,
         private LiveSystemDirectory  $systems,
         private ClockInterface       $clock,
+        private ?AgentStatusReader   $agents = null,
+        private ?LiveHiddenEnd       $hiddenEnd = null,
     ) {
     }
 
@@ -28,7 +31,25 @@ readonly class LiveGames
             return null;
         }
         $game = $this->store->game($systemId, $system->run, $system->currentGameSeq);
-        return $game === null ? null : LiveGameView::fromState($game, $systemType, $this->clock->now());
+        return $game === null ? null : $this->view($game, $systemType);
+    }
+
+    /**
+     * A stored game as the screens show it at this moment.
+     *
+     * @param bool $full The staff's view: also the hidden end of the game
+     */
+    public function view(LiveGameState $game, string $systemType, bool $full = false): LiveGameView {
+        $view = LiveGameView::fromState(
+            $game,
+            $systemType,
+            $this->clock->now(),
+            // The last heartbeat, not the last request: a long poll of a dead agent is answered, and counted, much later.
+            $this->agents?->forSystem($game->systemId)->connection?->stateAt,
+        );
+        return ! $full && LiveGameView::isSecret($view->remainingSeconds, $this->hiddenEnd?->minutes() ?? 0)
+            ? $view->secret()
+            : $view;
     }
 
     /**

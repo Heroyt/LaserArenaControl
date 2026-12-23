@@ -14,12 +14,26 @@ export interface LivePlayer {
 	name: string,
 	team: number,
 	position: number | null,
+	/** LaserLiga code of the player, when the loaded game knows the account */
+	code: string | null,
+	hits: number,
+	/** How many times the player was hit */
+	deaths: number,
+	/** Hits on teammates, part of `hits` */
+	ownHits: number,
+	/** Approximate (not every hit arrives); null when the rules of the game are not known */
+	score: number | null,
+	/** Hits on opponents in a row without being hit */
+	streak: number,
+	bestStreak: number,
 }
 
 export interface LiveTeam {
 	team: number,
 	name: string,
 	players: number,
+	hits: number,
+	score: number | null,
 }
 
 /** What the server worked out of the stored game state at the moment of the request (`LiveGameView`). */
@@ -43,6 +57,15 @@ export interface LiveView {
 	teams: LiveTeam[],
 	lostEvents: number,
 	updatedAt: string | null,
+	/** Why there are no scores; null when there are */
+	unscored: string | null,
+	/** `HH:MM` since when hits may be missing from the counts */
+	incompleteSince: string | null,
+	/** The agent has not been heard from for a while */
+	interrupted: boolean,
+	gameNumber: number | null,
+	/** The hidden end of the game: only the clock and the team names */
+	hidden: boolean,
 }
 
 export interface LiveHit {
@@ -99,6 +122,8 @@ export interface PollingOptions {
 	withHits?: boolean,
 	/** How many hits to keep */
 	maxHits?: number,
+	/** The staff's view, with the hidden end of a game */
+	full?: boolean,
 	/** Do not poll while the page is hidden */
 	pauseWhenHidden?: boolean,
 }
@@ -117,6 +142,7 @@ const PUSH_TRUSTED_MS = 10_000;
 export class PollingLiveSource implements LiveSource {
 	private readonly intervalMs: number;
 	private readonly withHits: boolean;
+	private readonly full: boolean;
 	private readonly maxHits: number;
 	private readonly pauseWhenHidden: boolean;
 
@@ -140,6 +166,7 @@ export class PollingLiveSource implements LiveSource {
 	constructor(private readonly systemId: number, options: PollingOptions = {}) {
 		this.intervalMs = options.intervalMs ?? 1000;
 		this.withHits = options.withHits ?? false;
+		this.full = options.full ?? false;
 		this.maxHits = options.maxHits ?? 50;
 		this.pauseWhenHidden = options.pauseWhenHidden ?? false;
 	}
@@ -236,6 +263,9 @@ export class PollingLiveSource implements LiveSource {
 				params.set('after', String(this.after));
 				params.set('limit', '500');
 			}
+			if (this.full) {
+				params.set('full', '1');
+			}
 			const query = params.toString();
 			const response = await fetch(`/api/live/${this.systemId}${query === '' ? '' : '?' + query}`, {
 				headers: {'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest'},
@@ -279,9 +309,19 @@ export class PollingLiveSource implements LiveSource {
 			this.run = run;
 			this.after = 0;
 			this.hits = [];
+			if (restarted) {
+				// These events were asked for after the old run's last number: they would move `after` past the new
+				// run's earlier ones. The next request asks from its start.
+				this.gameSeq = gameSeq;
+				return true;
+			}
 		}
 		if (gameSeq !== this.gameSeq) {
 			this.gameSeq = gameSeq;
+			this.hits = [];
+		}
+		// Nothing of the game stays on the screen in its hidden end.
+		if (body.view?.hidden) {
 			this.hits = [];
 		}
 		for (const event of body.events ?? []) {

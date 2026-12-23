@@ -7,7 +7,8 @@ namespace App\Agent\Live;
 /**
  * One thing to tell the screens: a live event of a game of a system, the envelope a Mercure update carries. The topic is
  * per system, so a screen follows one arena's console. `replayed` is true for an event the agent
- * held back through an outage: it was observed long before it arrived, so a screen may not want to animate it.
+ * held back through an outage: it was observed long before it arrived, so a screen may not want to animate it. `secret`
+ * is true in the hidden end of a game ({@see LiveHiddenEnd}).
  */
 final readonly class LiveUpdate
 {
@@ -17,6 +18,7 @@ final readonly class LiveUpdate
         public ?int      $gameSeq,
         public LiveEvent $event,
         public bool      $replayed = false,
+        public bool      $secret = false,
     ) {
     }
 
@@ -28,13 +30,18 @@ final readonly class LiveUpdate
      * @return array<string, mixed>
      */
     public function envelope(): array {
+        $event = $this->event->toArray();
+        // In the hidden end of a game the hub only says that there is news: the topic is public.
+        if ($this->secret) {
+            $event['data'] = [];
+        }
         return [
             'type'    => 'live',
             'system'  => $this->systemId,
             'run'     => $this->run,
             'gameSeq' => $this->gameSeq,
             'replayed' => $this->replayed,
-            'event'   => $this->event->toArray(),
+            'event'   => $event,
         ];
     }
 }

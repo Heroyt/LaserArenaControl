@@ -13,8 +13,10 @@ use Throwable;
  * parts, the remaining time and the freshness of the feed, are worked out here once so that the gate screen, the
  * operator panel and `GET /api/live/{id}` agree and the browser only draws.
  *
- * The bus carries positions, never scores: `players` and `teams` come from the last `ranking` snapshot and say who
- * stands where, not how many points they have. The result file stays the score.
+ * The bus carries positions and hits, never scores. Hits and deaths are counted from the hits; a score is computed from
+ * them by the rules of the game ({@see LiveScores}) and is approximate, since not every hit arrives. Without the rules
+ * there is no score, and the players stand in the order of the console's last `ranking`. With it they stand by the score:
+ * on the recorded games that order is closer to the final one. The result file stays the score.
  *
  * Times in the state are the console's clock, local and without a zone. They are read in the zone of `$now`, i.e. the
  * zone LAC runs in, which is the console's (the game timer of the gate makes the same assumption).
@@ -25,10 +27,14 @@ final readonly class LiveGameView
     public const array SHOWN_PHASES = ['entry', 'playing', 'over', 'results'];
     /** A game that has not said anything for this long is no longer live (an agent that died mid-game). */
     public const int STALE_AFTER_SECONDS = 600;
+    /** The agent sends a heartbeat every 15 s: silent for longer than this, the screen does not follow the game. */
+    public const int INTERRUPTED_AFTER_SECONDS = 20;
 
     /**
-     * @param list<array{vest: int, name: string, team: int, position: int|null}> $players In the order of the ranking
-     * @param list<array{team: int, name: string, players: int}> $teams
+     * @param list<array{vest: int, name: string, team: int, position: int|null, code: string|null, hits: int, deaths: int, ownHits: int, score: int|null, streak: int, bestStreak: int}> $players In the order to show them
+     * @param list<array{team: int, name: string, players: int, hits: int, score: int|null}> $teams Best first; none in a solo game
+     * @param string|null $unscored Why there are no scores: `rules` (not known) or a {@see LiveRules} reason
+     * @param string|null $incompleteSince `H:i`: hits from then on may be missing from the counts
      */
     public function __construct(
         public int     $systemId,
@@ -49,32 +55,119 @@ final readonly class LiveGameView
         public array   $teams,
         public int     $lostEvents,
         public ?string $updatedAt,
+        public ?string $unscored = 'rules',
+        public ?string $incompleteSince = null,
+        public bool    $interrupted = false,
+        public ?int    $gameNumber = null,
+        public bool    $hidden = false,
     ) {
     }
 
-    public static function fromState(LiveGameState $state, string $systemType, DateTimeImmutable $now): self {
+    /**
+     * Seconds to the end of a game as the console's clock says, 0 once it is over, null when unknown.
+     *
+     * `idle` follows the end at once, long before the results are imported: it is over, too. A game that is hit in
+     * without its `playing` having arrived runs, and ends the game's length after its start; with nothing to tell the
+     * end by, it counts as at its end, so that a secret end stays one.
+     */
+    public static function remaining(LiveGameState $state, DateTimeImmutable $now): ?int {
+        if (in_array($state->phase, ['over', 'results', 'idle'], true)) {
+            return 0;
+        }
+        // Before the start there is nothing to hide. A game joined mid-way has no phase yet, only maybe its end.
+        if ($state->phase !== 'playing' && $state->hits === 0 && ($state->phase !== null || $state->plannedEnd === null)) {
+            return null;
+        }
+        $zone = $now->getTimezone();
+        $end = self::parse($state->plannedEnd, $zone);
+        $minutes = $state->rules['minutes'] ?? null;
+        if ($end === null && is_int($minutes)) {
+            $end = self::parse($state->gameStart ?? $state->start, $zone)?->modify('+' . $minutes . ' minutes');
+        }
+        $remaining = $end !== null
+            ? $end->getTimestamp() - $now->getTimestamp()
+            : self::remainingFromCheckpoint($state, $now);
+        if ($remaining === null) {
+            return $state->phase === 'playing' ? null : 0;
+        }
+        return max(0, $remaining);
+    }
+
+    /**
+     * Whether the public sees only the clock and the team names: in the last `$minutes` of a game and after it, until
+     * its results are on the screen. A game without a known remaining time hides nothing.
+     */
+    public static function isSecret(?int $remaining, int $minutes): bool {
+        return $minutes > 0 && $remaining !== null && $remaining <= $minutes * 60;
+    }
+
+    /**
+     * The view without anything the outcome can be told from: no players, no hits, no scores, teams by their number.
+     */
+    public function secret(): self {
+        $teams = array_map(
+            static fn (array $team): array => ['team' => $team['team'], 'name' => $team['name'], 'players' => $team['players'], 'hits' => 0, 'score' => null],
+            $this->teams,
+        );
+        usort($teams, static fn (array $a, array $b): int => $a['team'] <=> $b['team']);
+        return new self(
+            $this->systemId,
+            $this->systemType,
+            $this->run,
+            $this->gameSeq,
+            $this->game,
+            $this->phase,
+            $this->ended,
+            $this->stale,
+            $this->remainingSeconds,
+            $this->startsInSeconds,
+            $this->lengthSeconds,
+            0,
+            $this->mode,
+            false,
+            [],
+            $teams,
+            0,
+            $this->updatedAt,
+            null,
+            null,
+            $this->interrupted,
+            $this->gameNumber,
+            true,
+        );
+    }
+
+    /**
+     * @param DateTimeImmutable|null $agentSeenAt The last heartbeat of the agent of the system
+     */
+    public static function fromState(
+        LiveGameState      $state,
+        string             $systemType,
+        DateTimeImmutable  $now,
+        ?DateTimeImmutable $agentSeenAt = null,
+    ): self {
         $zone = $now->getTimezone();
         $start = self::parse($state->start, $zone);
         $plannedEnd = self::parse($state->plannedEnd, $zone);
         $phase = $state->phase;
 
-        $remaining = null;
-        $startsIn = null;
-        if ($phase === 'playing') {
-            $remaining = $plannedEnd !== null
-                ? $plannedEnd->getTimestamp() - $now->getTimestamp()
-                : self::remainingFromCheckpoint($state, $now);
-            $remaining = $remaining === null ? null : max(0, $remaining);
-        } elseif ($phase === 'over' || $phase === 'results') {
-            $remaining = 0;
-        } elseif ($phase === 'entry' && $start !== null) {
-            $startsIn = max(0, $start->getTimestamp() - $now->getTimestamp());
-        }
+        $remaining = self::remaining($state, $now);
+        $startsIn = $phase === 'entry' && $start !== null ? max(0, $start->getTimestamp() - $now->getTimestamp()) : null;
 
         $updatedAt = self::parse($state->updatedAt, new DateTimeZone('UTC'));
         $stale = $updatedAt === null || $now->getTimestamp() - $updatedAt->getTimestamp() > self::STALE_AFTER_SECONDS;
 
         $ranking = $state->ranking ?? [];
+        $heardAt = max($updatedAt?->getTimestamp() ?? 0, $agentSeenAt?->getTimestamp() ?? 0);
+        $rules = $state->rules === null ? null : LiveRules::fromArray($state->rules);
+        $ranked = self::ranked($ranking['players'] ?? null);
+        // Rules that do not know the players of the ranking are another game's: the screen does without them.
+        if ($rules !== null && ! $rules->agreesWith($ranked)) {
+            $rules = null;
+        }
+        $scores = $rules === null ? null : LiveScores::scores($rules, $state->hitMatrix);
+        $players = self::players($ranked, $rules, $state->hitMatrix, $scores['players'] ?? null, $state->streaks);
+        $incompleteSince = self::parse($state->incompleteSince, $zone);
 
         return new self(
             $state->systemId,
@@ -89,12 +182,16 @@ final readonly class LiveGameView
             $startsIn,
             $start !== null && $plannedEnd !== null ? max(0, $plannedEnd->getTimestamp() - $start->getTimestamp()) : null,
             $state->hits,
-            is_string($ranking['mode'] ?? null) && $ranking['mode'] !== '' ? $ranking['mode'] : null,
+            is_string($ranking['mode'] ?? null) && $ranking['mode'] !== '' ? $ranking['mode'] : $rules?->mode,
             $state->partial,
-            self::players($ranking['players'] ?? null),
-            self::teams($ranking['teams'] ?? null),
+            $players,
+            self::teams($ranking['teams'] ?? null, $rules, $players, $scores['teams'] ?? null),
             $state->lostEvents,
             $state->updatedAt,
+            $scores !== null ? null : ($rules->unsupported ?? 'rules'),
+            $incompleteSince?->setTimezone($zone)->format('H:i'),
+            $now->getTimestamp() - $heardAt > self::INTERRUPTED_AFTER_SECONDS,
+            $rules?->gameNumber,
         );
     }
 
@@ -137,6 +234,11 @@ final readonly class LiveGameView
             'teams'            => $this->teams,
             'lostEvents'       => $this->lostEvents,
             'updatedAt'        => $this->updatedAt,
+            'unscored'         => $this->unscored,
+            'incompleteSince'  => $this->incompleteSince,
+            'interrupted'      => $this->interrupted,
+            'gameNumber'       => $this->gameNumber,
+            'hidden'           => $this->hidden,
         ];
     }
 
@@ -155,7 +257,7 @@ final readonly class LiveGameView
         return $state->remainingSeconds - ($now->getTimestamp() - $at->getTimestamp());
     }
 
-    private static function parse(?string $time, DateTimeZone $zone): ?DateTimeImmutable {
+    public static function parse(?string $time, DateTimeZone $zone): ?DateTimeImmutable {
         if ($time === null || $time === '') {
             return null;
         }
@@ -167,9 +269,11 @@ final readonly class LiveGameView
     }
 
     /**
-     * @return list<array{vest: int, name: string, team: int, position: int|null}>
+     * The players of the console's last `ranking`, in its order.
+     *
+     * @return list<array{vest: int, name: string, team: int, position: int|null, code: string|null}>
      */
-    private static function players(mixed $players): array {
+    private static function ranked(mixed $players): array {
         if ( ! is_array($players)) {
             return [];
         }
@@ -179,34 +283,109 @@ final readonly class LiveGameView
                 continue;
             }
             $position = $player['position'] ?? null;
+            $code = $player['code'] ?? null;
             $result[] = [
                 'vest'     => $player['vest'],
                 'name'     => is_string($player['name'] ?? null) ? $player['name'] : '',
                 'team'     => is_int($player['team'] ?? null) ? $player['team'] : 0,
                 'position' => is_int($position) && $position > 0 ? $position : null,
+                'code'     => is_string($code) && preg_match('/^\d+-[A-Z\d]{5}$/', $code) === 1 ? $code : null,
             ];
         }
         return $result;
     }
 
     /**
-     * @return list<array{team: int, name: string, players: int}>
+     * Everybody in the game (of the ranking, of the rules, hit or hitting) with their counts, in the order to show.
+     *
+     * @param list<array{vest: int, name: string, team: int, position: int|null, code: string|null}> $ranked
+     * @param array<int, array<int, int>> $matrix
+     * @param array<int, int>|null $scores
+     * @param array<int, array{int, int}> $streaks
+     * @return list<array{vest: int, name: string, team: int, position: int|null, code: string|null, hits: int, deaths: int, ownHits: int, score: int|null, streak: int, bestStreak: int}>
      */
-    private static function teams(mixed $teams): array {
-        if ( ! is_array($teams)) {
-            return [];
+    private static function players(array $ranked, ?LiveRules $rules, array $matrix, ?array $scores, array $streaks): array {
+        $counts = LiveScores::counts($matrix, $rules);
+        $byVest = [];
+        foreach ($ranked as $player) {
+            $byVest[$player['vest']] = $player;
         }
-        $result = [];
-        foreach ($teams as $team) {
-            if ( ! is_array($team) || ! is_int($team['team'] ?? null)) {
-                continue;
-            }
-            $result[] = [
-                'team'    => $team['team'],
-                'name'    => is_string($team['name'] ?? null) ? $team['name'] : '',
-                'players' => is_int($team['players'] ?? null) ? $team['players'] : 0,
+        foreach (array_keys(($rules->players ?? []) + $counts) as $vest) {
+            $byVest[$vest] ??= [
+                'vest'     => $vest,
+                'name'     => $rules->players[$vest]['name'] ?? '',
+                'team'     => $rules->players[$vest]['team'] ?? 0,
+                'position' => null,
+                'code'     => null,
             ];
         }
-        return $result;
+
+        $players = [];
+        foreach ($byVest as $vest => $player) {
+            // The account of the loaded game; the console's name of the player wins, it is the one in the arena.
+            $player['code'] = $rules->players[$vest]['code'] ?? $player['code'];
+            $player['hits'] = $counts[$vest]['hits'] ?? 0;
+            $player['deaths'] = $counts[$vest]['deaths'] ?? 0;
+            $player['ownHits'] = $counts[$vest]['hitsOwn'] ?? 0;
+            $player['score'] = $scores === null ? null : $scores[$vest] ?? 0;
+            $player['streak'] = $streaks[$vest][0] ?? 0;
+            $player['bestStreak'] = $streaks[$vest][1] ?? 0;
+            $players[] = $player;
+        }
+
+        if ($scores !== null) {
+            usort(
+                $players,
+                static fn (array $a, array $b): int => [$b['score'], $b['hits'], $a['deaths'], $a['vest']]
+                    <=> [$a['score'], $a['hits'], $b['deaths'], $b['vest']],
+            );
+            $position = 0;
+            $previous = null;
+            foreach ($players as $index => $player) {
+                if ($player['score'] !== $previous) {
+                    $position = $index + 1;
+                    $previous = $player['score'];
+                }
+                $players[$index]['position'] = $position;
+            }
+        }
+        return $players;
+    }
+
+    /**
+     * @param list<array{vest: int, name: string, team: int, position: int|null, code: string|null, hits: int, deaths: int, ownHits: int, score: int|null, streak: int, bestStreak: int}> $players
+     * @param array<int, int>|null $scores
+     * @return list<array{team: int, name: string, players: int, hits: int, score: int|null}>
+     */
+    private static function teams(mixed $ranked, ?LiveRules $rules, array $players, ?array $scores): array {
+        if ($rules?->solo === true) {
+            return [];
+        }
+        $names = $rules->teams ?? [];
+        foreach (is_array($ranked) ? $ranked : [] as $team) {
+            if (is_array($team) && is_int($team['team'] ?? null) && is_string($team['name'] ?? null) && $team['name'] !== '') {
+                $names[$team['team']] = $team['name'];
+            }
+        }
+        $teams = [];
+        foreach ($players as $player) {
+            $number = $player['team'];
+            $teams[$number] ??= [
+                'team'    => $number,
+                'name'    => $names[$number] ?? '',
+                'players' => 0,
+                'hits'    => 0,
+                'score'   => $scores === null ? null : $scores[$number] ?? 0,
+            ];
+            $teams[$number]['players']++;
+            $teams[$number]['hits'] += $player['hits'];
+        }
+        // One team is a solo game.
+        if (count($teams) < 2) {
+            return [];
+        }
+        $teams = array_values($teams);
+        usort($teams, static fn (array $a, array $b): int => [$b['score'], $b['hits'], $a['team']] <=> [$a['score'], $a['hits'], $b['team']]);
+        return $teams;
     }
 }

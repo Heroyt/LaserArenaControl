@@ -153,14 +153,21 @@ final class LiveGameViewTest extends TestCase
         $view = $this->views();
 
         self::assertSame('02-s-dm-BM', $view?->mode);
+        $none = ['code' => null, 'hits' => 0, 'deaths' => 0, 'ownHits' => 0, 'score' => null, 'streak' => 0, 'bestStreak' => 0];
         self::assertSame(
             [
-                ['vest' => 4, 'name' => 'Jana', 'team' => 2, 'position' => 1],
-                ['vest' => 6, 'name' => 'Petr', 'team' => 0, 'position' => null],
+                ['vest' => 4, 'name' => 'Jana', 'team' => 2, 'position' => 1] + $none,
+                ['vest' => 6, 'name' => 'Petr', 'team' => 0, 'position' => null] + $none,
             ],
             $view?->players,
         );
-        self::assertSame([['team' => 2, 'name' => 'Modrý tým', 'players' => 2]], $view?->teams);
+        self::assertSame(
+            [
+                ['team' => 0, 'name' => '', 'players' => 1, 'hits' => 0, 'score' => null],
+                ['team' => 2, 'name' => 'Modrý tým', 'players' => 1, 'hits' => 0, 'score' => null],
+            ],
+            $view?->teams,
+        );
         self::assertStringNotContainsString('ABC-123', json_encode($view?->toArray(), JSON_THROW_ON_ERROR));
     }
 

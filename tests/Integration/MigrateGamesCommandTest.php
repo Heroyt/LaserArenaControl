@@ -40,6 +40,7 @@ use RuntimeException;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 use Tests\Support\DisposableDatabase;
+use Throwable;
 
 /**
  * `games:migrate` on golden result files stored by today's import. Needs the database installed (`bin/console

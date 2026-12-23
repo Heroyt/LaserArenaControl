@@ -43,6 +43,7 @@ final class LegacyModeMappingFileTest extends TestCase
     /** @return iterable<string, array{string}> */
     public static function broken(): iterable {
         yield 'not JSON' => ['{'];
+        yield 'a mapping of no mode' => ['{"byTitle": {}}'];
         yield 'another section' => ['{"titles": {}}'];
         yield 'a code without a preset' => ['{"byTitle": {"A": ["csgo"]}}'];
         yield 'a legacy id that is not a number' => ['{"byId": {"3x": ["csgo", null]}}'];

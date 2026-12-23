@@ -85,6 +85,10 @@ class TimerScreen extends GateScreen implements WithSettings
         );
     }
 
+    public function isConfigured(): bool {
+        return $this->getSettings()->children !== [];
+    }
+
     /**
      * @inheritDoc
      */

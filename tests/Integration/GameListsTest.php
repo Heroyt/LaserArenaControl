@@ -119,6 +119,26 @@ final class GameListsTest extends TestCase
         self::assertSame(404, PageProbe::get('/public/games/unknown')->status);
     }
 
+    #[Test]
+    public function the_public_page_for_a_new_game_opens_and_links_the_league_and_the_music(): void {
+        $page = PageProbe::get('/public');
+
+        self::assertSame(200, $page->status, $page->body);
+        foreach (['/public/liga', '/public/music'] as $path) {
+            self::assertNotNull($page->document->querySelector('a[href$="' . $path . '"]'), $path);
+        }
+    }
+
+    #[Test]
+    public function the_api_refuses_an_order_it_does_not_know(): void {
+        foreach (['orderBy=name', 'orderBy=name&expand=1'] as $query) {
+            $page = PageProbe::get('/api/games?' . $query, ajax: true);
+
+            self::assertSame(400, $page->status, $page->body);
+            self::assertStringContainsString('orderBy', $page->body);
+        }
+    }
+
     public static function apiFilters(): Generator {
         // Query => the games it answers with, in any order
         $finished = ['tma', 'survival', 'bases', 'evo6', 'other-day'];

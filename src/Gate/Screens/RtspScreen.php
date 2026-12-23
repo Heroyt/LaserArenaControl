@@ -46,6 +46,10 @@ class RtspScreen extends GateScreen implements WithSettings
         );
     }
 
+    public function isConfigured(): bool {
+        return $this->getSettings()->streams !== [];
+    }
+
     /**
      * @inheritDoc
      */

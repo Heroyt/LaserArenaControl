@@ -69,11 +69,23 @@ abstract class GateScreen
     abstract public static function getDiKey(): string;
 
     /**
+     * Whether the screen has what it cannot be shown without (a timer its screens, cameras their streams).
+     *
+     * @return bool
+     */
+    public function isConfigured(): bool {
+        return true;
+    }
+
+    /**
      * Checks if this screen should be active under the current conditions.
      *
      * @return bool
      */
     public function isActive(): bool {
+        if ( ! $this->isConfigured()) {
+            return false;
+        }
         if ($this instanceof ReloadTimerInterface) {
             $timer = $this->getReloadTimer();
             return ! isset($timer) || $timer > 0;

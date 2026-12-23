@@ -6,6 +6,7 @@ namespace App\Gate\Screens\Results;
 
 use App\Core\App;
 use App\Exceptions\GameModeNotFoundException;
+use App\GameModels\Game\Game;
 use App\GameModels\Game\GameModes\CustomResultsMode;
 use App\Gate\Screens\GateScreen;
 use App\Gate\Settings\GateSettings;
@@ -51,6 +52,14 @@ class ResultsScreen extends GateScreen implements ResultsScreenInterface
         return new ResultsSettings(isset($data['time']) ? (int) $data['time'] : null);
     }
 
+    /**
+     * The results screen of the game's mode is chosen for the game being set.
+     */
+    public function setGame(?Game $game): GateScreen {
+        $this->childScreen = null;
+        return parent::setGame($game);
+    }
+
     public function isActive(): bool {
         $game = $this->game;
         if ( ! isset($game)) {
@@ -88,9 +97,9 @@ class ResultsScreen extends GateScreen implements ResultsScreenInterface
         // Check if game results should be hidden
         if ($game->getMeta()['resultsHidden'] ?? false) {
             $childScreen = App::getService('gate.screens.results.hidden');
-            assert($childScreen instanceof ResultsScreenInterface);
+            assert($childScreen instanceof ResultsScreenInterface && $childScreen instanceof GateScreen);
+            $childScreen->setReloadTime(null)->setGame($game)->setParams($this->params);
             $this->childScreen = $childScreen;
-            $this->childScreen->setGame($game)->setParams($this->params);
             return $this->childScreen;
         }
 
@@ -119,6 +128,7 @@ class ResultsScreen extends GateScreen implements ResultsScreenInterface
 
         assert($this->childScreen instanceof GateScreen);
         $this->childScreen->setSettings($this->getSettings())
+            ->setReloadTime(null)
             ->setGame($game)
             ->setParams($this->params);
 

@@ -24,7 +24,7 @@ class GamesList extends Controller
         $date = $request->getGet('date', 'now');
         $this->params['date'] = new DateTimeImmutable($date);
         $this->params['games'] = GameFactory::getByDate($this->params['date'], true);
-        $this->params['gameCountsPerDay'] = GameFactory::getGamesCountPerDay('d.m.Y');
+        $this->params['gameCountsPerDay'] = GameFactory::getGamesCountPerDay('d.m.Y', true);
         return $this->view('pages/games-list/index');
     }
 

@@ -134,7 +134,7 @@
 				{faSolid 'search'}
 			</button>
         {/capture}
-        {_'Pokud jste registrovaní v <a href="%s">Laser Lize</a>, svůj účet najdete pomocí tlačítka %s.', context: 'game', format: [$app::getLink(['public', 'liga']), $searchBtn]|noescape}
+        {_'Pokud jste registrovaní v <a href="%s">Laser Lize</a>, svůj účet najdete pomocí tlačítka %s.', context: 'game', format: [App\Core\App::getLink(['public', 'liga']), (string) $searchBtn]|noescape}
         </p>
         {foreach $vests as $vest}
             {include '../../components/new-game/vestRow.latte', $vest, $colors, $icons, true}
@@ -216,7 +216,7 @@
         </button>
     </div>
     <div class="form-text">
-    	{_'Pusťte si <a href="%s">ukázky</a>', format: [$app::getLink(['public', 'music'])]|noescape}
+    	{_'Pusťte si <a href="%s">ukázky</a>', format: [App\Core\App::getLink(['public', 'music'])]|noescape}
 	</div>
 {/define}
 

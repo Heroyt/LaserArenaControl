@@ -143,6 +143,15 @@ class Games extends ApiController
         $filters = $requestMapper->mapQueryToObject(ListRequest::class);
 
         $queryClass = $filters->expand ? GameListQuery::class : GameRowListQuery::class;
+        if ( ! empty($filters->orderBy) && ! in_array($filters->orderBy, $queryClass::ALLOWED_ORDER_FIELDS, true)) {
+            return $this->respond(
+                new ErrorResponse(
+                    'Invalid orderBy field, allowed: ' . implode(', ', $queryClass::ALLOWED_ORDER_FIELDS),
+                    ErrorType::VALIDATION,
+                ),
+                400,
+            );
+        }
         $query = new $queryClass($filters->excludeFinished, $filters->date);
 
         if ( ! empty($filters->limit)) {

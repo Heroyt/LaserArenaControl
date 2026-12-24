@@ -360,7 +360,7 @@ export default class Player {
 			}
 			const textarea = this.popover._getTipElement().querySelector(`textarea`);
 			if (textarea) {
-				textarea.value = this.$vest.dataset.info;
+				textarea.value = this.$vest.dataset.info ?? '';
 			}
 
 			this.popover._getTipElement().querySelectorAll('input, textarea').forEach(input => {

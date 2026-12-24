@@ -196,7 +196,7 @@ export default class LiveGame extends DefaultScreen {
 		this.events = this.eventLog.add(view, news);
 		if (view === null || view.hidden || view.phase !== 'playing') {
 			this.waiting = [];
-			this.clearNotice();
+			this.clearNotice(view?.hidden ?? false);
 			return;
 		}
 		// Powers stand in the hit log and on the rows only.
@@ -220,24 +220,33 @@ export default class LiveGame extends DefaultScreen {
 			: `live-notice text-bg-team-${view.systemType}-${next.team}`;
 		element.setAttribute('role', 'status');
 		element.textContent = next.text;
+		// One in the bar at a time, also one a screen before this one left there.
+		bar.querySelectorAll('.live-notice').forEach(old => old.remove());
 		bar.append(element);
 		this.notice = element;
-		this.noticeTimer = setTimeout(() => {
+		// The notice goes by its own time, also when the screen that showed it is gone by then.
+		setTimeout(() => {
 			element.classList.add('live-notice-out');
-			this.noticeTimer = setTimeout(() => {
-				this.noticeTimer = null;
-				element.remove();
-				this.showNotice();
-			}, NOTICE_FADE_MS);
+			setTimeout(() => element.remove(), NOTICE_FADE_MS);
 		}, NOTICE_MS);
+		this.noticeTimer = setTimeout(() => {
+			this.noticeTimer = null;
+			this.showNotice();
+		}, NOTICE_MS + NOTICE_FADE_MS);
 	}
 
-	private clearNotice(): void {
+	/**
+	 * No further notice is shown. The one in the bar stays for the rest of its own time, unless it has to go `now`: in
+	 * the hidden end it would still tell who leads.
+	 */
+	private clearNotice(now = false): void {
 		if (this.noticeTimer !== null) {
 			clearTimeout(this.noticeTimer);
 			this.noticeTimer = null;
 		}
-		this.notice?.remove();
+		if (now) {
+			this.notice?.remove();
+		}
 		this.notice = null;
 	}
 

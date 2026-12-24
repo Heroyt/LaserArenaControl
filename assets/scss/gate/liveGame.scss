@@ -986,7 +986,8 @@
 
 // A notice takes the place of the tip; the tips go on underneath.
 #gate .tip .live-notice {
-	animation: live-notice-in .3s ease;
+	// The second animation hides it after its time even where the script's timers are held back.
+	animation: live-notice-in .3s ease, live-notice-gone 0s linear 4.3s forwards;
 	font-size: 1.1em;
 	inset: 0;
 	line-height: 3rem;
@@ -1002,6 +1003,12 @@
 	&.live-notice-out {
 		opacity: 0;
 		transform: translateY(100%);
+	}
+}
+
+@keyframes live-notice-gone {
+	to {
+		visibility: hidden;
 	}
 }
 
@@ -1096,7 +1103,7 @@
 	}
 
 	#gate .tip .live-notice {
-		animation: none;
+		animation: live-notice-gone 0s linear 4.3s forwards;
 		transition: none;
 	}
 

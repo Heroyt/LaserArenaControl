@@ -114,6 +114,9 @@ export function loadContent(path: string, reloadTimeout: { timeout: null | NodeJ
 				await processResponse(response.headers.get('Content-Type'), response),
 				{
 					// Need to allow meta tags because they are used to load additional JS modules and styles.
+					// Screens start with a meta of their hash: without FORCE_BODY it is parsed into the head and lost, and
+					// the screen looks different from the one shown, so it is swapped on every reload.
+					FORCE_BODY: true,
 					ADD_TAGS: ['meta'],
 					ADD_ATTR: ['content'],
 					ADD_URI_SAFE_ATTR: ['content'],

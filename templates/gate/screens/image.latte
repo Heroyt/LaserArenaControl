@@ -2,6 +2,7 @@
 
 {varType App\Gate\Settings\ImageSettings $settings}
 {varType App\DataObjects\Image|null $image}
+{varType string $screenHash}
 
 {define containerClasses}
     image-screen animation-{$settings->animationType->value} layout-{$settings->screenType->value}
@@ -9,7 +10,7 @@
 
 {define content}
     <img n:ifset="$image"
-            data-hash="{md5($image->getPath().$settings->animationType->value.$settings->screenType->value)}"
+            data-hash="{$screenHash}"
             srcset="{getImageSrcSet($image)}"
             src="{$image->getUrl()}"
             loading="lazy"

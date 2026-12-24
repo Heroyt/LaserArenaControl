@@ -26,16 +26,16 @@ class GameStatusScreen extends GateScreen
      * @inheritDoc
      */
     public function run(): ResponseInterface {
-        $hash = '';
-        $hash .= $this->getGame()?->start?->getTimestamp() ?? '0';
-        foreach (($this->getGame()->players ?? []) as $player) {
-            $hash .= $player->vest . '-' . $player->name;
+        $game = $this->getGame();
+        $players = [];
+        foreach (($game->players ?? []) as $player) {
+            $players[] = [$player->vest, $player->name, $player->color];
         }
         return $this->view(
             'gate/screens/gameStatus',
             [
-                'screenHash' => md5($hash),
-                'game'       => $this->getGame(),
+                'screenHash' => $this->screenHash($game === null ? null : $game::SYSTEM, $game?->start?->getTimestamp(), $players),
+                'game'       => $game,
                 'addJs'      => ['gate/gameStatus.js'],
                 'addCss'     => ['gate/gameStatus.css'],
             ],

@@ -127,6 +127,20 @@ final class GateLiveTest extends TestCase
     }
 
     #[Test]
+    public function a_game_without_results_does_not_keep_the_gate_waiting(): void {
+        $this->phase(1, 'playing');
+        $this->phase(1, 'over');
+        $this->assertGate('live_game', 'game_playing');
+
+        // Nobody shot: the import skips the file and only forgets the running game.
+        $importer = App::getService('resultFileImporter');
+        assert($importer instanceof ResultFileImporter);
+        $importer->clearEndedGameState($this->world()->game('next'), 'evo5');
+
+        $this->assertGate('results', 'game_ended');
+    }
+
+    #[Test]
     public function a_game_loaded_on_a_gate_of_two_systems_is_not_hidden_by_an_ended_one(): void {
         $second = new System();
         $second->name = 'Gate test';

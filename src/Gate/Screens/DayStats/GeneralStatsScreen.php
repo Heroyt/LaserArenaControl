@@ -88,7 +88,7 @@ class GeneralStatsScreen extends GateScreen
         return $this->view(
             'gate/screens/generalDayStats',
             [
-                'screenHash' => $generalStatsHash,
+                'screenHash' => $this->screenHash($generalStatsHash),
                 'widgets'    => [
                     'generalStats' => $generalStatsData,
                 ],

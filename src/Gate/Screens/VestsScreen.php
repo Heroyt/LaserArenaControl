@@ -92,7 +92,13 @@ class VestsScreen extends GateScreen implements WithSettings, ReloadTimerInterfa
             $vestPlayers[(string) $player->vest] = $player;
         }
         ksort($data);
-        $screenHash = md5(implode(';', array_map(static fn ($key) => $key . ':' . $data[$key], array_keys($data))));
+        // Also where the vests stand in the arena: the grid is drawn from them.
+        $vests = Vest::getForSystem($game::SYSTEM);
+        $positions = [];
+        foreach ($vests as $vest) {
+            $positions[] = [$vest->vestNum, $vest->gridCol, $vest->gridRow];
+        }
+        $screenHash = $this->screenHash($game::SYSTEM, $data, $positions);
 
         return $this
             ->view(
@@ -100,7 +106,7 @@ class VestsScreen extends GateScreen implements WithSettings, ReloadTimerInterfa
                 [
                     'game'        => $game,
                     'screenHash'  => $screenHash,
-                    'vests'       => Vest::getForSystem($game::SYSTEM),
+                    'vests'       => $vests,
                     'vestPlayers' => $vestPlayers,
                     'addJs'       => ['gate/vests.js'],
                     'addCss'      => ['gate/vests.css'],

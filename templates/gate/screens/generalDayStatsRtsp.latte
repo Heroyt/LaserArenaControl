@@ -14,6 +14,7 @@
 {/define}
 
 {define content}
+    <meta data-hash="{$screenHash}">
     {cache 'gate.screen.today.rtsp.'.$screenHash, expire: '1 days', tags: ['templates', 'templates.gate', 'templates.gate.screens', 'templates.gate.screens.today']}
         <h1 class="title text-center text-white-forced">{_'Výsledky dne', domain: 'gate'}</h1>
 

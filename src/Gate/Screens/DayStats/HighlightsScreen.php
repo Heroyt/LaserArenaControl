@@ -149,7 +149,7 @@ class HighlightsScreen extends GateScreen
         return $this->view(
             'gate/screens/todayHighlights',
             [
-                'screenHash' => md5($highlightsHash . $musicHash . $topPlayersHash),
+                'screenHash' => $this->screenHash($highlightsHash, $musicHash, $topPlayersHash),
                 'widgets'    => [
                     'highlights' => $highlightsData,
                     'music'      => $musicData,

@@ -158,6 +158,12 @@ class TopPlayersScreen extends GateScreen
                     'shots'     => [$topShots?->name, $topShots?->user?->getCode(), $topShots?->shots],
                     /** @phpstan-ignore-next-line */
                     'hitsOwn'   => [$topHitsOwn?->name, $topHitsOwn?->user?->getCode(), $topHitsOwn?->hitsOwn],
+                    // Each box also says when the game of its player was: the player's record tells the game, without
+                    // the queries that loading it would take.
+                    'played'    => array_map(
+                        static fn (?Player $player): ?array => $player === null ? null : [$player::SYSTEM, $player->id],
+                        [$topScore, $topSkill, $topHits, $topDeaths, $topAccuracy, $topShots, $topHitsOwn],
+                    ),
                 ];
 
                 assert($this->today !== null);
@@ -192,7 +198,7 @@ class TopPlayersScreen extends GateScreen
                 [
                     'monthName' => lang(Constants::MONTH_NAMES[(int)$this->today->format('m')], context: 'month'),
                     'year' => $this->today->format('Y'),
-                    'screenHash' => $hash,
+                    'screenHash' => $this->screenHash($hash),
                     'gameCount' => $gameCount,
                     'addJs' => ['gate/topPlayers.js'],
                     'addCss' => ['gate/topPlayers.css'],

@@ -55,7 +55,8 @@ class Highlights implements WidgetInterface
         if ( ! isset($this->hash)) {
             $data = '';
             foreach ($this->getHighlights($date ?? new DateTimeImmutable()) as $highlight) {
-                $data .= $highlight->code . $highlight->description;
+                $data .= $highlight->code . $highlight->rarity . $highlight->datetime->format('c') . $highlight->getIcon()
+                    . $highlight->description;
             }
             $this->hash = md5($data);
         }

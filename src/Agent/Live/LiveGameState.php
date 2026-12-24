@@ -291,7 +291,7 @@ final readonly class LiveGameState
      *
      * @param array<string, mixed>|null $rules
      */
-    public function withRules(?array $rules, string $version): self {
+    public function withRules(?array $rules, string $version, ?string $file = null): self {
         // Once a game is played, a later version of its file never takes players away: a download may miss packs (10 of
         // 12 once), whose hits are still hits of the game.
         if (
@@ -300,7 +300,9 @@ final readonly class LiveGameState
         ) {
             $rules = null;
         }
-        return self::fromArray(['rules' => $rules ?? $this->rules, 'rulesVersion' => $version] + $this->toArray());
+        return self::fromArray(
+            ['game' => $file ?? $this->game, 'rules' => $rules ?? $this->rules, 'rulesVersion' => $version] + $this->toArray(),
+        );
     }
 
     public function withResultsImported(): self {

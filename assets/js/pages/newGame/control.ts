@@ -82,6 +82,9 @@ export default class Control {
 	}
 
 	setCurrentStatus(status: string): void {
+		// For the parts of the page outside the game form (the idle screen).
+		document.body.dataset.consoleStatus = status;
+		document.dispatchEvent(new CustomEvent('console-status'));
 		this.loadBtn.disabled = false;
 		this.startBtn.disabled = false;
 		this.stopBtn.disabled = false;

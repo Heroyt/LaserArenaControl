@@ -11,6 +11,8 @@ final class FixedLiveRules implements LiveRulesSource
 {
     public int $reads = 0;
     public string $version = '1';
+    /** The game's time given with the last read. */
+    public ?string $gameTime = null;
 
     public function __construct(public ?LiveRules $rules) {
     }
@@ -21,6 +23,7 @@ final class FixedLiveRules implements LiveRulesSource
 
     public function rulesFor(int $systemId, string $game, ?string $gameTime): ?LiveRules {
         $this->reads++;
+        $this->gameTime = $gameTime;
         return $this->rules;
     }
 

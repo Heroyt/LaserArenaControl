@@ -25,6 +25,16 @@ export default class ActivityMonitor {
             }
             this.reset();
         });
+        // A dialog that opens, or the console waiting for a decision, takes the idle screen away.
+        document.addEventListener('show.bs.modal', () => this.reset());
+        document.addEventListener('hidden.bs.modal', () => this.reset());
+        document.addEventListener('console-status', () => {
+            if (ActivityMonitor.covered()) {
+                this.reset();
+            } else if (this.shown) {
+                this.show();
+            }
+        });
         document.addEventListener('active-game-data-loaded', () => {
             if (this.shown) {
                 if (activeGame) {
@@ -50,7 +60,7 @@ export default class ActivityMonitor {
 
     show() {
         this.shown = true;
-        if (!activeGame) {
+        if (!activeGame || ActivityMonitor.covered()) {
             return;
         }
         this.screen.style.display = 'flex';
@@ -63,6 +73,15 @@ export default class ActivityMonitor {
         setTimeout(() => {
             this.screen.style.display = 'none';
         }, 300);
+    }
+
+    /**
+     * Whether the page must stay in sight: a dialog is open, or the console says it plays no game (stopped, or its
+     * results wait to be downloaded), while LAC still takes the game for running until its results are in.
+     */
+    private static covered(): boolean {
+        return document.querySelector('.modal.show, dialog[open]') !== null
+            || ['STANDBY', 'DOWNLOAD', 'DOWNLOADING'].includes(document.body.dataset.consoleStatus ?? '');
     }
 
     private setupGame() {

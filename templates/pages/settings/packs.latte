@@ -29,7 +29,8 @@
 			{do $counts[$row->status->severity->value] = ($counts[$row->status->severity->value] ?? 0) + 1}
 		{/foreach}
 		<div class="d-flex flex-wrap gap-2 mb-3">
-			{foreach App\Packs\PackSeverity::cases() as $severity}
+			{* Worst first, as the rows. *}
+			{foreach array_reverse(App\Packs\PackSeverity::cases()) as $severity}
 				<span n:if="isset($counts[$severity->value])" class="badge rounded-pill pack-badge pack-{$severity->value}">
 					{$counts[$severity->value]} × {$severity->label()}
 				</span>

@@ -169,7 +169,10 @@ final class PackHealthTest extends TestCase
         self::assertStringContainsString('neposlala výsledky', $this->signs()['notice']['items'][0]['text'] ?? '');
         self::assertSame(302, $this->post('/settings/packs/' . $this->vests[3] . '/repaired', '{"parts":["battery"],"note":"nova"}')->getStatusCode());
         self::assertStringNotContainsString('pak neposlala výsledky', $this->page('/settings/packs'));
-        self::assertStringContainsString('nova', $this->page('/settings/packs'));
+        $repaired = $this->page('/settings/packs');
+        self::assertStringContainsString('nova', $repaired);
+        // The counts above the table run worst first, as its rows.
+        self::assertLessThan(strpos($repaired, 'pack-badge pack-ok'), strpos($repaired, 'pack-badge pack-check'));
     }
 
     /**

@@ -19,10 +19,13 @@ class MusicCount implements WidgetInterface, WithGameIdsInterface
     private ?string $hash = null;
     /** @var array<int, int> */
     private ?array $musicCounts = null;
+    /** @var array<int, MusicMode>|null */
+    private ?array $musicModes = null;
 
     public function refresh(): static {
         $this->hash = null;
         $this->musicCounts = null;
+        $this->musicModes = null;
         $this->setGameIds(null);
         return $this;
     }
@@ -30,7 +33,7 @@ class MusicCount implements WidgetInterface, WithGameIdsInterface
     public function getData(?Game $game = null, ?DateTimeInterface $date = null, ?array $systems = []): array {
         return [
             'musicCounts' => $this->getMusicCounts($date, $systems),
-            'musicModes'  => MusicMode::getAll(),
+            'musicModes'  => $this->musicModes ??= MusicMode::getAll(),
         ];
     }
 
@@ -88,7 +91,13 @@ class MusicCount implements WidgetInterface, WithGameIdsInterface
      */
     public function getHash(?Game $game = null, ?DateTimeInterface $date = null, ?array $systems = []): string {
         if ( ! isset($this->hash)) {
-            $this->hash = md5(json_encode($this->getMusicCounts($date, $systems), JSON_THROW_ON_ERROR));
+            ['musicCounts' => $counts, 'musicModes' => $modes] = $this->getData($game, $date, $systems);
+            // The names as drawn, in the order drawn.
+            $drawn = [];
+            foreach ($counts as $id => $count) {
+                $drawn[] = [$id, $count, $modes[$id]->name ?? null];
+            }
+            $this->hash = md5(json_encode($drawn, JSON_THROW_ON_ERROR | JSON_INVALID_UTF8_SUBSTITUTE));
         }
         return $this->hash;
     }

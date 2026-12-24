@@ -173,7 +173,7 @@ class HighlightsWithRtspScreen extends GateScreen implements WithSettings
             'gate/screens/todayHighlightsRtsp',
             [
                 'settings'   => $this->getSettings(),
-                'screenHash' => md5($highlightsHash . $musicHash . $topPlayersHash),
+                'screenHash' => $this->screenHash($highlightsHash, $musicHash, $topPlayersHash, $this->getSettings()),
                 'widgets'    => [
                     'highlights' => $highlightsData,
                     'music'      => $musicData,

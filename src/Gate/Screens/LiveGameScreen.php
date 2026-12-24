@@ -65,7 +65,8 @@ class LiveGameScreen extends GateScreen implements WithSettings
         return $this->view(
             'gate/screens/liveGame',
             [
-                'screenHash' => $live?->screenKey() ?? 'none',
+                // The page follows the game by itself: only another game, or other texts, ask for another screen.
+                'screenHash' => $this->screenHash($live?->screenKey()),
                 'live'       => $live,
                 'labels'     => LiveLabels::all(),
                 'addJs'      => ['gate/liveGame.js'],

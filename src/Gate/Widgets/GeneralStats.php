@@ -41,9 +41,9 @@ class GeneralStats implements WidgetInterface, WithGameIdsInterface
             $hash .= $player->name . $player->score;
         }
         $hash .= isset($data['topAccuracy']) ? $data['topAccuracy']->name . $data['topAccuracy']->accuracy : '';
-        $hash .= isset($data['topShots']) ? $data['topShots']->name . $data['topShots']->accuracy : '';
-        $hash .= isset($data['topHits']) ? $data['topHits']->name . $data['topHits']->accuracy : '';
-        $hash .= isset($data['topDeaths']) ? $data['topDeaths']->name . $data['topDeaths']->accuracy : '';
+        $hash .= isset($data['topShots']) ? $data['topShots']->name . $data['topShots']->shots : '';
+        $hash .= isset($data['topHits']) ? $data['topHits']->name . $data['topHits']->hits : '';
+        $hash .= isset($data['topDeaths']) ? $data['topDeaths']->name . $data['topDeaths']->deaths : '';
         $this->hash = md5($hash);
         return $this->hash;
     }

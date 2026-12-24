@@ -113,7 +113,7 @@ class GeneralStatsWithRtspScreen extends GateScreen implements WithSettings
             'gate/screens/generalDayStatsRtsp',
             [
                 'settings' => $this->getSettings(),
-                'screenHash' => $generalStatsHash,
+                'screenHash' => $this->screenHash($generalStatsHash, $this->getSettings()),
                 'widgets'    => [
                     'generalStats' => $generalStatsData,
                 ],

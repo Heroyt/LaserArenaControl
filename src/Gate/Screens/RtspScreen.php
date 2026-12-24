@@ -58,7 +58,7 @@ class RtspScreen extends GateScreen implements WithSettings
             'gate/screens/rtsp',
             [
                 'settings' => $this->getSettings(),
-                'hash'     => md5(json_encode($this->settings, JSON_THROW_ON_ERROR)),
+                'hash'     => $this->screenHash($this->getSettings()),
                 'addCss'   => ['gate/rtsp.css'],
                 'addJs'    => ['gate/rtsp.js'],
             ],

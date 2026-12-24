@@ -97,7 +97,7 @@ class TopPlayerSkills implements WidgetInterface, WithGameIdsInterface
     public function getHash(?Game $game = null, ?DateTimeInterface $date = null, ?array $systems = []): string {
         if ( ! isset($this->hash)) {
             $data = '';
-            foreach ($this->getTopPlayers($date, $systems) as $player) {
+            foreach ($this->getData($game, $date, $systems)['topPlayers'] as $player) {
                 $data .= $player->name . $player->skill;
             }
             $this->hash = md5($data);

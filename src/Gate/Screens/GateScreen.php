@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Gate\Screens;
 
+use App\Core\App;
 use App\GameModels\Game\Game;
 use App\Gate\Logic\CustomEventDto;
 use App\Gate\Logic\ScreenTriggerType;
+use JsonException;
 use Lsr\Core\Controllers\TemplateParameters;
 use Lsr\Core\Requests\Response;
 use Lsr\Core\Templating\Latte;
@@ -140,6 +142,20 @@ abstract class GateScreen
     public function setTriggerEvent(?CustomEventDto $triggerEvent): GateScreen {
         $this->triggerEvent = $triggerEvent;
         return $this;
+    }
+
+    /**
+     * The hash a screen is told apart by: the gate swaps a screen only when it differs. It takes all the screen draws
+     * (the language of its texts is added here) and nothing that changes by itself with a load, as a time of now or a
+     * random number would: the screen would be swapped again and again.
+     *
+     * @throws JsonException
+     */
+    protected function screenHash(mixed ...$drawn): string {
+        return md5(json_encode(
+            [App::getInstance()->translations->getLangId(), ...$drawn],
+            JSON_THROW_ON_ERROR | JSON_INVALID_UTF8_SUBSTITUTE,
+        ));
     }
 
     /**

@@ -92,11 +92,20 @@ class ImageScreen extends GateScreen implements WithSettings, ReloadTimerInterfa
      * @inheritDoc
      */
     public function run(): ResponseInterface {
+        $settings = $this->getSettings();
+        $path = $settings->image?->getPath();
         return $this->view(
             'gate/screens/image',
             [
-                'settings' => $this->getSettings(),
-                'image'    => $this->getSettings()->image,
+                // An image uploaded again under the same name keeps its path: its file's time tells the two apart.
+                'screenHash' => $this->screenHash(
+                    $path,
+                    $path !== null && is_file($path) ? filemtime($path) : null,
+                    $settings->animationType->value,
+                    $settings->screenType->value,
+                ),
+                'settings' => $settings,
+                'image'    => $settings->image,
                 'addCss'   => ['gate/image.css'],
             ],
         );

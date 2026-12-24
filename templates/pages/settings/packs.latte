@@ -54,7 +54,7 @@
 				{foreach $rows as $row}
 					{var $vest = $row->vest}
 					{var $severity = $row->status->severity}
-					<tr class="pack-{$severity->value} {if $severity === App\Packs\PackSeverity::OK && $row->lost === 0 && $row->dropoutGames === 0}pack-quiet{/if}">
+					<tr class="pack-{$severity->value} {if $severity === App\Packs\PackSeverity::OK && $row->lost === 0 && $row->dropoutGames === 0 && $row->repair === null}pack-quiet{/if}">
 						<td class="pack-num text-nowrap">
 							{if $vest->type === App\GameModels\VestType::GUN}{svgIcon 'gun', '', '1.1em'}{else}{svgIcon 'Vesta', '', '1.1em'}{/if}
 							{$vest->vestNum}

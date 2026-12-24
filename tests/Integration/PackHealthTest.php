@@ -173,6 +173,8 @@ final class PackHealthTest extends TestCase
         self::assertStringContainsString('nova', $repaired);
         // The counts above the table run worst first, as its rows.
         self::assertLessThan(strpos($repaired, 'pack-badge pack-ok'), strpos($repaired, 'pack-badge pack-check'));
+        // A repaired pack keeps its service column on a narrow screen: only a row with nothing to say is folded.
+        self::assertSame(0, preg_match('/<tr class="pack-ok pack-quiet">(?:(?!<\/tr>).)*nova/s', $repaired));
     }
 
     /**

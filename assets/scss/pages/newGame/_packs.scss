@@ -8,12 +8,15 @@
 	}
 }
 
+// Its own light ground: the vest number takes the team's colour, which may be the sign's (red on red).
 .pack-sign-button {
-	background: none;
+	background: var(--bs-body-bg);
 	border: 0;
+	border-radius: .25rem;
 	color: var(--pack-color);
 	line-height: 1;
-	padding: 0 0 0 .2rem;
+	margin-left: .25rem;
+	padding: .15rem .2rem;
 }
 
 .pack-why {

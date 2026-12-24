@@ -35,6 +35,7 @@ final class GameListsTest extends TestCase
             'tma'        => 'evo5-0504013-0953_archive-3-team-tma',
             'survival'   => 'evo5-0504013-0954_archive-3-solo-survival',
             'bases'      => 'evo5-0504013-0957_archive-3-team-zakladny',
+            // Its file names a group the database does not have: the import makes a new one, named after its start.
             'evo6'       => 'evo6-0602022-fs-0589-01-t-dm-13-bm',
             'unfinished' => 'evo5-0504011-0026_archive-3-team-csgo',
             'other-day'  => 'evo5-0504011-0035_archive-3-team-apokalypsa',
@@ -233,13 +234,14 @@ final class GameListsTest extends TestCase
     }
 
     public static function queryCounts(): Generator {
-        yield 'the staff list of a day' => ['/list?date=' . self::DAY, 65];
+        // The `evo6` game is in a group: its name is read for the list, the players' skill in it for the whole games.
+        yield 'the staff list of a day' => ['/list?date=' . self::DAY, 66];
         yield 'the staff list of a day without games' => ['/list?date=2022-09-19', 5];
         yield 'the public list of a day' => ['/public/games?date=' . self::DAY, 61];
         yield 'the public list of a day without games' => ['/public/games?date=2022-09-19', 2];
         yield 'the public page of a game' => ['/public/games/{tma}', 18];
         yield 'the api list' => ['/api/games', 1];
-        yield 'the api list, expanded' => ['/api/games?expand=1', 152];
+        yield 'the api list, expanded' => ['/api/games?expand=1', 155];
     }
 
     #[Test]

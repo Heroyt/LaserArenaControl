@@ -99,6 +99,8 @@ export default function initPackSigns(): void {
 
 			const open = button('', 'pack-sign-button');
 			open.setAttribute('popovertarget', popover.id);
+			// The vest number under the sign opens the vest's manual status on a tap: not from the sign.
+			open.addEventListener('click', event => event.stopPropagation());
 			open.setAttribute('aria-label', `${sign.label}: ${sign.reasons.map(reason => reason.text).join(' ')}`);
 			const icon = document.createElement('i');
 			icon.className = sign.battery ? 'fa-solid fa-battery-quarter' : 'fa-solid fa-triangle-exclamation';

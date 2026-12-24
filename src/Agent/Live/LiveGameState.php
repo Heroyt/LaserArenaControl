@@ -268,14 +268,15 @@ final readonly class LiveGameState
 
     /**
      * This state with the picture for the hidden end kept, decided once: at the first event that reaches the game in its
-     * hidden end. `$before` is the state without that event, the last one the screens were shown.
+     * hidden end. `$before` is the state without that event, the last one the screens were shown. A game that shows
+     * itself again (its end moved, the hidden time was made shorter) forgets the picture: the next hidden end takes its
+     * own.
      */
     public function freezing(self $before, DateTimeImmutable $now, int $minutes): self {
-        if (
-            $this->frozen !== null
-            || ( ! LiveGameView::isSecret(LiveGameView::remaining($before, $now), $minutes)
-                && ! LiveGameView::isSecret(LiveGameView::remaining($this, $now), $minutes))
-        ) {
+        if ( ! LiveGameView::isSecret(LiveGameView::remaining($this, $now), $minutes)) {
+            return $this->frozen === null ? $this : self::fromArray(['frozen' => null] + $this->toArray());
+        }
+        if ($this->frozen !== null) {
             return $this;
         }
         // A game first heard of in its hidden end has no picture from before it.
@@ -394,7 +395,8 @@ final readonly class LiveGameState
             is_string($data['overAt'] ?? null) ? $data['overAt'] : null,
             (bool) ($data['resultsImported'] ?? false),
             array_map(strval(...), is_array($data['downedAt'] ?? null) ? $data['downedAt'] : []),
-            is_array($data['frozen'] ?? null) ? $data['frozen'] : null,
+            // A state stored without the key (by an older LAC) says nothing of its hidden end: it shows no picture there.
+            array_key_exists('frozen', $data) ? (is_array($data['frozen']) ? $data['frozen'] : null) : [],
             self::powers($data['powers'] ?? null),
             self::storedPods($data['pods'] ?? null),
             self::storedLives($data['lives'] ?? null),

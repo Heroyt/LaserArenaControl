@@ -27,13 +27,14 @@ final class InMemoryLiveStateStore implements LiveStateStore
         return $this->games[$systemId . '/' . $run . '/' . $gameSeq] ?? null;
     }
 
-    public function commit(LiveSystemState $system, array $games, array $events): void {
+    public function commit(LiveSystemState $system, array $games, array $events, array $whole = []): void {
         foreach ($games as $game) {
             $this->games[$game->systemId . '/' . $game->run . '/' . $game->gameSeq] = $game;
         }
         foreach ($events as $gameSeq => $kept) {
             $key = $system->systemId . '/' . $system->run . '/' . $gameSeq;
-            $this->rings[$key] = array_slice([...($this->rings[$key] ?? []), ...$kept], -self::MAX_EVENTS_PER_GAME);
+            $all = [...($this->rings[$key] ?? []), ...$kept];
+            $this->rings[$key] = in_array($gameSeq, $whole, true) ? $all : array_slice($all, -self::MAX_EVENTS_PER_GAME);
         }
         $this->systems[$system->systemId] = $system;
         $this->commits++;

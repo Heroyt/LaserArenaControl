@@ -10,6 +10,7 @@ use App\Agent\Live\LiveGames;
 use App\Agent\Live\LiveGameState;
 use App\Agent\Live\LiveGameView;
 use App\Agent\Live\LiveHiddenEnd;
+use App\Agent\Live\LiveStateStore;
 use App\Agent\Live\LiveUpdate;
 use App\Gate\Models\GateScreenModel;
 use App\Gate\Screens\LiveGameScreen;
@@ -152,6 +153,62 @@ final class LiveHiddenEndTest extends TestCase
         self::assertSame(['spy', '2026-12-23T19:12:50+01:00'], [$powers[1]['type'], $powers[1]['since']]);
         self::assertNull($powers[3]);
         self::assertNull($powers[4]);
+    }
+
+    #[Test]
+    public function a_hidden_end_opened_again_takes_a_new_picture(): void {
+        $this->playing();
+        $this->clock->modify('2026-12-23 19:13:10');
+        $this->feed(3, 'hit', ['t' => 790, 'shooter' => 3, 'target' => 1, 'at' => '2026-12-23T19:13:10']);
+        // The end of the game moves: it shows itself again.
+        $this->feed(4, 'phase', ['phase' => 'playing', 'start' => '2026-12-23T19:00:00', 'plannedEnd' => '2026-12-23T19:20:00']);
+        $this->clock->modify('2026-12-23 19:17:00');
+        $this->feed(5, 'hit', ['t' => 1020, 'shooter' => 3, 'target' => 1, 'at' => '2026-12-23T19:17:00']);
+        $this->clock->modify('2026-12-23 19:18:10');
+        $this->feed(6, 'hit', ['t' => 1090, 'shooter' => 3, 'target' => 1, 'at' => '2026-12-23T19:18:10']);
+
+        $view = $this->view();
+        self::assertSame([true, true, 3], [$view->hidden, $view->frozen, $view->hits]);
+    }
+
+    #[Test]
+    public function a_state_stored_without_a_word_of_the_hidden_end_shows_nothing_of_it(): void {
+        $this->playing();
+        $system = $this->store->system(1);
+        $stored = $this->store->game(1, 'run', 1)?->toArray();
+        self::assertNotNull($system);
+        self::assertNotNull($stored);
+        unset($stored['frozen']);
+        $this->store->commit($system, [LiveGameState::fromArray($stored)], []);
+
+        $this->clock->modify('2026-12-23 19:13:10');
+        $this->feed(3, 'hit', ['t' => 790, 'shooter' => 3, 'target' => 1, 'at' => '2026-12-23T19:13:10']);
+        $this->feed(4, 'hit', ['t' => 791, 'shooter' => 3, 'target' => 1, 'at' => '2026-12-23T19:13:11']);
+
+        $view = $this->view();
+        self::assertSame([true, false, 0], [$view->hidden, $view->frozen, $view->hits]);
+    }
+
+    #[Test]
+    public function the_hub_says_nothing_of_the_number_of_an_event_without_a_game_in_the_hidden_end(): void {
+        $this->playing();
+        $this->clock->modify('2026-12-23 19:13:10');
+        $this->updates = [];
+
+        $this->intake->accept(1, 'run', [new LiveEvent(3, 'peers', ['peers' => []], '2026-12-23T18:13:10.000Z')]);
+
+        self::assertSame(['data' => []], $this->updates[0]->envelope()['event']);
+    }
+
+    #[Test]
+    public function no_event_of_a_game_falls_off_its_list_in_the_hidden_end(): void {
+        $this->playing();
+        $this->clock->modify('2026-12-23 19:13:10');
+        foreach (range(3, LiveStateStore::MAX_EVENTS_PER_GAME + 5) as $seq) {
+            $this->feed($seq, 'hit', ['t' => 790, 'shooter' => 3, 'target' => 1, 'at' => '2026-12-23T19:13:10']);
+        }
+
+        self::assertSame(1, $this->store->events(1, 'run', 1)[0]->seq);
     }
 
     #[Test]

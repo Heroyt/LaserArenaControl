@@ -24,8 +24,10 @@ interface LiveStateStore
      * @param list<LiveGameState> $games The games the batch touched
      * @param array<int, list<LiveEvent>> $events New events to keep by `gameSeq`, in arrival order (a `ranking` is not kept
      *                                            here: the game state holds the last one)
+     * @param list<int> $whole Games whose list is not cut to {@see MAX_EVENTS_PER_GAME} now: in the hidden end of a game
+     *                         the events the public sees are its oldest, and how many fall off would tell what goes on
      */
-    public function commit(LiveSystemState $system, array $games, array $events): void;
+    public function commit(LiveSystemState $system, array $games, array $events, array $whole = []): void;
 
     /**
      * @return list<LiveEvent> The kept events with `seq` above $afterSeq, oldest first, at most $limit

@@ -93,13 +93,15 @@ been heard from for twice the heartbeat. A failed reply (`ok: false`) comes back
 - The **state per game** (`LiveGameState`: phase, start, planned end, remaining seconds, hit count, the last ranking, scores
   time, lost events) is rebuilt from the events and kept in Redis per system, run and `gameSeq`. The newest `gameSeq` is the
   current game. A `results` or `idle` phase marks a game ended.
-- The **last 1000 events** of a game (without rankings, which are as large as a player list) are kept in a Redis list.
+- The **last 1000 events** of a game (without rankings, which are as large as a player list) are kept in a Redis list;
+  none falls off while the game is in its hidden end, whose events the public is not to count.
   Every live key expires after 6 hours, so nothing grows without bound.
 - `GET /api/live/{system id}` returns the state of the feed (run, last `seq`, lost, dropped and merged events, the bus peers) and of
   the current game including the last ranking; `?events=1&after=<seq>&limit=` adds the kept events. It is public like the gate
   screens: the owner decided (D-118) that names, LaserLiga codes, ranking and game information are public everywhere and the
   internal identifiers it carries are not secret. The ranking is stored for 6 hours only and never logged.
-  `game`, `events` and most of `view` are left out in the hidden end of a game, unless asked with `?full=1`.
+  In the hidden end of a game `game` is null, `view` and `events` hold only the picture from before it (or nothing of the game, when
+  none was seen), unless asked with `?full=1`.
 - **Publishing**: every new event, also `peers` and one that cannot be placed in a game (then `gameSeq` is null), goes to a `LiveEventPublisher` (topic `lac/live/<system id>`, envelope `type`, `system`,
   `run`, `gameSeq`, `event`). `MercureLiveEventPublisher` sends it to the Mercure hub; without a hub or a publisher key
   the update is dropped and the screens read the state above.

@@ -27,6 +27,7 @@ export default class ActivityMonitor {
         });
         // A dialog that opens, or the console waiting for a decision, takes the idle screen away.
         document.addEventListener('show.bs.modal', () => this.reset());
+        document.addEventListener('hidden.bs.modal', () => this.reset());
         document.addEventListener('console-status', () => {
             if (ActivityMonitor.covered()) {
                 this.reset();

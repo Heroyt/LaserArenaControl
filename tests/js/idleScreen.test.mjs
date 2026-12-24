@@ -32,7 +32,13 @@ test('the idle screen never covers a dialog, nor a console that plays no game', 
 	page.dispatchEvent(new Event('show.bs.modal'));
 	t.mock.timers.tick(15_300);
 	assert.equal(screen.style.display, 'none');
+	// It is closed by a click without a move of the mouse: the idle time starts again.
 	dialog = null;
+	page.dispatchEvent(new Event('hidden.bs.modal'));
+	t.mock.timers.tick(14_000);
+	assert.equal(screen.style.display, 'none');
+	t.mock.timers.tick(1_000);
+	assert.equal(screen.style.display, 'flex');
 
 	for (const status of ['DOWNLOAD', 'DOWNLOADING', 'STANDBY']) {
 		page.body.dataset.consoleStatus = status;

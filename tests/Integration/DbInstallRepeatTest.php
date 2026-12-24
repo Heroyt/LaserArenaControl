@@ -7,6 +7,7 @@ namespace Tests\Integration;
 use App\Core\Info;
 use App\Install\DbInstall;
 use App\Install\DropLegacyGroupKey;
+use App\Install\Install;
 use Lsr\Caching\Cache;
 use Lsr\Core\App;
 use Lsr\Db\Connection;
@@ -70,6 +71,30 @@ final class DbInstallRepeatTest extends TestCase
         self::assertTrue(DbInstall::install());
 
         self::assertSame([], $this->keys('group_id'));
+    }
+
+    #[Test]
+    public function timelines_of_an_older_installation_are_keyed_by_the_game_code(): void {
+        $this->requireDisposableDatabase('game_events', 'game_timelines');
+        // Back to what lg-domain alpha.4 installed, with keys under names of their own, and no applied version
+        foreach (['game_events', 'game_timelines'] as $table) {
+            DB::query('DROP TABLE %n', $table);
+        }
+        DB::query("CREATE TABLE [game_events] ([game_id] int unsigned NOT NULL, [seq] int unsigned NOT NULL, [t_ms] int NOT NULL, [type] varchar(16) NOT NULL, [vest] smallint unsigned NULL, [target_vest] smallint unsigned NULL, [value] int NULL, [data] JSON NULL, PRIMARY KEY ([game_id], [seq]), CONSTRAINT [events_of_game] FOREIGN KEY ([game_id]) REFERENCES [games] ([id]) ON DELETE CASCADE)");
+        DB::query('CREATE TABLE [game_timelines] ([game_id] int unsigned NOT NULL, [hits_observed] int unsigned NOT NULL, [hits_matched] int unsigned NOT NULL, [hits_expected] int unsigned NOT NULL, PRIMARY KEY ([game_id]), CONSTRAINT [timeline_of_game] FOREIGN KEY ([game_id]) REFERENCES [games] ([id]) ON DELETE CASCADE)');
+        $versions = (array) Info::get('db_version', []);
+        unset($versions['game_events'], $versions['game_timelines']);
+        Info::set('db_version', $versions);
+
+        self::assertTrue(Install::install());
+        self::assertTrue(Install::install());
+
+        foreach (['game_events', 'game_timelines'] as $table) {
+            $columns = DB::query('SHOW COLUMNS FROM %n', $table)->fetchPairs('Field', 'Field');
+            self::assertArrayHasKey('game_code', $columns, $table);
+            self::assertArrayNotHasKey('game_id', $columns, $table);
+            self::assertSame([], $this->keys('game_id', $table));
+        }
     }
 
     #[Test]

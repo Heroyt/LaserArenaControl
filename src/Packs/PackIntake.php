@@ -54,8 +54,9 @@ readonly class PackIntake
             }
         }
         $this->repository->saveConsole($systemId, $console);
-        if ($levels !== [] || $console !== []) {
-            $this->settings->saveReading($systemId, $this->time($message['at'] ?? null), ($message['source'] ?? null) === 'system-use');
+        // When the contacts were read: a message without any (the database) says nothing about them.
+        if (array_any($console, static fn (array $pack): bool => $pack['lastContact'] !== null)) {
+            $this->settings->saveContactsReadAt($systemId, $this->time($message['at'] ?? null));
         }
         if ($levels !== []) {
             $this->repository->saveLevels($systemId, $levels, $this->time($message['at'] ?? null));

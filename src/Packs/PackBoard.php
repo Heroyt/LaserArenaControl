@@ -175,7 +175,7 @@ readonly class PackBoard
 
     /** @return array<int, PackFacts> */
     private function facts(int $systemId, DateTimeImmutable $now): array {
-        return $this->repository->facts($systemId, $now, $this->settings->reading($systemId)['at'] ?? null);
+        return $this->repository->facts($systemId, $now, $this->settings->contactsReadAt($systemId));
     }
 
     /** "Vesta 6", "Zbraň 12". */

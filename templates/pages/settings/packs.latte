@@ -8,7 +8,7 @@
 {varType int|null $ownEmpty}
 {varType int|null $consoleLevel}
 {varType string $today}
-{varType array{at: DateTimeImmutable, systemUse: bool}|null $reading}
+{varType DateTimeImmutable|null $contactsReadAt}
 
 {block content}
 	<h2 class="mb-1">{_'Stav vest', context: 'packs'}</h2>
@@ -30,16 +30,14 @@
 			{do $counts[$row->status->severity->value] = ($counts[$row->status->severity->value] ?? 0) + 1}
 		{/foreach}
 		{* The agent cannot open the console's System Use by itself: it reads it while the staff has it open. *}
-		{if $reading === null || $reading['systemUse']}
-			<p class="text-muted small">
-				{_'Kontakt a servisní data vest: otevřete v konzoli System > System Use.', context: 'packs'}
-				{if $reading === null}
-					{_'Zatím nenačteno.', context: 'packs'}
-				{else}
-					{_'Naposledy načteno:', context: 'packs'} {$reading['at']|date:'j. n. Y G:i'}
-				{/if}
-			</p>
-		{/if}
+		<p class="text-muted small">
+			{_'Kontakt a servisní data vest: otevřete v konzoli System > System Use.', context: 'packs'}
+			{if $contactsReadAt === null}
+				{_'Zatím nenačteno.', context: 'packs'}
+			{else}
+				{_'Naposledy načteno:', context: 'packs'} {$contactsReadAt|date:'j. n. Y G:i'}
+			{/if}
+		</p>
 		{var $contacts = array_any($rows, fn($row) => ($row->console['lastContact'] ?? null) !== null)}
 		<div class="d-flex flex-wrap gap-2 mb-3">
 			{* Worst first, as the rows. *}
@@ -119,9 +117,9 @@
 								<span class="text-muted">–</span>
 							{/if}
 							{* The dates the staff last reset in the console. *}
-							<div n:if="($row->console['batteryDate'] ?? null) !== null" class="text-muted">{_'Baterie', context: 'packs'} {$row->console['batteryDate']->format('j. n. Y')}</div>
-							<div n:if="($row->console['cableDate'] ?? null) !== null" class="text-muted">{_'Kabel', context: 'packs'} {$row->console['cableDate']->format('j. n. Y')}</div>
-							<div n:if="($row->console['assemblyDate'] ?? null) !== null" class="text-muted">{_'Napájecí sada', context: 'packs'} {$row->console['assemblyDate']->format('j. n. Y')}</div>
+							<div n:if="($row->console['batteryDate'] ?? null) !== null" class="text-muted text-nowrap">{_'Baterie', context: 'packs'} {$row->console['batteryDate']->format('j. n. Y')}</div>
+							<div n:if="($row->console['cableDate'] ?? null) !== null" class="text-muted text-nowrap">{_'Kabel', context: 'packs'} {$row->console['cableDate']->format('j. n. Y')}</div>
+							<div n:if="($row->console['assemblyDate'] ?? null) !== null" class="text-muted text-nowrap">{_'Napájecí sada', context: 'packs'} {$row->console['assemblyDate']->format('j. n. Y')}</div>
 						</td>
 						<td class="pack-actions">
 							<div class="d-flex flex-wrap gap-2 justify-content-end align-items-center">

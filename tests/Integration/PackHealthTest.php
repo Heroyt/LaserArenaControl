@@ -124,6 +124,10 @@ final class PackHealthTest extends TestCase
                 ['vest' => 3, 'battery' => 9, 'available' => true],
             ]],
         );
+        // System Use as the staff had it open before the game.
+        $this->send(['type' => 'packs', 'at' => gmdate('Y-m-d\TH:i:s.000\Z', $started - 600), 'source' => 'system-use', 'packs' => [
+            ['vest' => 2, 'battery' => 7, 'lastContact' => gmdate('Y-m-d\TH:i:s\Z', $started - 600)],
+        ]]);
         // Vest 2 says it fired no shots before its first hit (nothing) and after it (a drop-out).
         $this->send(
             $this->event('noShots', ['vest' => 2], $started, 5),
@@ -168,6 +172,10 @@ final class PackHealthTest extends TestCase
         self::assertCount(1, $signs['vests'][2]['reasons']);
         self::assertFalse($signs['vests'][2]['battery']);
         self::assertStringContainsString('(1×)', $signs['vests'][2]['reasons'][0]['text']);
+
+        // A later reading without contacts (the database) does not make the old contact news: not silent since the game.
+        $this->send(['type' => 'packs', 'at' => gmdate('Y-m-d\TH:i:s.000\Z'), 'packs' => [['vest' => 2, 'battery' => 7]]]);
+        self::assertStringContainsString('Naposledy načteno: ' . date('j. n. Y G:i', $started - 600), $this->page('/settings/packs'));
 
         // What the staff's open System Use says shows on the overview.
         $this->send(['type' => 'packs', 'at' => gmdate('Y-m-d\TH:i:s.000\Z'), 'source' => 'system-use', 'packs' => [

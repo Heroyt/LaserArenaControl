@@ -16,7 +16,7 @@ use DateTimeZone;
 readonly class PackSettings
 {
     private const string LEVELS = 'packs-levels';
-    private const string READING = 'packs-reading-';
+    private const string READING = 'packs-contacts-read-';
     private const string CONSOLE = 'packs-console-level-';
 
     public function thresholds(int $systemId): PackThresholds {
@@ -42,24 +42,14 @@ readonly class PackSettings
         ]);
     }
 
-    /**
-     * The last `packs` message of the system: when the agent read the console, and whether from its System Use window.
-     *
-     * @return array{at: DateTimeImmutable, systemUse: bool}|null
-     */
-    public function reading(int $systemId): ?array {
-        $reading = Info::get(self::READING . $systemId);
-        if ( ! is_array($reading) || ! is_int($reading['at'] ?? null)) {
-            return null;
-        }
-        return [
-            'at'        => new DateTimeImmutable('@' . $reading['at'])->setTimezone(new DateTimeZone(date_default_timezone_get())),
-            'systemUse' => ($reading['systemUse'] ?? false) === true,
-        ];
+    /** When the agent last read the last contacts of the packs from the console's System Use window. */
+    public function contactsReadAt(int $systemId): ?DateTimeImmutable {
+        $at = Info::get(self::READING . $systemId);
+        return is_int($at) ? new DateTimeImmutable('@' . $at)->setTimezone(new DateTimeZone(date_default_timezone_get())) : null;
     }
 
-    public function saveReading(int $systemId, DateTimeInterface $at, bool $systemUse): void {
-        Info::set(self::READING . $systemId, ['at' => $at->getTimestamp(), 'systemUse' => $systemUse]);
+    public function saveContactsReadAt(int $systemId, DateTimeInterface $at): void {
+        Info::set(self::READING . $systemId, $at->getTimestamp());
     }
 
     public function consoleLevel(int $systemId): ?int {

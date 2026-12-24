@@ -14,9 +14,11 @@ use App\Packs\PackRepository;
 use App\Services\ResultFileImportStateRepository;
 use App\Services\ResultPrintService;
 use App\Services\ResultsPrecacheService;
+use App\Tools\GameLoading\LasermaxxLoadData;
 use Lsr\Db\DB;
 use Lsr\Roadrunner\Tasks\TaskProducer;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ResponseInterface;
 use Redis;
@@ -98,8 +100,14 @@ final class PackHealthTest extends TestCase
         self::assertStringContainsString('Stav vest se ukáže u systému s agentem.', $this->page('/settings/packs'));
     }
 
+    /**
+     * @param bool $leftOut The console left vest 3 out of the file altogether, as the EVO-6 console of 2026 does: only
+     *                      LAC's note in the group line still names it
+     */
     #[Test]
-    public function the_level_drop_outs_and_lost_results_reach_the_pages(): void {
+    #[TestWith([false])]
+    #[TestWith([true])]
+    public function the_level_drop_outs_and_lost_results_reach_the_pages(bool $leftOut): void {
         $this->send(
             ['type' => 'hello', 'v' => 0, 'system' => (string) self::SYSTEM_ID, // A run of its own: the live state of an earlier run stays in Redis.
                 'run' => 'pack-test-' . bin2hex(random_bytes(4)), 'capabilities' => ['liveEvent', 'packs']],
@@ -131,7 +139,11 @@ final class PackHealthTest extends TestCase
 
         // A game whose file has no results of the loaded vest 3: its level is the last known one.
         $body = (string) file_get_contents(self::PLAYED);
-        $body = (string) preg_replace('/^(PACKX|PACKY)\{3,.*\R/m', '', $body);
+        $body = (string) preg_replace($leftOut ? '/^(PACK|PACKX|PACKY|HITS)\{3,.*\R/m' : '/^(PACKX|PACKY)\{3,.*\R/m', '', $body);
+        if ($leftOut) {
+            $note = new LasermaxxLoadData(meta: ['vests' => [2, 3]])->encodeMeta();
+            $body = (string) preg_replace('/^GROUP\{,[^}]*\}/m', 'GROUP{,' . $note . '}', $body);
+        }
         // Played two minutes ago, after the level was read.
         $body = (string) preg_replace('/20\d{12}/', date('YmdHis', time() - 120), $body);
         $this->file = 'agent://' . self::SYSTEM_ID . '/0615-packs.game';

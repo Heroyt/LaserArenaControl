@@ -15,6 +15,7 @@ namespace App\Tools\GameLoading;
  *     type?: numeric|string,
  *     variations?: array<int, string>,
  *     resultsHidden?: bool,
+ *     vests?: list<int>,
  * }
  */
 class LasermaxxLoadData
@@ -66,6 +67,19 @@ class LasermaxxLoadData
             return '';
         }
         return base64_encode($meta);
+    }
+
+    /**
+     * The metadata {@see encodeMeta()} wrote into the group's note, as a result file carries it back.
+     *
+     * @return array<mixed> Empty for anything else
+     */
+    public static function decodeMeta(string $encoded): array {
+        $binary = base64_decode($encoded, true);
+        $once = $binary === false || $binary === '' ? false : @gzinflate($binary, 1_000_000);
+        $json = $once === false || $once === '' ? false : @gzinflate($once, 1_000_000);
+        $meta = $json === false ? null : json_decode($json, true);
+        return is_array($meta) ? $meta : [];
     }
 
     /**

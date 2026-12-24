@@ -62,7 +62,7 @@ final readonly class LiveRules
         if (count($scoring) < 18 || count($style) < 6 || ! isset($lines['PACK'])) {
             return null;
         }
-        $meta = self::metadata($lines['GROUP'][0][1] ?? '');
+        $meta = LasermaxxLoadData::decodeMeta($lines['GROUP'][0][1] ?? '');
         // How long a hit pack is out: the console's `HitTime`, and `AssistHitTime` for assisted players.
         $hitSeconds = self::seconds($lines['STYLEX'][0][0] ?? '');
         $assistedSeconds = self::seconds($lines['ASSISTEDSTYLE'][0][6] ?? '');
@@ -187,20 +187,6 @@ final readonly class LiveRules
             $lines[$key][] = array_map(trim(...), explode(',', $values));
         }
         return $lines;
-    }
-
-    /**
-     * What LAC put into the group's note when it loaded the game: JSON deflated twice, in base64
-     * ({@see LasermaxxLoadData::encodeMeta()}).
-     *
-     * @return array<mixed>
-     */
-    private static function metadata(string $encoded): array {
-        $binary = base64_decode($encoded, true);
-        $once = $binary === false || $binary === '' ? false : @gzinflate($binary, 1_000_000);
-        $json = $once === false || $once === '' ? false : @gzinflate($once, 1_000_000);
-        $meta = $json === false ? null : json_decode($json, true);
-        return is_array($meta) ? $meta : [];
     }
 
     /**

@@ -8,6 +8,7 @@ use App\Agent\Live\LiveEvent;
 use App\Agent\Live\LiveStateStore;
 use App\Models\System;
 use App\Models\SystemType;
+use App\Tools\GameLoading\LasermaxxLoadData;
 use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
@@ -100,7 +101,9 @@ readonly class PackIntake
     }
 
     /**
-     * The packs of an imported game: a loaded vest without a `PACKX` row in the file sent no results.
+     * The packs of an imported game: a loaded vest without a `PACKX` row in the file sent no results. The console
+     * usually leaves such a vest out of the file altogether, so LAC's own list of the loaded vests (in the group's
+     * note) counts too.
      *
      * @param SystemType $type The game system the file belongs to
      * @param string $path The result file
@@ -121,8 +124,10 @@ readonly class PackIntake
             return;
         }
         $sent = array_flip(array_map(intval(...), $sent[1]));
+        preg_match('/^\s*GROUP\{[^,]*,([^,}]*)/m', $content, $group);
+        $loadedByLac = LasermaxxLoadData::decodeMeta(trim($group[1] ?? ''))['vests'] ?? [];
         $lost = [];
-        foreach ($loaded[1] as $vest) {
+        foreach ([...$loaded[1], ...(is_array($loadedByLac) ? $loadedByLac : [])] as $vest) {
             $lost[(int) $vest] = ! isset($sent[(int) $vest]);
         }
         $this->repository->saveGame($systemId, $gameCode, basename($path), $startedAt, $playedAt, $lost);

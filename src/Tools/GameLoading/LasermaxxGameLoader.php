@@ -174,7 +174,8 @@ abstract class LasermaxxGameLoader implements LoaderInterface
         } catch (GameModeNotFoundException) {
         }
         if (empty($loadData->meta['mode']) && isset($mode)) {
-            $loadData->meta['mode'] = strtolower($mode->loadName ?? '');
+            // The console selects a style only by its exact name: keep the configured spelling.
+            $loadData->meta['mode'] = $mode->loadName ?? '';
             if ( ! empty($data['variation'])) {
                 uksort(
                     $data['variation'],
@@ -261,7 +262,8 @@ abstract class LasermaxxGameLoader implements LoaderInterface
         $loadData->sortPlayers();
         $loadData->players = array_values($loadData->players);
         assert(is_string($loadData->meta['mode']), 'Mode name must be set and be a string');
-        $loadData->meta['hash'] = md5($loadData->meta['mode'] . ';' . implode(';', $hashData));
+        // The result parser compares this hash with the game's mode name in lower case.
+        $loadData->meta['hash'] = md5(strtolower($loadData->meta['mode']) . ';' . implode(';', $hashData));
 
 
         // Choose random music ID if a group is selected

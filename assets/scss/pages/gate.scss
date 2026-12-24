@@ -2,6 +2,12 @@
 @import 'gate/parts';
 @import '../components/titles';
 
+// Every size of the gate's screens is in rem. A screen smaller than 1920×1080 CSS pixels (a 1600×900 TV, or a
+// desktop scaled to 125 %) gets the same picture, smaller, instead of one cut off on the right and at the bottom.
+html {
+	font-size: min(16px, 0.8333vw, 1.4815vh);
+}
+
 #gate {
 	--multiplier: 1;
 	background-image: var(--gate-background, url('/assets/images/gate/bg.png'));
@@ -9,8 +15,8 @@
 	background-repeat: no-repeat;
 	background-size: cover;
 	font-size: calc(1.3em * var(--multiplier));
-	min-height: 1081px;
-	min-width: 1920px;
+	min-height: 67.5625rem; // 1081px of the 1920×1080 the screens are laid out for
+	min-width: 120rem;
 	overflow: hidden;
 	padding: 2rem;
 

@@ -38,6 +38,7 @@ use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 use RuntimeException;
 use Spiral\RoadRunner\Metrics\Metrics;
+use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Lock\LockFactory;
 use Symfony\Component\Lock\Store\InMemoryStore;
 
@@ -416,6 +417,7 @@ class ResultImportFlowTest extends TestCase
             $this->createStub(ResultFileRewriteCheck::class),
             new LockFactory(new InMemoryStore()),
             $this->createStub(Metrics::class),
+            new MockClock('now'),
             $this->createConfig(),
         );
     }

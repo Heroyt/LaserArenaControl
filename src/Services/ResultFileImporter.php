@@ -128,6 +128,20 @@ readonly class ResultFileImporter
     }
 
     /**
+     * When the game-over time of a final result ends, null while the result is not final: the console has written the
+     * start, the end of play and the download of the scores. The game counts as finished only after this time, see
+     * {@see Game::isFinished()}; a file that is final earlier does not change anymore and must be read again then.
+     *
+     * @template G of Game
+     * @param G $game
+     */
+    public static function gameOverAt(Game $game): ?int {
+        return $game->start === null || $game->end === null || $game->importTime === null
+            ? null
+            : $game->end->getTimestamp() + ($game->timing->after ?? 0);
+    }
+
+    /**
      * @template G of Game
      * @param G $game
      */
@@ -145,7 +159,10 @@ readonly class ResultFileImporter
         $isFreshLoaded = isset($game->fileTime) && ($now - $game->fileTime->getTimestamp()) <= $gameLoadedTime;
         $isRecentlyStarted = $game->start !== null && ($now - $game->start->getTimestamp()) <= $gameStartedTime;
 
-        if ( ! $game->isFinished()) {
+        $gameOverAt = self::gameOverAt($game);
+        $isGameOverPending = $gameOverAt !== null && $now <= $gameOverAt;
+
+        if ($isGameOverPending || ! $game->isFinished()) {
             $logger->debug('Game is not finished');
             $output?->writeln('Game is not finished');
             $debugPayload = json_encode([
@@ -160,7 +177,8 @@ readonly class ResultFileImporter
                 OutputInterface::VERBOSITY_VERBOSE,
             );
 
-            if ($isStarted && $isRecentlyStarted) {
+            // A final result waiting for its game-over time is never dropped, however old its start or file are.
+            if ($isGameOverPending || ($isStarted && $isRecentlyStarted)) {
                 $logger->debug('Game is started');
                 $output?->writeln('Game is started');
                 return ResultFileImportResult::unfinished($game, 'game-started');

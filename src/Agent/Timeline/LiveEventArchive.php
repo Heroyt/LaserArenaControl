@@ -16,7 +16,7 @@ use Lsr\Db\DB;
 readonly class LiveEventArchive
 {
     public const string TABLE = 'live_events';
-    public const array KEPT = ['phase', 'hit', 'power', 'pods', 'lives', 'podHit'];
+    public const array KEPT = ['phase', 'hit', 'power', 'pods', 'lives', 'podHit', 'noShots'];
 
     /**
      * Keep the events of one batch in one statement. An event sent again changes nothing.

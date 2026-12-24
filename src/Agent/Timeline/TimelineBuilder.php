@@ -15,6 +15,7 @@ use Lsr\LgDomain\Timeline\EventType;
 use Lsr\LgDomain\Timeline\GameEvent;
 use Lsr\LgDomain\Timeline\GamePhase;
 use Lsr\LgDomain\Timeline\HitEvent;
+use Lsr\LgDomain\Timeline\PackStatus;
 use Lsr\LgDomain\Timeline\PhaseEvent;
 
 /**
@@ -89,6 +90,7 @@ final class TimelineBuilder
         $made = [];
         $pods = [];
         $named = self::namedPickups($events);
+        $firstHits = self::firstHits($events);
         foreach ($events as $event) {
             $observed = self::observedMs($event);
             $time = self::happenedMs($event, $observed) - $zero;
@@ -115,6 +117,14 @@ final class TimelineBuilder
                     $power = self::power($data);
                     if ($power !== null && ! self::isNamedAlready($data, $time + $zero, $named)) {
                         $make($power);
+                    }
+                    break;
+                case 'noShots':
+                    // The console's "fired no shots yet": a drop-out only from a pack that had already hit somebody
+                    $vest = $data['vest'] ?? null;
+                    if (is_int($vest) && ($firstHits[$vest] ?? PHP_INT_MAX) <= $time + $zero) {
+                        $extras = ($data['afterEnd'] ?? false) === true ? ['afterEnd' => true] : null;
+                        $make(static fn (int $seq, int $t): GameEvent => new ChangeEvent($seq, $t, EventType::Status, $vest, code: PackStatus::NoShotsYet->value, data: $extras));
                     }
                     break;
                 case 'lives':
@@ -147,6 +157,25 @@ final class TimelineBuilder
         }
 
         return $timeline;
+    }
+
+    /**
+     * A hit told after the game says nothing about when it happened and does not count.
+     *
+     * @param list<KeptEvent> $events
+     * @return array<int, int> When every pack first hit another, by vest
+     */
+    private static function firstHits(array $events): array {
+        $first = [];
+        foreach ($events as $event) {
+            $shooter = $event->data['shooter'] ?? null;
+            $target = $event->data['target'] ?? null;
+            if ($event->event === 'hit' && is_int($shooter) && is_int($target) && $target < HitEvent::FIRST_UNIT && ($event->data['late'] ?? false) !== true) {
+                $first[$shooter] = min($first[$shooter] ?? PHP_INT_MAX, self::happenedMs($event, self::observedMs($event)));
+            }
+        }
+
+        return $first;
     }
 
     /**

@@ -117,7 +117,7 @@ The bus delivers 90 to 97 % of the hits, so the live feed is a view; the score i
 
 What the live state forgets after 6 hours is kept for every game (`App\Agent\Timeline`):
 
-- **On arrival** the intake writes `phase`, `hit`, `power`, `pods`, `lives` and `podHit` to `live_events` before it confirms
+- **On arrival** the intake writes `phase`, `hit`, `power`, `pods`, `lives`, `noShots` and `podHit` to `live_events` before it confirms
   the batch (one insert, unique by system, run and `seq`). If that fails, the request fails and the agent sends the batch
   again. A `ranking` (player names), `remaining`, `scores` and `peers` are not kept.
 - **At import** `GameTimelines::attach()` takes the games of the feed with the file's name that started within 5 s of the
@@ -128,7 +128,8 @@ What the live state forgets after 6 hours is kept for every game (`App\Agent\Tim
   time counts only for how long before the observation it lies, modulo 15 minutes, and only when that is more than 2 s
   (a power told late). Midnight and the change of summer time cannot move anything.
 - **Rows**: a hit by a mine (unit 53 to 60) is a `podHit` of the pack, a hit on a mine a `hit` with the unit as target; a
-  `late` hit counts but has no usable time; every minipod of `pods` is a `pod` row. Vests without a result keep their
+  `late` hit counts but has no usable time; every minipod of `pods` is a `pod` row; a `noShots` of a pack that had already
+  hit another is a `status` row (no shots yet: the pack dropped out), one before its first hit is no row. Vests without a result keep their
   events. Nothing derived (scores, lead changes) is stored.
 - **Cleanup**: the job `liveEventsCleanup` removes kept events after 30 days and logs how many fitted no imported game.
   The timelines stay.

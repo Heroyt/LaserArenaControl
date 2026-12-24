@@ -139,6 +139,23 @@ final class TimelineBuilderTest extends TestCase
     }
 
     #[Test]
+    public function a_pack_that_had_hit_somebody_and_says_no_shots_yet_dropped_out(): void {
+        $rows = self::rows([
+            self::event(1, 'noShots', ['vest' => 3]),
+            self::event(2, 'hit', ['shooter' => 3, 'target' => 5]),
+            self::event(3, 'noShots', ['vest' => 3]),
+            // Never hit anybody: the usual row of a pack that has not fired
+            self::event(4, 'noShots', ['vest' => 5]),
+            self::event(5, 'noShots', ['vest' => 3, 'afterEnd' => true]),
+        ]);
+
+        self::assertSame(
+            [['hit', 3, null, null], ['status', 3, 11, null], ['status', 3, 11, ['afterEnd' => true]]],
+            array_map(static fn (array $row): array => [$row['type'], $row['vest'], $row['code'], $row['data']], $rows),
+        );
+    }
+
+    #[Test]
     public function an_unknown_power_of_a_pickup_the_console_named_is_the_same_pickup(): void {
         $power = static fn (int $seq, int $vest, string $name, string $at, string $seen): KeptEvent => self::event($seq, 'power', ['vest' => $vest, 'power' => $name, 'on' => true, 'at' => '2026-12-24T00:' . $at . '+01:00'], '2026-12-23T23:' . $seen . '.000Z');
 

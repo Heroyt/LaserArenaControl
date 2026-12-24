@@ -114,6 +114,8 @@ final class GameTimelinesTest extends TestCase
         $first = [
             $this->phase('playing', '15:41:39'),
             $this->pods('15:41:40'),
+            // "No shots yet" before the pack's first hit says nothing; after it, the pack dropped out
+            $this->event('noShots', ['vest' => 3], '15:41:45'),
             $this->hit('15:41:50', 2, 3),
             $this->hit('15:42:00', 3, 2),
             $this->power('15:42:05', 3, 'shield', true),
@@ -131,6 +133,7 @@ final class GameTimelinesTest extends TestCase
         $second = [
             ...array_slice($first, -3),
             $this->hit('15:42:20', 2, 3),
+            $this->event('noShots', ['vest' => 2], '15:42:25'),
             $this->power('15:42:30', 3, 'shield', false),
             $this->lives('15:42:40', ['vest' => 2, 'left' => 7]),
             $this->phase('over', '15:56:38'),
@@ -145,13 +148,13 @@ final class GameTimelinesTest extends TestCase
         $rows = self::stored($code);
 
         self::assertSame(
-            ['phase' => 2, 'pod' => 1, 'hit' => 5, 'power' => 2, 'podHit' => 1, 'lives' => 1],
+            ['phase' => 2, 'pod' => 1, 'hit' => 5, 'power' => 2, 'podHit' => 1, 'status' => 1, 'lives' => 1],
             array_count_values(array_column($rows, 'type')),
         );
-        self::assertSame(range(1, 12), array_column($rows, 'seq'));
+        self::assertSame(range(1, 13), array_column($rows, 'seq'));
         // From the start of the result file, 15:41:38; the late hit counts, told after the end
         self::assertSame(['phase', 1000], [$rows[0]['type'], $rows[0]['t']]);
-        self::assertSame(['hit', 2, 3, 907000, ['late' => true]], [$rows[11]['type'], $rows[11]['vest'], $rows[11]['target'], $rows[11]['t'], $rows[11]['data']]);
+        self::assertSame(['hit', 2, 3, 907000, ['late' => true]], [$rows[12]['type'], $rows[12]['vest'], $rows[12]['target'], $rows[12]['t'], $rows[12]['data']]);
         self::assertEquals(new HitCompleteness(4, 4, 112), self::completeness($code));
 
         // A rewritten result file, then the same file imported again
@@ -162,7 +165,7 @@ final class GameTimelinesTest extends TestCase
 
         // The agent's buffer arrives after the import
         $this->send($this->hit('15:56:46', 3, 2, late: true));
-        self::assertCount(13, self::stored($code));
+        self::assertCount(14, self::stored($code));
         self::assertEquals(new HitCompleteness(5, 5, 112), self::completeness($code));
     }
 

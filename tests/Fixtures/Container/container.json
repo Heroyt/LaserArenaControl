@@ -722,6 +722,10 @@
             "type": "App\\Agent\\Commands\\RedisAgentCommandQueue",
             "tags": []
         },
+        "agent.events": {
+            "type": "App\\Agent\\Timeline\\LiveEventArchive",
+            "tags": []
+        },
         "agent.live.games": {
             "type": "App\\Agent\\Live\\LiveGames",
             "tags": []
@@ -780,6 +784,10 @@
         },
         "agent.systems": {
             "type": "App\\Agent\\ModelAgentSystems",
+            "tags": []
+        },
+        "agent.timelines": {
+            "type": "App\\Agent\\Timeline\\GameTimelines",
             "tags": []
         },
         "cache": {
@@ -924,6 +932,10 @@
         },
         "cron.ligaPlayerSync": {
             "type": "App\\Cron\\PlayersSyncJob",
+            "tags": []
+        },
+        "cron.liveEventsCleanup": {
+            "type": "App\\Cron\\LiveEventsCleanupJob",
             "tags": []
         },
         "cron.logArchive": {
@@ -1798,6 +1810,10 @@
             "type": "Lsr\\Scheduler\\Internal\\SchedulerJobMessageProvider",
             "tags": []
         },
+        "scheduler.job.f80f9be5427dd8745452cd4e1599119e": {
+            "type": "Lsr\\Scheduler\\Internal\\SchedulerJobMessageProvider",
+            "tags": []
+        },
         "scheduler.messageHandler": {
             "type": "Lsr\\Scheduler\\Internal\\SchedulerJobMessageHandler",
             "tags": []
@@ -2178,6 +2194,16 @@
         "App\\Agent\\State\\RedisAgentStateStore": [
             [
                 "agent.state"
+            ]
+        ],
+        "App\\Agent\\Timeline\\GameTimelines": [
+            [
+                "agent.timelines"
+            ]
+        ],
+        "App\\Agent\\Timeline\\LiveEventArchive": [
+            [
+                "agent.events"
             ]
         ],
         "App\\Arena\\Tables\\Controllers\\SettingsController": [
@@ -2595,6 +2621,7 @@
                 "cron.gamesSync",
                 "cron.ligaOutbox",
                 "cron.ligaPlayerSync",
+                "cron.liveEventsCleanup",
                 "cron.logArchive",
                 "cron.resultsImport",
                 "cron.vestSync"
@@ -2613,6 +2640,11 @@
         "App\\Cron\\LigaOutboxJob": [
             [
                 "cron.ligaOutbox"
+            ]
+        ],
+        "App\\Cron\\LiveEventsCleanupJob": [
+            [
+                "cron.liveEventsCleanup"
             ]
         ],
         "App\\Cron\\LogArchiveJob": [
@@ -4233,7 +4265,8 @@
                 "scheduler.job.9198e0044f22b7993ae1bd6fc6a64161",
                 "scheduler.job.96370c12fbcaa5f957355748e8819561",
                 "scheduler.job.a6f500dff1f454cb2d1596b52e5525cd",
-                "scheduler.job.b0f6051dcfc02a26b6728d7dbde3de5d"
+                "scheduler.job.b0f6051dcfc02a26b6728d7dbde3de5d",
+                "scheduler.job.f80f9be5427dd8745452cd4e1599119e"
             ]
         },
         "Lsr\\Scheduler\\SchedulerJobInterface": [
@@ -4244,6 +4277,7 @@
                 "cron.gamesSync",
                 "cron.ligaOutbox",
                 "cron.ligaPlayerSync",
+                "cron.liveEventsCleanup",
                 "cron.logArchive",
                 "cron.resultsImport",
                 "cron.vestSync"
@@ -4504,7 +4538,8 @@
                 "scheduler.job.9198e0044f22b7993ae1bd6fc6a64161",
                 "scheduler.job.96370c12fbcaa5f957355748e8819561",
                 "scheduler.job.a6f500dff1f454cb2d1596b52e5525cd",
-                "scheduler.job.b0f6051dcfc02a26b6728d7dbde3de5d"
+                "scheduler.job.b0f6051dcfc02a26b6728d7dbde3de5d",
+                "scheduler.job.f80f9be5427dd8745452cd4e1599119e"
             ]
         },
         "Symfony\\Component\\Console\\Application": [
@@ -4879,7 +4914,8 @@
                 "scheduler.job.9198e0044f22b7993ae1bd6fc6a64161",
                 "scheduler.job.96370c12fbcaa5f957355748e8819561",
                 "scheduler.job.a6f500dff1f454cb2d1596b52e5525cd",
-                "scheduler.job.b0f6051dcfc02a26b6728d7dbde3de5d"
+                "scheduler.job.b0f6051dcfc02a26b6728d7dbde3de5d",
+                "scheduler.job.f80f9be5427dd8745452cd4e1599119e"
             ]
         },
         "Symfony\\Component\\Serializer\\Encoder\\ContextAwareDecoderInterface": [

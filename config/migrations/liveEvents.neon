@@ -1,0 +1,31 @@
+# The live events a replay needs, as they arrived from the agent: kept until the game's result file is imported, when its
+# timeline is built into `game_events` (src/Agent/README.md).
+tables:
+	live_events:
+		order: 90
+		definition: '''
+		(
+			`system_id` int unsigned NOT NULL,
+			`run` varchar(64) NOT NULL,
+			`game_seq` int unsigned NOT NULL,
+			`seq` int unsigned NOT NULL,
+			`event` varchar(16) NOT NULL,
+			`at` varchar(40) NULL,
+			`received_at` datetime(3) NOT NULL,
+			`game_file` varchar(100) NULL,
+			`game_start` varchar(40) NULL,
+			`data` JSON NOT NULL,
+			`game_code` varchar(30) NULL,
+			PRIMARY KEY (`system_id`, `run`, `seq`)
+		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+		'''
+		indexes:
+			-
+				name: feed_game
+				columns: [system_id, run, game_seq]
+			-
+				name: game_file
+				columns: [game_file]
+			-
+				name: game_code
+				columns: [game_code]

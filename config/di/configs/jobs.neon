@@ -19,4 +19,5 @@ services:
 	cron.ligaPlayerSync: App\Cron\PlayersSyncJob
 	cron.clearGroups: App\Cron\ClearGroupsJob
 	cron.ligaOutbox: App\Cron\LigaOutboxJob
+	cron.liveEventsCleanup: App\Cron\LiveEventsCleanupJob
 	cron.arenaMetrics: App\Cron\ArenaMetricsJob(certificate: %telemetry.certificate%)

@@ -27,6 +27,12 @@ scheduler:
 			timezone: Europe/Prague
 			task: @cron.vestSync
 			group: liga
+		liveEventsCleanup:
+			# Every day at 5:30: live events older than their time (the games keep their timelines)
+			cron: '30 5 * * *'
+			timezone: Europe/Prague
+			task: @cron.liveEventsCleanup
+			group: maintenance
 		logArchive:
 			# Every day at 6:00
 			cron: '0 6 * * *'

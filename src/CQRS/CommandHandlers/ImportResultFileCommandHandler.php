@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\CQRS\CommandHandlers;
 
+use App\Agent\Timeline\GameTimelines;
 use App\Core\App;
 use App\Core\Telemetry\Telemetry;
 use App\CQRS\Commands\ImportResultFileCommand;
@@ -53,6 +54,7 @@ readonly class ImportResultFileCommandHandler implements CommandHandlerInterface
         private Metrics $metrics,
         private ClockInterface $clock,
         Config                                  $config,
+        private ?GameTimelines                  $timelines = null,
     ) {
         $this->gameLoadedTime = (int)($config->getConfig('ENV')['GAME_LOADED_TIME'] ?? 300);
         $this->gameStartedTime = (int)($config->getConfig('ENV')['GAME_STARTED_TIME'] ?? 1800);
@@ -461,6 +463,8 @@ readonly class ImportResultFileCommandHandler implements CommandHandlerInterface
             $this->stateRepository->markImported($version, $now, $result->game->code);
             $this->finalizer->triggerImported(1);
             $this->finalizer->finalize([$result->game], $logger);
+            // Last: the screens and the results do not wait for the events, and a game without them is a normal game
+            $this->timelines?->attach($result->game, $command->path, $command->system);
 
             return new ImportResultFileCommandResult(
                 $command->path,

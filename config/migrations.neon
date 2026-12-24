@@ -8,6 +8,7 @@ includes:
 	- config/migrations/users.neon
 	- config/migrations/devices.neon
 	- config/migrations/ligaOutbox.neon
+	- config/migrations/liveEvents.neon
 	- config/migrations/tables.neon
 	- config/migrations/competition.neon
 	- config/migrations/unifiedGames.neon

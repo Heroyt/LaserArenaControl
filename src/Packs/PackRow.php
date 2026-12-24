@@ -26,6 +26,8 @@ final readonly class PackRow
         public int        $lost,
         public int        $dropoutGames,
         public ?array     $repair,
+        /** @var array{lastContact: DateTimeImmutable|null, batteryDate: DateTimeImmutable|null, cableDate: DateTimeImmutable|null, assemblyDate: DateTimeImmutable|null}|null What System Use says of it */
+        public ?array     $console = null,
     ) {
     }
 }

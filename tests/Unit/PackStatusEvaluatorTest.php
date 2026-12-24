@@ -77,6 +77,30 @@ final class PackStatusEvaluatorTest extends TestCase
         self::assertSame(PackSeverity::OK, $this->evaluate($repaired)->severity);
     }
 
+    #[Test]
+    public function results_lost_again_with_a_good_battery_point_at_the_cable(): void {
+        $facts = new PackFacts(level: 9, readAt: $this->at('22:00'), lostAt: $this->at('21:40'), lostCount: 3);
+        $status = $this->evaluate($facts);
+        self::assertSame(PackReason::REPEATED, $status->reasons[0]->kind);
+        self::assertFalse($status->hasBatteryReason(), 'Charging it does not answer this');
+        // With a low battery the battery stays the reason.
+        $low = new PackFacts(level: 5, readAt: $this->at('20:00'), lostAt: $this->at('21:40'), lostCount: 3);
+        self::assertSame(PackReason::LOST, $this->evaluate($low)->reasons[0]->kind);
+    }
+
+    #[Test]
+    public function a_pack_not_heard_from_since_its_game_probably_lost_the_result(): void {
+        $facts = static fn (string $contact, string $readAt): PackFacts => new PackFacts(
+            playedAt: new DateTimeImmutable('2026-12-23 21:40:30'),
+            lastContact: new DateTimeImmutable('2026-12-23 ' . $contact),
+            contactReadAt: new DateTimeImmutable('2026-12-23 ' . $readAt),
+        );
+        self::assertSame(PackReason::SILENT, $this->evaluate($facts('21:20', '22:00'))->reasons[0]->kind);
+        // Heard from at the end of the game (whole minutes), or read before the game ended: nothing to say.
+        self::assertSame(PackSeverity::OK, $this->evaluate($facts('21:40', '22:00'))->severity);
+        self::assertSame(PackSeverity::OK, $this->evaluate($facts('21:20', '21:30'))->severity);
+    }
+
     private function evaluate(PackFacts $facts): PackStatus {
         return new PackStatusEvaluator()->evaluate($facts, new PackThresholds(), $this->at('23:00'));
     }

@@ -168,12 +168,20 @@ final class PackHealthTest extends TestCase
         self::assertFalse($signs['vests'][2]['battery']);
         self::assertStringContainsString('(1×)', $signs['vests'][2]['reasons'][0]['text']);
 
+        // What the staff's open System Use says shows on the overview.
+        $this->send(['type' => 'packs', 'at' => gmdate('Y-m-d\TH:i:s.000\Z'), 'source' => 'system-use', 'packs' => [
+            ['vest' => 2, 'battery' => 7, 'lastContact' => gmdate('Y-m-d\TH:i:s\Z'), 'cableDate' => '2025-03-04'],
+        ]]);
+        $used = $this->page('/settings/packs');
+        self::assertStringContainsString('Naposledy načteno:', $used);
+        self::assertStringContainsString('Kabel 4. 3. 2025', $used);
+
         // The overview names both, and a repair takes the pack's history off.
         $overview = $this->page('/settings/packs');
-        self::assertStringContainsString('Baterie naposledy 9 z 9, pak neposlala výsledky.', $overview);
+        self::assertStringContainsString('Neposlala výsledky (baterie naposledy 9 z 9).', $overview);
         self::assertStringContainsString('neposlala výsledky', $this->signs()['notice']['items'][0]['text'] ?? '');
         self::assertSame(302, $this->post('/settings/packs/' . $this->vests[3] . '/repaired', '{"parts":["battery"],"note":"nova"}')->getStatusCode());
-        self::assertStringNotContainsString('pak neposlala výsledky', $this->page('/settings/packs'));
+        self::assertStringNotContainsString('Neposlala výsledky (', $this->page('/settings/packs'));
         $repaired = $this->page('/settings/packs');
         self::assertStringContainsString('nova', $repaired);
         // The counts above the table run worst first, as its rows.

@@ -1,4 +1,6 @@
 import EventServerInstance from '../../EventServer';
+import {controlRetryDownload} from '../../api/endpoints/control';
+import {triggerNotificationError} from '../../includes/notifications';
 import {fetchGet, fetchPost} from '../../includes/apiClient';
 
 interface PackSign {
@@ -10,7 +12,7 @@ interface PackSign {
 
 interface PackSigns {
 	vests: Record<string, PackSign>;
-	notice: { id: string; items: { severity: string; text: string }[] } | null;
+	notice: { id: string; items: { kind: string; severity: string; text: string; hint: string }[] } | null;
 }
 
 /** Events that arrive after the import rebuild a game's timeline, and its drop-outs, without an event of their own. */
@@ -124,7 +126,24 @@ export default function initPackSigns(): void {
 		for (const item of notice.items) {
 			const box = line('div', `pack-notice pack-${item.severity}`, '');
 			box.setAttribute('role', 'status');
-			box.append(line('div', 'pack-notice-text', item.text));
+			const text = line('div', 'pack-notice-text', item.text);
+			text.append(line('div', 'small fw-normal', item.hint));
+			box.append(text);
+			if (item.kind === 'lost') {
+				// The command of the download dialog: only while the console waits for that decision.
+				const retry = button(texts.retryLabel ?? '', 'btn btn-sm btn-primary pack-retry');
+				retry.hidden = document.body.dataset.consoleStatus !== 'DOWNLOAD';
+				retry.addEventListener('click', () => {
+					controlRetryDownload(Number(texts.packSystem))
+						.catch(error => triggerNotificationError(error));
+				});
+				box.append(retry);
+			}
+			const overview = document.createElement('a');
+			overview.className = 'btn btn-sm btn-outline-secondary';
+			overview.href = texts.overviewUrl ?? '';
+			overview.textContent = texts.statusLabel ?? '';
+			box.append(overview);
 			const hide = button(texts.hideLabel ?? '', 'btn btn-sm btn-outline-secondary');
 			hide.addEventListener('click', () => {
 				localStorage.setItem(DISMISSED, notice.id);
@@ -134,6 +153,11 @@ export default function initPackSigns(): void {
 			root.append(box);
 		}
 	};
+
+	document.addEventListener('console-status', () => {
+		const waiting = document.body.dataset.consoleStatus === 'DOWNLOAD';
+		root.querySelectorAll<HTMLButtonElement>('.pack-retry').forEach(retry => retry.hidden = !waiting);
+	});
 
 	EventServerInstance.addEventListener(['game-imported', 'game-loaded', 'game-started'], refresh);
 	setInterval(refresh, REFRESH_MS);

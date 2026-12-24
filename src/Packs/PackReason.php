@@ -13,6 +13,10 @@ final readonly class PackReason
     public const string LOW = 'low';
     public const string LOST = 'lost';
     public const string DROPOUTS = 'dropouts';
+    /** Lost results again and again with a good battery: not the battery. */
+    public const string REPEATED = 'repeated';
+    /** The console has not heard from it since its last game. */
+    public const string SILENT = 'silent';
 
     public function __construct(
         public string       $kind,
@@ -24,6 +28,6 @@ final readonly class PackReason
 
     /** Charging it (or saying so) answers this reason. */
     public function isBattery(): bool {
-        return $this->kind !== self::DROPOUTS;
+        return ! in_array($this->kind, [self::DROPOUTS, self::REPEATED], true);
     }
 }

@@ -44,8 +44,9 @@ readonly class PackBoard
     public function rows(int $systemId): array {
         $now = $this->now();
         $since = $now->modify(self::PERIOD);
-        $facts = $this->repository->facts($systemId, $now);
+        $facts = $this->facts($systemId, $now);
         $thresholds = $this->settings->thresholds($systemId);
+        $console = $this->repository->console($systemId);
         $history = $this->repository->levelHistory($systemId, $since);
         $lost = $this->repository->lostSince($systemId, $since);
         $dropouts = $this->repository->dropoutGames($systemId, $since);
@@ -65,6 +66,7 @@ readonly class PackBoard
                 count(array_filter($lost[$number] ?? [], $counts)),
                 count(array_filter($dropouts, static fn (array $g): bool => $g['vest'] === $number && $counts($g['at']))),
                 $repairs[$number] ?? null,
+                $console[$number] ?? null,
             );
         }
         $rank = [PackSeverity::BAD->value => 0, PackSeverity::CHECK->value => 1, PackSeverity::OK->value => 2];
@@ -81,12 +83,12 @@ readonly class PackBoard
      *
      * @return array{
      *     vests: array<int, array{severity: string, label: string, battery: bool, reasons: list<array{text: string, hint: string}>}>,
-     *     notice: array{id: string, items: list<array{severity: string, text: string}>}|null
+     *     notice: array{id: string, items: list<array{kind: string, severity: string, text: string, hint: string}>}|null
      * }
      */
     public function signs(int $systemId): array {
         $now = $this->now();
-        $facts = $this->repository->facts($systemId, $now);
+        $facts = $this->facts($systemId, $now);
         $thresholds = $this->settings->thresholds($systemId);
         $vests = [];
         $names = [];
@@ -106,15 +108,21 @@ readonly class PackBoard
                 ];
             }
         }
-        return ['vests' => $vests, 'notice' => $this->notice($systemId, $facts, $names, $now)];
+        return ['vests' => $vests, 'notice' => $this->notice($systemId, $facts, $thresholds, $names, $now)];
     }
 
     /**
      * @param array<int, PackFacts> $facts
      * @param array<int, string> $names
-     * @return array{id: string, items: list<array{severity: string, text: string}>}|null
+     * @return array{id: string, items: list<array{kind: string, severity: string, text: string, hint: string}>}|null
      */
-    private function notice(int $systemId, array $facts, array $names, DateTimeImmutable $now): ?array {
+    private function notice(
+        int               $systemId,
+        array             $facts,
+        PackThresholds    $thresholds,
+        array             $names,
+        DateTimeImmutable $now,
+    ): ?array {
         $since = $now->modify(self::NOTICE);
         $items = [];
         $id = [];
@@ -122,15 +130,17 @@ readonly class PackBoard
         if ($game !== null && $game['playedAt'] >= $since) {
             $id[] = $game['code'];
             foreach ($game['lost'] as $vest) {
+                $repeated = array_any(
+                    $this->evaluator->evaluate($facts[$vest] ?? new PackFacts(), $thresholds, $now)->reasons,
+                    static fn (PackReason $r): bool => $r->kind === PackReason::REPEATED,
+                );
                 $items[] = [
+                    'kind'     => PackReason::LOST,
                     'severity' => PackSeverity::BAD->value,
-                    'text'     => sprintf(
-                        lang(
-                            '%s neposlala výsledky. Zkuste je stáhnout znovu. Když to nepůjde, jsou ztracené; před další hrou ji nabijte.',
-                            context: 'packs',
-                        ),
-                        $names[$vest] ?? $this->name(null, $vest),
-                    ),
+                    'text'     => sprintf(lang('%s neposlala výsledky.', context: 'packs'), $names[$vest] ?? $this->name(null, $vest)),
+                    'hint'     => $repeated
+                        ? lang('Stává se to i s nabitou baterií: zkontrolujte kabel a kontakty.', context: 'packs')
+                        : lang('Jsou-li ještě ve vestě, stáhněte je znovu. Jinak jsou ztracené; před další hrou ji nabijte.', context: 'packs'),
                 ];
             }
         }
@@ -144,14 +154,21 @@ readonly class PackBoard
                 $id[] = $vest . '@' . $at->getTimestamp();
                 $name = $names[$vest] ?? $this->name(null, $vest);
                 $items[] = [
+                    'kind'     => PackReason::DROPOUTS,
                     'severity' => PackSeverity::CHECK->value,
                     'text'     => $pack->dropouts === 1
                         ? sprintf(lang('%s se během hry vypnula (1×).', context: 'packs'), $name)
                         : sprintf(lang('%s se během hry opakovaně vypínala (%d×).', context: 'packs'), $name, $pack->dropouts),
+                    'hint'     => lang('Zkontrolujte kontakty baterie, kabel a napájecí sadu.', context: 'packs'),
                 ];
             }
         }
         return $items === [] ? null : ['id' => implode('|', $id), 'items' => $items];
+    }
+
+    /** @return array<int, PackFacts> */
+    private function facts(int $systemId, DateTimeImmutable $now): array {
+        return $this->repository->facts($systemId, $now, $this->settings->reading($systemId)['at'] ?? null);
     }
 
     /** "Vesta 6", "Zbraň 12". */

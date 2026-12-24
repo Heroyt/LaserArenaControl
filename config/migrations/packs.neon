@@ -35,6 +35,19 @@ tables:
 			-
 				name: played
 				columns: [id_system, played_at]
+	pack_console:
+		order: 91
+		definition: '''
+		(
+			`id_system` int unsigned NOT NULL,
+			`vest_num` smallint unsigned NOT NULL,
+			`last_contact` datetime NULL,
+			`battery_date` date NULL,
+			`cable_date` date NULL,
+			`assembly_date` date NULL,
+			PRIMARY KEY (`id_system`, `vest_num`)
+		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+		'''
 	pack_service:
 		order: 91
 		definition: '''

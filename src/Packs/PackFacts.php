@@ -21,6 +21,10 @@ final readonly class PackFacts
      * @param DateTimeImmutable|null $dropoutAt The last of them
      * @param DateTimeImmutable|null $chargedAt The staff said it was charged
      * @param DateTimeImmutable|null $repairedAt The staff said it was repaired
+     * @param int $lostCount Games without its results in the last 30 days, since its repair
+     * @param DateTimeImmutable|null $playedAt End of the last imported game the pack was in
+     * @param DateTimeImmutable|null $lastContact When the console last heard from it (System Use)
+     * @param DateTimeImmutable|null $contactReadAt When the console's System Use was read last
      */
     public function __construct(
         public ?int               $level = null,
@@ -32,6 +36,10 @@ final readonly class PackFacts
         public ?DateTimeImmutable $dropoutAt = null,
         public ?DateTimeImmutable $chargedAt = null,
         public ?DateTimeImmutable $repairedAt = null,
+        public int                $lostCount = 0,
+        public ?DateTimeImmutable $playedAt = null,
+        public ?DateTimeImmutable $lastContact = null,
+        public ?DateTimeImmutable $contactReadAt = null,
     ) {
     }
 

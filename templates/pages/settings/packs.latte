@@ -8,6 +8,7 @@
 {varType int|null $ownEmpty}
 {varType int|null $consoleLevel}
 {varType string $today}
+{varType array{at: DateTimeImmutable, systemUse: bool}|null $reading}
 
 {block content}
 	<h2 class="mb-1">{_'Stav vest', context: 'packs'}</h2>
@@ -28,6 +29,18 @@
 		{foreach $rows as $row}
 			{do $counts[$row->status->severity->value] = ($counts[$row->status->severity->value] ?? 0) + 1}
 		{/foreach}
+		{* The agent cannot open the console's System Use by itself: it reads it while the staff has it open. *}
+		{if $reading === null || $reading['systemUse']}
+			<p class="text-muted small">
+				{_'Kontakt a servisní data vest: otevřete v konzoli System > System Use.', context: 'packs'}
+				{if $reading === null}
+					{_'Zatím nenačteno.', context: 'packs'}
+				{else}
+					{_'Naposledy načteno:', context: 'packs'} {$reading['at']|date:'j. n. Y G:i'}
+				{/if}
+			</p>
+		{/if}
+		{var $contacts = array_any($rows, fn($row) => ($row->console['lastContact'] ?? null) !== null)}
 		<div class="d-flex flex-wrap gap-2 mb-3">
 			{* Worst first, as the rows. *}
 			{foreach array_reverse(App\Packs\PackSeverity::cases()) as $severity}
@@ -46,6 +59,7 @@
 					<th n:if="$levels">{_'Baterie', context: 'packs'}</th>
 					<th>{_'Neposlané výsledky (30 dní)', context: 'packs'}</th>
 					<th>{_'Hry s výpadky (30 dní)', context: 'packs'}</th>
+					<th n:if="$contacts">{_'Poslední kontakt', context: 'packs'}</th>
 					<th>{_'Servis a poznámka', context: 'packs'}</th>
 					<th><span class="visually-hidden">{_'Akce', context: 'packs'}</span></th>
 				</tr>
@@ -90,6 +104,10 @@
 						</td>
 						<td><span class="pack-label">{_'Neposlané výsledky (30 dní)', context: 'packs'}</span>{$row->lost ?: '–'}</td>
 						<td><span class="pack-label">{_'Hry s výpadky (30 dní)', context: 'packs'}</span>{$row->dropoutGames ?: '–'}</td>
+						<td n:if="$contacts" class="small">
+							<span class="pack-label">{_'Poslední kontakt', context: 'packs'}</span>
+							{($row->console['lastContact'] ?? null)?->format('j. n. G:i') ?? '–'}
+						</td>
 						<td class="small">
 							{if $row->repair !== null}
 								<div>{_'Opraveno', context: 'packs'} {$row->repair['at']|date:'j. n. Y'}</div>
@@ -97,9 +115,13 @@
 									{foreach explode(',', $row->repair['parts']) as $part}{include part $part}{sep}, {/sep}{/foreach}
 								</div>
 								<div n:if="$row->repair['note'] !== ''" class="fst-italic">{$row->repair['note']}</div>
-							{else}
+							{elseif ($row->console['batteryDate'] ?? null) === null && ($row->console['cableDate'] ?? null) === null && ($row->console['assemblyDate'] ?? null) === null}
 								<span class="text-muted">–</span>
 							{/if}
+							{* The dates the staff last reset in the console. *}
+							<div n:if="($row->console['batteryDate'] ?? null) !== null" class="text-muted">{_'Baterie', context: 'packs'} {$row->console['batteryDate']->format('j. n. Y')}</div>
+							<div n:if="($row->console['cableDate'] ?? null) !== null" class="text-muted">{_'Kabel', context: 'packs'} {$row->console['cableDate']->format('j. n. Y')}</div>
+							<div n:if="($row->console['assemblyDate'] ?? null) !== null" class="text-muted">{_'Napájecí sada', context: 'packs'} {$row->console['assemblyDate']->format('j. n. Y')}</div>
 						</td>
 						<td class="pack-actions">
 							<div class="d-flex flex-wrap gap-2 justify-content-end align-items-center">
@@ -131,12 +153,12 @@
 			<h3 class="h5">{_'Kdy upozornit na baterii', context: 'packs'}</h3>
 			<div class="row g-3 align-items-end">
 				<div class="col-sm-4">
-					<label for="pack-charge" class="form-label">{_'Nabít před hrou od úrovně (a níže)', context: 'packs'}</label>
+					<label for="pack-charge" class="form-label">{_'Nabít před hrou při úrovni nejvýše', context: 'packs'}</label>
 					<input type="number" min="0" max="9" id="pack-charge" name="charge" class="form-control"
 					       value="{$thresholds->charge}" required>
 				</div>
 				<div class="col-sm-4">
-					<label for="pack-empty" class="form-label">{_'Vybitá od úrovně (a níže)', context: 'packs'}</label>
+					<label for="pack-empty" class="form-label">{_'Vybitá při úrovni nejvýše', context: 'packs'}</label>
 					<input type="number" min="0" max="9" id="pack-empty" name="empty" class="form-control"
 					       value="{$ownEmpty}" placeholder="{$consoleLevel ?? App\Packs\PackThresholds::DEFAULT_EMPTY}">
 					<div class="form-text">{_'Prázdné = jako na konzoli.', context: 'packs'}</div>

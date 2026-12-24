@@ -34,12 +34,28 @@ readonly class PackIntake
      */
     public function packs(int $systemId, array $message): void {
         $levels = [];
+        $console = [];
         foreach (is_array($message['packs'] ?? null) ? $message['packs'] : [] as $pack) {
             $vest = is_array($pack) ? ($pack['vest'] ?? null) : null;
             $level = is_array($pack) ? ($pack['battery'] ?? null) : null;
             if (is_int($vest) && $vest >= 1 && $vest <= self::MAX_VEST && is_int($level) && $level >= 0 && $level <= 9) {
                 $levels[$vest] = $level;
             }
+            if (is_int($vest) && $vest >= 1 && $vest <= self::MAX_VEST) {
+                $known = [
+                    'lastContact'  => is_string($pack['lastContact'] ?? null) ? $this->time($pack['lastContact']) : null,
+                    'batteryDate'  => self::date($pack['batteryDate'] ?? null),
+                    'cableDate'    => self::date($pack['cableDate'] ?? null),
+                    'assemblyDate' => self::date($pack['powerAssemblyDate'] ?? null),
+                ];
+                if (array_filter($known) !== []) {
+                    $console[$vest] = $known;
+                }
+            }
+        }
+        $this->repository->saveConsole($systemId, $console);
+        if ($levels !== [] || $console !== []) {
+            $this->settings->saveReading($systemId, $this->time($message['at'] ?? null), ($message['source'] ?? null) === 'system-use');
         }
         if ($levels !== []) {
             $this->repository->saveLevels($systemId, $levels, $this->time($message['at'] ?? null));
@@ -100,6 +116,10 @@ readonly class PackIntake
             }
         }
         return null;
+    }
+
+    private static function date(mixed $date): ?string {
+        return is_string($date) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) === 1 ? $date : null;
     }
 
     /** An agent's time (RFC 3339) in the server's zone; the server's own when it gives none. */

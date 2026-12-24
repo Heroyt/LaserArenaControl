@@ -19,7 +19,9 @@ final readonly class PackStatusEvaluator
 {
     public function evaluate(PackFacts $facts, PackThresholds $thresholds, DateTimeImmutable $now): PackStatus {
         $reasons = [];
-        $battery = $this->battery($facts, $thresholds, $now);
+        $battery = $this->repeated($facts, $thresholds)
+            ?? $this->battery($facts, $thresholds, $now)
+            ?? $this->silent($facts, $now);
         if ($battery !== null) {
             $reasons[] = $battery;
         }
@@ -63,7 +65,7 @@ final readonly class PackStatusEvaluator
                 $empty ? PackSeverity::BAD : PackSeverity::CHECK,
                 $facts->level === null
                     ? sprintf(lang('Neposlala výsledky hry (%s).', context: 'packs'), $this->when($knownAt, $now))
-                    : sprintf(lang('Baterie naposledy %d z 9, pak neposlala výsledky.', context: 'packs'), $facts->level),
+                    : sprintf(lang('Neposlala výsledky (baterie naposledy %d z 9).', context: 'packs'), $facts->level),
                 lang('Před další hrou ji nabijte.', context: 'packs'),
             );
         }
@@ -80,6 +82,43 @@ final readonly class PackStatusEvaluator
             $empty
                 ? lang('Před hrou ji nabijte, nebo vezměte jinou.', context: 'packs')
                 : lang('Nabijte ji před hrou.', context: 'packs'),
+        );
+    }
+
+    /** A pack that lost results again and again although its battery is good: a cable or a contact. */
+    private function repeated(PackFacts $facts, PackThresholds $thresholds): ?PackReason {
+        if ($facts->lostCount < 2 || $facts->level === null || $facts->level <= $thresholds->charge) {
+            return null;
+        }
+        return new PackReason(
+            PackReason::REPEATED,
+            PackSeverity::CHECK,
+            sprintf(lang('Neposlala výsledky %d× za 30 dní, přitom má baterii %d z 9.', context: 'packs'), $facts->lostCount, $facts->level),
+            lang('Zkontrolujte kabel a kontakty baterie.', context: 'packs'),
+        );
+    }
+
+    /**
+     * The console asks every pack for its results after a game: one it has not heard from since the game's end probably
+     * sent none. Only a reading made after that game can say it.
+     */
+    private function silent(PackFacts $facts, DateTimeImmutable $now): ?PackReason {
+        $end = $facts->playedAt;
+        if (
+            $end === null || $facts->lastContact === null || $facts->contactReadAt === null
+            || $facts->contactReadAt <= $end
+            // The console's times are whole minutes.
+            || $facts->lastContact >= $end->modify('-1 minute')
+            || ($facts->repairedAt !== null && $facts->repairedAt > $end)
+            || ($facts->chargedAt !== null && $facts->chargedAt > $end)
+        ) {
+            return null;
+        }
+        return new PackReason(
+            PackReason::SILENT,
+            PackSeverity::CHECK,
+            sprintf(lang('Od poslední hry se neozvala (naposledy %s).', context: 'packs'), $this->when($facts->lastContact, $now)),
+            lang('Zkontrolujte, jestli je nabitá a zapnutá.', context: 'packs'),
         );
     }
 

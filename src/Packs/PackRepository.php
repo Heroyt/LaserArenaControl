@@ -19,6 +19,7 @@ class PackRepository
     public const string BATTERIES = 'pack_batteries';
     public const string GAMES = 'pack_games';
     public const string SERVICE = 'pack_service';
+    public const string CONSOLE = 'pack_console';
     /** Drop-outs older than this say nothing about the pack now. */
     private const string DROPOUT_WINDOW = '-60 days';
 
@@ -108,6 +109,49 @@ class PackRepository
     }
 
     /**
+     * What System Use says of each pack. A message without a value (the database has no last contact) keeps the old one.
+     *
+     * @param array<int, array{lastContact: DateTimeInterface|null, batteryDate: string|null, cableDate: string|null, assemblyDate: string|null}> $packs By vest number
+     */
+    public function saveConsole(int $systemId, array $packs): void {
+        foreach ($packs as $vest => $pack) {
+            DB::query(
+                'INSERT INTO %n %v ON DUPLICATE KEY UPDATE [last_contact] = COALESCE(VALUES([last_contact]), [last_contact]),
+                 [battery_date] = COALESCE(VALUES([battery_date]), [battery_date]), [cable_date] = COALESCE(VALUES([cable_date]), [cable_date]),
+                 [assembly_date] = COALESCE(VALUES([assembly_date]), [assembly_date])',
+                self::CONSOLE,
+                [
+                    'id_system'     => $systemId,
+                    'vest_num'      => $vest,
+                    'last_contact'  => $pack['lastContact'],
+                    'battery_date'  => $pack['batteryDate'],
+                    'cable_date'    => $pack['cableDate'],
+                    'assembly_date' => $pack['assemblyDate'],
+                ],
+            );
+        }
+    }
+
+    /**
+     * @return array<int, array{lastContact: DateTimeImmutable|null, batteryDate: DateTimeImmutable|null, cableDate: DateTimeImmutable|null, assemblyDate: DateTimeImmutable|null}>
+     */
+    public function console(int $systemId): array {
+        $packs = [];
+        $rows = DB::select(self::CONSOLE, '[vest_num], [last_contact], [battery_date], [cable_date], [assembly_date]')
+            ->where('[id_system] = %i', $systemId)
+            ->fetchAll(cache: false);
+        foreach ($rows as $row) {
+            $packs[(int) $row->vest_num] = [
+                'lastContact'  => $this->optionalTime($row->last_contact),
+                'batteryDate'  => $this->optionalTime($row->battery_date),
+                'cableDate'    => $this->optionalTime($row->cable_date),
+                'assemblyDate' => $this->optionalTime($row->assembly_date),
+            ];
+        }
+        return $packs;
+    }
+
+    /**
      * @param 'repaired'|'charged' $kind
      */
     public function saveService(
@@ -148,7 +192,7 @@ class PackRepository
     /**
      * @return array<int, PackFacts> By vest number, of the packs anything is known about
      */
-    public function facts(int $systemId, DateTimeImmutable $now): array {
+    public function facts(int $systemId, DateTimeImmutable $now, ?DateTimeImmutable $contactReadAt = null): array {
         /** @var array<int, array<string, mixed>> $facts */
         $facts = [];
         foreach ($this->latestLevels($systemId) as $vest => $level) {
@@ -156,7 +200,7 @@ class PackRepository
         }
         $games = DB::select(
             self::GAMES,
-            '[vest_num], MAX(IF([lost] = 0, [played_at], NULL)) AS [results_at], '
+            '[vest_num], MAX([played_at]) AS [played_at], MAX(IF([lost] = 0, [played_at], NULL)) AS [results_at], '
             . 'MAX(IF([lost] = 1, [played_at], NULL)) AS [lost_at], MAX([started_at]) AS [started_at]',
         )
             ->where('[id_system] = %i', $systemId)
@@ -167,6 +211,7 @@ class PackRepository
             $facts[$vest]['resultsAt'] = $this->optionalTime($row->results_at);
             $facts[$vest]['lostAt'] = $this->optionalTime($row->lost_at);
             $facts[$vest]['startedAt'] = $this->optionalTime($row->started_at);
+            $facts[$vest]['playedAt'] = $this->optionalTime($row->played_at);
         }
         foreach ($this->dropoutGames($systemId, $now->modify(self::DROPOUT_WINDOW)) as $game) {
             // Oldest first: the last game stays.
@@ -179,6 +224,14 @@ class PackRepository
             ->fetchAll(cache: false);
         foreach ($service as $row) {
             $facts[(int) $row->vest_num][$row->kind === 'charged' ? 'chargedAt' : 'repairedAt'] = $this->time($row->at);
+        }
+        foreach ($this->lostSince($systemId, $now->modify('-30 days')) as $vest => $times) {
+            $repaired = $facts[$vest]['repairedAt'] ?? null;
+            $facts[$vest]['lostCount'] = count(array_filter($times, static fn (DateTimeImmutable $at): bool => $repaired === null || $at > $repaired));
+        }
+        foreach ($this->console($systemId) as $vest => $pack) {
+            $facts[$vest]['lastContact'] = $pack['lastContact'];
+            $facts[$vest]['contactReadAt'] = $contactReadAt;
         }
         /** @var array<int, PackFacts> */
         return array_map(static fn (array $f): PackFacts => new PackFacts(...$f), $facts);

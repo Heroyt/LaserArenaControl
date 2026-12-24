@@ -58,6 +58,7 @@ class Packs extends Controller
         $this->params['ownEmpty'] = $this->settings->ownEmptyLevel();
         $this->params['consoleLevel'] = $system === null ? null : $this->settings->consoleLevel((int) $system->id);
         $this->params['today'] = $this->clock->now()->format('Y-m-d');
+        $this->params['reading'] = $system === null ? null : $this->settings->reading((int) $system->id);
         $this->params['addCss'] = ['pages/packs.css'];
 
         return $this->view('pages/settings/packs');

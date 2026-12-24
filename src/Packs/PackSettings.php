@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace App\Packs;
 
 use App\Core\Info;
+use DateTimeImmutable;
+use DateTimeInterface;
+use DateTimeZone;
 
 /**
  * The warning levels, set on the pack overview. The "empty" level follows the console's own `battery_warning_level`
@@ -13,6 +16,7 @@ use App\Core\Info;
 readonly class PackSettings
 {
     private const string LEVELS = 'packs-levels';
+    private const string READING = 'packs-reading-';
     private const string CONSOLE = 'packs-console-level-';
 
     public function thresholds(int $systemId): PackThresholds {
@@ -36,6 +40,26 @@ readonly class PackSettings
             'charge' => max(0, min(9, $charge)),
             'empty'  => $empty === null ? null : max(0, min(9, $empty)),
         ]);
+    }
+
+    /**
+     * The last `packs` message of the system: when the agent read the console, and whether from its System Use window.
+     *
+     * @return array{at: DateTimeImmutable, systemUse: bool}|null
+     */
+    public function reading(int $systemId): ?array {
+        $reading = Info::get(self::READING . $systemId);
+        if ( ! is_array($reading) || ! is_int($reading['at'] ?? null)) {
+            return null;
+        }
+        return [
+            'at'        => new DateTimeImmutable('@' . $reading['at'])->setTimezone(new DateTimeZone(date_default_timezone_get())),
+            'systemUse' => ($reading['systemUse'] ?? false) === true,
+        ];
+    }
+
+    public function saveReading(int $systemId, DateTimeInterface $at, bool $systemUse): void {
+        Info::set(self::READING . $systemId, ['at' => $at->getTimestamp(), 'systemUse' => $systemUse]);
     }
 
     public function consoleLevel(int $systemId): ?int {

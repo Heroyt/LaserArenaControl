@@ -30,6 +30,8 @@ export default class ActivityMonitor {
         document.addEventListener('console-status', () => {
             if (ActivityMonitor.covered()) {
                 this.reset();
+            } else if (this.shown) {
+                this.show();
             }
         });
         document.addEventListener('active-game-data-loaded', () => {

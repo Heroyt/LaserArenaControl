@@ -47,4 +47,18 @@ test('the idle screen never covers a dialog, nor a console that plays no game', 
 	page.dispatchEvent(new Event('console-status'));
 	t.mock.timers.tick(300);
 	assert.equal(screen.style.display, 'none');
+
+	// Nobody touches the page and the next game starts at the console: its data arrive before its status.
+	t.mock.timers.tick(15_000);
+	page.dispatchEvent(new Event('active-game-data-loaded'));
+	assert.equal(screen.style.display, 'none');
+	page.body.dataset.consoleStatus = 'PLAYING';
+	page.dispatchEvent(new Event('console-status'));
+	assert.equal(screen.style.display, 'flex');
+
+	// Somebody works with the page: a status does not bring the screen up before the idle time is over.
+	monitor.reset();
+	t.mock.timers.tick(300);
+	page.dispatchEvent(new Event('console-status'));
+	assert.equal(screen.style.display, 'none');
 });

@@ -13,6 +13,7 @@ import {validateForm} from './validate';
 import {triggerNotificationError} from '../../includes/notifications';
 import {System} from '../../interfaces/system';
 import {initLivePanel} from './livePanel';
+import {restoreForm} from './savedForm';
 
 declare global {
 	const gameData: GameData;
@@ -94,12 +95,7 @@ export default function initNewGamePage() {
 
 	const game = new Game();
 
-	const localData = localStorage.getItem('new-game-data');
-	if (gameData) {
-		game.import(gameData);
-	} else if (localData) {
-		game.import(JSON.parse(localData));
-	}
+	restoreForm(gameData, localStorage, 'new-game-data', data => game.import(data));
 
 	const lastGamesSelect = document.getElementById('last-games') as HTMLSelectElement;
 

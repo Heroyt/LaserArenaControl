@@ -139,6 +139,24 @@ final class TimelineBuilderTest extends TestCase
     }
 
     #[Test]
+    public function an_unknown_power_of_a_pickup_the_console_named_is_the_same_pickup(): void {
+        $power = static fn (int $seq, int $vest, string $name, string $at, string $seen): KeptEvent => self::event($seq, 'power', ['vest' => $vest, 'power' => $name, 'on' => true, 'at' => '2026-12-24T00:' . $at . '+01:00'], '2026-12-23T23:' . $seen . '.000Z');
+
+        $rows = self::rows([
+            // Named five seconds after the command
+            $power(1, 10, 'unknown', '01:00', '01:07'),
+            $power(2, 10, 'spy', '01:05', '01:05'),
+            // Named in the same second, the command told minutes later
+            $power(3, 12, 'shield', '02:00', '02:00'),
+            $power(4, 12, 'unknown', '02:00', '08:00'),
+            // Its own pickup
+            $power(5, 12, 'unknown', '03:00', '03:07'),
+        ]);
+
+        self::assertSame([[10, 'spy'], [12, 'shield'], [12, 'unknown']], array_map(static fn (array $row): array => [$row['vest'], $row['data']['power']], $rows));
+    }
+
+    #[Test]
     public function events_are_numbered_in_the_order_they_happened_and_broken_ones_left_out(): void {
         $events = [
             self::event(1, 'hit', ['shooter' => 3, 'target' => 5], '2026-12-23T22:59:10.000Z'),

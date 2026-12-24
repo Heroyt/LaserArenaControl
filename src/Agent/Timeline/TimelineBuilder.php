@@ -36,6 +36,8 @@ final class TimelineBuilder
     private const int AFTER_END_MS = 600_000;
     /** Every time zone is a whole number of quarters of an hour from UTC. */
     private const int QUARTER_MS = 900_000;
+    /** A pickup is named by the console's "on" row when that follows the pod's command within this time. */
+    private const int NAMED_WITHIN_MS = 6000;
     private const array POWER_CODES = ['spy' => 1, 'stealth' => 2, 'blast' => 3, 'shield' => 4];
 
     /**
@@ -86,6 +88,7 @@ final class TimelineBuilder
         /** @var list<array{int, int, int, callable(int): GameEvent}> $made */
         $made = [];
         $pods = [];
+        $named = self::namedPickups($events);
         foreach ($events as $event) {
             $observed = self::observedMs($event);
             $time = self::happenedMs($event, $observed) - $zero;
@@ -110,7 +113,7 @@ final class TimelineBuilder
                     break;
                 case 'power':
                     $power = self::power($data);
-                    if ($power !== null) {
+                    if ($power !== null && ! self::isNamedAlready($data, $time + $zero, $named)) {
                         $make($power);
                     }
                     break;
@@ -144,6 +147,37 @@ final class TimelineBuilder
         }
 
         return $timeline;
+    }
+
+    /**
+     * @param list<KeptEvent> $events
+     * @return array<int, list<int>> When every pack picked up a power the console named, by vest
+     */
+    private static function namedPickups(array $events): array {
+        $named = [];
+        foreach ($events as $event) {
+            $vest = $event->data['vest'] ?? null;
+            if ($event->event === 'power' && is_int($vest) && ($event->data['on'] ?? null) === true && ($event->data['power'] ?? null) !== 'unknown') {
+                $named[$vest][] = self::happenedMs($event, self::observedMs($event));
+            }
+        }
+
+        return $named;
+    }
+
+    /**
+     * One pickup is one event. The agent may still send an `unknown` for a pickup the console also named (it read the
+     * name before the pod's command, or the name came just after it stopped waiting).
+     *
+     * @param array<array-key,mixed> $data
+     * @param array<int, list<int>> $named
+     */
+    private static function isNamedAlready(array $data, int $happened, array $named): bool {
+        if (($data['power'] ?? null) !== 'unknown' || ($data['on'] ?? null) !== true || ! is_int($data['vest'] ?? null)) {
+            return false;
+        }
+
+        return array_any($named[$data['vest']] ?? [], static fn (int $at): bool => $at - $happened > -1000 && $at - $happened <= self::NAMED_WITHIN_MS);
     }
 
     /**

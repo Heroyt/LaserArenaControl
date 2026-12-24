@@ -1,6 +1,6 @@
 import {fetchGet, fetchPost, SuccessResponse} from '../../includes/apiClient';
 
-export type GameControlStatus = 'DOWNLOAD' | 'STANDBY' | 'ARMED' | 'PLAYING';
+export type GameControlStatus = 'DOWNLOAD' | 'DOWNLOADING' | 'STANDBY' | 'ARMED' | 'PLAYING';
 export type GameControlStatusResponse = SuccessResponse<{ status?: GameControlStatus }>;
 export type GameControlResponse = SuccessResponse<{ status?: GameControlStatus }>;
 export type GameControlSafeResponse = SuccessResponse<{ status?: GameControlStatus }>;

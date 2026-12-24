@@ -78,7 +78,7 @@ class GameControl extends Controller
         } catch (ConnectionException $e) {
             return $this->lmxControlConnectionError($e);
         }
-        if ($response === 'PLAYING' || $response === 'DOWNLOAD') {
+        if (in_array($response, ['PLAYING', 'DOWNLOAD', 'DOWNLOADING'], true)) {
             return $this->respond(new SuccessResponse(values: ['status' => $response]));
         }
         try {
@@ -148,7 +148,7 @@ class GameControl extends Controller
         } catch (ConnectionException $e) {
             return $this->lmxControlConnectionError($e);
         }
-        if ($response === 'PLAYING' || $response === 'DOWNLOAD') {
+        if (in_array($response, ['PLAYING', 'DOWNLOAD', 'DOWNLOADING'], true)) {
             return $this->respond(new SuccessResponse(values: ['status' => $response]));
         }
         if ($response === 'STANDBY') {

@@ -11,7 +11,7 @@ use DateTimeImmutable;
  * and what became of the last result file. Kept short-lived in Redis, shared by every RoadRunner worker.
  *
  * @phpstan-type ConsoleState array{
- *     at?: string, console: string, phase?: string, game?: string, source?: string, consoleVersion?: string,
+ *     at?: string, console: string, download?: string, phase?: string, game?: string, source?: string, consoleVersion?: string,
  *     queue?: array{pending?: int, rejected?: int}
  * }
  * @phpstan-type ResultState array{at?: string, file: string, hash: string, status: string, error?: string}

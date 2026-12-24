@@ -28,6 +28,7 @@ use Lsr\CQRS\CommandInterface;
 use Lsr\Lg\Results\AbstractResultsParser;
 use Lsr\Logging\Logger;
 use Nette\DI\MissingServiceException;
+use Psr\Clock\ClockInterface;
 use RuntimeException;
 use Spiral\RoadRunner\Metrics\Metrics;
 use Symfony\Component\Lock\LockFactory;
@@ -50,6 +51,7 @@ readonly class ImportResultFileCommandHandler implements CommandHandlerInterface
         private ResultFileRewriteCheck          $rewriteCheck,
         private LockFactory                     $lockFactory,
         private Metrics $metrics,
+        private ClockInterface $clock,
         Config                                  $config,
     ) {
         $this->gameLoadedTime = (int)($config->getConfig('ENV')['GAME_LOADED_TIME'] ?? 300);
@@ -222,7 +224,7 @@ readonly class ImportResultFileCommandHandler implements CommandHandlerInterface
                 $game,
                 $command->system,
                 $command->path,
-                time(),
+                $this->clock->now()->getTimestamp(),
                 $this->gameLoadedTime,
                 $this->gameStartedTime,
                 $logger,
@@ -475,9 +477,12 @@ readonly class ImportResultFileCommandHandler implements CommandHandlerInterface
                 'game-started' => ResultFileImportStatus::STARTED,
                 default => ResultFileImportStatus::SKIPPED,
             };
+            // A final result read before its game-over time passed stays as it is: read it again then.
+            $gameOverAt = ResultFileImporter::gameOverAt($result->unfinishedGame);
+            $retryAt = $gameOverAt === null ? null : $now->setTimestamp($gameOverAt + 1);
             match ($status) {
-                ResultFileImportStatus::LOADED => $this->stateRepository->markLoaded($version, $now),
-                ResultFileImportStatus::STARTED => $this->stateRepository->markStarted($version, $now),
+                ResultFileImportStatus::LOADED => $this->stateRepository->markLoaded($version, $now, $retryAt),
+                ResultFileImportStatus::STARTED => $this->stateRepository->markStarted($version, $now, $retryAt),
                 default => $this->stateRepository->markSkipped($version, $now, $result->unfinishedEvent),
             };
             $this->finalizer->triggerUnfinished($result->unfinishedGame, $result->unfinishedEvent, $logger);

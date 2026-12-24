@@ -29,6 +29,7 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Redis;
 use Spiral\RoadRunner\Metrics\Metrics;
+use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Lock\LockFactory;
 
 /**
@@ -380,6 +381,8 @@ final class ResultsImportJobTest extends TestCase
         $job = new ResultsImportJob(
             $bus,
             new ResultFileSettling(settleSeconds: 0, recheckSeconds: 3600),
+            $this->createStub(ResultsDirectoryScanner::class),
+            new MockClock(),
             $factory,
             $this->createStub(Metrics::class),
             [$this->dir],
@@ -432,6 +435,8 @@ final class ResultsImportJobTest extends TestCase
         return new ResultsImportJob(
             $bus,
             new ResultFileSettling(settleSeconds: 0, recheckSeconds: 3600),
+            $scanner,
+            new MockClock(),
             $lockFactory,
             $this->createStub(Metrics::class),
             [$this->dir],

@@ -32,6 +32,7 @@ readonly class ResultFileImportState
         public ?string                $lastEvent = null,
         public ?DateTimeInterface     $createdAt = null,
         public ?DateTimeInterface     $updatedAt = null,
+        public ?string                $content = null,
     ) {
     }
 
@@ -61,6 +62,7 @@ readonly class ResultFileImportState
             lastEvent: self::nullableString(self::value($row, 'last_event')),
             createdAt: self::date(self::value($row, 'created_at')),
             updatedAt: self::date(self::value($row, 'updated_at')),
+            content: self::nullableString(self::value($row, 'content')),
         );
     }
 

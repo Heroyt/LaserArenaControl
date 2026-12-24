@@ -206,6 +206,7 @@ try {
     }
 } catch (e) {
     console.error(e);
+    process.exit(1);
 }
 
 // Update CACHE_VERSION in config.ini to current timestamp

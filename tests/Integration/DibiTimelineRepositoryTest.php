@@ -32,17 +32,15 @@ final class DibiTimelineRepositoryTest extends TimelineRepositoryTestCase
         return $repository;
     }
 
-    protected function createGameId(): int {
-        $this->db->insert('games', ['system' => 'evo6', 'code' => 'timeline' . ++$this->games, 'start' => '2026-12-01 10:00:00']);
-
-        return $this->db->getInsertId();
+    protected function createGameCode(): string {
+        return 'timeline' . ++$this->games;
     }
 
     /** A long game has more events than one insert statement takes. */
     #[Test]
     public function every_event_of_a_long_timeline_is_stored(): void {
         $repository = $this->createRepository();
-        $game = $this->createGameId();
+        $game = $this->createGameCode();
         $events = [];
         for ($seq = 1; $seq <= 1201; $seq++) {
             $events[] = new HitEvent($seq, $seq * 10, 1, 2);

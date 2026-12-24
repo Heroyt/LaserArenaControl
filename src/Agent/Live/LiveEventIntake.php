@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agent\Live;
 
+use App\Agent\Timeline\GameTimelines;
 use App\Services\EventService;
 use DateTimeImmutable;
 use DateTimeInterface;
@@ -47,6 +48,7 @@ readonly class LiveEventIntake
         private ?LiveHiddenEnd     $hiddenEnd = null,
         private ?EventService      $events = null,
         private ?LiveSystemDirectory $systems = null,
+        private ?GameTimelines       $timelines = null,
     ) {
     }
 
@@ -76,7 +78,7 @@ readonly class LiveEventIntake
         $lock = $this->locks->createLock('live-intake-' . $systemId, self::LOCK_TTL_SECONDS);
         $lock->acquire(true);
         try {
-            [$updates, $started] = $this->apply($systemId, $run, $events, $files, $minutes);
+            [$updates, $started, $late] = $this->apply($systemId, $run, $events, $files, $minutes);
         } finally {
             $lock->release();
         }
@@ -92,6 +94,11 @@ readonly class LiveEventIntake
             } catch (Throwable) {
                 // The screens are not worth losing the state for; they read the stored state as well.
             }
+        }
+
+        // After the screens were told: events of games whose results are already imported
+        if ($late !== []) {
+            $this->timelines?->extend($systemId, $run, $late);
         }
 
         return count($updates);
@@ -176,7 +183,8 @@ readonly class LiveEventIntake
     /**
      * @param list<LiveEvent> $events
      * @param array<string, array{string, LiveRules|null}> $files
-     * @return array{list<LiveUpdate>, bool} One update per new event, and whether a game has just started to be played
+     * @return array{list<LiveUpdate>, bool, list<int>} One update per new event, whether a game has just started to be
+     *                                             played, and the games of the feed whose events were kept
      */
     private function apply(int $systemId, string $run, array $events, array $files, int $minutes): array {
         $now = $this->clock->now()->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d\TH:i:s.v\Z');
@@ -261,7 +269,7 @@ readonly class LiveEventIntake
         }
 
         if ($updates === []) {
-            return [[], false];
+            return [[], false, []];
         }
 
         foreach ($games as $gameSeq => $game) {
@@ -294,6 +302,9 @@ readonly class LiveEventIntake
             }
         }
 
+        // Kept before the batch is confirmed: a failure here has the agent send it again
+        $late = $this->timelines?->keep($systemId, $run, $ring) ?? [];
+
         $this->store->commit(
             $system->with($lastSeq, $lost, $peers, $current, $now, $dropped, $merged, $runningUntil),
             array_values($games),
@@ -301,7 +312,7 @@ readonly class LiveEventIntake
             array_values($secret),
         );
 
-        return [$updates, $started];
+        return [$updates, $started, $late];
     }
 
     private function isReplay(LiveEvent $event): bool {

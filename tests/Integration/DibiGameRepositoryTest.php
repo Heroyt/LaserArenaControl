@@ -220,13 +220,13 @@ final class DibiGameRepositoryTest extends GameRepositoryTestCase
         $repository->save($game);
         self::assertNotNull($game->id);
         $timeline = new Timeline([new HitEvent(1, 10, 1, 2)], new HitCompleteness(1, 1, 3));
-        $timelines->save($game->id, $timeline);
+        $timelines->save($game->code, $timeline);
 
         $repository->save($game);
-        self::assertEquals($timeline, $timelines->find($game->id));
+        self::assertEquals($timeline, $timelines->find($game->code));
 
         $repository->remove($game);
-        self::assertNull($timelines->find($game->id));
+        self::assertNull($timelines->find($game->code));
         self::assertSame(0, $this->rowCount('game_players'));
     }
 

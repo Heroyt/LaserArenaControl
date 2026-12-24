@@ -8,6 +8,7 @@ use App\Cron\ClearGroupsJob;
 use App\Cron\CronJob;
 use App\Cron\GamesSyncJob;
 use App\Cron\LigaOutboxJob;
+use App\Cron\LiveEventsCleanupJob;
 use App\Cron\LogArchiveJob;
 use App\Cron\PlayersSyncJob;
 use App\Cron\ResultsImportJob;
@@ -77,12 +78,16 @@ final class ConsoleParityTest extends TestCase
     private const array JOBS = [
         'gamesSync'     => GamesSyncJob::class,
         'vestSync'      => VestSyncJob::class,
+        'liveEventsCleanup' => LiveEventsCleanupJob::class,
         'logArchive'    => LogArchiveJob::class,
         'playersSync'   => PlayersSyncJob::class,
         'ligaOutbox'    => LigaOutboxJob::class,
         'resultsImport' => ResultsImportJob::class,
         'clearGroups'   => ClearGroupsJob::class,
     ];
+
+    /** Jobs orisai did not have, with a calendar schedule: kept live events are removed after their time. */
+    private const array ADDED_JOBS = ['liveEventsCleanup' => true];
 
     /**
      * Jobs that run at an interval in seconds, unlike anything in the orisai schedule: the results scan replaced the
@@ -149,7 +154,8 @@ final class ConsoleParityTest extends TestCase
 
         $actual = [];
         foreach ($this->schedule()->getRecurringMessages() as $message) {
-            if (isset(self::INTERVAL_JOBS[(string) $message->getProvider()])) {
+            $id = (string) $message->getProvider();
+            if (isset(self::INTERVAL_JOBS[$id]) || isset(self::ADDED_JOBS[$id])) {
                 continue;
             }
             $trigger = $message->getTrigger();
@@ -229,7 +235,7 @@ final class ConsoleParityTest extends TestCase
         $groups = [
             'results'     => ['resultsImport'],
             'liga'        => ['gamesSync', 'ligaOutbox', 'playersSync', 'vestSync'],
-            'maintenance' => ['clearGroups', 'logArchive'],
+            'maintenance' => ['clearGroups', 'liveEventsCleanup', 'logArchive'],
         ];
 
         $actual = [];

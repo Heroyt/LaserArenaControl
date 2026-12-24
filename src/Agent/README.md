@@ -113,6 +113,28 @@ been heard from for twice the heartbeat. A failed reply (`ok: false`) comes back
 
 The bus delivers 90 to 97 % of the hits, so the live feed is a view; the score is always the result file.
 
+## Stored events and timelines (LAC-92)
+
+What the live state forgets after 6 hours is kept for every game (`App\Agent\Timeline`):
+
+- **On arrival** the intake writes `phase`, `hit`, `power`, `pods`, `lives`, `noShots` and `podHit` to `live_events` before it confirms
+  the batch (one insert, unique by system, run and `seq`). If that fails, the request fails and the agent sends the batch
+  again. A `ranking` (player names), `remaining`, `scores` and `peers` are not kept.
+- **At import** `GameTimelines::attach()` takes the games of the feed with the file's name that started within 5 s of the
+  result's start (one without a start, after an agent restart, only when every event lies inside the played time), builds
+  the timeline (`TimelineBuilder`) and saves it to `game_events` and `game_timelines` under the game's code, replacing what
+  was there. Events that arrive later rebuild it, also when none of them had arrived by the
+  import (an outage of the agent): matched by the same rule, once per batch. A failure is logged and never fails the import.
+- **Time**: `t_ms` is from the start of the result file. An event's time is the agent's observation (`at`, UTC); a console
+  time counts only for how long before the observation it lies, modulo 15 minutes, and only when that is more than 2 s
+  (a power told late). Midnight and the change of summer time cannot move anything.
+- **Rows**: a hit by a mine (unit 53 to 60) is a `podHit` of the pack, a hit on a mine a `hit` with the unit as target; a
+  `late` hit counts but has no usable time; every minipod of `pods` is a `pod` row; a `noShots` of a pack that had already
+  hit another is a `status` row (no shots yet: the pack dropped out), one before its first hit is no row. Vests without a result keep their
+  events. Nothing derived (scores, lead changes) is stored.
+- **Cleanup**: the job `liveEventsCleanup` removes kept events after 30 days and logs how many fitted no imported game.
+  The timelines stay.
+
 ## Live screens (LAC-91)
 
 Two screens draw the live state. `HubLiveSource` (`assets/js/includes/liveFeed.ts`, the only place that knows the

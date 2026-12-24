@@ -22,6 +22,7 @@ readonly class LiveGames
         private ?AgentStatusReader   $agents = null,
         private ?LiveHiddenEnd       $hiddenEnd = null,
         private ?Config              $config = null,
+        private ?LiveModeNames       $modeNames = null,
     ) {
     }
 
@@ -51,10 +52,43 @@ readonly class LiveGames
             $this->agents?->forSystem($game->systemId)->connection?->stateAt,
             // As long as the results would be shown.
             (int) ($this->config?->getConfig('ENV')['GAME_RESULTS_TIME'] ?? Constants::GAME_RESULTS_TIME),
+            $this->modeNames,
+            $this->powerSeconds(),
         );
-        return ! $full && LiveGameView::isSecret($view->remainingSeconds, $this->hiddenEnd?->minutes() ?? 0)
+        if ($full || ! LiveGameView::isSecret($view->remainingSeconds, $this->hiddenEnd?->minutes() ?? 0)) {
+            return $view;
+        }
+        // Without an event in the hidden end the stored state is still the one from before it.
+        $before = match ($game->frozen) {
+            null    => $game,
+            []      => null,
+            default => LiveGameState::fromArray($game->frozen),
+        };
+        // The picture stands as it was at its last event: nothing of it may change under the blur.
+        $now = $this->clock->now();
+        // The console's times are read in LAC's zone, the update time is in UTC.
+        $taken = LiveGameView::parse($before?->updatedAt, $now->getTimezone())?->setTimezone($now->getTimezone()) ?? $now;
+        return $before === null
             ? $view->secret()
-            : $view;
+            : $view->frozen(
+                LiveGameView::fromState($before, $systemType, $taken, modeNames: $this->modeNames, powerSeconds: $this->powerSeconds()),
+                $before->lastSeq,
+            );
+    }
+
+    /**
+     * The times of the timed powers: `LIVE_SPY_SECONDS`, `LIVE_STEALTH_SECONDS`, `LIVE_BLAST_SECONDS` when the
+     * installation sets them (they follow the pods' settings on the console).
+     *
+     * @return array<string, int>
+     */
+    private function powerSeconds(): array {
+        $env = $this->config?->getConfig('ENV') ?? [];
+        $seconds = [];
+        foreach (LiveGameView::POWER_SECONDS as $power => $default) {
+            $seconds[$power] = (int) ($env['LIVE_' . strtoupper($power) . '_SECONDS'] ?? $default);
+        }
+        return $seconds;
     }
 
     /**

@@ -7,8 +7,10 @@ namespace Tests\Unit;
 use App\Agent\Live\LiveEvent;
 use App\Agent\Live\LiveEventIntake;
 use App\Agent\Live\LiveGames;
+use App\Agent\Live\LiveGameState;
 use App\Agent\Live\LiveGameView;
 use App\Agent\Live\LiveHiddenEnd;
+use App\Agent\Live\LiveStateStore;
 use App\Agent\Live\LiveUpdate;
 use App\Gate\Models\GateScreenModel;
 use App\Gate\Screens\LiveGameScreen;
@@ -97,20 +99,128 @@ final class LiveHiddenEndTest extends TestCase
         $this->playing();
 
         $this->clock->modify('2026-12-23 19:12:59');
-        self::assertFalse($this->view()->hidden);
-        self::assertCount(4, $this->view()->players);
+        $before = $this->view();
+        self::assertFalse($before->hidden);
 
         $this->clock->modify('2026-12-23 19:13:00');
         $hidden = $this->view();
         self::assertTrue($hidden->hidden);
-        self::assertSame([], $hidden->players);
-        self::assertSame(0, $hidden->hits);
         self::assertSame(120, $hidden->remainingSeconds);
-        // The teams by their number, not by who leads.
-        self::assertSame([[0, 'Red', null], [1, 'Green', null]], array_map(
-            static fn (array $team): array => [$team['team'], $team['name'], $team['score']],
-            $hidden->teams,
-        ));
+        self::assertTrue($hidden->frozen);
+        self::assertSame([$before->players, $before->teams, $before->hits], [$hidden->players, $hidden->teams, $hidden->hits]);
+    }
+
+    #[Test]
+    public function the_frozen_picture_takes_nothing_that_comes_after_it(): void {
+        $this->playing();
+        $this->clock->modify('2026-12-23 19:12:59');
+        $before = $this->view();
+
+        $this->clock->modify('2026-12-23 19:13:10');
+        $this->feed(3, 'hit', ['t' => 785, 'shooter' => 1, 'target' => 3, 'at' => '2026-12-23T19:13:05']);
+        // A pack that uploads late brings a hit from before the hidden end: the picture stays as it was.
+        $this->feed(4, 'hit', ['t' => 400, 'shooter' => 1, 'target' => 4, 'at' => '2026-12-23T19:06:40']);
+        $this->feed(5, 'phase', ['phase' => 'over']);
+
+        $hidden = $this->view();
+        self::assertSame([$before->players, $before->teams, 1], [$hidden->players, $hidden->teams, $hidden->hits]);
+        // The same after the state has been through the store's JSON.
+        $state = $this->store->game(1, 'run', 1);
+        self::assertNotNull($state);
+        $json = json_encode($state->toArray(), JSON_THROW_ON_ERROR);
+        $read = LiveGameState::fromArray(json_decode($json, true, 64, JSON_THROW_ON_ERROR));
+        self::assertSame(1, LiveGameState::fromArray($read->frozen ?? [])->hits);
+    }
+
+    #[Test]
+    public function the_frozen_picture_keeps_the_powers_it_had(): void {
+        $this->playing();
+        $this->clock->modify('2026-12-23 19:12:50');
+        $this->feed(3, 'power', ['vest' => 1, 'power' => 'spy', 'on' => true, 'at' => '2026-12-23T19:12:50+01:00']);
+
+        // In the hidden end: the spy of the picture ends, another pack gets a shield.
+        $this->clock->modify('2026-12-23 19:13:10');
+        $this->feed(4, 'power', ['vest' => 1, 'power' => 'spy', 'on' => false, 'at' => '2026-12-23T19:13:10+01:00']);
+        $this->feed(5, 'power', ['vest' => 3, 'power' => 'shield', 'on' => true, 'at' => '2026-12-23T19:13:10+01:00']);
+        // A pickup told of late, from before the hidden end.
+        $this->feed(6, 'power', ['vest' => 4, 'power' => 'unknown', 'on' => true, 'at' => '2026-12-23T19:12:55+01:00']);
+        $this->clock->modify('2026-12-23 19:14:30');
+
+        $hidden = $this->view();
+        self::assertTrue($hidden->frozen);
+        $powers = array_column($hidden->players, 'power', 'vest');
+        self::assertIsArray($powers[1]);
+        self::assertSame(['spy', '2026-12-23T19:12:50+01:00'], [$powers[1]['type'], $powers[1]['since']]);
+        self::assertNull($powers[3]);
+        self::assertNull($powers[4]);
+    }
+
+    #[Test]
+    public function a_hidden_end_opened_again_takes_a_new_picture(): void {
+        $this->playing();
+        $this->clock->modify('2026-12-23 19:13:10');
+        $this->feed(3, 'hit', ['t' => 790, 'shooter' => 3, 'target' => 1, 'at' => '2026-12-23T19:13:10']);
+        // The end of the game moves: it shows itself again.
+        $this->feed(4, 'phase', ['phase' => 'playing', 'start' => '2026-12-23T19:00:00', 'plannedEnd' => '2026-12-23T19:20:00']);
+        $this->clock->modify('2026-12-23 19:17:00');
+        $this->feed(5, 'hit', ['t' => 1020, 'shooter' => 3, 'target' => 1, 'at' => '2026-12-23T19:17:00']);
+        $this->clock->modify('2026-12-23 19:18:10');
+        $this->feed(6, 'hit', ['t' => 1090, 'shooter' => 3, 'target' => 1, 'at' => '2026-12-23T19:18:10']);
+
+        $view = $this->view();
+        self::assertSame([true, true, 3], [$view->hidden, $view->frozen, $view->hits]);
+    }
+
+    #[Test]
+    public function a_state_stored_without_a_word_of_the_hidden_end_shows_nothing_of_it(): void {
+        $this->playing();
+        $system = $this->store->system(1);
+        $stored = $this->store->game(1, 'run', 1)?->toArray();
+        self::assertNotNull($system);
+        self::assertNotNull($stored);
+        unset($stored['frozen']);
+        $this->store->commit($system, [LiveGameState::fromArray($stored)], []);
+
+        $this->clock->modify('2026-12-23 19:13:10');
+        $this->feed(3, 'hit', ['t' => 790, 'shooter' => 3, 'target' => 1, 'at' => '2026-12-23T19:13:10']);
+        $this->feed(4, 'hit', ['t' => 791, 'shooter' => 3, 'target' => 1, 'at' => '2026-12-23T19:13:11']);
+
+        $view = $this->view();
+        self::assertSame([true, false, 0], [$view->hidden, $view->frozen, $view->hits]);
+    }
+
+    #[Test]
+    public function the_hub_says_nothing_of_the_number_of_an_event_without_a_game_in_the_hidden_end(): void {
+        $this->playing();
+        $this->clock->modify('2026-12-23 19:13:10');
+        $this->updates = [];
+
+        $this->intake->accept(1, 'run', [new LiveEvent(3, 'peers', ['peers' => []], '2026-12-23T18:13:10.000Z')]);
+
+        self::assertSame(['data' => []], $this->updates[0]->envelope()['event']);
+    }
+
+    #[Test]
+    public function no_event_of_a_game_falls_off_its_list_in_the_hidden_end(): void {
+        $this->playing();
+        $this->clock->modify('2026-12-23 19:13:10');
+        foreach (range(3, LiveStateStore::MAX_EVENTS_PER_GAME + 5) as $seq) {
+            $this->feed($seq, 'hit', ['t' => 790, 'shooter' => 3, 'target' => 1, 'at' => '2026-12-23T19:13:10']);
+        }
+
+        self::assertSame(1, $this->store->events(1, 'run', 1)[0]->seq);
+    }
+
+    #[Test]
+    public function a_game_first_heard_of_in_its_hidden_end_has_no_picture(): void {
+        $this->clock->modify('2026-12-23 19:14:00');
+        $this->playing();
+
+        $view = $this->view();
+        self::assertTrue($view->hidden);
+        self::assertFalse($view->frozen);
+        self::assertSame([], $view->players);
+        self::assertSame(0, $view->hits);
     }
 
     #[Test]
@@ -158,7 +268,6 @@ final class LiveHiddenEndTest extends TestCase
         }
 
         self::assertTrue($this->view()->hidden);
-        self::assertSame([], $this->view()->players);
         self::assertSame([], $this->updates[array_key_last($this->updates)]->envelope()['event']['data']);
     }
 
@@ -278,9 +387,8 @@ final class LiveHiddenEndTest extends TestCase
     }
 
     #[Test]
-    public function the_public_api_gives_nothing_of_the_game_away_and_the_staff_sees_all(): void {
+    public function the_public_api_gives_nothing_later_than_the_picture_and_the_staff_sees_all(): void {
         $this->playing();
-        $this->clock->modify('2026-12-23 19:14:00');
         $controller = new LiveGame($this->store, $this->games(2));
         $system = new System();
         $system->id = 1;
@@ -294,23 +402,32 @@ final class LiveHiddenEndTest extends TestCase
             new ReflectionProperty(Controller::class, 'request')->setValue($controller, $request);
             return json_decode((string) $controller->show($request, $system)->getBody(), true, 16, JSON_THROW_ON_ERROR);
         };
+        $this->clock->modify('2026-12-23 19:12:59');
+        $before = $ask(['events' => '1', 'after' => '0']);
 
-        // Asked again (a reload of the page) as hidden as the first time.
-        foreach ([1, 2] as $ignored) {
-            $public = $ask(['events' => '1', 'after' => '0']);
-            self::assertTrue($public['view']['hidden']);
-            self::assertSame([], $public['view']['players']);
-            self::assertNull($public['game']);
-            self::assertArrayNotHasKey('events', $public);
-            self::assertStringNotContainsString('Charlie', json_encode($public, JSON_THROW_ON_ERROR));
-        }
+        $this->clock->modify('2026-12-23 19:14:00');
+        $this->feed(3, 'hit', ['t' => 840, 'shooter' => 1, 'target' => 3, 'at' => '2026-12-23T19:14:00']);
 
+        $public = $ask(['events' => '1', 'after' => '0']);
+        self::assertTrue($public['view']['frozen']);
+        self::assertSame($before['view']['players'], $public['view']['players']);
+        self::assertSame($before['view']['teams'], $public['view']['teams']);
+        self::assertSame($before['view']['hits'], $public['view']['hits']);
+        self::assertSame($before['events'], $public['events']);
+        self::assertSame($before['lastSeq'], $public['lastSeq']);
+        self::assertSame($before['updatedAt'], $public['updatedAt']);
+        self::assertSame($before['updatedAt'], $public['view']['updatedAt']);
+        self::assertNull($public['game']);
+        self::assertSame([null, null, null], [$public['lostEvents'], $public['dropped'], $public['merged']]);
+        // Asked again, as by a reload of the page: the same.
+        self::assertSame($public, $ask(['events' => '1', 'after' => '0']));
+        self::assertSame([], $ask(['events' => '1', 'after' => (string) $public['lastSeq']])['events']);
         self::assertTrue($ask(['full' => '0'])['view']['hidden']);
 
         $staff = $ask(['events' => '1', 'full' => '1']);
         self::assertFalse($staff['view']['hidden']);
-        self::assertNotSame([], $staff['view']['players']);
-        self::assertNotSame([], $staff['events']);
+        self::assertSame(2, $staff['view']['hits']);
+        self::assertCount(3, $staff['events']);
     }
 
     #[Test]
@@ -320,7 +437,7 @@ final class LiveHiddenEndTest extends TestCase
         $this->feed(3, 'hit', ['t' => 840, 'shooter' => 3, 'target' => 1]);
 
         self::assertSame(3, $this->updates[1]->envelope()['event']['data']['shooter']);
-        self::assertSame([], $this->updates[2]->envelope()['event']['data']);
+        self::assertSame(['data' => []], $this->updates[2]->envelope()['event']);
     }
 
     #[Test]

@@ -28,7 +28,7 @@ readonly class RedisLiveStateStore implements LiveStateStore
         return $data === null ? null : LiveGameState::fromArray($data);
     }
 
-    public function commit(LiveSystemState $system, array $games, array $events): void {
+    public function commit(LiveSystemState $system, array $games, array $events, array $whole = []): void {
         $this->redis->multi();
         foreach ($games as $game) {
             $this->redis->setEx(
@@ -46,7 +46,9 @@ readonly class RedisLiveStateStore implements LiveStateStore
                 $key,
                 ...array_map(static fn (LiveEvent $event): string => json_encode($event->toArray(), JSON_THROW_ON_ERROR), $kept),
             );
-            $this->redis->lTrim($key, -self::MAX_EVENTS_PER_GAME, -1);
+            if ( ! in_array($gameSeq, $whole, true)) {
+                $this->redis->lTrim($key, -self::MAX_EVENTS_PER_GAME, -1);
+            }
             $this->redis->expire($key, self::TTL_SECONDS);
         }
         // Last, so that a reader which sees the new `lastSeq` finds everything the batch wrote.

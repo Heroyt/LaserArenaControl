@@ -246,7 +246,8 @@ readonly class LiveEventIntake
                 [$version, $rules] = $files[$event->game ?? ''];
                 $game = $game->withRules($rules?->toArray(), $version);
             }
-            $games[$gameSeq] = $game->apply($event, $now, $gap, $missed);
+            $applied = $game->apply($event, $now, $gap, $missed);
+            $games[$gameSeq] = $minutes > 0 ? $applied->freezing($game, $this->clock->now(), $minutes) : $applied;
             if ($current === null || $gameSeq > $current) {
                 $current = $gameSeq;
             }
@@ -277,21 +278,28 @@ readonly class LiveEventIntake
             };
         }
 
-        $this->store->commit(
-            $system->with($lastSeq, $lost, $peers, $current, $now, $dropped, $merged, $runningUntil),
-            array_values($games),
-            $ring,
-        );
-
+        // What the public is not to know of: the games in their hidden end now. An event of no game (the peers of the
+        // bus) is one of the current game's: its number too would tell how much goes on.
+        $secret = [];
         if ($minutes > 0) {
             $at = $this->clock->now();
+            $running = $current === null ? null : $games[$current] ?? $this->store->game($systemId, $run, $current);
             foreach ($updates as $index => $update) {
-                $game = $update->gameSeq === null ? null : $games[$update->gameSeq] ?? null;
-                if ($game !== null && LiveGameView::isSecret(LiveGameView::remaining($game, $at), $minutes)) {
+                $gameSeq = $update->gameSeq ?? $current;
+                $game = $update->gameSeq === null ? $running : $games[$update->gameSeq] ?? null;
+                if ($gameSeq !== null && $game !== null && LiveGameView::isSecret(LiveGameView::remaining($game, $at), $minutes)) {
+                    $secret[$gameSeq] = $gameSeq;
                     $updates[$index] = new LiveUpdate($systemId, $run, $update->gameSeq, $update->event, $update->replayed, true);
                 }
             }
         }
+
+        $this->store->commit(
+            $system->with($lastSeq, $lost, $peers, $current, $now, $dropped, $merged, $runningUntil),
+            array_values($games),
+            $ring,
+            array_values($secret),
+        );
 
         return [$updates, $started];
     }

@@ -734,6 +734,10 @@
             "type": "App\\Agent\\Live\\LiveEventIntake",
             "tags": []
         },
+        "agent.live.modeNames": {
+            "type": "App\\Agent\\Live\\LiveModeNames",
+            "tags": []
+        },
         "agent.live.publisher": {
             "type": "App\\Agent\\Live\\MercureLiveEventPublisher",
             "tags": []
@@ -2089,6 +2093,11 @@
         "App\\Agent\\Live\\LiveHiddenEnd": [
             [
                 "agent.live.hiddenEnd"
+            ]
+        ],
+        "App\\Agent\\Live\\LiveModeNames": [
+            [
+                "agent.live.modeNames"
             ]
         ],
         "App\\Agent\\Live\\LiveRulesSource": [

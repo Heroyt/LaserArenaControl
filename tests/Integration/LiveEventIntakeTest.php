@@ -93,9 +93,9 @@ final class LiveEventIntakeTest extends TestCase
         self::assertSame(900, $live['view']['lengthSeconds']);
         self::assertSame(
             [
-                ['vest' => 3, 'name' => 'Jana', 'team' => 0, 'position' => 1, 'code' => null, 'hits' => 1, 'deaths' => 1, 'ownHits' => 0, 'score' => null, 'streak' => 0, 'bestStreak' => 1],
+                ['vest' => 3, 'name' => 'Jana', 'team' => 0, 'position' => 1, 'code' => null, 'hits' => 1, 'deaths' => 1, 'ownHits' => 0, 'score' => null, 'streak' => 0, 'bestStreak' => 1, 'deadFor' => null, 'hitAt' => null, 'power' => null, 'genitive' => 'Jany'],
                 // Seen only in the hits: the ranking does not name it yet.
-                ['vest' => 5, 'name' => '', 'team' => 0, 'position' => null, 'code' => null, 'hits' => 1, 'deaths' => 1, 'ownHits' => 0, 'score' => null, 'streak' => 1, 'bestStreak' => 1],
+                ['vest' => 5, 'name' => '', 'team' => 0, 'position' => null, 'code' => null, 'hits' => 1, 'deaths' => 1, 'ownHits' => 0, 'score' => null, 'streak' => 1, 'bestStreak' => 1, 'deadFor' => null, 'hitAt' => null, 'power' => null, 'genitive' => ''],
             ],
             $live['view']['players'],
         );
@@ -111,28 +111,46 @@ final class LiveEventIntakeTest extends TestCase
             $this->playing(minutesLeft: 2, game: '0259.game'),
             ...self::hits(2, 3),
         );
-        self::assertFalse(self::json($this->full('?events=1'))['view']['hidden']);
+        $before = self::json($this->full('?events=1'));
+        self::assertFalse($before['view']['hidden']);
 
         // Into the last minute, the hidden end of an installation that set nothing else.
         $this->clock->sleep(61);
+        $this->send(...self::hits(4, 4));
         $live = self::json($this->full('?events=1'));
 
         self::assertTrue($live['view']['hidden']);
         self::assertSame(59, $live['view']['remainingSeconds']);
-        self::assertSame(0, $live['view']['hits']);
-        self::assertSame([], $live['view']['players']);
+        // The picture from before the last minute, through Redis: nothing that came after it.
+        self::assertTrue($live['view']['frozen']);
+        self::assertSame(
+            [$before['view']['players'], $before['view']['teams'], 2, $before['events'], $before['lastSeq']],
+            [$live['view']['players'], $live['view']['teams'], $live['view']['hits'], $live['events'], $live['lastSeq']],
+        );
         self::assertNull($live['game']);
-        self::assertArrayNotHasKey('events', $live);
 
         // The panel of the staff sees it all.
         $staff = self::json($this->full('?events=1&full=1'));
-        self::assertSame(2, $staff['view']['hits']);
+        self::assertSame(3, $staff['view']['hits']);
         self::assertSame('0259.game', $staff['game']['game']);
-        self::assertSame(['phase', 'hit', 'hit'], array_column($staff['events'], 'event'));
+        self::assertSame(['phase', 'hit', 'hit', 'hit'], array_column($staff['events'], 'event'));
 
         // Over, and the results not on the screens yet: still a surprise.
-        $this->send(['type' => 'liveEvent', 'seq' => 4, 'gameSeq' => 1, 'event' => 'phase', 'data' => ['phase' => 'over']]);
+        $this->send(['type' => 'liveEvent', 'seq' => 5, 'gameSeq' => 1, 'event' => 'phase', 'data' => ['phase' => 'over']]);
         self::assertNull(self::json($this->full(''))['game']);
+    }
+
+    #[Test]
+    public function the_screens_name_the_mode_as_the_results_do(): void {
+        $ranking = static fn (int $seq, string $mode): array => [
+            'type' => 'liveEvent', 'seq' => $seq, 'gameSeq' => 1, 'event' => 'ranking', 'data' => ['ranking' => ['mode' => $mode, 'players' => []]],
+        ];
+        // A load name of the seeded modes, with the suffixes of variations.
+        $this->send($this->playing(), $ranking(2, '1-team-deathmach-10-BM'));
+        self::assertSame(lang('Team Deathmatch', domain: 'gameModes'), self::json($this->full(''))['view']['mode']);
+
+        $this->send($ranking(3, '09-NEW-10'));
+        self::assertSame('09-NEW-10', self::json($this->full(''))['view']['mode']);
     }
 
     #[Test]

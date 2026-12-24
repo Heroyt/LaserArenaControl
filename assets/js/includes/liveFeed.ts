@@ -26,6 +26,14 @@ export interface LivePlayer {
 	/** Hits on opponents in a row without being hit */
 	streak: number,
 	bestStreak: number,
+	/** Seconds until the pack of a hit player is back in play; null when in play or unknown */
+	deadFor?: number | null,
+	/** The console's time of the hit that put the pack out */
+	hitAt?: string | null,
+	/** The one power on the pack now; `left` are the seconds it still lasts, null for a shield (until a hit) */
+	power?: { type: string, since: string, left: number | null } | null,
+	/** The 2nd case of the name, from the server */
+	genitive?: string,
 }
 
 export interface LiveTeam {
@@ -55,6 +63,12 @@ export interface LiveView {
 	partial: boolean,
 	players: LivePlayer[],
 	teams: LiveTeam[],
+	/** Names of the minipods by their unit, where the result file has one */
+	mines?: Record<string, string>,
+	/** Lives minipods took from a team or a pack, the last of them */
+	lives?: { seq: number, t: number, team: number | null, vest: number | null, taken: number | null }[],
+	/** The last powers picked up; `unconfirmed` is a team's pickup nothing has shown the pack got */
+	pickups?: { seq: number, t: number, vest: number, type: string, pod: number | null, unconfirmed: boolean }[],
 	lostEvents: number,
 	updatedAt: string | null,
 	/** Why there are no scores; null when there are */
@@ -64,8 +78,10 @@ export interface LiveView {
 	/** The agent has not been heard from for a while */
 	interrupted: boolean,
 	gameNumber: number | null,
-	/** The hidden end of the game: only the clock and the team names */
+	/** The hidden end of the game: only the clock and the team names, or the frozen picture from before it */
 	hidden: boolean,
+	/** In the hidden end: players, teams and hits are those of the last moment before it */
+	frozen?: boolean,
 }
 
 export interface LiveHit {
@@ -320,9 +336,10 @@ export class PollingLiveSource implements LiveSource {
 			this.gameSeq = gameSeq;
 			this.hits = [];
 		}
-		// Nothing of the game stays on the screen in its hidden end.
+		// The hidden end shows the picture frozen before it, or nothing of the game.
 		if (body.view?.hidden) {
-			this.hits = [];
+			const last = body.view.frozen ? body.lastSeq ?? 0 : 0;
+			this.hits = this.hits.filter(hit => hit.seq <= last);
 		}
 		for (const event of body.events ?? []) {
 			this.after = Math.max(this.after, event.seq);

@@ -100,7 +100,6 @@ final class LiveScoreStateTest extends TestCase
         $this->feed(1, 'phase', ['phase' => 'playing']);
         $this->hit(2, 1, 3);
         $this->hit(3, 1, 4);
-        $this->hit(4, 1, 2); // a teammate: no part of the streak, and it does not end it
         $this->hit(5, 1, 3);
         $players = array_column($this->view()->players, null, 'vest');
         self::assertSame([3, 3], [$players[1]['streak'], $players[1]['bestStreak']]);
@@ -109,6 +108,64 @@ final class LiveScoreStateTest extends TestCase
         $this->hit(7, 1, 3);
         $players = array_column($this->view()->players, null, 'vest');
         self::assertSame([1, 3], [$players[1]['streak'], $players[1]['bestStreak']]);
+    }
+
+    #[Test]
+    public function a_hit_on_a_teammate_ends_the_streak(): void {
+        $this->feed(1, 'phase', ['phase' => 'playing']);
+        $this->hit(2, 1, 3);
+        $this->hit(3, 1, 4);
+        $this->hit(4, 1, 2);
+        self::assertSame(0, array_column($this->view()->players, null, 'vest')[1]['streak']);
+    }
+
+    #[Test]
+    public function the_next_hit_after_a_teammate_starts_a_new_streak(): void {
+        $this->feed(1, 'phase', ['phase' => 'playing']);
+        $this->hit(2, 1, 3);
+        $this->hit(3, 1, 4);
+        $this->hit(4, 1, 2);
+        $this->hit(5, 1, 3);
+        self::assertSame(1, array_column($this->view()->players, null, 'vest')[1]['streak']);
+    }
+
+    #[Test]
+    public function a_streak_ended_by_a_hit_on_a_teammate_stays_the_best(): void {
+        $this->feed(1, 'phase', ['phase' => 'playing']);
+        $this->hit(2, 1, 3);
+        $this->hit(3, 1, 4);
+        $this->hit(4, 1, 2);
+        $this->hit(5, 1, 3);
+        self::assertSame(2, array_column($this->view()->players, null, 'vest')[1]['bestStreak']);
+    }
+
+    #[Test]
+    public function a_hit_on_a_mine_is_no_hit_on_a_player(): void {
+        $this->feed(1, 'phase', ['phase' => 'playing']);
+        $this->hit(2, 1, 3);
+        $this->hit(3, 1, 60);
+        $view = $this->view();
+        $players = array_column($view->players, null, 'vest');
+
+        self::assertArrayNotHasKey(60, $players);
+        self::assertNull($view->unscored);
+        self::assertNotNull($players[1]['score']);
+        self::assertSame([1, 1, 1], [$view->hits, $players[1]['hits'], $players[1]['streak']]);
+    }
+
+    #[Test]
+    public function a_mine_that_hits_a_player_ends_the_streak_and_counts_as_a_death(): void {
+        $this->feed(1, 'phase', ['phase' => 'playing']);
+        $this->hit(2, 1, 3);
+        $this->hit(3, 1, 4);
+        $this->hit(4, 59, 1);
+        $view = $this->view();
+        $players = array_column($view->players, null, 'vest');
+
+        self::assertArrayNotHasKey(59, $players);
+        self::assertSame([0, 2, 1, 2], [$players[1]['streak'], $players[1]['bestStreak'], $players[1]['deaths'], $view->hits]);
+        // Two hits on opponents and one death by a mine.
+        self::assertSame(2 * 100 - 50, $players[1]['score']);
     }
 
     #[Test]
@@ -178,6 +235,25 @@ final class LiveScoreStateTest extends TestCase
     }
 
     #[Test]
+    public function a_later_file_with_fewer_players_does_not_take_the_roster_away(): void {
+        $this->feed(1, 'phase', ['phase' => 'playing']);
+        $this->hit(2, 1, 4);
+
+        // The final download missed a pack.
+        $rules = $this->rules->rules;
+        self::assertNotNull($rules);
+        $data = $rules->toArray();
+        unset($data['players'][4]);
+        $this->rules->rules = LiveRules::fromArray($data);
+        $this->rules->version = '2';
+        $this->feed(3, 'phase', ['phase' => 'over']);
+
+        $view = $this->view();
+        self::assertNull($view->unscored);
+        self::assertSame(100, array_column($view->players, 'score', 'vest')[1]);
+    }
+
+    #[Test]
     public function hits_lost_before_a_repeated_playing_are_said(): void {
         $this->feed(1, 'phase', ['phase' => 'playing']);
         $this->feed(4, 'phase', ['phase' => 'playing', 'plannedEnd' => '2026-12-23T19:10:00']);
@@ -233,6 +309,55 @@ final class LiveScoreStateTest extends TestCase
     }
 
     #[Test]
+    public function a_hit_pack_is_out_for_the_rest_of_its_time_counted_from_the_hit(): void {
+        $this->feed(1, 'phase', ['phase' => 'playing', 'start' => '2026-12-23T19:00:00', 'at' => '2026-12-23T19:00:00']);
+        // A teammate's hit puts a pack out as any other.
+        $this->feed(2, 'hit', ['shooter' => 1, 'target' => 2, 't' => 10, 'at' => '2026-12-23T19:00:10']);
+        // A late batch: an older hit must not move the pack's time back.
+        $this->feed(3, 'hit', ['shooter' => 3, 'target' => 2, 't' => 2, 'at' => '2026-12-23T19:00:02']);
+        $this->clock->modify('+13 seconds');
+
+        $players = array_column($this->view()->players, null, 'vest');
+
+        self::assertSame([2.5, '2026-12-23T19:00:10'], [$players[2]['deadFor'], $players[2]['hitAt']]);
+        self::assertNull($players[1]['deadFor']);
+
+        $this->clock->modify('+3 seconds');
+        self::assertNull(array_column($this->view()->players, null, 'vest')[2]['deadFor']);
+    }
+
+    #[Test]
+    public function a_late_hit_made_before_the_shooter_was_hit_does_not_revive_the_ended_streak(): void {
+        $this->feed(1, 'phase', ['phase' => 'playing', 'start' => '2026-12-23T19:00:00', 'at' => '2026-12-23T19:00:00']);
+        $this->feed(2, 'hit', ['shooter' => 1, 'target' => 3, 't' => 5, 'at' => '2026-12-23T19:00:05']);
+        $this->feed(3, 'hit', ['shooter' => 2, 'target' => 1, 't' => 20, 'at' => '2026-12-23T19:00:20']);
+        $this->feed(4, 'hit', ['shooter' => 1, 'target' => 4, 't' => 9, 'at' => '2026-12-23T19:00:09']);
+
+        $players = array_column($this->view()->players, null, 'vest');
+
+        self::assertSame([0, 1], [$players[1]['streak'], $players[1]['bestStreak']]);
+    }
+
+    #[Test]
+    public function nobody_is_out_without_rules_that_say_for_how_long_or_once_the_game_is_over(): void {
+        $this->rules->rules = null;
+        $this->feed(1, 'phase', ['phase' => 'playing', 'start' => '2026-12-23T19:00:00', 'at' => '2026-12-23T19:00:00']);
+        $this->feed(2, 'ranking', ['ranking' => ['players' => [['vest' => 1, 'team' => 0], ['vest' => 2, 'team' => 0]]]]);
+        $this->feed(3, 'hit', ['shooter' => 1, 'target' => 2, 't' => 10, 'at' => '2026-12-23T19:00:10']);
+        $this->clock->modify('+11 seconds');
+
+        self::assertNull(array_column($this->view()->players, null, 'vest')[2]['deadFor']);
+
+        $this->rules->rules = FixedLiveRules::teams();
+        $this->rules->version = '2';
+        $this->feed(4, 'hit', ['shooter' => 1, 'target' => 2, 't' => 11, 'at' => '2026-12-23T19:00:11']);
+        self::assertSame(5.5, array_column($this->view()->players, null, 'vest')[2]['deadFor']);
+
+        $this->feed(5, 'phase', ['phase' => 'over', 'at' => '2026-12-23T19:00:11']);
+        self::assertNull(array_column($this->view()->players, null, 'vest')[2]['deadFor']);
+    }
+
+    #[Test]
     public function a_feed_that_starts_with_a_hit_is_incomplete(): void {
         // LAC lost its state (a restart of its store) while the game went on.
         $this->hit(5, 1, 3);
@@ -256,6 +381,19 @@ final class LiveScoreStateTest extends TestCase
         $this->hit(3, 1, 3, merged: 1);
 
         self::assertNull($this->view()->incompleteSince);
+    }
+
+    #[Test]
+    public function a_late_hit_on_a_player_does_not_end_a_streak_begun_after_it(): void {
+        $this->feed(1, 'phase', ['phase' => 'playing']);
+        $this->feed(2, 'hit', ['shooter' => 3, 'target' => 1, 't' => 60, 'at' => '2026-12-22T19:01:00']);
+        foreach ([3, 4, 5] as $seq) {
+            $this->feed($seq, 'hit', ['shooter' => 1, 'target' => 3, 't' => 60 + $seq, 'at' => '2026-12-22T19:01:0' . $seq]);
+        }
+        // A pack uploads late a hit it took before the last one.
+        $this->feed(6, 'hit', ['shooter' => 4, 'target' => 1, 't' => 30, 'at' => '2026-12-22T19:00:30']);
+
+        self::assertSame(3, array_column($this->view()->players, null, 'vest')[1]['streak']);
     }
 
     #[Test]

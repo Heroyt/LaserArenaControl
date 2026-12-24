@@ -28,8 +28,10 @@ final readonly class LiveRules
     public const string UNSUPPORTED_ACTIVITY = 'activity';
 
     /**
-     * @param array<int, array{name: string, team: int, code: string|null}> $players By vest
+     * @param array<int, array{name: string, team: int, code: string|null, hitSeconds?: int|null}> $players By vest;
+     *     `hitSeconds` is how long a hit puts the pack of the player out, null when the file does not say
      * @param array<int, string> $teams Names by team number (colour)
+     * @param array<int, string> $mines Names of the minipods by their unit ({@see LiveScores::FIRST_MINE})
      */
     public function __construct(
         public bool    $solo,
@@ -43,6 +45,9 @@ final readonly class LiveRules
         public ?int    $gameNumber = null,
         public ?string $unsupported = null,
         public ?int    $minutes = null,
+        public int     $hitByMine = 0,
+        public int     $powerPoints = 0,
+        public array   $mines = [],
     ) {
     }
 
@@ -58,6 +63,9 @@ final readonly class LiveRules
             return null;
         }
         $meta = self::metadata($lines['GROUP'][0][1] ?? '');
+        // How long a hit pack is out: the console's `HitTime`, and `AssistHitTime` for assisted players.
+        $hitSeconds = self::seconds($lines['STYLEX'][0][0] ?? '');
+        $assistedSeconds = self::seconds($lines['ASSISTEDSTYLE'][0][6] ?? '');
 
         $players = [];
         $special = $junior = false;
@@ -71,6 +79,12 @@ final readonly class LiveRules
                 'name' => mb_substr($pack[1], 0, 60),
                 'team' => (int) $pack[2],
                 'code' => is_string($code) && preg_match('/^\d+-[A-Z\d]{5}$/', $code) === 1 ? $code : null,
+                // A special player's pack may be out for a time of its role, which is not read.
+                'hitSeconds' => match (true) {
+                    (int) $pack[4] !== 0 => null,
+                    (int) $pack[6] !== 0 => $assistedSeconds,
+                    default              => $hitSeconds,
+                },
             ];
             $special = $special || (int) $pack[4] !== 0;
             $junior = $junior || (int) $pack[6] !== 0;
@@ -87,6 +101,15 @@ final readonly class LiveRules
                 5 => lang('Ocean team'),
                 default => lang('Team'),
             };
+        }
+
+        // `MINESTYLE{index,…,name}` of every minipod; "Unnamed Unit" is the console's for none.
+        $mines = [];
+        foreach ($lines['MINESTYLE'] ?? [] as $mine) {
+            $name = trim(implode(',', array_slice($mine, 4)));
+            if (ctype_digit($mine[0]) && $name !== '' && $name !== 'Unnamed Unit') {
+                $mines[LiveScores::FIRST_MINE + (int) $mine[0]] = mb_substr($name, 0, 30);
+            }
         }
 
         // A style that is on and gives points for what no hit says.
@@ -119,7 +142,17 @@ final readonly class LiveRules
             $number > 0 ? $number : null,
             $unsupported,
             $minutes > 0 ? $minutes : null,
+            // `SCORING[4]`, death from a pod, and `SCORING[16]`, a power picked up.
+            (int) $scoring[4],
+            (int) $scoring[16],
+            $mines,
         );
+    }
+
+    /** A time the console allows for a pack that is out, else null. */
+    private static function seconds(string $value): ?int {
+        $seconds = ctype_digit($value) ? (int) $value : 0;
+        return $seconds > 0 && $seconds <= 120 ? $seconds : null;
     }
 
     /**
@@ -204,6 +237,9 @@ final readonly class LiveRules
             'gameNumber'  => $this->gameNumber,
             'unsupported' => $this->unsupported,
             'minutes'     => $this->minutes,
+            'hitByMine'   => $this->hitByMine,
+            'powerPoints' => $this->powerPoints,
+            'mines'       => $this->mines,
         ];
     }
 
@@ -218,6 +254,7 @@ final readonly class LiveRules
                     'name' => (string) ($player['name'] ?? ''),
                     'team' => (int) ($player['team'] ?? 0),
                     'code' => is_string($player['code'] ?? null) ? $player['code'] : null,
+                    'hitSeconds' => is_int($player['hitSeconds'] ?? null) ? $player['hitSeconds'] : null,
                 ];
             }
         }
@@ -233,6 +270,9 @@ final readonly class LiveRules
             is_int($data['gameNumber'] ?? null) ? $data['gameNumber'] : null,
             is_string($data['unsupported'] ?? null) ? $data['unsupported'] : null,
             is_int($data['minutes'] ?? null) ? $data['minutes'] : null,
+            (int) ($data['hitByMine'] ?? 0),
+            (int) ($data['powerPoints'] ?? 0),
+            array_map(strval(...), (array) ($data['mines'] ?? [])),
         );
     }
 }

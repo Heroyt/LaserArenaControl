@@ -30,11 +30,9 @@ final readonly class LiveUpdate
      * @return array<string, mixed>
      */
     public function envelope(): array {
-        $event = $this->event->toArray();
-        // In the hidden end of a game the hub only says that there is news: the topic is public.
-        if ($this->secret) {
-            $event['data'] = [];
-        }
+        // In the hidden end of a game the hub only says that there is news: the topic is public, and also the number
+        // and the kind of an event tell what goes on.
+        $event = $this->secret ? ['data' => []] : $this->event->toArray();
         return [
             'type'    => 'live',
             'system'  => $this->systemId,

@@ -78,7 +78,7 @@ been heard from for twice the heartbeat. A failed reply (`ok: false`) comes back
 ## Live events (LAC-90, ADR-P19)
 
 `liveEvent` messages (`seq`, `at`, `gameSeq`, `game`, `event`, `data`; events `phase`, `remaining`, `hit`, `ranking`,
-`peers`, `scores`, later `podHit`, `card`) are taken by `App\Agent\Live\LiveEventIntake`, one batch per request:
+`peers`, `scores`, `power`, `pods`, `lives`, later `podHit`, `card`) are taken by `App\Agent\Live\LiveEventIntake`, one batch per request:
 
 - The envelope is the one of AG-30 (`lac-agent` `docs/protocol.md`, branch `feat/ag30-live-feed`): `seq`, `at` (when the agent
   *observed* the event), `gameSeq`, `game`, `gameStart`, `partial`, `dropped`, `merged`, `event`, `data` (at most 64 KiB).
@@ -93,13 +93,15 @@ been heard from for twice the heartbeat. A failed reply (`ok: false`) comes back
 - The **state per game** (`LiveGameState`: phase, start, planned end, remaining seconds, hit count, the last ranking, scores
   time, lost events) is rebuilt from the events and kept in Redis per system, run and `gameSeq`. The newest `gameSeq` is the
   current game. A `results` or `idle` phase marks a game ended.
-- The **last 1000 events** of a game (without rankings, which are as large as a player list) are kept in a Redis list.
+- The **last 1000 events** of a game (without rankings, which are as large as a player list) are kept in a Redis list;
+  none falls off while the game is in its hidden end, whose events the public is not to count.
   Every live key expires after 6 hours, so nothing grows without bound.
 - `GET /api/live/{system id}` returns the state of the feed (run, last `seq`, lost, dropped and merged events, the bus peers) and of
   the current game including the last ranking; `?events=1&after=<seq>&limit=` adds the kept events. It is public like the gate
   screens: the owner decided (D-118) that names, LaserLiga codes, ranking and game information are public everywhere and the
   internal identifiers it carries are not secret. The ranking is stored for 6 hours only and never logged.
-  `game`, `events` and most of `view` are left out in the hidden end of a game, unless asked with `?full=1`.
+  In the hidden end of a game `game` is null, `view` and `events` hold only the picture from before it (or nothing of the game, when
+  none was seen), unless asked with `?full=1`.
 - **Publishing**: every new event, also `peers` and one that cannot be placed in a game (then `gameSeq` is null), goes to a `LiveEventPublisher` (topic `lac/live/<system id>`, envelope `type`, `system`,
   `run`, `gameSeq`, `event`). `MercureLiveEventPublisher` sends it to the Mercure hub; without a hub or a publisher key
   the update is dropped and the screens read the state above.
@@ -121,11 +123,31 @@ transport) reads `GET /api/live/{system id}`, at once when the hub pushes an upd
   heard for 10 minutes), and each player's and team's hits, deaths, streaks and approximate score. The bus carries no scores: `LiveScores`
   computes them from the hits with the `ScoreCalculator` of lsr/lg-domain by the rules `ResultFileLiveRules` reads from the running game's
   result file. Without rules, or for a game whose points depend on more than hits, there is no score. Not every hit arrives, so the result
-  file stays the score. Console times are local and zoneless and are read in LAC's time zone.
+  file stays the score. Units from 53 on are mines, not players (`LiveScores::FIRST_MINE`): a hit on one counts for nobody, one by a mine
+  is a death.
+- **Powers** (`power` events, from the console's log: the bus says nothing of them): one per pack, a new one replaces the old. A shield
+  lasts until the next hit on its pack or its "off"; spy and stealth 30 s, blast 20 s when no "off" comes (`LIVE_SPY_SECONDS`,
+  `LIVE_STEALTH_SECONDS`, `LIVE_BLAST_SECONDS`). Every "on" adds `SCORING[16]` to the live score, except a team's pickup
+  marked `unconfirmed`: nothing has shown that the pack got it, so it counts and shows only once the pack's "off" or
+  `lives` confirms it, with the time of the pickup. The power of a `stray` pod (no hit on it was reported) takes no time
+  from the pod's profile. Console times are local and zoneless and are read in LAC's time zone.
+  A pickup only a minipod told of is `unknown`: it comes late, with the time of the pickup, and any "off" ends it. A `pods`
+  event, once per game, gives how long the powers of each minipod last; the times above are the fallback. When every pack
+  of a team gets the same power from one pod at once, the hit log writes one row for the team. A `lives` event (a hit
+  base) writes its own row. The names of the mines are those of `MINESTYLE` in the game file.
 - **Hidden end**: from the minutes set on the live gate screen (`GateLiveHiddenEnd`, default 1, 0 = off) before the end of a game until
-  its results, the gate page, `GET /api/live/{id}` and the hub carry only the clock and the team names; the staff panel shows everything.
-- **Gate screen** `gate.screens.live_game` (`LiveGameScreen`, `templates/gate/screens/liveGame.latte`, `assets/js/gate/liveGame.ts`): phase,
-  clock, players, teams and the last hits. It is assigned to a trigger like any gate screen (the installer adds it to the default
+  its results, the gate page, `GET /api/live/{id}` and the hub tell nothing later than that moment; the staff panel shows everything.
+  The state keeps the picture of the last moment before it (`LiveGameState::freezing()`, decided by the first event in the hidden
+  end): the screen shows it frozen under a blur with the clock and a box over it, and the API gives that picture and the events up to
+  it. A game first heard of in its hidden end has no picture: only the clock and the team names.
+- **Dead time**: a hit pack is out for the `HitTime` of the game file (`STYLEX[0]`; `ASSISTEDSTYLE[6]` for assisted
+  players, unknown for special ones). `view.players[].deadFor` is the rest of it at the time of the answer, counted from the console's
+  time of the hit (`hitAt`); null without a known time or outside a running game.
+- **Gate screen** `gate.screens.live_game` (`LiveGameScreen`, `templates/gate/screens/liveGame.latte`, `assets/js/gate/liveGame.ts`):
+  clock, players as on the regular results (coloured names and LaserLiga avatar; titles up to 12 players, two columns without them
+  from 13), teams and the last hits. A player whose pack is out is flashed and dimmed, and flashes twice in the team's colour on the way back (100 ms in all). Lead changes,
+  a team closing in, streaks and the last minute take the place of the tip at the bottom for 4 s and stand in the hit log at the game time of the hit that made them
+  (`assets/js/includes/liveNotices.ts`). LAC stores no notices: the tab keeps those it has seen over a reload of the page. It is assigned to a trigger like any gate screen (the installer adds it to the default
   gate under *game playing* when nothing is set there) and is active only while `LiveGames::current()` finds a game in the phases `entry`,
   `playing`, `over` or `results` on a system of the gate that is not stale, or one that waits for its results.
 - **What the gate shows** (`Gate::getCurrentScreen()`), on a gate with the live screen under *game playing* or as its default: a custom

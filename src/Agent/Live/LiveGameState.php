@@ -170,8 +170,9 @@ final readonly class LiveGameState
                 if ($counts && is_int($shooter) && is_int($target)) {
                     $hitMatrix[$shooter][$target] = ($hitMatrix[$shooter][$target] ?? 0) + 1;
                     // Being hit ends a streak, also by a teammate or a mine; so does hitting a teammate, for the one
-                    // who did. A hit on a mine neither ends nor raises one.
-                    if ( ! $mineShot) {
+                    // who did. A hit on a mine neither ends nor raises one. A late one, from before the last time the
+                    // pack was out, ended the streak of then.
+                    if ( ! $mineShot && ! (is_string($hitAt) && $hitAt < ($downedAt[$target] ?? ''))) {
                         $streaks[$target] = [0, $streaks[$target][1] ?? 0];
                     }
                     // A late batch may bring a hit made before the shooter was hit: it belongs to the streak that ended.

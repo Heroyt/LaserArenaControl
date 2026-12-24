@@ -384,6 +384,19 @@ final class LiveScoreStateTest extends TestCase
     }
 
     #[Test]
+    public function a_late_hit_on_a_player_does_not_end_a_streak_begun_after_it(): void {
+        $this->feed(1, 'phase', ['phase' => 'playing']);
+        $this->feed(2, 'hit', ['shooter' => 3, 'target' => 1, 't' => 60, 'at' => '2026-12-22T19:01:00']);
+        foreach ([3, 4, 5] as $seq) {
+            $this->feed($seq, 'hit', ['shooter' => 1, 'target' => 3, 't' => 60 + $seq, 'at' => '2026-12-22T19:01:0' . $seq]);
+        }
+        // A pack uploads late a hit it took before the last one.
+        $this->feed(6, 'hit', ['shooter' => 4, 'target' => 1, 't' => 30, 'at' => '2026-12-22T19:00:30']);
+
+        self::assertSame(3, array_column($this->view()->players, null, 'vest')[1]['streak']);
+    }
+
+    #[Test]
     public function a_silent_agent_interrupts_the_screen_after_a_few_seconds(): void {
         $this->feed(1, 'phase', ['phase' => 'playing']);
         $this->clock->modify('+' . LiveGameView::INTERRUPTED_AFTER_SECONDS . ' seconds');

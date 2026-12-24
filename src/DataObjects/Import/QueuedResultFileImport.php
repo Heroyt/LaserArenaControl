@@ -29,6 +29,19 @@ readonly class QueuedResultFileImport
     ) {
     }
 
+    public static function fromState(ResultFileImportState $state): self {
+        return new self(
+            path: $state->path,
+            pathHash: $state->pathHash,
+            system: $state->system,
+            mtime: $state->seenMtime,
+            size: $state->seenSize,
+            contentHash: $state->seenHash,
+            version: $state->seenVersion,
+            content: $state->content,
+        );
+    }
+
     public static function fromVersion(ResultFileVersion $version, string $system, ?string $content = null): self {
         return new self(
             path: $version->path,

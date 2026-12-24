@@ -349,6 +349,26 @@ readonly class ResultsDirectoryScanner
     }
 
     /**
+     * Claim the versions LAC has to come back to by itself, whatever the folders hold: a final result read before its
+     * game-over time had passed, and an upload of the agent whose import was lost, cut off or failed (the agent does not
+     * send a file again once LAC accepted it).
+     *
+     * @return list<QueuedResultFileImport> The imports to queue
+     * @see ResultFileImportStateRepository::findDue()
+     */
+    public function claimDue(DateTimeImmutable $now): array {
+        $files = [];
+        $due = $this->stateRepository->findDue($now, $this->queuedTtlSeconds, $this->processingTtlSeconds);
+        foreach ($due as $state) {
+            if ($this->stateRepository->claim($state, $now)) {
+                $files[] = QueuedResultFileImport::fromState($state);
+            }
+        }
+
+        return $files;
+    }
+
+    /**
      * Describe how the scanner would treat a currently readable file based on its import state.
      */
     public function describeFileDecision(

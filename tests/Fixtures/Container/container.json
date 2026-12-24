@@ -1535,6 +1535,10 @@
             "type": "App\\Tools\\ResultParsing\\Evo6\\ResultsParser",
             "tags": []
         },
+        "resultContentRetention": {
+            "type": "App\\Services\\ResultContentRetention",
+            "tags": []
+        },
         "resultFileImportFinalizer": {
             "type": "App\\Services\\ResultFileImportFinalizer",
             "tags": []
@@ -3361,6 +3365,11 @@
         "App\\Services\\RegressionCalculator": [
             [
                 "regression"
+            ]
+        ],
+        "App\\Services\\ResultContentRetention": [
+            [
+                "resultContentRetention"
             ]
         ],
         "App\\Services\\ResultFileImportFinalizer": [

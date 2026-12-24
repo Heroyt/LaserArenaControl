@@ -834,7 +834,8 @@ export default class Game {
 			this.$gameMode.value = data.mode.id.toString();
 			this.$gameMode.dispatchEvent(e);
 		}
-		if (data.music) {
+		// No music mode to choose from (none set up, an empty playlist) is saved as an id of null.
+		if (data.music?.id) {
 			this.$musicMode.value = data.music.id.toString();
 
 			if (this.$musicMode.value !== data.music.id.toString()) {

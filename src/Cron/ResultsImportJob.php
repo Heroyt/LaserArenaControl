@@ -5,11 +5,15 @@ declare(strict_types=1);
 namespace App\Cron;
 
 use App\Core\Telemetry\Telemetry;
+use App\CQRS\Commands\ImportResultFileCommand;
 use App\CQRS\Commands\ScanResultsDirectoryCommand;
 use App\Models\System;
+use App\Services\ResultContentRetention;
 use App\Services\ResultFileSettling;
+use App\Services\ResultsDirectoryScanner;
 use Lsr\CQRS\CommandBus;
 use Lsr\Logging\Logger;
+use Psr\Clock\ClockInterface;
 use Spiral\RoadRunner\Metrics\Metrics;
 use Symfony\Component\Lock\LockFactory;
 use Symfony\Component\Lock\LockInterface;
@@ -19,7 +23,9 @@ use Throwable;
  * Import of the results folders, every few seconds. The result upload of the agent is the primary way; this scan is the
  * fallback for consoles whose results folder is mounted or local (D-36).
  *
- * Only files the console finished writing are read, see {@see ResultFileSettling}.
+ * Only files the console finished writing are read, see {@see ResultFileSettling}. After the folders, the job queues
+ * again what only LAC can bring back, also of uploaded files, see {@see ResultsDirectoryScanner::claimDue()}, and
+ * removes the old content of uploads, see {@see ResultContentRetention}.
  */
 final readonly class ResultsImportJob extends CronJob
 {
@@ -36,6 +42,9 @@ final readonly class ResultsImportJob extends CronJob
     public function __construct(
         private CommandBus         $commandBus,
         private ResultFileSettling $settling,
+        private ResultsDirectoryScanner $scanner,
+        private ResultContentRetention  $retention,
+        private ClockInterface     $clock,
         private LockFactory        $lockFactory,
         Metrics                    $metrics,
         private array              $defaultDirs = ['lmx/results', 'lmx6/results'],
@@ -63,6 +72,8 @@ final readonly class ResultsImportJob extends CronJob
             foreach ($this->resultsDirs() as $dir) {
                 $ok = $this->scanDir($dir, $lock) && $ok;
             }
+            $ok = $this->importDue($lock) && $ok;
+            $ok = $this->removeExpiredContent() && $ok;
             if ($ok) {
                 $this->metrics->add('cron_job_ok', 1, [$this->metricLabel()]);
             }
@@ -140,5 +151,46 @@ final readonly class ResultsImportJob extends CronJob
         }
 
         return $ok;
+    }
+
+    private function removeExpiredContent(): bool {
+        try {
+            $removed = $this->retention->removeExpired($this->clock->now());
+        } catch (Throwable $e) {
+            $this->logger->exception($e);
+            $this->reportFailure($e);
+            return false;
+        }
+
+        if ($removed > 0) {
+            $this->logger->info('Removed the stored content of ' . $removed . ' old uploads.');
+        }
+
+        return true;
+    }
+
+    /**
+     * @return bool Whether all due imports were queued
+     */
+    private function importDue(LockInterface $lock): bool {
+        try {
+            $lock->refresh();
+            $files = $this->scanner->claimDue($this->clock->now());
+            foreach ($files as $file) {
+                // One that cannot be queued stays `queued` and is due again later.
+                $this->commandBus->dispatchAsync(ImportResultFileCommand::fromQueuedFile($file));
+            }
+        } catch (Throwable $e) {
+            $this->logger->exception($e);
+            $this->reportFailure($e);
+            return false;
+        }
+
+        if ($files !== []) {
+            $this->metrics->add('import_planned', count($files), ['cron']);
+            $this->logger->info('Queued ' . count($files) . ' result files for another import.');
+        }
+
+        return true;
     }
 }

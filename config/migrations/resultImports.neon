@@ -24,6 +24,8 @@ tables:
 			`last_event` varchar(50) DEFAULT NULL,
 			`created_at` datetime NOT NULL DEFAULT current_timestamp(),
 			`updated_at` datetime DEFAULT NULL ON UPDATE current_timestamp(),
+			`retry_at` datetime DEFAULT NULL,
+			`content` mediumblob DEFAULT NULL,
 			PRIMARY KEY (`id_result_file_import`)
 		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 		'''
@@ -37,6 +39,9 @@ tables:
 				- 'MODIFY `processed_hash` char(64) DEFAULT NULL'
 			0.2:
 				- 'MODIFY `status` enum(''seen'',''queued'',''processing'',''imported'',''loaded'',''started'',''skipped'',''failed'',''stale'') NOT NULL DEFAULT ''seen'''
+			0.3:
+				- 'ADD COLUMN `retry_at` datetime DEFAULT NULL'
+				- 'ADD COLUMN `content` mediumblob DEFAULT NULL'
 		indexes:
 			-
 				name: 'path_hash'
@@ -48,6 +53,9 @@ tables:
 			-
 				name: 'system_status'
 				columns: ['system', 'status']
+			-
+				name: 'status'
+				columns: ['status']
 			-
 				name: 'seen_hash'
 				columns: ['seen_hash']

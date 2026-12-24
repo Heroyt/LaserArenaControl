@@ -28,7 +28,10 @@
     "docker-amd": "docker buildx build --platform linux/amd64 . --file docker/Dockerfile --tag heroyt/laser-arena-control:roadrunner-latest --tag heroyt/laser-arena-control:roadrunner --tag heroyt/laser-arena-control:latest --push --build-arg \"BUILD_TIME=$(date +%FT%T%z)\"",
     "docker": "docker buildx build --platform linux/arm64,linux/amd64 . --file docker/Dockerfile --tag heroyt/laser-arena-control:roadrunner-latest --tag heroyt/laser-arena-control:roadrunner --tag heroyt/laser-arena-control:latest --push --build-arg \"BUILD_TIME=$(date +%FT%T%z)\"",
     "swagger": "./vendor/bin/openapi src vendor/lsr/request/src -o docs/swagger.yaml",
-    "phpstan": "./vendor/bin/phpstan --memory-limit=1G",
+    "phpstan": [
+      "Composer\\Config::disableProcessTimeout",
+      "./vendor/bin/phpstan --memory-limit=1G"
+    ],
     "cs:fix": "./vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php",
     "cbf": "@cs:fix",
     "cs": "./vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php --dry-run --diff"

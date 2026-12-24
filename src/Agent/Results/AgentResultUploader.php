@@ -101,7 +101,8 @@ readonly class AgentResultUploader
         }
 
         try {
-            $this->stateRepository->saveSeen($version, $system->type, ResultFileImportStatus::QUEUED, $now);
+            // The agent does not send an accepted file again: its content is kept until the import is done.
+            $this->stateRepository->saveSeen($version, $system->type, ResultFileImportStatus::QUEUED, $now, $body);
         } catch (Throwable $e) {
             return $this->failed($e, $fileName);
         }
@@ -160,6 +161,7 @@ readonly class AgentResultUploader
     /**
      * Whether an upload of the content with this hash is already taken care of. A finished import is final; an import
      * in flight is trusted for a while, then queued again, so a lost queue job does not lose the game; a failed one is tried again.
+     * The agent sends an accepted file only once, so the results job of LAC also tries such an import again by itself.
      */
     public static function isKnown(ResultFileImportState $state, string $hash, DateTimeImmutable $now): bool {
         if ($state->seenHash !== $hash) {

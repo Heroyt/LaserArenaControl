@@ -12,6 +12,7 @@ use App\DataObjects\Import\ResultFileImportResult;
 use App\Game\Application\DomainImportShadow;
 use App\GameModels\Factory\GameFactory;
 use App\GameModels\Game\Game;
+use App\Models\GameGroup;
 use DateTimeInterface;
 use Dibi\Exception;
 use Lsr\Caching\Cache;
@@ -59,6 +60,7 @@ readonly class ResultFileImporter
         Logger                $logger,
     ): Game {
         $logger->debug('Preparing parser for file', ['file' => $file, 'system' => $system]);
+        $this->forgetLoadedGroups();
         $parser->setFile($file);
         $logger->debug('Starting parser->parse()', ['file' => $file, 'system' => $system]);
         try {
@@ -97,6 +99,7 @@ readonly class ResultFileImporter
         Logger                $logger,
     ): Game {
         $logger->debug('Preparing parser for inline file content', ['file' => $file, 'system' => $system]);
+        $this->forgetLoadedGroups();
 
         $parser->setSource($file, $content, $mtime);
         $logger->debug('Starting parser->parse() from inline content', ['file' => $file, 'system' => $system]);
@@ -128,6 +131,20 @@ readonly class ResultFileImporter
     }
 
     /**
+     * When the game-over time of a final result ends, null while the result is not final: the console has written the
+     * start, the end of play and the download of the scores. The game counts as finished only after this time, see
+     * {@see Game::isFinished()}; a file that is final earlier does not change anymore and must be read again then.
+     *
+     * @template G of Game
+     * @param G $game
+     */
+    public static function gameOverAt(Game $game): ?int {
+        return $game->start === null || $game->end === null || $game->importTime === null
+            ? null
+            : $game->end->getTimestamp() + ($game->timing->after ?? 0);
+    }
+
+    /**
      * @template G of Game
      * @param G $game
      */
@@ -145,7 +162,10 @@ readonly class ResultFileImporter
         $isFreshLoaded = isset($game->fileTime) && ($now - $game->fileTime->getTimestamp()) <= $gameLoadedTime;
         $isRecentlyStarted = $game->start !== null && ($now - $game->start->getTimestamp()) <= $gameStartedTime;
 
-        if ( ! $game->isFinished()) {
+        $gameOverAt = self::gameOverAt($game);
+        $isGameOverPending = $gameOverAt !== null && $now <= $gameOverAt;
+
+        if ($isGameOverPending || ! $game->isFinished()) {
             $logger->debug('Game is not finished');
             $output?->writeln('Game is not finished');
             $debugPayload = json_encode([
@@ -160,7 +180,8 @@ readonly class ResultFileImporter
                 OutputInterface::VERBOSITY_VERBOSE,
             );
 
-            if ($isStarted && $isRecentlyStarted) {
+            // A final result waiting for its game-over time is never dropped, however old its start or file are.
+            if ($isGameOverPending || ($isStarted && $isRecentlyStarted)) {
                 $logger->debug('Game is started');
                 $output?->writeln('Game is started');
                 return ResultFileImportResult::unfinished($game, 'game-started');
@@ -243,6 +264,15 @@ readonly class ResultFileImporter
     /** @phpstan-ignore-next-line missingType.generics */
     private function getGameCode(Game $game): ?string {
         return $game->code ?? null;
+    }
+
+    /**
+     * The parser looks up the group a file names. The ORM keeps the empty model of a group it did not find and returns
+     * it to the next file of the same process, as it does with a group deleted meanwhile: the game then points at a
+     * group that is not there and cannot be saved. Without the loaded models the lookup asks the database again.
+     */
+    private function forgetLoadedGroups(): void {
+        ModelRepository::clearInstances(GameGroup::class);
     }
 
     private function isOrmModelConfigCacheError(TypeError $e): bool {

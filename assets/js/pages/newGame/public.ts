@@ -1,5 +1,6 @@
 import Game from '../../game/game';
 import {validateForm} from './validate';
+import {restoreForm} from './savedForm';
 import {startLoading, stopLoading} from '../../loaders';
 import {sendPreparedGamePublic} from '../../api/endpoints/preparedGames';
 import {initGroupAutocomplete} from '../../components/groupSearch';
@@ -25,12 +26,7 @@ export default function initNewGamePage() {
 
 	const game = new Game();
 
-	const localData = localStorage.getItem('new-game-data-public');
-	if (gameData) {
-		game.import(gameData);
-	} else if (localData) {
-		game.import(JSON.parse(localData));
-	}
+	restoreForm(gameData, localStorage, 'new-game-data-public', data => game.import(data));
 
 	// Send form via ajax
 	form.addEventListener('submit', e => {

@@ -358,6 +358,13 @@
                 "nette.inject": true
             }
         },
+        "#App\\Http\\Controllers\\Api\\Packs": {
+            "type": "App\\Http\\Controllers\\Api\\Packs",
+            "tags": {
+                "controllers": true,
+                "nette.inject": true
+            }
+        },
         "#App\\Http\\Controllers\\Api\\PriceGroups": {
             "type": "App\\Http\\Controllers\\Api\\PriceGroups",
             "tags": {
@@ -500,6 +507,13 @@
         },
         "#App\\Http\\Controllers\\Settings\\Music": {
             "type": "App\\Http\\Controllers\\Settings\\Music",
+            "tags": {
+                "controllers": true,
+                "nette.inject": true
+            }
+        },
+        "#App\\Http\\Controllers\\Settings\\Packs": {
+            "type": "App\\Http\\Controllers\\Settings\\Packs",
             "tags": {
                 "controllers": true,
                 "nette.inject": true
@@ -1480,6 +1494,26 @@
         },
         "otel.tracing": {
             "type": "Lsr\\Otel\\Tracing",
+            "tags": []
+        },
+        "packs.board": {
+            "type": "App\\Packs\\PackBoard",
+            "tags": []
+        },
+        "packs.evaluator": {
+            "type": "App\\Packs\\PackStatusEvaluator",
+            "tags": []
+        },
+        "packs.intake": {
+            "type": "App\\Packs\\PackIntake",
+            "tags": []
+        },
+        "packs.repository": {
+            "type": "App\\Packs\\PackRepository",
+            "tags": []
+        },
+        "packs.settings": {
+            "type": "App\\Packs\\PackSettings",
             "tags": []
         },
         "playersProvider": {
@@ -3054,6 +3088,11 @@
                 "#App\\Http\\Controllers\\Api\\Mount"
             ]
         ],
+        "App\\Http\\Controllers\\Api\\Packs": [
+            [
+                "#App\\Http\\Controllers\\Api\\Packs"
+            ]
+        ],
         "App\\Http\\Controllers\\Api\\PriceGroups": [
             [
                 "#App\\Http\\Controllers\\Api\\PriceGroups"
@@ -3179,6 +3218,11 @@
                 "#App\\Http\\Controllers\\Settings\\Music"
             ]
         ],
+        "App\\Http\\Controllers\\Settings\\Packs": [
+            [
+                "#App\\Http\\Controllers\\Settings\\Packs"
+            ]
+        ],
         "App\\Http\\Controllers\\Settings\\PrintSettings": [
             [
                 "#App\\Http\\Controllers\\Settings\\PrintSettings"
@@ -3217,6 +3261,31 @@
         "App\\Latte\\LacExtension": [
             [
                 "templating.latte.lac"
+            ]
+        ],
+        "App\\Packs\\PackBoard": [
+            [
+                "packs.board"
+            ]
+        ],
+        "App\\Packs\\PackIntake": [
+            [
+                "packs.intake"
+            ]
+        ],
+        "App\\Packs\\PackRepository": [
+            [
+                "packs.repository"
+            ]
+        ],
+        "App\\Packs\\PackSettings": [
+            [
+                "packs.settings"
+            ]
+        ],
+        "App\\Packs\\PackStatusEvaluator": [
+            [
+                "packs.evaluator"
             ]
         ],
         "App\\Services\\EventService": [
@@ -3656,6 +3725,7 @@
                 "#App\\Http\\Controllers\\Api\\LiveGame",
                 "#App\\Http\\Controllers\\Api\\Logs",
                 "#App\\Http\\Controllers\\Api\\Mount",
+                "#App\\Http\\Controllers\\Api\\Packs",
                 "#App\\Http\\Controllers\\Api\\PriceGroups",
                 "#App\\Http\\Controllers\\Api\\Results",
                 "#App\\Http\\Controllers\\Api\\Tasks",
@@ -3684,6 +3754,7 @@
                 "#App\\Http\\Controllers\\Api\\LiveGame",
                 "#App\\Http\\Controllers\\Api\\Logs",
                 "#App\\Http\\Controllers\\Api\\Mount",
+                "#App\\Http\\Controllers\\Api\\Packs",
                 "#App\\Http\\Controllers\\Api\\PriceGroups",
                 "#App\\Http\\Controllers\\Api\\Results",
                 "#App\\Http\\Controllers\\Api\\Tasks",
@@ -3705,6 +3776,7 @@
                 "#App\\Http\\Controllers\\Settings\\Gate",
                 "#App\\Http\\Controllers\\Settings\\Modes",
                 "#App\\Http\\Controllers\\Settings\\Music",
+                "#App\\Http\\Controllers\\Settings\\Packs",
                 "#App\\Http\\Controllers\\Settings\\PrintSettings",
                 "#App\\Http\\Controllers\\Settings\\Settings",
                 "#App\\Http\\Controllers\\Settings\\SystemsSettings",
@@ -3856,6 +3928,7 @@
                 "#App\\Http\\Controllers\\Api\\LiveGame",
                 "#App\\Http\\Controllers\\Api\\Logs",
                 "#App\\Http\\Controllers\\Api\\Mount",
+                "#App\\Http\\Controllers\\Api\\Packs",
                 "#App\\Http\\Controllers\\Api\\PriceGroups",
                 "#App\\Http\\Controllers\\Api\\Results",
                 "#App\\Http\\Controllers\\Api\\Tasks",
@@ -3877,6 +3950,7 @@
                 "#App\\Http\\Controllers\\Settings\\Gate",
                 "#App\\Http\\Controllers\\Settings\\Modes",
                 "#App\\Http\\Controllers\\Settings\\Music",
+                "#App\\Http\\Controllers\\Settings\\Packs",
                 "#App\\Http\\Controllers\\Settings\\PrintSettings",
                 "#App\\Http\\Controllers\\Settings\\Settings",
                 "#App\\Http\\Controllers\\Settings\\SystemsSettings",

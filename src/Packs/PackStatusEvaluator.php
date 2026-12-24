@@ -1,0 +1,93 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Packs;
+
+use DateTimeImmutable;
+
+/**
+ * What the facts about a pack mean. Pure: no database, no clock of its own.
+ *
+ * - A pack that did not send its results keeps its old level in the console, so that level is shown as the last known one
+ *   and not believed.
+ * - "Charged" hides the battery reasons until the console has a newer value or a newer lost result.
+ * - "Repaired" hides what happened before it.
+ * - Drop-outs count for the last game the pack played.
+ */
+final readonly class PackStatusEvaluator
+{
+    public function evaluate(PackFacts $facts, PackThresholds $thresholds, DateTimeImmutable $now): PackStatus {
+        $reasons = [];
+        $battery = $this->battery($facts, $thresholds, $now);
+        if ($battery !== null) {
+            $reasons[] = $battery;
+        }
+        if (
+            $facts->dropouts > 0 && $facts->dropoutAt !== null
+            // A later game without drop-outs: they are over. The drop-outs of a game come after its start.
+            && ($facts->startedAt === null || $facts->dropoutAt >= $facts->startedAt->modify('-1 minute'))
+            && ($facts->repairedAt === null || $facts->dropoutAt > $facts->repairedAt)
+        ) {
+            $reasons[] = new PackReason(
+                PackReason::DROPOUTS,
+                PackSeverity::CHECK,
+                $facts->dropouts === 1
+                    ? lang('Během hry se vypnula (1×).', context: 'packs')
+                    : sprintf(lang('Během hry se opakovaně vypínala (%d×).', context: 'packs'), $facts->dropouts),
+                lang('Zkontrolujte kontakty baterie, kabel a napájecí sadu.', context: 'packs'),
+            );
+        }
+
+        $severity = PackSeverity::OK;
+        foreach ($reasons as $reason) {
+            $severity = $severity->worse($reason->severity);
+        }
+        return new PackStatus($severity, $reasons);
+    }
+
+    private function battery(PackFacts $facts, PackThresholds $thresholds, DateTimeImmutable $now): ?PackReason {
+        $levelAt = $facts->levelAt();
+        $lost = $facts->lostAt !== null
+            && ($facts->repairedAt === null || $facts->lostAt > $facts->repairedAt)
+            && ($levelAt === null || $facts->lostAt > $levelAt);
+        $knownAt = $lost ? $facts->lostAt : $levelAt;
+        if ($knownAt === null || ($facts->chargedAt !== null && $facts->chargedAt >= $knownAt)) {
+            return null;
+        }
+        $empty = $facts->level !== null && $facts->level <= $thresholds->empty;
+
+        if ($lost) {
+            return new PackReason(
+                PackReason::LOST,
+                $empty ? PackSeverity::BAD : PackSeverity::CHECK,
+                $facts->level === null
+                    ? sprintf(lang('Neposlala výsledky hry (%s).', context: 'packs'), $this->when($knownAt, $now))
+                    : sprintf(lang('Baterie naposledy %d z 9, pak neposlala výsledky.', context: 'packs'), $facts->level),
+                lang('Před další hrou ji nabijte.', context: 'packs'),
+            );
+        }
+        if ($facts->level > $thresholds->charge && ! $empty) {
+            return null;
+        }
+        $source = $facts->resultsAt !== null && $facts->resultsAt >= $facts->readAt?->modify('-15 minutes')
+            ? sprintf(lang('po hře %s', context: 'packs'), $this->when($facts->resultsAt, $now))
+            : $this->when($knownAt, $now);
+        return new PackReason(
+            $empty ? PackReason::EMPTY : PackReason::LOW,
+            $empty ? PackSeverity::BAD : PackSeverity::CHECK,
+            sprintf(lang('Baterie %d z 9 (%s).', context: 'packs'), $facts->level, $source),
+            $empty
+                ? lang('Před hrou ji nabijte, nebo vezměte jinou.', context: 'packs')
+                : lang('Nabijte ji před hrou.', context: 'packs'),
+        );
+    }
+
+    /** "ve 21:40", on another day "23. 12. v 9:05". */
+    public function when(DateTimeImmutable $time, DateTimeImmutable $now): string {
+        // Czech "ve" before a number that is read starting with dv, tř or čt.
+        $ve = in_array((int) $time->format('G'), [2, 3, 4, 12, 13, 14, 20, 21, 22, 23], true);
+        $at = sprintf($ve ? lang('ve %s', context: 'packs.time') : lang('v %s', context: 'packs.time'), $time->format('G:i'));
+        return $time->format('Y-m-d') === $now->format('Y-m-d') ? $at : $time->format('j. n.') . ' ' . $at;
+    }
+}

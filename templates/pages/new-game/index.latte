@@ -26,6 +26,9 @@
 ]}
 
 {block content}
+	<div n:if="$packs" data-pack-system="{$system->id}" data-charged-label="{_'Nabitá', context: 'packs'}"
+	     data-overview-url="{link ['settings', 'packs']}?system={$system->id}"
+	     data-overview-label="{_'Stav všech vest', context: 'packs'}" data-hide-label="{_'Skrýt', context: 'packs'}"></div>
 	<form method="post" action="" id="new-game-content" class="w-100">
 		<div id="hide-results-wrapper" class="form-check form-switch">
 			<input type="checkbox" class="form-check-input" name="hideResults" role="switch" id="hide-results"

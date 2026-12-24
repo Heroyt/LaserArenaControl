@@ -13,6 +13,7 @@ use App\Agent\State\AgentConnection;
 use App\Agent\State\AgentStateStore;
 use App\Devices\Device;
 use App\Http\Controllers\Api\AgentEndpoint;
+use App\Packs\PackIntake;
 use DateTimeImmutable;
 use DateTimeZone;
 use JsonException;
@@ -49,6 +50,7 @@ readonly class AgentMessageHandler
         private AgentCommandQueue $commands,
         private LiveEventIntake $live,
         private int             $heartbeatSeconds = 15,
+        private ?PackIntake     $packs = null,
     ) {
     }
 
@@ -187,6 +189,10 @@ readonly class AgentMessageHandler
                 return [];
             case 'liveEvent':
                 return $this->handleLiveEvents($device, [$message]);
+            case 'packs':
+                $this->packs?->packs((int) $device->systemId, $message);
+                $this->store->saveConnection($device->id, $connection->withSeen($now));
+                return [];
             case 'error':
             case 'pong':
                 // Counted as a sign of life.
@@ -216,6 +222,8 @@ readonly class AgentMessageHandler
                 $events[] = $event;
             }
         }
+        // Before the live intake takes the batch: the packs judge each event by what came before it.
+        $this->packs?->liveEvents($device->systemId, $connection->run, $events);
         $this->live->accept($device->systemId, $connection->run, $events);
         $this->store->saveConnection($device->id, $connection->withSeen($this->clock->now()));
         return [];

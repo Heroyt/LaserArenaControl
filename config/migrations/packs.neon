@@ -1,0 +1,74 @@
+# The state of the packs (src/Agent/README.md, "Packs"): the charge levels the agent reads from the console, what each game did to
+# each pack, its drop-outs during the game, and what the staff did about it.
+tables:
+	pack_batteries:
+		order: 91
+		definition: '''
+		(
+			`id` int unsigned NOT NULL AUTO_INCREMENT,
+			`id_system` int unsigned NOT NULL,
+			`vest_num` smallint unsigned NOT NULL,
+			`level` tinyint unsigned NOT NULL,
+			`read_at` datetime NOT NULL,
+			PRIMARY KEY (`id`)
+		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+		'''
+		indexes:
+			-
+				name: system_vest
+				columns: [id_system, vest_num, read_at]
+	pack_games:
+		order: 91
+		definition: '''
+		(
+			`id_system` int unsigned NOT NULL,
+			`game_code` varchar(30) NOT NULL,
+			`vest_num` smallint unsigned NOT NULL,
+			`results_file` varchar(100) NOT NULL,
+			`started_at` datetime NOT NULL,
+			`played_at` datetime NOT NULL,
+			`lost` tinyint unsigned NOT NULL,
+			PRIMARY KEY (`id_system`, `game_code`, `vest_num`)
+		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+		'''
+		indexes:
+			-
+				name: played
+				columns: [id_system, played_at]
+	pack_dropouts:
+		order: 91
+		definition: '''
+		(
+			`id_system` int unsigned NOT NULL,
+			`run` varchar(64) NOT NULL,
+			`seq` int unsigned NOT NULL,
+			`game_seq` int unsigned NOT NULL,
+			`results_file` varchar(100) NULL,
+			`vest_num` smallint unsigned NOT NULL,
+			`at` datetime NOT NULL,
+			`after_end` tinyint unsigned NOT NULL DEFAULT 0,
+			PRIMARY KEY (`id_system`, `run`, `seq`)
+		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+		'''
+		indexes:
+			-
+				name: vest_at
+				columns: [id_system, vest_num, at]
+	pack_service:
+		order: 91
+		definition: '''
+		(
+			`id` int unsigned NOT NULL AUTO_INCREMENT,
+			`id_system` int unsigned NOT NULL,
+			`vest_num` smallint unsigned NOT NULL,
+			`kind` enum('repaired', 'charged') NOT NULL,
+			`parts` varchar(100) NOT NULL DEFAULT '',
+			`note` varchar(500) NOT NULL DEFAULT '',
+			`at` datetime NOT NULL,
+			PRIMARY KEY (`id`)
+		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+		'''
+		indexes:
+			-
+				name: system_vest
+				columns: [id_system, vest_num, at]

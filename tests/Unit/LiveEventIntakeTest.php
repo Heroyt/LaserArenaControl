@@ -249,10 +249,17 @@ final class LiveEventIntakeTest extends TestCase
         $intake->accept(self::SYSTEM, self::RUN, [self::event(1, 'phase', ['phase' => 'playing'])]);
         self::assertNull($this->store->game(self::SYSTEM, self::RUN, 1)?->rules);
 
+        // Without a start nothing tells the file from one of an older game with the same number.
         $rules->rules = FixedLiveRules::teams();
+        $intake->refreshRules(self::SYSTEM, self::RUN, '0259.game');
+        self::assertNull($this->store->game(self::SYSTEM, self::RUN, 1)?->rules);
+
+        $start = '2026-12-22T18:00:00';
+        $intake->accept(self::SYSTEM, self::RUN, [self::event(2, 'phase', ['phase' => 'playing', 'start' => $start], game: null)]);
         $intake->refreshRules(self::SYSTEM, self::RUN, '0259.game');
 
         self::assertNotNull($this->store->game(self::SYSTEM, self::RUN, 1)?->rules);
+        self::assertSame($start, $rules->gameTime);
     }
 
     #[Test]

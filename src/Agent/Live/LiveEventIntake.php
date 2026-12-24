@@ -125,13 +125,14 @@ readonly class LiveEventIntake
             if ($game === null || $game->rules !== null || $game->phase !== 'playing') {
                 return;
             }
-            // A name no event gave counts only when the game's start can tell its file from the last game's.
-            $file = $game->game ?? ($game->gameStart === null ? null : $file);
-            if ($file === null) {
+            $file = $game->game ?? $file;
+            // Only the game's start tells its file from one of an older game with the same number.
+            $start = $game->gameStart ?? $game->start;
+            if ($file === null || $start === null) {
                 return;
             }
             $version = $this->rules->version($systemId, $file);
-            $rules = $version === null ? null : $this->rules->rulesFor($systemId, $file, $game->gameStart);
+            $rules = $version === null ? null : $this->rules->rulesFor($systemId, $file, $start);
             if ($rules !== null) {
                 $this->store->commit($system, [$game->withRules($rules->toArray(), $version, $file)], []);
             }

@@ -10,6 +10,7 @@ use App\Devices\DeviceRegistry;
 use App\Devices\DeviceType;
 use App\Devices\IssuedToken;
 use App\GameModels\Factory\GameFactory;
+use App\GameModels\Vest;
 use App\Packs\PackRepository;
 use App\Services\ResultFileImportStateRepository;
 use App\Services\ResultPrintService;
@@ -175,6 +176,12 @@ final class PackHealthTest extends TestCase
         $used = $this->page('/settings/packs');
         self::assertStringContainsString('Naposledy načteno:', $used);
         self::assertStringContainsString('Kabel 4. 3. 2025', $used);
+        // A vest the staff marked as broken is out of service, not fine.
+        DB::update('system_vests', ['status' => 'broken'], ['id_vest = %i', $this->vests[2]]);
+        Vest::clearModelCache();
+        self::assertStringContainsString('Ručně označená jako nefunkční.', $this->page('/settings/packs'));
+        DB::update('system_vests', ['status' => 'ok'], ['id_vest = %i', $this->vests[2]]);
+        Vest::clearModelCache();
 
         // The overview names both, and a repair takes the pack's history off.
         $overview = $this->page('/settings/packs');

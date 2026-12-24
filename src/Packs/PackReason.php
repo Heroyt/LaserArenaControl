@@ -17,6 +17,8 @@ final readonly class PackReason
     public const string REPEATED = 'repeated';
     /** The console has not heard from it since its last game. */
     public const string SILENT = 'silent';
+    /** The staff marked it as broken. */
+    public const string MANUAL = 'manual';
 
     public function __construct(
         public string       $kind,
@@ -28,6 +30,6 @@ final readonly class PackReason
 
     /** Charging it (or saying so) answers this reason. */
     public function isBattery(): bool {
-        return ! in_array($this->kind, [self::DROPOUTS, self::REPEATED], true);
+        return ! in_array($this->kind, [self::DROPOUTS, self::REPEATED, self::MANUAL], true);
     }
 }

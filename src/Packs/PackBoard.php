@@ -8,6 +8,7 @@ use App\Devices\DeviceRegistry;
 use App\GameModels\Vest;
 use App\GameModels\VestType;
 use DateTimeImmutable;
+use Lsr\LaserLiga\Enums\VestStatus;
 use Psr\Clock\ClockInterface;
 
 /**
@@ -61,7 +62,13 @@ readonly class PackBoard
             $rows[] = new PackRow(
                 $vest,
                 $pack,
-                $this->evaluator->evaluate($pack, $thresholds, $now),
+                // What the staff says about it counts over what the console says.
+                $vest->status === VestStatus::BROKEN
+                    ? new PackStatus(
+                        PackSeverity::OUT,
+                        [new PackReason(PackReason::MANUAL, PackSeverity::OUT, lang('Ručně označená jako nefunkční.', context: 'packs'), '')],
+                    )
+                    : $this->evaluator->evaluate($pack, $thresholds, $now),
                 $history[$number] ?? [],
                 count(array_filter($lost[$number] ?? [], $counts)),
                 count(array_filter($dropouts, static fn (array $g): bool => $g['vest'] === $number && $counts($g['at']))),
@@ -69,7 +76,7 @@ readonly class PackBoard
                 $console[$number] ?? null,
             );
         }
-        $rank = [PackSeverity::BAD->value => 0, PackSeverity::CHECK->value => 1, PackSeverity::OK->value => 2];
+        $rank = [PackSeverity::BAD->value => 0, PackSeverity::CHECK->value => 1, PackSeverity::OUT->value => 2, PackSeverity::OK->value => 3];
         usort(
             $rows,
             static fn (PackRow $a, PackRow $b): int => [$rank[$a->status->severity->value], (int) $a->vest->vestNum]

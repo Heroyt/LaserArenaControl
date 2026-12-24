@@ -125,7 +125,7 @@ readonly class ImportResultFileCommandHandler implements CommandHandlerInterface
             }
 
             $this->guardTimeout($startedAt, $command->timeoutSeconds);
-            if ( ! $this->stateRepository->markProcessing($version, new DateTimeImmutable())) {
+            if ( ! $this->stateRepository->markProcessing($version, $this->clock->now())) {
                 return $this->recordMetrics($command, $this->stale($command, 'stale'), $startedAt);
             }
 
@@ -455,7 +455,7 @@ readonly class ImportResultFileCommandHandler implements CommandHandlerInterface
         Logger                  $logger,
     ): ImportResultFileCommandResult {
         $version = $command->toVersion();
-        $now = new DateTimeImmutable();
+        $now = $this->clock->now();
 
         if ($result->imported && $result->game !== null) {
             $this->stateRepository->markImported($version, $now, $result->game->code);

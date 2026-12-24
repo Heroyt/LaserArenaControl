@@ -14,6 +14,7 @@ use App\DataObjects\Import\QueuedResultFileImport;
 use App\DataObjects\Import\ResultFileImportState;
 use App\DataObjects\Import\ResultFileImportStatus;
 use App\DataObjects\Import\ResultsScanError;
+use App\DataObjects\Import\ResultsScanResult;
 use App\GameModels\Factory\GameFactory;
 use App\Services\ImportService;
 use App\Services\ResultFileImportStateRepository;
@@ -132,7 +133,7 @@ class ImportGameCommand extends Command
             // An upload of the agent is no file here: import what LAC kept of it.
             $uploads = empty($gameCode) ? $this->stateRepository->findWithContent((string)$dir) : [];
             if ($uploads !== []) {
-                return $this->executeUploadImport($uploads, $timeout, $force, $output);
+                return $this->executeUploadImport($uploads, $async, $timeout, $isolate, $force, $output);
             }
 
             $output->writeln(
@@ -291,68 +292,8 @@ class ImportGameCommand extends Command
             /** @var ResultsDirectoryScanner $scanner */
             $scanner = App::getServiceByType(ResultsDirectoryScanner::class);
             $response = $scanner->scanFile($file, $all);
-            $this->writeScanDetails($output, $response->queuedFiles, $response->errors);
 
-            if ($async) {
-                foreach ($response->queuedFiles as $queuedFile) {
-                    $this->commandBus->dispatchAsync(ImportResultFileCommand::fromQueuedFile($queuedFile, force: $force));
-                }
-
-                $output->writeln(
-                    Colors::color(ForegroundColors::GREEN) .
-                    'Queued: ' . $response->queued . '/' . $response->seen .
-                    ' changed result files. Unchanged: ' . $response->unchanged .
-                    '. Invalid: ' . $response->invalid . '.' .
-                    Colors::reset(),
-                );
-                if ($response->errors !== []) {
-                    $output->writeln(
-                        '<comment>Scan completed with ' . count($response->errors) . ' non-fatal errors.</comment>',
-                    );
-                }
-                return $response->invalid > 0 ? self::FAILURE : self::SUCCESS;
-            }
-
-            $importResults = [];
-            foreach ($response->queuedFiles as $queuedFile) {
-                $startedAt = microtime(true);
-                $output->writeln(
-                    sprintf(
-                        '<comment>Importing %s (%s, %d B, timeout=%ss)</comment>',
-                        $queuedFile->path,
-                        $queuedFile->system,
-                        $queuedFile->size,
-                        $timeout === 0 ? 'off' : (string)$timeout,
-                    ),
-                    OutputInterface::VERBOSITY_VERBOSE,
-                );
-                $result = $isolate
-                    ? $this->dispatchIsolatedImport($queuedFile, $timeout, $force)
-                    : $this->commandBus->dispatch(ImportResultFileCommand::fromQueuedFile($queuedFile, $timeout, $force));
-                $importResults[] = $result;
-                $this->writeImportResult($output, $result, microtime(true) - $startedAt);
-            }
-
-            $this->writeSynchronousImportSummary(
-                $output,
-                $response->seen,
-                $response->unchanged,
-                $response->invalid,
-                $importResults,
-            );
-            if ($response->errors !== []) {
-                $output->writeln(
-                    '<comment>Scan completed with ' . count($response->errors) . ' non-fatal errors.</comment>',
-                );
-            }
-
-            foreach ($importResults as $result) {
-                if ($result->status === ResultFileImportStatus::FAILED) {
-                    return self::FAILURE;
-                }
-            }
-
-            return $response->invalid > 0 ? self::FAILURE : self::SUCCESS;
+            return $this->importScannedFile($response, $async, $timeout, $isolate, $force, $output);
         } catch (Throwable $e) {
             $output->writeln(
                 Colors::color(ForegroundColors::RED) .
@@ -367,23 +308,109 @@ class ImportGameCommand extends Command
     }
 
     /**
+     * Import what one result file gave: queued with `--async`, else at once, in a process of its own with `--isolate`.
+     *
+     * @throws Throwable
+     */
+    private function importScannedFile(
+        ResultsScanResult $response,
+        bool              $async,
+        int               $timeout,
+        bool              $isolate,
+        bool              $force,
+        OutputInterface   $output,
+    ): int {
+        $this->writeScanDetails($output, $response->queuedFiles, $response->errors);
+
+        if ($async) {
+            foreach ($response->queuedFiles as $queuedFile) {
+                $this->commandBus->dispatchAsync(ImportResultFileCommand::fromQueuedFile($queuedFile, force: $force));
+            }
+
+            $output->writeln(
+                Colors::color(ForegroundColors::GREEN) .
+                'Queued: ' . $response->queued . '/' . $response->seen .
+                ' changed result files. Unchanged: ' . $response->unchanged .
+                '. Invalid: ' . $response->invalid . '.' .
+                Colors::reset(),
+            );
+            if ($response->errors !== []) {
+                $output->writeln(
+                    '<comment>Scan completed with ' . count($response->errors) . ' non-fatal errors.</comment>',
+                );
+            }
+            return $response->invalid > 0 ? self::FAILURE : self::SUCCESS;
+        }
+
+        $importResults = [];
+        foreach ($response->queuedFiles as $queuedFile) {
+            $startedAt = microtime(true);
+            $output->writeln(
+                sprintf(
+                    '<comment>Importing %s (%s, %d B, timeout=%ss)</comment>',
+                    $queuedFile->path,
+                    $queuedFile->system,
+                    $queuedFile->size,
+                    $timeout === 0 ? 'off' : (string)$timeout,
+                ),
+                OutputInterface::VERBOSITY_VERBOSE,
+            );
+            $result = $isolate
+                ? $this->dispatchIsolatedImport($queuedFile, $timeout, $force)
+                : $this->commandBus->dispatch(ImportResultFileCommand::fromQueuedFile($queuedFile, $timeout, $force));
+            $importResults[] = $result;
+            $this->writeImportResult($output, $result, microtime(true) - $startedAt);
+        }
+
+        $this->writeSynchronousImportSummary(
+            $output,
+            $response->seen,
+            $response->unchanged,
+            $response->invalid,
+            $importResults,
+        );
+        if ($response->errors !== []) {
+            $output->writeln(
+                '<comment>Scan completed with ' . count($response->errors) . ' non-fatal errors.</comment>',
+            );
+        }
+
+        foreach ($importResults as $result) {
+            if ($result->status === ResultFileImportStatus::FAILED) {
+                return self::FAILURE;
+            }
+        }
+
+        return $response->invalid > 0 ? self::FAILURE : self::SUCCESS;
+    }
+
+    /**
      * @param non-empty-list<ResultFileImportState> $uploads Rows with a kept content that match the argument
      */
-    private function executeUploadImport(array $uploads, int $timeout, bool $force, OutputInterface $output): int {
+    private function executeUploadImport(
+        array           $uploads,
+        bool            $async,
+        int             $timeout,
+        bool            $isolate,
+        bool            $force,
+        OutputInterface $output,
+    ): int {
         if (count($uploads) > 1) {
             $paths = implode(', ', array_column($uploads, 'path'));
             $output->writeln('<error>More than one such upload, give the whole path: ' . $paths . '</error>');
             return self::FAILURE;
         }
-        $output->writeln('<info>Importing the kept content of the upload ' . $uploads[0]->path . '</info>');
+        $file = QueuedResultFileImport::fromState($uploads[0]);
+        $output->writeln('<info>Importing the kept content of the upload ' . $file->path . '</info>');
 
-        $startedAt = microtime(true);
-        $result = $this->commandBus->dispatch(
-            ImportResultFileCommand::fromQueuedFile(QueuedResultFileImport::fromState($uploads[0]), $timeout, $force),
+        return $this->importScannedFile(
+            new ResultsScanResult(dirname($file->path), seen: 1, queued: 1, unchanged: 0, invalid: 0, queuedFiles: [$file]),
+            $async,
+            $timeout,
+            $isolate,
+            $force,
+            $output,
         );
-        $this->writeImportResult($output, $result, microtime(true) - $startedAt);
-
-        return $result->status === ResultFileImportStatus::FAILED ? self::FAILURE : self::SUCCESS;
     }
 
     private function executeWorkerImport(
@@ -412,7 +439,7 @@ class ImportGameCommand extends Command
             (int)$data['size'],
             (string)$data['contentHash'],
             (string)$data['version'],
-            isset($data['content']) && is_string($data['content']) ? $data['content'] : null,
+            isset($data['content']) && is_string($data['content']) ? (string) base64_decode($data['content'], true) : null,
         );
 
         $force = $force || (isset($data['force']) && (bool)$data['force']);
@@ -453,7 +480,8 @@ class ImportGameCommand extends Command
                 'size' => $queuedFile->size,
                 'contentHash' => $queuedFile->contentHash,
                 'version' => $queuedFile->version,
-                'content' => $queuedFile->content,
+                // The file is not necessarily UTF-8.
+                'content' => $queuedFile->content === null ? null : base64_encode($queuedFile->content),
                 'force' => $force,
             ], JSON_THROW_ON_ERROR));
 

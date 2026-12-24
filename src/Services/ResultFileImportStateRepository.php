@@ -177,7 +177,7 @@ readonly class ResultFileImportStateRepository
     }
 
     /**
-     * Remove the stored content of the versions last queued or read before the time. The rows stay; without a content
+     * Remove the stored content of the versions last queued or tried before the time. The rows stay; without a content
      * nothing tries an upload again.
      *
      * @return int Rows whose content was removed
@@ -282,6 +282,9 @@ readonly class ResultFileImportStateRepository
     }
 
     /**
+     * An import starts. `queued_at` moves with it: it says when the version was last queued or tried, which the retries
+     * and {@see self::removeContent()} count from.
+     *
      * @throws Exception
      */
     public function markProcessing(ResultFileVersion $version, DateTimeInterface $now): bool {
@@ -291,6 +294,7 @@ readonly class ResultFileImportStateRepository
                 'status' => ResultFileImportStatus::PROCESSING->value,
                 'processing_version' => $version->version,
                 'processing_started_at' => $now,
+                'queued_at' => $now,
                 'attempts%sql' => 'attempts + 1',
                 'last_error' => null,
             ],

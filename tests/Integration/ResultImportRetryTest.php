@@ -21,6 +21,7 @@ use App\DataObjects\Import\ResultsScanResult;
 use App\Devices\Device;
 use App\Devices\DeviceRegistry;
 use App\Devices\DeviceType;
+use App\Game\Application\DomainImportShadow;
 use App\GameModels\Factory\GameFactory;
 use App\Services\ResultContentRetention;
 use App\Services\ResultFileImporter;
@@ -30,6 +31,7 @@ use App\Services\ResultPrintService;
 use App\Services\ResultsDirectoryScanner;
 use App\Services\ResultsPrecacheService;
 use DateTimeImmutable;
+use Lsr\Caching\Cache;
 use Lsr\CQRS\CommandBus;
 use Lsr\CQRS\CommandInterface;
 use Lsr\Db\DB;
@@ -62,6 +64,8 @@ final class ResultImportRetryTest extends TestCase
     private const string PLAYED = 'evo5-0504006-0615_archive-2-solo-dubstep.game';
     /** A finished game in which no pack was downloaded. */
     private const string EMPTY = 'evo5-0504013-0571-0-team-default.game';
+    /** Five players of two teams, with hits. */
+    private const string TEAMS = 'evo5-0504006-0616_archive-3-team-tma.game';
 
     private string $dir;
     private MockClock $clock;
@@ -74,6 +78,8 @@ final class ResultImportRetryTest extends TestCase
     /** @var list<string> */
     private array $pathHashes = [];
     private int $lastGameId;
+    /** The importer of the next import the queue runs, to make that one fail. */
+    private ?ResultFileImporter $nextImporter = null;
 
     protected function setUp(): void {
         $this->dir = sys_get_temp_dir() . '/lac-import-retry-' . uniqid('', true);
@@ -386,6 +392,139 @@ final class ResultImportRetryTest extends TestCase
         self::assertSame(1, $this->storedGames());
     }
 
+    #[Test]
+    public function the_content_is_kept_two_weeks_after_the_last_attempt_also_one_by_hand(): void {
+        $upload = $this->upload(self::golden(self::PLAYED));
+        DB::update(
+            ResultFileImportStateRepository::TABLE,
+            ['attempts' => ResultFileImportStateRepository::MAX_ATTEMPTS],
+            ['path_hash = %s', $upload->pathHash],
+        );
+
+        // Thirteen days later somebody tries it by hand, and it fails again.
+        $this->clock->sleep(13 * 86400);
+        self::assertSame(ResultFileImportStatus::FAILED, $this->runFailing($upload));
+
+        $this->clock->sleep(13 * 86400);
+        $this->tick();
+        self::assertNotNull($this->state($upload->pathHash)->content);
+
+        $this->clock->sleep(2 * 86400);
+        $this->tick();
+        self::assertNull($this->state($upload->pathHash)->content);
+    }
+
+    #[Test]
+    public function the_command_only_queues_a_stored_upload_with_async(): void {
+        $upload = $this->upload(self::golden(self::PLAYED), 'by-hand.game');
+        $queued = [];
+        $bus = $this->createMock(CommandBus::class);
+        $bus->expects($this->never())->method('dispatch');
+        $bus->expects($this->once())->method('dispatchAsync')->willReturnCallback(
+            static function (CommandInterface $command) use (&$queued): void {
+                $queued[] = $command;
+            },
+        );
+        $command = new CommandTester(App::getContainer()->createInstance(ImportGameCommand::class, ['commandBus' => $bus]));
+
+        self::assertSame(Command::SUCCESS, $command->execute(['directory' => 'by-hand.game', '--async' => true]));
+
+        self::assertInstanceOf(ImportResultFileCommand::class, $queued[0]);
+        self::assertSame([$upload->version, $upload->content], [$queued[0]->version, $queued[0]->content]);
+    }
+
+    #[Test]
+    public function the_command_imports_a_stored_upload_in_a_process_of_its_own_with_isolate(): void {
+        // A game nobody shot in, with a byte that is not UTF-8 as the console writes them.
+        $content = str_replace('Description of the new profile', "Descripti\xF3n", self::golden(self::EMPTY));
+        $upload = $this->upload($content, 'by-hand.game');
+        $bus = $this->createMock(CommandBus::class);
+        $bus->expects($this->never())->method('dispatch');
+        $bus->expects($this->never())->method('dispatchAsync');
+        $command = new CommandTester(App::getContainer()->createInstance(ImportGameCommand::class, ['commandBus' => $bus]));
+
+        self::assertSame(
+            Command::SUCCESS,
+            $command->execute(['directory' => 'by-hand.game', '--isolate' => true]),
+            $command->getDisplay(),
+        );
+
+        self::assertSame(ResultFileImportStatus::SKIPPED, $this->state($upload->pathHash)->status, $command->getDisplay());
+        self::assertSame('empty', $this->state($upload->pathHash)->lastEvent);
+    }
+
+    /**
+     * The two ways a file comes in, each with the two steps that follow the save of the game in the importer.
+     *
+     * @return iterable<string, array{string, string}>
+     */
+    public static function failuresAfterTheSave(): iterable {
+        foreach (['upload', 'folder'] as $way) {
+            yield $way . ', the domain import' => [$way, 'domainImport'];
+            yield $way . ', clearing the running game' => [$way, 'cache'];
+        }
+    }
+
+    #[Test]
+    #[DataProvider('failuresAfterTheSave')]
+    public function a_failure_after_the_game_was_saved_is_retried_into_the_same_game(string $way, string $step): void {
+        $failing = $step === 'cache' ? $this->createStub(Cache::class) : $this->createStub(DomainImportShadow::class);
+        $failing->method($step === 'cache' ? 'clean' : 'run')->willThrowException(new RuntimeException('It broke here.'));
+        $importer = App::getContainer()->createInstance(ResultFileImporter::class, [$step => $failing]);
+
+        if ($way === 'upload') {
+            $pathHash = $this->upload(self::golden(self::TEAMS))->pathHash;
+            $this->runImport($this->uploads->queued[0], $importer);
+        } else {
+            $pathHash = sha1($this->resultsFile(self::golden(self::TEAMS)));
+            $this->nextImporter = $importer;
+            $this->tick();
+            $this->tick();
+        }
+        self::assertSame(ResultFileImportStatus::FAILED, $this->state($pathHash)->status);
+        self::assertSame('It broke here.', $this->state($pathHash)->lastError);
+        $saved = $this->storedRows();
+        self::assertSame([1, 5, 2], [count($saved['games']), count($saved['players']), count($saved['teams'])]);
+
+        // The game is still the running one: clearing it is one of the steps the failure skipped.
+        $code = $saved['games'][0]['code'];
+        Info::set('evo5-game-started', GameFactory::getByCode($code));
+
+        // The retry: the job takes the upload back; the folder is looked at again, here after a restart.
+        $this->clock->sleep(121);
+        $this->job = $this->job();
+        $this->tick();
+        $this->tick();
+
+        self::assertSame(ResultFileImportStatus::IMPORTED, $this->state($pathHash)->status);
+        self::assertSame($code, $this->state($pathHash)->lastGameCode);
+        self::assertEquals($saved, $this->storedRows(), 'the same game, players, teams and hits');
+        self::assertNull(Info::get('evo5-game-started'));
+    }
+
+    /** @return array<string, list<array<string, mixed>>> What the database holds of the games of this test */
+    private function storedRows(): array {
+        $games = '(SELECT [id_game] FROM [evo5_games] WHERE [id_game] > %i)';
+        $queries = [
+            'games'   => DB::select('evo5_games', '[id_game], [code], [start]')->where('[id_game] > %i', $this->lastGameId),
+            'players' => DB::select('evo5_players', '[id_player], [id_game], [id_team], [vest], [score]')
+                ->where('[id_game] IN ' . $games, $this->lastGameId)->orderBy('id_player'),
+            'teams'   => DB::select('evo5_teams', '[id_team], [id_game], [name], [score]')
+                ->where('[id_game] IN ' . $games, $this->lastGameId)->orderBy('id_team'),
+            'hits'    => DB::select('evo5_hits', '[id_player], [id_target], [count]')
+                ->where('[id_player] IN (SELECT [id_player] FROM [evo5_players] WHERE [id_game] > %i)', $this->lastGameId)
+                ->orderBy('id_player')->orderBy('id_target'),
+        ];
+
+        return array_map(
+            static fn ($query): array => array_map(
+                static fn ($row): array => $row->toArray(),
+                array_values($query->fetchAll(cache: false)),
+            ),
+            $queries,
+        );
+    }
+
     private static function golden(string $file): string {
         $content = file_get_contents(self::GOLDEN . $file);
         self::assertIsString($content);
@@ -474,7 +613,8 @@ final class ResultImportRetryTest extends TestCase
             $queue = $this->createStub(CommandBus::class);
             $queue->method('dispatchAsync')->willReturnCallback(function (CommandInterface $command): void {
                 self::assertInstanceOf(ImportResultFileCommand::class, $command);
-                $this->runImport($command);
+                $this->runImport($command, $this->nextImporter);
+                $this->nextImporter = null;
             });
         }
         $handler = new ScanResultsDirectoryCommandHandler($scanner, $queue);

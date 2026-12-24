@@ -119,7 +119,8 @@ final class LiveScores
                 System::Evo6,
                 $vest,
                 hits       : $count['hits'] ?? 0,
-                deaths     : $count['deaths'] ?? 0,
+                // As in a result file: a kill by a minipod is counted in `minesHits` alone, not among the deaths.
+                deaths     : ($count['deaths'] ?? 0) - ($count['mines'] ?? 0),
                 hitsOther  : $count['hitsOther'] ?? 0,
                 hitsOwn    : $count['hitsOwn'] ?? 0,
                 deathsOther: $count['deathsOther'] ?? 0,

@@ -170,6 +170,41 @@ final class GameTimelinesTest extends TestCase
     }
 
     #[Test]
+    public function events_that_all_arrive_after_the_import_give_the_same_timeline(): void {
+        $batches = [
+            [$this->phase('playing', '15:41:39'), $this->hit('15:41:50', 2, 3), $this->hit('15:42:00', 3, 2)],
+            [$this->power('15:42:05', 3, 'shield', true), $this->hit('15:42:10', 2, 59)],
+            [$this->phase('over', '15:56:38'), $this->hit('15:56:45', 2, 3, late: true)],
+        ];
+        // The agent has no connection during the whole game: the result comes first, then its buffer
+        $code = $this->import((string) file_get_contents(self::GAME));
+        self::assertSame([], self::stored($code));
+        foreach ($batches as $batch) {
+            self::assertSame(200, $this->send(...$batch)->getStatusCode());
+            // LAC restarts between the batches
+            $this->clearLive();
+            $this->send(['type' => 'hello', 'v' => 0, 'system' => '1', 'run' => self::RUN]);
+        }
+        // Another day's game with the same number does not join it
+        $this->send($this->hit('15:57:00', 3, 2, gameStart: '2018-01-14T15:41:39', gameSeq: 2));
+        $late = self::stored($code);
+        self::assertCount(7, $late);
+        $this->importAgain((string) file_get_contents(self::GAME));
+        self::assertSame($late, self::stored($code));
+        self::assertEquals(new HitCompleteness(3, 3, 112), self::completeness($code));
+
+        // The same events in the usual order, before the import
+        $timelines = App::getServiceByType(TimelineRepository::class);
+        self::assertInstanceOf(TimelineRepository::class, $timelines);
+        $timelines->remove($code);
+        DB::query('UPDATE %n SET [game_code] = NULL', LiveEventArchive::TABLE);
+        $this->importAgain((string) file_get_contents(self::GAME));
+
+        self::assertSame(self::stored($code), $late);
+        self::assertSame(range(1, 7), array_column($late, 'seq'));
+    }
+
+    #[Test]
     public function events_that_fit_no_game_are_kept_apart_and_removed_after_their_time(): void {
         // The same number of the game, played the day before
         $this->send($this->hit('15:41:50', 2, 3, gameStart: '2018-01-14T15:41:39'));
@@ -344,8 +379,8 @@ final class GameTimelinesTest extends TestCase
     }
 
     /** @return array<string, mixed> */
-    private function hit(string $time, int $shooter, int $target, bool $late = false, string $gameStart = '2018-01-15T15:41:39'): array {
-        return $this->event('hit', ['shooter' => $shooter, 'target' => $target] + ($late ? ['late' => true] : []), $time, $gameStart);
+    private function hit(string $time, int $shooter, int $target, bool $late = false, string $gameStart = '2018-01-15T15:41:39', int $gameSeq = 1): array {
+        return ['gameSeq' => $gameSeq] + $this->event('hit', ['shooter' => $shooter, 'target' => $target] + ($late ? ['late' => true] : []), $time, $gameStart);
     }
 
     /** @return array<string, mixed> */

@@ -98,7 +98,7 @@ readonly class LiveEventIntake
 
         // After the screens were told: events of games whose results are already imported
         if ($late !== []) {
-            $this->timelines?->extend($late);
+            $this->timelines?->extend($systemId, $run, $late);
         }
 
         return count($updates);
@@ -183,8 +183,8 @@ readonly class LiveEventIntake
     /**
      * @param list<LiveEvent> $events
      * @param array<string, array{string, LiveRules|null}> $files
-     * @return array{list<LiveUpdate>, bool, list<string>} One update per new event, whether a game has just started to be
-     *                                                played, and the imported games that got events
+     * @return array{list<LiveUpdate>, bool, list<int>} One update per new event, whether a game has just started to be
+     *                                             played, and the games of the feed whose events were kept
      */
     private function apply(int $systemId, string $run, array $events, array $files, int $minutes): array {
         $now = $this->clock->now()->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d\TH:i:s.v\Z');

@@ -60,21 +60,43 @@ readonly class LiveEventArchive
     }
 
     /**
-     * The games these events of the feed are already stored with.
+     * What is known of games of the feed: the file the console gave the game, the imported game its events are stored
+     * with, and the first observation.
      *
      * @param list<int> $gameSeqs
-     * @return list<string> Game codes
+     * @return list<array{gameSeq: int, file: string|null, code: string|null, since: string}>
      */
-    public function codesOf(int $systemId, string $run, array $gameSeqs): array {
+    public function feedGames(int $systemId, string $run, array $gameSeqs): array {
         $rows = DB::query(
-            'SELECT DISTINCT [game_code] FROM %n WHERE [system_id] = %i AND [run] = %s AND [game_seq] IN %in AND [game_code] IS NOT NULL',
+            'SELECT [game_seq], MAX([game_file]) AS [game_file], MAX([game_code]) AS [game_code], MIN(COALESCE([at], [received_at])) AS [since]
+             FROM %n WHERE [system_id] = %i AND [run] = %s AND [game_seq] IN %in GROUP BY [game_seq]',
             self::TABLE,
             $systemId,
             mb_substr($run, 0, 64),
             $gameSeqs,
-        )->fetchPairs();
+        )->fetchAll();
 
-        return array_values(array_map(strval(...), $rows));
+        return array_map(static fn (Row $row): array => [
+            'gameSeq' => (int) $row->game_seq,
+            'file'    => $row->game_file === null ? null : (string) $row->game_file,
+            'code'    => $row->game_code === null ? null : (string) $row->game_code,
+            'since'   => (string) $row->since,
+        ], $rows);
+    }
+
+    /**
+     * @return list<KeptEvent> Every event of one game of the feed
+     */
+    public function feedGame(int $systemId, string $run, int $gameSeq): array {
+        return $this->events(
+            DB::query(
+                'SELECT DISTINCT [system_id], [run], [game_seq] FROM %n WHERE [system_id] = %i AND [run] = %s AND [game_seq] = %i',
+                self::TABLE,
+                $systemId,
+                mb_substr($run, 0, 64),
+                $gameSeq,
+            )->fetchAll(),
+        );
     }
 
     /**
@@ -93,16 +115,6 @@ readonly class LiveEventArchive
                 $systemIds,
                 $fileName,
             )->fetchAll(),
-        );
-    }
-
-    /**
-     * @return list<KeptEvent> Every event of the games of the feed stored with the game
-     */
-    public function of(string $gameCode): array {
-        return $this->events(
-            DB::query('SELECT DISTINCT [system_id], [run], [game_seq] FROM %n WHERE [game_code] = %s', self::TABLE, $gameCode)
-                ->fetchAll(),
         );
     }
 

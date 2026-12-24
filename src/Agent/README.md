@@ -123,7 +123,8 @@ What the live state forgets after 6 hours is kept for every game (`App\Agent\Tim
 - **At import** `GameTimelines::attach()` takes the games of the feed with the file's name that started within 5 s of the
   result's start (one without a start, after an agent restart, only when every event lies inside the played time), builds
   the timeline (`TimelineBuilder`) and saves it to `game_events` and `game_timelines` under the game's code, replacing what
-  was there. Events that arrive later rebuild it. A failure is logged and never fails the import.
+  was there. Events that arrive later rebuild it, also when none of them had arrived by the
+  import (an outage of the agent): matched by the same rule, once per batch. A failure is logged and never fails the import.
 - **Time**: `t_ms` is from the start of the result file. An event's time is the agent's observation (`at`, UTC); a console
   time counts only for how long before the observation it lies, modulo 15 minutes, and only when that is more than 2 s
   (a power told late). Midnight and the change of summer time cannot move anything.

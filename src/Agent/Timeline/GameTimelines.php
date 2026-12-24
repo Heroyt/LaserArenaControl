@@ -10,6 +10,9 @@ use App\Agent\Live\LiveSystemDirectory;
 use App\Core\Telemetry\Telemetry;
 use App\GameModels\Factory\GameFactory;
 use App\GameModels\Game\Game;
+use App\Services\ResultFileImportStateRepository;
+use DateTimeImmutable;
+use Lsr\Db\DB;
 use Lsr\LgDomain\Repository\TimelineRepository;
 use Lsr\LgDomain\Timeline\HitCompleteness;
 use Lsr\LgDomain\Timeline\Timeline;
@@ -47,33 +50,37 @@ readonly class GameTimelines
      * agent sends it again.
      *
      * @param array<int, list<LiveEvent>> $games Events by the game of the feed (`gameSeq`)
-     * @return list<string> Codes of imported games that got more events, for {@see self::extend()}
+     * @return list<int> The games of the feed that got events, for {@see self::extend()}
      */
     public function keep(int $systemId, string $run, array $games): array {
-        $kept = $this->archive->keep($systemId, $run, $games, $this->clock->now());
-
-        return $kept === [] ? [] : $this->archive->codesOf($systemId, $run, $kept);
+        return $this->archive->keep($systemId, $run, $games, $this->clock->now());
     }
 
     /**
-     * Build the timelines of imported games again, with the events that arrived after their import.
+     * Build the timelines of games already imported that the batch brought events of: more events of a stored timeline, or
+     * the first ones (the agent had no connection during the game and sends its buffer after the import). Once per batch.
      *
-     * @param list<string> $gameCodes
+     * @param list<int> $gameSeqs
      */
-    public function extend(array $gameCodes): void {
-        foreach ($gameCodes as $code) {
-            try {
-                $game = GameFactory::getByCode($code);
-                if ($game === null) {
+    public function extend(int $systemId, string $run, array $gameSeqs): void {
+        try {
+            $type = $this->systems->ofTypes(['evo5', 'evo6'])[$systemId] ?? null;
+            if ($type === null) {
+                return;
+            }
+            foreach ($this->archive->feedGames($systemId, $run, $gameSeqs) as $feedGame) {
+                if ($feedGame['file'] === null) {
                     continue;
                 }
-                $this->locked(
-                    array_map(static fn (KeptEvent $event): int => $event->systemId, $this->archive->of($code)),
-                    fn () => $this->store($game, $this->archive->of($code)),
-                );
-            } catch (Throwable $e) {
-                $this->logger->error('Failed to add late events to the timeline of the game.', ['code' => $code, 'exception' => $e]);
+                $game = $feedGame['code'] !== null
+                    ? GameFactory::getByCode($feedGame['code'])
+                    : $this->imported($systemId, $run, $feedGame['gameSeq'], $type, $feedGame['file'], $feedGame['since']);
+                if ($game !== null) {
+                    $this->attach($game, $feedGame['file'], $type);
+                }
             }
+        } catch (Throwable $e) {
+            $this->logger->error('Failed to add late events to the timelines.', ['system' => $systemId, 'run' => $run, 'exception' => $e]);
         }
     }
 
@@ -115,6 +122,34 @@ readonly class GameTimelines
                 'Removed ' . $removed['events'] . ' live events of ' . $removed['games'] . ' games of the feed that fit no imported game, older than ' . self::KEPT_DAYS . ' days.',
             );
         }
+    }
+
+    /**
+     * The imported game these events of the feed are of, matched as at import: the same file name and the same start.
+     *
+     * @return Game<*, *>|null
+     */
+    private function imported(int $systemId, string $run, int $gameSeq, string $type, string $file, string $since): ?Game {
+        // Imported after the game was played: a day of room for the zones of the two times
+        $imports = DB::query(
+            'SELECT [path], [last_game_code] FROM %n WHERE [system] = %s AND [last_game_code] IS NOT NULL AND [processed_at] >= %dt',
+            ResultFileImportStateRepository::TABLE,
+            $type,
+            (new DateTimeImmutable($since))->modify('-1 day'),
+        )->fetchAll();
+        $events = null;
+        foreach ($imports as $import) {
+            if (LiveEventArchive::fileName((string) $import->path) !== $file) {
+                continue;
+            }
+            $game = GameFactory::getByCode((string) $import->last_game_code);
+            $events ??= $this->archive->feedGame($systemId, $run, $gameSeq);
+            if ($game?->start !== null && TimelineBuilder::isOf($events, $game->start, $game->end)) {
+                return $game;
+            }
+        }
+
+        return null;
     }
 
     /**

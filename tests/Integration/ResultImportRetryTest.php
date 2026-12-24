@@ -6,6 +6,7 @@ namespace Tests\Integration;
 
 use App\Agent\Results\AgentResultUploader;
 use App\Agent\Results\CommandBusResultImportDispatcher;
+use App\Cli\Commands\Games\ImportGameCommand;
 use App\Core\App;
 use App\Core\Info;
 use App\CQRS\CommandHandlers\ImportResultFileCommandHandler;
@@ -21,6 +22,7 @@ use App\Devices\Device;
 use App\Devices\DeviceRegistry;
 use App\Devices\DeviceType;
 use App\GameModels\Factory\GameFactory;
+use App\Services\ResultContentRetention;
 use App\Services\ResultFileImporter;
 use App\Services\ResultFileImportStateRepository;
 use App\Services\ResultFileSettling;
@@ -40,6 +42,8 @@ use Redis;
 use RuntimeException;
 use Spiral\RoadRunner\Metrics\Metrics;
 use Symfony\Component\Clock\MockClock;
+use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\Lock\LockFactory;
 use Tests\Support\Agent\RecordingResultImportDispatcher;
 
@@ -105,11 +109,8 @@ final class ResultImportRetryTest extends TestCase
         $container = App::getContainer();
         $container->removeService('resultPrecache');
         $container->addService('resultPrecache', $this->precache);
-        foreach ($this->imports as $import) {
-            $game = $import->gameCode === null ? null : GameFactory::getByCode($import->gameCode);
-            if ($game !== null && $game->id > $this->lastGameId) {
-                $game->delete();
-            }
+        foreach (DB::select('evo5_games', '[id_game]')->where('[id_game] > %i', $this->lastGameId)->fetchAll(cache: false) as $row) {
+            GameFactory::getById((int) $row->id_game, ['system' => 'evo5'])?->delete();
         }
         foreach ($this->pathHashes as $pathHash) {
             DB::delete(ResultFileImportStateRepository::TABLE, ['path_hash = %s', $pathHash]);
@@ -189,7 +190,7 @@ final class ResultImportRetryTest extends TestCase
         $command = $this->upload(self::golden(self::PLAYED));
         match ($fate) {
             'locked' => $this->runWhileLocked($command),
-            'failed' => $this->runFailing($command),
+            'failed' => self::assertSame(ResultFileImportStatus::FAILED, $this->runFailing($command)),
             'cut off' => $this->repository()->markProcessing($command->toVersion(), $this->clock->now()),
             default => null,
         };
@@ -318,6 +319,73 @@ final class ResultImportRetryTest extends TestCase
         self::assertSame([], $this->imports);
     }
 
+    #[Test]
+    public function the_content_of_an_upload_that_was_never_imported_is_removed_after_two_weeks(): void {
+        // The queue never runs a job: nothing is imported.
+        $queue = $this->createStub(CommandBus::class);
+        $this->job = $this->job($queue);
+
+        $exhausted = $this->upload(self::golden(self::PLAYED), 'exhausted.game');
+        DB::update(
+            ResultFileImportStateRepository::TABLE,
+            ['attempts' => ResultFileImportStateRepository::MAX_ATTEMPTS],
+            ['path_hash = %s', $exhausted->pathHash],
+        );
+        $unfinished = $this->upload(self::filesWithoutResults()->current()[0], 'unfinished.game');
+        self::assertSame(ResultFileImportStatus::LOADED, $this->runImport($unfinished)->status);
+
+        $this->clock->sleep(2 * 86400);
+        $later = $this->upload(self::golden(self::PLAYED) . "\n", 'later.game');
+        DB::update(
+            ResultFileImportStateRepository::TABLE,
+            ['attempts' => ResultFileImportStateRepository::MAX_ATTEMPTS],
+            ['path_hash = %s', $later->pathHash],
+        );
+
+        $this->clock->sleep(11 * 86400);
+        $this->tick();
+        self::assertNotNull($this->state($exhausted->pathHash)->content, '13 days after the last attempt');
+
+        $this->clock->sleep(2 * 86400);
+        $this->tick();
+        self::assertNull($this->state($exhausted->pathHash)->content);
+        self::assertNull($this->state($unfinished->pathHash)->content);
+        self::assertSame(ResultFileImportStatus::LOADED, $this->state($unfinished->pathHash)->status, 'the row stays');
+        self::assertNotNull($this->state($later->pathHash)->content, '13 days after the last attempt');
+
+        // Old content is looked for once an hour, not at every run.
+        $this->clock->sleep(2 * 86400 - 1800);
+        $this->tick();
+        self::assertNull($this->state($later->pathHash)->content);
+        DB::update(
+            ResultFileImportStateRepository::TABLE,
+            ['content' => 'x'],
+            ['path_hash = %s', $later->pathHash],
+        );
+        $this->clock->sleep(1800);
+        $this->tick();
+        self::assertNotNull($this->state($later->pathHash)->content);
+        $this->clock->sleep(1800);
+        $this->tick();
+        self::assertNull($this->state($later->pathHash)->content);
+    }
+
+    #[Test]
+    public function the_command_imports_the_stored_content_of_an_upload_once(): void {
+        $upload = $this->upload(self::golden(self::PLAYED), 'by-hand.game');
+        self::assertSame(ResultFileImportStatus::FAILED, $this->runFailing($upload));
+        $command = new CommandTester(App::getContainer()->createInstance(ImportGameCommand::class));
+        $arguments = ['directory' => 'by-hand.game', '--force' => true];
+
+        self::assertSame(Command::SUCCESS, $command->execute($arguments), $command->getDisplay());
+        self::assertSame(1, $this->storedGames());
+        self::assertSame(ResultFileImportStatus::IMPORTED, $this->state($upload->pathHash)->status);
+
+        // By the stored path too: no content is left to import.
+        self::assertSame(Command::FAILURE, $command->execute(['directory' => $upload->path] + $arguments));
+        self::assertSame(1, $this->storedGames());
+    }
+
     private static function golden(string $file): string {
         $content = file_get_contents(self::GOLDEN . $file);
         self::assertIsString($content);
@@ -334,9 +402,12 @@ final class ResultImportRetryTest extends TestCase
     }
 
     /** The upload of the agent, answered as queued; the queued command is returned, not run. */
-    private function upload(string $content): ImportResultFileCommand {
-        $uploader = App::getContainer()->createInstance(AgentResultUploader::class, ['dispatcher' => $this->uploads]);
-        $outcome = $uploader->upload($this->device, '0615.game', null, $content);
+    private function upload(string $content, string $name = '0615.game'): ImportResultFileCommand {
+        $uploader = App::getContainer()->createInstance(
+            AgentResultUploader::class,
+            ['dispatcher' => $this->uploads, 'clock' => $this->clock],
+        );
+        $outcome = $uploader->upload($this->device, $name, null, $content);
         self::assertSame(202, $outcome->status, (string) json_encode($outcome->body));
         $command = $this->uploads->queued[array_key_last($this->uploads->queued)];
         $this->pathHashes[] = $command->pathHash;
@@ -364,10 +435,10 @@ final class ResultImportRetryTest extends TestCase
         }
     }
 
-    private function runFailing(ImportResultFileCommand $command): void {
+    private function runFailing(ImportResultFileCommand $command): ResultFileImportStatus {
         $importer = $this->createStub(ResultFileImporter::class);
         $importer->method('parseContent')->willThrowException(new RuntimeException('The database went away.'));
-        self::assertSame(ResultFileImportStatus::FAILED, $this->runImport($command, $importer)->status);
+        return $this->runImport($command, $importer)->status;
     }
 
     private function repository(): ResultFileImportStateRepository {
@@ -421,6 +492,7 @@ final class ResultImportRetryTest extends TestCase
             $bus,
             new ResultFileSettling(settleSeconds: 0, recheckSeconds: 3600),
             $scanner,
+            App::getContainer()->createInstance(ResultContentRetention::class),
             $this->clock,
             $lockFactory,
             $this->createStub(Metrics::class),

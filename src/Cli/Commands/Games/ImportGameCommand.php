@@ -11,10 +11,12 @@ use App\CQRS\Commands\ImportResultFileCommand;
 use App\CQRS\Commands\ScanResultsDirectoryCommand;
 use App\DataObjects\Import\ImportResultFileCommandResult;
 use App\DataObjects\Import\QueuedResultFileImport;
+use App\DataObjects\Import\ResultFileImportState;
 use App\DataObjects\Import\ResultFileImportStatus;
 use App\DataObjects\Import\ResultsScanError;
 use App\GameModels\Factory\GameFactory;
 use App\Services\ImportService;
+use App\Services\ResultFileImportStateRepository;
 use App\Services\ResultsDirectoryScanner;
 use Lsr\Core\Requests\Dto\ErrorResponse;
 use Lsr\CQRS\CommandBus;
@@ -34,6 +36,7 @@ class ImportGameCommand extends Command
         private readonly ImportService $importService,
         private readonly CommandBus    $commandBus,
         private readonly Serializer    $serializer,
+        private readonly ResultFileImportStateRepository $stateRepository,
     ) {
         parent::__construct('games:import');
         $this->setDescription(self::getDefaultDescription() ?? 'Import games from a directory or a result file.');
@@ -104,7 +107,9 @@ class ImportGameCommand extends Command
             return $this->executeWorkerImport($workerImportFile, $timeout, $force, $output);
         }
 
-        if (is_file($dir)) {
+        // `agent://…` is the stored path of an upload of the agent, not a file of this machine.
+        $isLocal = ! str_starts_with((string)$dir, 'agent://');
+        if ($isLocal && is_file($dir)) {
             if ( ! empty($gameCode)) {
                 $output->writeln(
                     '<error>Error: game code argument can only be used when importing from a directory.</error>',
@@ -123,10 +128,16 @@ class ImportGameCommand extends Command
             );
         }
 
-        if ( ! file_exists($dir) || ! is_dir($dir)) {
+        if ( ! $isLocal || ! file_exists($dir) || ! is_dir($dir)) {
+            // An upload of the agent is no file here: import what LAC kept of it.
+            $uploads = empty($gameCode) ? $this->stateRepository->findWithContent((string)$dir) : [];
+            if ($uploads !== []) {
+                return $this->executeUploadImport($uploads, $timeout, $force, $output);
+            }
+
             $output->writeln(
                 Colors::color(ForegroundColors::RED) .
-                'Error: argument must be a valid directory or result file.' .
+                'Error: argument must be a valid directory, result file or upload that was not imported.' .
                 Colors::reset(),
             );
             return self::FAILURE;
@@ -353,6 +364,26 @@ class ImportGameCommand extends Command
             $output->setVerbosity(OutputInterface::VERBOSITY_NORMAL);
             return self::FAILURE;
         }
+    }
+
+    /**
+     * @param non-empty-list<ResultFileImportState> $uploads Rows with a kept content that match the argument
+     */
+    private function executeUploadImport(array $uploads, int $timeout, bool $force, OutputInterface $output): int {
+        if (count($uploads) > 1) {
+            $paths = implode(', ', array_column($uploads, 'path'));
+            $output->writeln('<error>More than one such upload, give the whole path: ' . $paths . '</error>');
+            return self::FAILURE;
+        }
+        $output->writeln('<info>Importing the kept content of the upload ' . $uploads[0]->path . '</info>');
+
+        $startedAt = microtime(true);
+        $result = $this->commandBus->dispatch(
+            ImportResultFileCommand::fromQueuedFile(QueuedResultFileImport::fromState($uploads[0]), $timeout, $force),
+        );
+        $this->writeImportResult($output, $result, microtime(true) - $startedAt);
+
+        return $result->status === ResultFileImportStatus::FAILED ? self::FAILURE : self::SUCCESS;
     }
 
     private function executeWorkerImport(

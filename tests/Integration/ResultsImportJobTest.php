@@ -14,6 +14,7 @@ use App\DataObjects\Import\ImportResultFileCommandResult;
 use App\DataObjects\Import\ResultFileImportStatus;
 use App\DataObjects\Import\ResultsScanResult;
 use App\GameModels\Factory\GameFactory;
+use App\Services\ResultContentRetention;
 use App\Services\ResultFileImportStateRepository;
 use App\Services\ResultFileSettling;
 use App\Services\ResultPrintService;
@@ -382,6 +383,7 @@ final class ResultsImportJobTest extends TestCase
             $bus,
             new ResultFileSettling(settleSeconds: 0, recheckSeconds: 3600),
             $this->createStub(ResultsDirectoryScanner::class),
+            $this->createStub(ResultContentRetention::class),
             new MockClock(),
             $factory,
             $this->createStub(Metrics::class),
@@ -436,6 +438,7 @@ final class ResultsImportJobTest extends TestCase
             $bus,
             new ResultFileSettling(settleSeconds: 0, recheckSeconds: 3600),
             $scanner,
+            $this->createStub(ResultContentRetention::class),
             new MockClock(),
             $lockFactory,
             $this->createStub(Metrics::class),

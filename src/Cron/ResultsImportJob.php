@@ -8,6 +8,7 @@ use App\Core\Telemetry\Telemetry;
 use App\CQRS\Commands\ImportResultFileCommand;
 use App\CQRS\Commands\ScanResultsDirectoryCommand;
 use App\Models\System;
+use App\Services\ResultContentRetention;
 use App\Services\ResultFileSettling;
 use App\Services\ResultsDirectoryScanner;
 use Lsr\CQRS\CommandBus;
@@ -23,7 +24,8 @@ use Throwable;
  * fallback for consoles whose results folder is mounted or local (D-36).
  *
  * Only files the console finished writing are read, see {@see ResultFileSettling}. After the folders, the job queues
- * again what only LAC can bring back, also of uploaded files, see {@see ResultsDirectoryScanner::claimDue()}.
+ * again what only LAC can bring back, also of uploaded files, see {@see ResultsDirectoryScanner::claimDue()}, and
+ * removes the old content of uploads, see {@see ResultContentRetention}.
  */
 final readonly class ResultsImportJob extends CronJob
 {
@@ -41,6 +43,7 @@ final readonly class ResultsImportJob extends CronJob
         private CommandBus         $commandBus,
         private ResultFileSettling $settling,
         private ResultsDirectoryScanner $scanner,
+        private ResultContentRetention  $retention,
         private ClockInterface     $clock,
         private LockFactory        $lockFactory,
         Metrics                    $metrics,
@@ -70,6 +73,7 @@ final readonly class ResultsImportJob extends CronJob
                 $ok = $this->scanDir($dir, $lock) && $ok;
             }
             $ok = $this->importDue($lock) && $ok;
+            $ok = $this->removeExpiredContent() && $ok;
             if ($ok) {
                 $this->metrics->add('cron_job_ok', 1, [$this->metricLabel()]);
             }
@@ -147,6 +151,22 @@ final readonly class ResultsImportJob extends CronJob
         }
 
         return $ok;
+    }
+
+    private function removeExpiredContent(): bool {
+        try {
+            $removed = $this->retention->removeExpired($this->clock->now());
+        } catch (Throwable $e) {
+            $this->logger->exception($e);
+            $this->reportFailure($e);
+            return false;
+        }
+
+        if ($removed > 0) {
+            $this->logger->info('Removed the stored content of ' . $removed . ' old uploads.');
+        }
+
+        return true;
     }
 
     /**

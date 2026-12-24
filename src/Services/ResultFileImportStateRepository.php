@@ -21,6 +21,15 @@ readonly class ResultFileImportStateRepository
      * an import that keeps failing is tried about five more times.
      */
     public const int MAX_ATTEMPTS = 10;
+    /** Statuses of a version that is not done; only such a row holds a content. */
+    private const array UNFINISHED = [
+        ResultFileImportStatus::SEEN->value,
+        ResultFileImportStatus::QUEUED->value,
+        ResultFileImportStatus::PROCESSING->value,
+        ResultFileImportStatus::LOADED->value,
+        ResultFileImportStatus::STARTED->value,
+        ResultFileImportStatus::FAILED->value,
+    ];
 
     /**
      * @throws Exception
@@ -119,14 +128,7 @@ readonly class ResultFileImportStateRepository
         $rows = DB::select(self::TABLE, '*')
             ->where(
                 '[status] IN %in AND [attempts] < %i AND ([processed_version] IS NULL OR [processed_version] <> [seen_version])',
-                [
-                    ResultFileImportStatus::SEEN->value,
-                    ResultFileImportStatus::QUEUED->value,
-                    ResultFileImportStatus::PROCESSING->value,
-                    ResultFileImportStatus::LOADED->value,
-                    ResultFileImportStatus::STARTED->value,
-                    ResultFileImportStatus::FAILED->value,
-                ],
+                self::UNFINISHED,
                 self::MAX_ATTEMPTS,
             )
             ->where(
@@ -150,6 +152,44 @@ readonly class ResultFileImportStateRepository
             ->fetchAll(cache: false);
 
         return array_values(array_map(ResultFileImportState::fromRow(...), $rows));
+    }
+
+    /**
+     * Uploads whose content is still kept (see {@see self::saveSeen()}).
+     *
+     * @param string $file File name, or the whole stored path
+     *
+     * @return list<ResultFileImportState>
+     * @throws Exception
+     */
+    public function findWithContent(string $file): array {
+        $rows = DB::select(self::TABLE, '*')
+            ->where(
+                '[status] IN %in AND [content] IS NOT NULL AND ([path] = %s OR [path] LIKE %~like)',
+                self::UNFINISHED,
+                $file,
+                '/' . $file,
+            )
+            ->orderBy('path')
+            ->fetchAll(cache: false);
+
+        return array_values(array_map(ResultFileImportState::fromRow(...), $rows));
+    }
+
+    /**
+     * Remove the stored content of the versions last queued or read before the time. The rows stay; without a content
+     * nothing tries an upload again.
+     *
+     * @return int Rows whose content was removed
+     * @throws Exception
+     */
+    public function removeContent(DateTimeInterface $before): int {
+        return DB::getConnection()->update(
+            self::TABLE,
+            // Not a change of the import: `updated_at` stays.
+            ['content' => null, 'retry_at' => null, 'updated_at%sql' => 'updated_at'],
+            ['status IN %in AND queued_at <= %dt AND content IS NOT NULL', self::UNFINISHED, $before],
+        );
     }
 
     /**

@@ -713,7 +713,8 @@
 	.live-cols-2 .live-rank {
 		column-gap: .4em;
 		// Follows the width of the list, so that a long score stays inside its row.
-		font-size: clamp(.85em, min(100cqh / var(--rows, 6) / 3.6, 100cqw / 50), 1.2em);
+		// Small enough for 40 players, whose rows are the lowest.
+		font-size: clamp(.55em, min(100cqh / var(--rows, 6) / 3.6, 100cqw / 50), 1.2em);
 		grid-template-areas: 'position avatar name name   name   score'
 		                     'position avatar hits deaths streak score';
 		grid-template-columns: 2.2em 2.4em 4.35em 3.6em minmax(2.5em, 1fr) auto;

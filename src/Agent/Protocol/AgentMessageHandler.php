@@ -222,8 +222,6 @@ readonly class AgentMessageHandler
                 $events[] = $event;
             }
         }
-        // Before the live intake takes the batch: the packs judge each event by what came before it.
-        $this->packs?->liveEvents($device->systemId, $connection->run, $events);
         $this->live->accept($device->systemId, $connection->run, $events);
         $this->store->saveConnection($device->id, $connection->withSeen($this->clock->now()));
         return [];

@@ -13,7 +13,7 @@ interface PackSigns {
 	notice: { id: string; items: { severity: string; text: string }[] } | null;
 }
 
-/** Drop-outs come from the running game without an event of their own. */
+/** Events that arrive after the import rebuild a game's timeline, and its drop-outs, without an event of their own. */
 const REFRESH_MS = 30_000;
 const DISMISSED = 'pack-notice-dismissed';
 

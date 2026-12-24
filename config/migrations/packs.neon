@@ -1,5 +1,5 @@
 # The state of the packs (src/Agent/README.md, "Packs"): the charge levels the agent reads from the console, what each game did to
-# each pack, its drop-outs during the game, and what the staff did about it.
+# each pack, and what the staff did about it. The drop-outs are read from the stored timelines of the games.
 tables:
 	pack_batteries:
 		order: 91
@@ -35,25 +35,6 @@ tables:
 			-
 				name: played
 				columns: [id_system, played_at]
-	pack_dropouts:
-		order: 91
-		definition: '''
-		(
-			`id_system` int unsigned NOT NULL,
-			`run` varchar(64) NOT NULL,
-			`seq` int unsigned NOT NULL,
-			`game_seq` int unsigned NOT NULL,
-			`results_file` varchar(100) NULL,
-			`vest_num` smallint unsigned NOT NULL,
-			`at` datetime NOT NULL,
-			`after_end` tinyint unsigned NOT NULL DEFAULT 0,
-			PRIMARY KEY (`id_system`, `run`, `seq`)
-		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-		'''
-		indexes:
-			-
-				name: vest_at
-				columns: [id_system, vest_num, at]
 	pack_service:
 		order: 91
 		definition: '''

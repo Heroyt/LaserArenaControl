@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Packs;
 
-use App\Agent\Live\LiveEvent;
-use App\Agent\Live\LiveStateStore;
 use App\Models\System;
 use App\Models\SystemType;
 use App\Tools\GameLoading\LasermaxxLoadData;
@@ -16,8 +14,8 @@ use Exception;
 use Psr\Clock\ClockInterface;
 
 /**
- * Where the facts about the packs come from: the agent's `packs` message and `noShots` events, and the result files at
- * their import.
+ * Where the facts about the packs come from: the agent's `packs` message and the result files at their import (the
+ * drop-outs are read from the stored timelines).
  */
 readonly class PackIntake
 {
@@ -27,7 +25,6 @@ readonly class PackIntake
     public function __construct(
         private PackRepository $repository,
         private PackSettings   $settings,
-        private LiveStateStore $live,
         private ClockInterface $clock,
     ) {
     }
@@ -50,53 +47,6 @@ readonly class PackIntake
         $warnAt = $message['warnAt'] ?? null;
         if (is_int($warnAt) && $warnAt >= 0 && $warnAt <= 9) {
             $this->settings->saveConsoleLevel($systemId, $warnAt);
-        }
-    }
-
-    /**
-     * The `noShots` events of a batch: the console's row "pack N fired no shots yet". From a pack that has already hit
-     * somebody in this game it means the pack dropped out and came back; before its first hit it says nothing.
-     *
-     * @param list<LiveEvent> $events A batch the live intake has not taken yet: its game state has the hits of the
-     *                                earlier batches, the batch's own count in their order
-     */
-    public function liveEvents(int $systemId, string $run, array $events): void {
-        /** @var array<int, array<int, bool>> $hitters Vests that have hit, by game */
-        $hitters = [];
-        foreach ($events as $event) {
-            if ($event->gameSeq === null || ($event->event !== 'hit' && $event->event !== 'noShots')) {
-                continue;
-            }
-            $vest = $event->data[$event->event === 'hit' ? 'shooter' : 'vest'] ?? null;
-            if ( ! is_int($vest) || $vest < 1 || $vest > self::MAX_VEST) {
-                continue;
-            }
-            if ( ! isset($hitters[$event->gameSeq])) {
-                $game = $this->live->game($systemId, $run, $event->gameSeq);
-                $hitters[$event->gameSeq] = [];
-                foreach ($game->streaks ?? [] as $hitter => [, $best]) {
-                    if ($best > 0) {
-                        $hitters[$event->gameSeq][$hitter] = true;
-                    }
-                }
-            }
-            if ($event->event === 'hit') {
-                $hitters[$event->gameSeq][$vest] = true;
-                continue;
-            }
-            if ( ! isset($hitters[$event->gameSeq][$vest])) {
-                continue;
-            }
-            $this->repository->saveDropout(
-                $systemId,
-                $run,
-                $event->seq,
-                $event->gameSeq,
-                $event->game,
-                $vest,
-                $this->time($event->data['at'] ?? $event->at),
-                ($event->data['afterEnd'] ?? false) === true,
-            );
         }
     }
 

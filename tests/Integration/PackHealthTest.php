@@ -83,8 +83,13 @@ final class PackHealthTest extends TestCase
     }
 
     private function forget(): void {
-        foreach ([PackRepository::BATTERIES, PackRepository::GAMES, PackRepository::DROPOUTS, PackRepository::SERVICE] as $table) {
+        foreach ([PackRepository::BATTERIES, PackRepository::GAMES, PackRepository::SERVICE] as $table) {
             DB::delete($table, ['id_system = %i', self::SYSTEM_ID]);
+        }
+        DB::delete('live_events', ['system_id = %i', self::SYSTEM_ID]);
+        if ($this->codes !== []) {
+            DB::delete('game_events', ['game_code IN %in', $this->codes]);
+            DB::delete('game_timelines', ['game_code IN %in', $this->codes]);
         }
         Info::set('packs-console-level-' . self::SYSTEM_ID, null);
         Info::set('evo5-game-started', null);
@@ -108,6 +113,8 @@ final class PackHealthTest extends TestCase
     #[TestWith([false])]
     #[TestWith([true])]
     public function the_level_drop_outs_and_lost_results_reach_the_pages(bool $leftOut): void {
+        // Played two minutes ago, after the level was read.
+        $started = time() - 120;
         $this->send(
             ['type' => 'hello', 'v' => 0, 'system' => (string) self::SYSTEM_ID, // A run of its own: the live state of an earlier run stays in Redis.
                 'run' => 'pack-test-' . bin2hex(random_bytes(4)), 'capabilities' => ['liveEvent', 'packs']],
@@ -118,24 +125,16 @@ final class PackHealthTest extends TestCase
         );
         // Vest 2 says it fired no shots before its first hit (nothing) and after it (a drop-out).
         $this->send(
-            $this->event('phase', ['phase' => 'playing', 'game' => '0615.game']),
-            $this->event('noShots', ['vest' => 2, 'at' => gmdate('c'), 'game' => '0615.game']),
-            $this->event('hit', ['shooter' => 2, 'target' => 3, 't' => 10]),
-            $this->event('noShots', ['vest' => 2, 'at' => gmdate('c'), 'game' => '0615.game']),
+            $this->event('noShots', ['vest' => 2], $started, 5),
+            $this->event('hit', ['shooter' => 2, 'target' => 3], $started, 8),
+            $this->event('noShots', ['vest' => 2], $started, 12),
         );
-
-        $signs = $this->signs();
-        self::assertSame('check', $signs['vests'][2]['severity']);
-        self::assertCount(2, $signs['vests'][2]['reasons'], 'The level and the one counted drop-out');
-        self::assertStringContainsString('(1×)', $signs['vests'][2]['reasons'][1]['text']);
-        self::assertArrayNotHasKey(3, $signs['vests']);
+        self::assertCount(1, $this->signs()['vests'][2]['reasons'], 'The level; the drop-outs come with the game');
         self::assertStringContainsString('data-pack-system="' . self::SYSTEM_ID . '"', $this->page('/'));
 
-        // The pack was charged: the battery reason goes, the drop-out stays.
+        // The pack was charged: the battery reason goes.
         self::assertSame(200, $this->post('/settings/packs/' . $this->vests[2] . '/charged')->getStatusCode());
-        $charged = $this->signs();
-        self::assertCount(1, $charged['vests'][2]['reasons']);
-        self::assertFalse($charged['vests'][2]['battery']);
+        self::assertSame([], $this->signs()['vests']);
 
         // A game whose file has no results of the loaded vest 3: its level is the last known one.
         $body = (string) file_get_contents(self::PLAYED);
@@ -144,14 +143,13 @@ final class PackHealthTest extends TestCase
             $note = new LasermaxxLoadData(meta: ['vests' => [2, 3]])->encodeMeta();
             $body = (string) preg_replace('/^GROUP\{,[^}]*\}/m', 'GROUP{,' . $note . '}', $body);
         }
-        // Played two minutes ago, after the level was read.
-        $body = (string) preg_replace('/20\d{12}/', date('YmdHis', time() - 120), $body);
-        $this->file = 'agent://' . self::SYSTEM_ID . '/0615-packs.game';
+        $body = (string) preg_replace('/20\d{12}/', date('YmdHis', $started), $body);
+        $this->file = 'agent://' . self::SYSTEM_ID . '/0615.game';
         $response = InProcessClient::send(
             'POST',
             '/api/agent/v0/results?process=sync',
             $body,
-            $this->auth() + ['X-Result-File' => '0615-packs.game', 'Content-Type' => 'application/octet-stream'],
+            $this->auth() + ['X-Result-File' => '0615.game', 'Content-Type' => 'application/octet-stream'],
         );
         self::assertSame(201, $response->getStatusCode(), (string) $response->getBody());
         $result = json_decode((string) $response->getBody(), true, flags: JSON_THROW_ON_ERROR);
@@ -162,6 +160,13 @@ final class PackHealthTest extends TestCase
             ->where('[id_system] = %i AND [game_code] = %s', self::SYSTEM_ID, $result['game'])
             ->fetchPairs('vest_num', 'lost');
         self::assertSame([2 => 0, 3 => 1], array_map(intval(...), array_intersect_key($lost, [2 => 0, 3 => 0])));
+
+        // The import stored the game's timeline: its one counted drop-out of vest 2 shows now.
+        $signs = $this->signs();
+        self::assertSame('check', $signs['vests'][2]['severity']);
+        self::assertCount(1, $signs['vests'][2]['reasons']);
+        self::assertFalse($signs['vests'][2]['battery']);
+        self::assertStringContainsString('(1×)', $signs['vests'][2]['reasons'][0]['text']);
 
         // The overview names both, and a repair takes the pack's history off.
         $overview = $this->page('/settings/packs');
@@ -178,13 +183,21 @@ final class PackHealthTest extends TestCase
     }
 
     /**
+     * A message of the agent about an event of the running game, `$second` seconds after its start.
+     *
      * @param array<string, mixed> $data
      * @return array<string, mixed>
      */
-    private function event(string $type, array $data): array {
+    private function event(string $type, array $data, int $started, int $second): array {
         return [
-            'type' => 'liveEvent', 'seq' => ++$this->seq, 'at' => gmdate('Y-m-d\TH:i:s.000\Z'), 'gameSeq' => 1,
-            'game' => '0615.game', 'event' => $type, 'data' => $data,
+            'type'      => 'liveEvent',
+            'seq'       => ++$this->seq,
+            'at'        => gmdate('Y-m-d\TH:i:s.000\Z', $started + $second),
+            'gameSeq'   => 1,
+            'game'      => '0615.game',
+            'gameStart' => date('Y-m-d\TH:i:s', $started),
+            'event'     => $type,
+            'data'      => ['at' => date('Y-m-d\TH:i:s', $started + $second)] + $data,
         ];
     }
 

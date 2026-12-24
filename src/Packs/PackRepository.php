@@ -8,6 +8,8 @@ use DateTimeImmutable;
 use DateTimeInterface;
 use Dibi\Row;
 use Lsr\Db\DB;
+use Lsr\LgDomain\Timeline\EventType;
+use Lsr\LgDomain\Timeline\PackStatus as ConsoleStatus;
 
 /**
  * The pack tables (`config/migrations/packs.neon`). Stateless, safe in a long-running worker. Times are the server's.
@@ -16,15 +18,14 @@ class PackRepository
 {
     public const string BATTERIES = 'pack_batteries';
     public const string GAMES = 'pack_games';
-    public const string DROPOUTS = 'pack_dropouts';
     public const string SERVICE = 'pack_service';
     /** Drop-outs older than this say nothing about the pack now. */
     private const string DROPOUT_WINDOW = '-60 days';
 
-    /** Whether an agent has ever told anything about the packs of the system. */
+    /** Whether an agent has ever told anything about the packs of the system: their levels, or a drop-out. */
     public function isReporting(int $systemId): bool {
         return DB::select(self::BATTERIES, '1')->where('id_system = %i', $systemId)->limit(1)->fetchSingle(false) !== null
-            || DB::select(self::DROPOUTS, '1')->where('id_system = %i', $systemId)->limit(1)->fetchSingle(false) !== null;
+            || $this->dropoutGames($systemId, new DateTimeImmutable('@0')) !== [];
     }
 
     /**
@@ -106,32 +107,6 @@ class PackRepository
         }
     }
 
-    public function saveDropout(
-        int               $systemId,
-        string            $run,
-        int               $seq,
-        int               $gameSeq,
-        ?string           $resultsFile,
-        int               $vest,
-        DateTimeInterface $at,
-        bool              $afterEnd,
-    ): void {
-        // A resent batch repeats its events: the run and the number of the event tell them apart.
-        DB::insertIgnore(
-            self::DROPOUTS,
-            [
-                'id_system'    => $systemId,
-                'run'          => $run,
-                'seq'          => $seq,
-                'game_seq'     => $gameSeq,
-                'results_file' => $resultsFile,
-                'vest_num'     => $vest,
-                'at'           => $at,
-                'after_end'    => $afterEnd ? 1 : 0,
-            ],
-        );
-    }
-
     /**
      * @param 'repaired'|'charged' $kind
      */
@@ -210,24 +185,30 @@ class PackRepository
     }
 
     /**
-     * The drop-outs of each pack in each game, oldest first.
+     * The drop-outs of each pack in each game, oldest first: the status rows "no shots yet" of the game's stored
+     * timeline (`App\Agent\Timeline`), which holds them for a pack that had already hit somebody.
      *
-     * @return list<array{vest: int, run: string, gameSeq: int, count: int, at: DateTimeImmutable}>
+     * @return list<array{vest: int, count: int, at: DateTimeImmutable}>
      */
     public function dropoutGames(int $systemId, DateTimeInterface $since): array {
-        $rows = DB::select(self::DROPOUTS, '[vest_num], [run], [game_seq], COUNT(*) AS [count], MAX([at]) AS [at]')
-            ->where('[id_system] = %i AND [at] >= %dt', $systemId, $since)
-            ->groupBy('[vest_num], [run], [game_seq]')
-            ->orderBy('MAX([at])')
-            ->fetchAll(cache: false);
+        $rows = DB::query(
+            'SELECT [g].[vest_num], [g].[started_at], COUNT(*) AS [count], MAX([e].[t_ms]) AS [t]
+             FROM %n [g] JOIN [game_events] [e] ON [e].[game_code] = [g].[game_code] AND [e].[vest] = [g].[vest_num]
+             WHERE [g].[id_system] = %i AND [g].[played_at] >= %dt AND [e].[type] = %s AND [e].[code] = %i
+             GROUP BY [g].[vest_num], [g].[game_code], [g].[started_at]
+             ORDER BY [g].[started_at]',
+            self::GAMES,
+            $systemId,
+            $since,
+            EventType::Status->value,
+            ConsoleStatus::NoShotsYet->value,
+        )->fetchAll();
         $games = [];
         foreach ($rows as $row) {
             $games[] = [
-                'vest'    => (int) $row->vest_num,
-                'run'     => (string) $row->run,
-                'gameSeq' => (int) $row->game_seq,
-                'count'   => (int) $row->count,
-                'at'      => $this->time($row->at),
+                'vest'  => (int) $row->vest_num,
+                'count' => (int) $row->count,
+                'at'    => $this->time($row->started_at)->modify(sprintf('+%d seconds', intdiv(max(0, (int) $row->t), 1000))),
             ];
         }
         return $games;

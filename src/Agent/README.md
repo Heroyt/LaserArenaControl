@@ -221,8 +221,9 @@ game page, after a game and on `/settings/packs`:
 
 - **Lost results** come from the result file at import: a loaded vest (`PACK`) without its `PACKX` row. A later version
   of the file replaces what was recorded.
-- **Drop-outs** come from the `noShots` live events (the console's "pack N fired no shots yet"). A row counts only for a
-  pack that has already hit somebody in that game.
+- **Drop-outs** are the `status` rows "no shots yet" of the games' stored timelines (above): the console's "pack N fired
+  no shots yet" from a pack that had already hit somebody. So they show once the game is imported (late events rebuild
+  the timeline), and not for a game whose result was never imported.
 - **Battery levels** (0-9) come from the `packs` message. They need the agent to read the console's pack table, which it
   cannot while the console runs; without them the battery column and signs are simply not there. A pack that sent no
   results keeps its old level, so LAC shows that level as the last known one.

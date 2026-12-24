@@ -11,7 +11,7 @@ const labels = {'power.shield': 'štít', 'power.unknown': 'bonus'};
 const at = Date.parse('2030-01-15T18:00:00+01:00');
 const pickup = (vest, team, type, delay = 0, pod = 59) => ({
 	text: `${vest}: ${type}`, team, kind: type === 'unknown' ? 'bonus' : type, t: 100 + delay / 1000, seq: vest,
-	pickup: {vest, type, at: at + delay, pod},
+	pickup: {vest, type, at: at + delay, pod, unconfirmed: false},
 });
 
 test('a pickup of the whole team is one row, named by the pack the console named', () => {
@@ -52,4 +52,14 @@ test('the base of a game: six shields for the four packs of a team make six rows
 	assert.deepEqual(rows.map(row => row.text), [
 		'Zelený tým: štít', 'Zelený tým: štít', 'Zelený tým: bonus', 'Zelený tým: štít', 'Zelený tým: bonus', 'Zelený tým: bonus',
 	]);
+});
+
+test('a pickup nothing shows the pack got stands only in the row of its team', () => {
+	const doubted = vest => ({...pickup(vest, 1, 'unknown'), pickup: {vest, type: 'unknown', at, pod: 59, unconfirmed: true}});
+
+	assert.deepEqual(groupTeamPickups([doubted(1), doubted(3)], view, labels), []);
+	assert.deepEqual(
+		groupTeamPickups([doubted(1), doubted(3), pickup(8, 1, 'shield', 1000)], view, labels).map(row => row.text),
+		['Zelený tým: štít'],
+	);
 });

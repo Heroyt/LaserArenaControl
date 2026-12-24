@@ -11,7 +11,7 @@ export interface LiveNotice {
 	t: number,
 	seq: number,
 	/** The pickup the notice tells of, so that one for a whole team shows as one row ({@see groupTeamPickups}) */
-	pickup?: { vest: number, type: string, at: number, pod: number | null },
+	pickup?: { vest: number, type: string, at: number, pod: number | null, unconfirmed: boolean },
 }
 
 /** The hit a notice is dated by */
@@ -39,10 +39,9 @@ function teammate(view: LiveView, player: LivePlayer, vest: number): boolean {
 export class LiveNoticeWatcher {
 	private game = '';
 	private streaks = new Map<number, number>();
-	/** The power each pack showed last, by its start */
-	private powers = new Map<number, string>();
-	/** The last lives taken that are written */
+	/** The last lives taken and pickups that are written */
 	private lifeSeq = 0;
+	private pickupSeq = 0;
 	private leader: number | null = null;
 	private leadingTeam: number | null = null;
 	private largestGap = 0;
@@ -56,8 +55,8 @@ export class LiveNoticeWatcher {
 		if (first) {
 			this.game = game;
 			this.streaks.clear();
-			this.powers.clear();
 			this.lifeSeq = view?.lives?.at(-1)?.seq ?? 0;
+			this.pickupSeq = view?.pickups?.at(-1)?.seq ?? 0;
 			this.leader = null;
 			this.leadingTeam = null;
 			this.largestGap = 0;
@@ -119,29 +118,29 @@ export class LiveNoticeWatcher {
 			notices.push({text: `${name}: ${what}`, team, kind: 'base', t: life.t, seq});
 		}
 
+		// A power picked up (also the same one again) is written into the hit log, at its own time; its end is not.
+		for (const pickup of view.pickups ?? []) {
+			const player = view.players.find(one => one.vest === pickup.vest);
+			if (pickup.seq <= this.pickupSeq || !player) {
+				continue;
+			}
+			this.pickupSeq = pickup.seq;
+			const name = labels[`power.${pickup.type}`] ?? pickup.type;
+			notices.push({
+				text: `${playerName(player)}: ${name}`,
+				team: player.team,
+				kind: powerKind(pickup.type),
+				t: pickup.t,
+				seq: pickup.seq,
+				pickup: {vest: pickup.vest, type: pickup.type, at: pickup.t * 1000, pod: pickup.pod, unconfirmed: pickup.unconfirmed},
+			});
+		}
+
 		for (const player of view.players) {
-			const power = player.power ?? null;
-			const since = power === null ? '' : `${power.type}@${power.since}`;
-			const had = this.powers.get(player.vest);
-			this.powers.set(player.vest, since);
 			const before = this.streaks.get(player.vest);
 			this.streaks.set(player.vest, player.streak);
 			if (before === undefined) {
 				continue;
-			}
-			// A power picked up (also the same one again) is written into the hit log; its end is not.
-			if (power !== null && had !== since) {
-				const kind = powerKind(power.type);
-				const name = labels[`power.${power.type}`] ?? power.type;
-				notices.push({
-					text: `${playerName(player)}: ${name}`,
-					team: player.team,
-					kind,
-					// A pickup the agent tells of late stands at its own time.
-					t: power.t ?? t,
-					seq,
-					pickup: {vest: player.vest, type: power.type, at: Date.parse(power.since), pod: power.pod ?? null},
-				});
 			}
 			if (before >= ENDED_FROM && player.streak < before) {
 				// The streak ended at the first new hit on the player, or at a hit of theirs on a teammate, which nobody

@@ -31,8 +31,7 @@ export interface LivePlayer {
 	/** The console's time of the hit that put the pack out */
 	hitAt?: string | null,
 	/** The one power on the pack now; `left` are the seconds it still lasts, null for a shield (until a hit) */
-	/** `t` is the game time of the pickup, `pod` the minipod it came from when the agent saw it */
-	power?: { type: string, since: string, left: number | null, t?: number | null, pod?: number | null } | null,
+	power?: { type: string, since: string, left: number | null } | null,
 	/** The 2nd case of the name, from the server */
 	genitive?: string,
 }
@@ -68,6 +67,8 @@ export interface LiveView {
 	mines?: Record<string, string>,
 	/** Lives minipods took from a team or a pack, the last of them */
 	lives?: { seq: number, t: number, team: number | null, vest: number | null, taken: number | null }[],
+	/** The last powers picked up; `unconfirmed` is a team's pickup nothing has shown the pack got */
+	pickups?: { seq: number, t: number, vest: number, type: string, pod: number | null, unconfirmed: boolean }[],
 	lostEvents: number,
 	updatedAt: string | null,
 	/** Why there are no scores; null when there are */

@@ -38,13 +38,14 @@ final readonly class LiveGameView
     public const int INTERRUPTED_AFTER_SECONDS = 20;
 
     /**
-     * @param list<array{vest: int, name: string, team: int, position: int|null, code: string|null, hits: int, deaths: int, ownHits: int, score: int|null, streak: int, bestStreak: int, deadFor: float|null, hitAt: string|null, power: array{type: string, since: string, left: int|null, t: int|null, pod: int|null}|null, genitive: string}> $players In the order to show them
+     * @param list<array{vest: int, name: string, team: int, position: int|null, code: string|null, hits: int, deaths: int, ownHits: int, score: int|null, streak: int, bestStreak: int, deadFor: float|null, hitAt: string|null, power: array{type: string, since: string, left: int|null}|null, genitive: string}> $players In the order to show them
      * @param list<array{team: int, name: string, players: int, hits: int, score: int|null}> $teams Best first; none in a solo game
      * @param string|null $unscored Why there are no scores: `rules` (not known) or a {@see LiveRules} reason
      * @param string|null $incompleteSince `H:i`: hits from then on may be missing from the counts
      * @param bool $awaitingResults The game is over and its result file is not imported yet, within the set time
      * @param array<int, string> $mines The names of the minipods by their unit, where the result file has one
-     * @param list<array{seq: int, t: int, team: int|null, vest: int|null, taken: int|null}> $lives What minipods took
+     * @param list<array<string, mixed>> $lives What minipods took
+     * @param list<array<string, mixed>> $pickups The last pickups of powers
      */
     public function __construct(
         public int     $systemId,
@@ -76,6 +77,7 @@ final readonly class LiveGameView
         public ?string $cutAt = null,
         public array   $mines = [],
         public array   $lives = [],
+        public array   $pickups = [],
     ) {
     }
 
@@ -161,6 +163,7 @@ final readonly class LiveGameView
             $before->updatedAt,
             $before->mines,
             $before->lives,
+            $before->pickups,
         );
     }
 
@@ -240,16 +243,7 @@ final readonly class LiveGameView
         // Nobody is out once the game is not being played, or its end is not known to be still ahead.
         $running = $phase === 'playing' && ! $state->ended && ! $stale;
         $down = $running ? self::down($state->downedAt, $rules, $now) : [];
-        $powers = $running
-            ? self::activePowers(
-                $state->powers,
-                $state->downedAt,
-                $state->pods,
-                $now,
-                $powerSeconds,
-                self::parse($state->gameStart, $zone) ?? $start,
-            )
-            : [];
+        $powers = $running ? self::activePowers($state->powers, $state->downedAt, $state->pods, $now, $powerSeconds) : [];
         $players = self::players($ranked, $rules, $state->hitMatrix, $scores['players'] ?? null, $state->streaks, $down, $powers);
         $incompleteSince = self::parse($state->incompleteSince, $zone);
         // Only a game with a known result file: without its name the screens could not tell that the results are in.
@@ -294,7 +288,8 @@ final readonly class LiveGameView
             $rules?->gameNumber,
             awaitingResults: $awaitingResults,
             mines: $rules->mines ?? [],
-            lives: self::lives($state->lives, self::parse($state->gameStart, $zone) ?? $start, $zone),
+            lives: self::timed($state->lives, self::parse($state->gameStart, $zone) ?? $start, $zone),
+            pickups: self::timed($state->pickups, self::parse($state->gameStart, $zone) ?? $start, $zone),
         );
     }
 
@@ -346,30 +341,27 @@ final readonly class LiveGameView
             'frozen'           => $this->frozen,
             'mines'            => $this->mines,
             'lives'            => $this->lives,
+            'pickups'          => $this->pickups,
         ];
     }
 
     /**
-     * @param list<array{seq: int, at: string, team: int|null, vest: int|null, taken: int|null}> $lives
+     * The lives taken or the pickups, each with the game time of its console time, as the hits have it.
      *
-     * @return list<array{seq: int, t: int, team: int|null, vest: int|null, taken: int|null}> `t` is the game time, as
-     *     the hits have it
+     * @param list<array<string, mixed>> $rows Each with `seq` and the console time `at`
+     *
+     * @return list<array<string, mixed>>
      */
-    private static function lives(array $lives, ?DateTimeImmutable $gameStart, DateTimeZone $zone): array {
-        $taken = [];
-        foreach ($lives as ['seq' => $seq, 'at' => $at, 'team' => $team, 'vest' => $vest, 'taken' => $amount]) {
-            $time = self::parse($at, $zone);
+    private static function timed(array $rows, ?DateTimeImmutable $gameStart, DateTimeZone $zone): array {
+        $timed = [];
+        foreach ($rows as $row) {
+            $time = self::parse(is_string($row['at'] ?? null) ? $row['at'] : null, $zone);
             if ($gameStart !== null && $time !== null) {
-                $taken[] = [
-                    'seq'   => $seq,
-                    't'     => $time->getTimestamp() - $gameStart->getTimestamp(),
-                    'team'  => $team,
-                    'vest'  => $vest,
-                    'taken' => $amount,
-                ];
+                unset($row['at']);
+                $timed[] = ['t' => $time->getTimestamp() - $gameStart->getTimestamp()] + $row;
             }
         }
-        return $taken;
+        return $timed;
     }
 
     /**
@@ -381,16 +373,14 @@ final readonly class LiveGameView
      * @param array<int, array<string, int>> $pods Times of the timed powers by the pod's unit and type
      * @param array<string, int> $seconds Times of the timed powers by type, where no pod of the game says
      *
-     * @return array<int, array{type: string, since: string, left: int|null, t: int|null, pod: int|null}> By vest; `left`
-     *     is null for a shield, `t` is the game time of the pickup, as the hits have it
+     * @return array<int, array{type: string, since: string, left: int|null}> By vest; `left` is null for a shield
      */
     private static function activePowers(
-        array              $powers,
-        array              $downedAt,
-        array              $pods,
-        DateTimeImmutable  $now,
-        array              $seconds,
-        ?DateTimeImmutable $gameStart,
+        array             $powers,
+        array             $downedAt,
+        array             $pods,
+        DateTimeImmutable $now,
+        array             $seconds,
     ): array {
         $active = [];
         foreach ($powers as $vest => $power) {
@@ -400,11 +390,9 @@ final readonly class LiveGameView
             }
             $shield = $power['type'] === 'shield';
             // The console's times are whole seconds: one of grace.
-            // The pod's profile says it; else any pod of the game with that power; else the installation's setting.
-            $known = $pods;
-            if ($power['stray']) {
-                unset($known[$power['pod'] ?? 0]);
-            }
+            // The pod's profile says it, else any pod of the game with that power; else the installation's setting, which
+            // alone times the power of a stray pod.
+            $known = $power['stray'] ? [] : $pods;
             $time = $known[$power['pod'] ?? 0][$power['type']]
                 ?? array_column($known, $power['type'])[0]
                 ?? $seconds[$power['type']]
@@ -413,13 +401,7 @@ final readonly class LiveGameView
             if (($shield && ($downedAt[$vest] ?? '') > $power['at']) || ($left !== null && $left <= 0)) {
                 continue;
             }
-            $active[$vest] = [
-                'type'  => $power['type'],
-                'since' => $since->format(DATE_ATOM),
-                'left'  => $left,
-                't'     => $gameStart === null ? null : $since->getTimestamp() - $gameStart->getTimestamp(),
-                'pod'   => $power['pod'],
-            ];
+            $active[$vest] = ['type' => $power['type'], 'since' => $since->format(DATE_ATOM), 'left' => $left];
         }
         return $active;
     }
@@ -510,8 +492,8 @@ final readonly class LiveGameView
      * @param array<int, int>|null $scores
      * @param array<int, array{int, int}> $streaks
      * @param array<int, array{float, string}> $down
-     * @param array<int, array{type: string, since: string, left: int|null, t: int|null, pod: int|null}> $powers
-     * @return list<array{vest: int, name: string, team: int, position: int|null, code: string|null, hits: int, deaths: int, ownHits: int, score: int|null, streak: int, bestStreak: int, deadFor: float|null, hitAt: string|null, power: array{type: string, since: string, left: int|null, t: int|null, pod: int|null}|null, genitive: string}>
+     * @param array<int, array{type: string, since: string, left: int|null}> $powers
+     * @return list<array{vest: int, name: string, team: int, position: int|null, code: string|null, hits: int, deaths: int, ownHits: int, score: int|null, streak: int, bestStreak: int, deadFor: float|null, hitAt: string|null, power: array{type: string, since: string, left: int|null}|null, genitive: string}>
      */
     private static function players(array $ranked, ?LiveRules $rules, array $matrix, ?array $scores, array $streaks, array $down, array $powers): array {
         $counts = LiveScores::counts($matrix, $rules);
@@ -567,7 +549,7 @@ final readonly class LiveGameView
     }
 
     /**
-     * @param list<array{vest: int, name: string, team: int, position: int|null, code: string|null, hits: int, deaths: int, ownHits: int, score: int|null, streak: int, bestStreak: int, deadFor: float|null, hitAt: string|null, power: array{type: string, since: string, left: int|null, t: int|null, pod: int|null}|null, genitive: string}> $players
+     * @param list<array{vest: int, name: string, team: int, position: int|null, code: string|null, hits: int, deaths: int, ownHits: int, score: int|null, streak: int, bestStreak: int, deadFor: float|null, hitAt: string|null, power: array{type: string, since: string, left: int|null}|null, genitive: string}> $players
      * @param array<int, int>|null $scores
      * @return list<array{team: int, name: string, players: int, hits: int, score: int|null}>
      */

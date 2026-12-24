@@ -16,6 +16,9 @@ final readonly class LiveGameState
 {
     /** The screen writes each into its log at once; more than these are never new to it. */
     private const int MAX_LIVES_KEPT = 20;
+    private const int MAX_PICKUPS_KEPT = 100;
+    /** A pack reports its count within 6 s of a pod's command to it: a later report is of a later command. */
+    private const int RECEIPT_SECONDS = 10;
 
     /** The phases the LMXlink bus state machine of the agent reports. */
     public const array PHASES = ['idle', 'setup', 'entry', 'playing', 'over', 'results'];
@@ -37,6 +40,10 @@ final readonly class LiveGameState
      *     was not seen before it; null while the game has had no event in its hidden end
      * @param array<int, array{type: string, at: string, off: string|null, count: int, pod: int|null, stray: bool}> $powers By vest: the power the pack
      *     got last (the console's local time of its "on" and "off"), and how many it has picked up
+     * @param array<int, array{type: string, at: string, pod: int|null, stray: bool}> $unconfirmed By vest: a team's
+     *     pickup nothing has shown the pack got yet: no points and no power until an "off" or the lives of the pack do
+     * @param list<array{seq: int, at: string, vest: int, type: string, pod: int|null, unconfirmed: bool}> $pickups The
+     *     last pickups, for the hit log
      * @param array<int, array<string, int>> $pods Seconds the timed powers last, by the unit of the minipod and the power
      * @param list<array{seq: int, at: string, team: int|null, vest: int|null, taken: int|null}> $lives What minipods
      *     took from the packs
@@ -74,6 +81,8 @@ final readonly class LiveGameState
         public array   $powers = [],
         public array   $pods = [],
         public array   $lives = [],
+        public array   $unconfirmed = [],
+        public array   $pickups = [],
     ) {
     }
 
@@ -104,6 +113,8 @@ final readonly class LiveGameState
         $overAt = $this->overAt;
         $downedAt = $this->downedAt;
         $powers = $this->powers;
+        $unconfirmed = $this->unconfirmed;
+        $pickups = $this->pickups;
         $state = [
             'game'          => $event->game ?? $this->game,
             'phase'         => $this->phase,
@@ -176,9 +187,19 @@ final readonly class LiveGameState
                 break;
             case 'lives':
                 $state['lives'] = self::livesTaken($this->lives, $event);
+                // The pack reports its count, or loses lives, right after a pod's command: it is within the pod's reach, so
+                // it got the pickup of that command. A later report is of a later command, whose own pickup may still
+                // be on its way, and says nothing of an older one.
+                $vest = $data['vest'] ?? null;
+                if (is_int($vest) && is_string($data['at'] ?? null) && isset($unconfirmed[$vest])) {
+                    $seconds = strtotime(substr($data['at'], 0, 19)) - strtotime($unconfirmed[$vest]['at']);
+                    if ($seconds >= 0 && $seconds <= self::RECEIPT_SECONDS) {
+                        [$powers, $unconfirmed] = self::confirmed($powers, $unconfirmed, $vest, substr($data['at'], 0, 19));
+                    }
+                }
                 break;
             case 'power':
-                $powers = self::powered($powers, $data);
+                [$powers, $unconfirmed, $pickups] = self::powered($powers, $unconfirmed, $pickups, $event);
                 break;
             case 'ranking':
                 $ranking = $data['ranking'] ?? null;
@@ -225,6 +246,8 @@ final readonly class LiveGameState
             $powers,
             $state['pods'] ?? $this->pods,
             $state['lives'] ?? $this->lives,
+            $unconfirmed,
+            $pickups,
         );
     }
 
@@ -333,6 +356,8 @@ final readonly class LiveGameState
             'powers'           => $this->powers,
             'pods'             => $this->pods,
             'lives'            => $this->lives,
+            'unconfirmed'      => $this->unconfirmed,
+            'pickups'          => $this->pickups,
         ];
     }
 
@@ -373,6 +398,8 @@ final readonly class LiveGameState
             self::powers($data['powers'] ?? null),
             self::storedPods($data['pods'] ?? null),
             self::storedLives($data['lives'] ?? null),
+            self::storedUnconfirmed($data['unconfirmed'] ?? null),
+            self::storedPickups($data['pickups'] ?? null),
         );
     }
 
@@ -394,40 +421,131 @@ final readonly class LiveGameState
     /**
      * The powers after a `power` event of the agent. A pack has one power: a new one replaces the old, whose "off" then
      * ends nothing. An "on" older than the current one only counts as picked up. A pickup whose power the agent could not
-     * tell (`unknown`) comes late, with the time of the pickup, and any "off" ends it.
+     * tell (`unknown`) comes late, with the time of the pickup, and any "off" ends it. A team's pickup the agent marks
+     * `unconfirmed` waits for the pack's "off" or lives: the console counts nothing to a pack out of the pod's reach.
      *
      * @param array<int, array{type: string, at: string, off: string|null, count: int, pod: int|null, stray: bool}> $powers
-     * @param array<string, mixed> $data
+     * @param array<int, array{type: string, at: string, pod: int|null, stray: bool}> $unconfirmed
+     * @param list<array{seq: int, at: string, vest: int, type: string, pod: int|null, unconfirmed: bool}> $pickups
      *
-     * @return array<int, array{type: string, at: string, off: string|null, count: int, pod: int|null, stray: bool}>
+     * @return array{array<int, array{type: string, at: string, off: string|null, count: int, pod: int|null, stray: bool}>, array<int, array{type: string, at: string, pod: int|null, stray: bool}>, list<array{seq: int, at: string, vest: int, type: string, pod: int|null, unconfirmed: bool}>}
      */
-    private static function powered(array $powers, array $data): array {
+    private static function powered(array $powers, array $unconfirmed, array $pickups, LiveEvent $event): array {
+        $data = $event->data;
         $vest = $data['vest'] ?? null;
         $type = is_string($data['power'] ?? null) ? mb_substr(mb_strtolower(trim($data['power'])), 0, 40) : '';
         // The console's local time, as the hits have it: the agent adds its zone to a power.
         $at = is_string($data['at'] ?? null) ? substr($data['at'], 0, 19) : '';
         $on = $data['on'] ?? null;
         if ( ! is_int($vest) || $type === '' || $at === '' || ! is_bool($on)) {
-            return $powers;
+            return [$powers, $unconfirmed, $pickups];
+        }
+        if ($on) {
+            $new = [
+                'type'  => $type,
+                'at'    => $at,
+                'pod'   => is_int($data['pod'] ?? null) ? $data['pod'] : null,
+                // No hit on the pod was reported: it is off and gave by settings its profile no longer says.
+                'stray' => ($data['stray'] ?? null) === true,
+            ];
+            $doubt = ($data['unconfirmed'] ?? null) === true;
+            $pickups[] = ['seq' => $event->seq, 'at' => $at, 'vest' => $vest, 'type' => $type, 'pod' => $new['pod'], 'unconfirmed' => $doubt];
+            $pickups = array_slice($pickups, -self::MAX_PICKUPS_KEPT);
+            if ($doubt) {
+                if ($at >= ($unconfirmed[$vest]['at'] ?? '')) {
+                    $unconfirmed[$vest] = $new;
+                }
+            } else {
+                $powers = self::taken($powers, $vest, $new);
+                // What the pack shows from now on is of this pickup: an older doubt stays one.
+                if (($unconfirmed[$vest]['at'] ?? '~') <= $at) {
+                    unset($unconfirmed[$vest]);
+                }
+            }
+            return [$powers, $unconfirmed, $pickups];
+        }
+        $doubted = $unconfirmed[$vest]['type'] ?? null;
+        if ($doubted === $type || $doubted === 'unknown') {
+            [$powers, $unconfirmed] = self::confirmed($powers, $unconfirmed, $vest, $at);
         }
         $power = $powers[$vest] ?? null;
-        if ($on) {
-            $count = ($power['count'] ?? 0) + 1;
-            $powers[$vest] = $power === null || $at >= $power['at']
-                ? [
-                    'type'  => $type,
-                    'at'    => $at,
-                    'off'   => null,
-                    'count' => $count,
-                    'pod'   => is_int($data['pod'] ?? null) ? $data['pod'] : null,
-                    // No hit on the pod was reported: it is off and gave by settings its profile no longer says.
-                    'stray' => ($data['stray'] ?? null) === true,
-                ]
-                : ['count' => $count] + $power;
-        } elseif ($power !== null && ($power['type'] === $type || $power['type'] === 'unknown') && $at >= $power['at']) {
+        if ($power !== null && ($power['type'] === $type || $power['type'] === 'unknown') && $at >= $power['at']) {
             $powers[$vest] = ['off' => $at] + $power;
         }
+        return [$powers, $unconfirmed, $pickups];
+    }
+
+    /**
+     * The pickup a pack was not known to have got counts, with its own time, once: the pack showed at `$at` that the pod
+     * reaches it.
+     *
+     * @param array<int, array{type: string, at: string, off: string|null, count: int, pod: int|null, stray: bool}> $powers
+     * @param array<int, array{type: string, at: string, pod: int|null, stray: bool}> $unconfirmed
+     *
+     * @return array{array<int, array{type: string, at: string, off: string|null, count: int, pod: int|null, stray: bool}>, array<int, array{type: string, at: string, pod: int|null, stray: bool}>}
+     */
+    private static function confirmed(array $powers, array $unconfirmed, int $vest, string $at): array {
+        $pickup = $unconfirmed[$vest] ?? null;
+        if ($pickup !== null && $at >= $pickup['at']) {
+            $powers = self::taken($powers, $vest, $pickup);
+            unset($unconfirmed[$vest]);
+        }
+        return [$powers, $unconfirmed];
+    }
+
+    /**
+     * One more pickup of the pack; the newest is the power it has.
+     *
+     * @param array<int, array{type: string, at: string, off: string|null, count: int, pod: int|null, stray: bool}> $powers
+     * @param array{type: string, at: string, pod: int|null, stray: bool} $pickup
+     *
+     * @return array<int, array{type: string, at: string, off: string|null, count: int, pod: int|null, stray: bool}>
+     */
+    private static function taken(array $powers, int $vest, array $pickup): array {
+        $power = $powers[$vest] ?? null;
+        $count = ($power['count'] ?? 0) + 1;
+        $powers[$vest] = $power === null || $pickup['at'] >= $power['at']
+            ? ['off' => null, 'count' => $count] + $pickup
+            : ['count' => $count] + $power;
         return $powers;
+    }
+
+    /**
+     * @return array<int, array{type: string, at: string, pod: int|null, stray: bool}>
+     */
+    private static function storedUnconfirmed(mixed $data): array {
+        $pickups = [];
+        foreach (is_array($data) ? $data : [] as $vest => $one) {
+            if (is_array($one) && is_string($one['type'] ?? null) && is_string($one['at'] ?? null)) {
+                $pickups[(int) $vest] = [
+                    'type'  => $one['type'],
+                    'at'    => $one['at'],
+                    'pod'   => is_int($one['pod'] ?? null) ? $one['pod'] : null,
+                    'stray' => ($one['stray'] ?? null) === true,
+                ];
+            }
+        }
+        return $pickups;
+    }
+
+    /**
+     * @return list<array{seq: int, at: string, vest: int, type: string, pod: int|null, unconfirmed: bool}>
+     */
+    private static function storedPickups(mixed $data): array {
+        $pickups = [];
+        foreach (is_array($data) ? $data : [] as $one) {
+            if (is_array($one) && is_string($one['type'] ?? null) && is_string($one['at'] ?? null)) {
+                $pickups[] = [
+                    'seq'         => (int) ($one['seq'] ?? 0),
+                    'at'          => $one['at'],
+                    'vest'        => (int) ($one['vest'] ?? 0),
+                    'type'        => $one['type'],
+                    'pod'         => is_int($one['pod'] ?? null) ? $one['pod'] : null,
+                    'unconfirmed' => ($one['unconfirmed'] ?? null) === true,
+                ];
+            }
+        }
+        return $pickups;
     }
 
     /**

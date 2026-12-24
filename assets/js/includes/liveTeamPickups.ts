@@ -7,11 +7,13 @@ const TEAM_PICKUP_MS = 6000;
 
 /**
  * The notices with the pickups of a whole team (every pack of it, from one pod, at once) as one row in the team's name.
- * The pickups come one per pack, some of them late, so the rows are put together each time the log is drawn.
+ * The pickups come one per pack, some of them late, so the rows are put together each time the log is drawn. A pickup
+ * nothing has shown the pack got (`unconfirmed`) stands only in such a row: the team did get the pod's gift.
  */
 export function groupTeamPickups(events: LiveNotice[], view: LiveView | null, labels: LiveLabels): LiveNotice[] {
+	const certain = (event: LiveNotice) => !event.pickup?.unconfirmed;
 	if (view === null || view.teams.length < 2) {
-		return events;
+		return events.filter(certain);
 	}
 	const size = new Map<number, number>();
 	for (const player of view.players) {
@@ -44,5 +46,5 @@ export function groupTeamPickups(events: LiveNotice[], view: LiveView | null, la
 			seq: Math.min(...together.map(one => one.seq)),
 		});
 	}
-	return grouped.size === 0 ? events : [...events.filter(event => !grouped.has(event)), ...rows];
+	return [...events.filter(event => !grouped.has(event) && certain(event)), ...rows];
 }

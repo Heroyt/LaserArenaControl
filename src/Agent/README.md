@@ -125,7 +125,10 @@ transport) reads `GET /api/live/{system id}`, at once when the hub pushes an upd
   is a death.
 - **Powers** (`power` events, from the console's log: the bus says nothing of them): one per pack, a new one replaces the old. A shield
   lasts until the next hit on its pack or its "off"; spy and stealth 30 s, blast 20 s when no "off" comes (`LIVE_SPY_SECONDS`,
-  `LIVE_STEALTH_SECONDS`, `LIVE_BLAST_SECONDS`). Every "on" adds `SCORING[16]` to the live score. Console times are local and zoneless and are read in LAC's time zone.
+  `LIVE_STEALTH_SECONDS`, `LIVE_BLAST_SECONDS`). Every "on" adds `SCORING[16]` to the live score, except a team's pickup
+  marked `unconfirmed`: nothing has shown that the pack got it, so it counts and shows only once the pack's "off" or
+  `lives` confirms it, with the time of the pickup. The power of a `stray` pod (no hit on it was reported) takes no time
+  from the pod's profile. Console times are local and zoneless and are read in LAC's time zone.
   A pickup only a minipod told of is `unknown`: it comes late, with the time of the pickup, and any "off" ends it. A `pods`
   event, once per game, gives how long the powers of each minipod last; the times above are the fallback. When every pack
   of a team gets the same power from one pod at once, the hit log writes one row for the team. A `lives` event (a hit

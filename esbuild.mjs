@@ -15,13 +15,19 @@ const watch = process.argv.includes('watch');
 console.time('Build');
 console.time('Fontawesome');
 const subset = JSON.parse(fs.readFileSync('./assets/icons/fontawesome.json', 'utf8'));
-await fontawesomeSubset(
+const iconsBuilt = await fontawesomeSubset(
         subset,
         "assets/fonts", {
             package: 'free',
             targetFormats: ['woff2', "woff", 'sfnt'],
         }
 );
+// It resolves to false, after printing the names, when Font Awesome does not know an icon of the list: the font would
+// lack it and the pages would show an empty square.
+if (!iconsBuilt) {
+    console.error('The icon fonts are incomplete: correct assets/icons/fontawesome.json.');
+    process.exit(1);
+}
 console.timeEnd('Fontawesome');
 
 console.time('Prepare');

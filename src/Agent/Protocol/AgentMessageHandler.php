@@ -168,6 +168,7 @@ readonly class AgentMessageHandler
                 return [['type' => 'pong', 'at' => $this->text($message['at'] ?? null) ?? $this->time($now)]];
             case 'state':
                 $this->store->saveConnection($device->id, $connection->withState($this->state($message), $now));
+                $this->live->refreshRules($device->systemId, $connection->run, $this->text($message['game'] ?? null));
                 return [];
             case 'result':
                 $result = $this->result($message);

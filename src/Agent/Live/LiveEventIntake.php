@@ -105,6 +105,42 @@ readonly class LiveEventIntake
     }
 
     /**
+     * The console can write a game's result file seconds after the start, and until the next event nothing would read it:
+     * the agent's state, which comes with every heartbeat, does.
+     *
+     * @param string|null $file The game's result file as the state names it
+     */
+    public function refreshRules(int $systemId, string $run, ?string $file): void {
+        if ($this->rules === null) {
+            return;
+        }
+        $lock = $this->locks->createLock('live-intake-' . $systemId, self::LOCK_TTL_SECONDS);
+        $lock->acquire(true);
+        try {
+            $system = $this->store->system($systemId);
+            if ($system === null || $system->run !== $run || $system->currentGameSeq === null) {
+                return;
+            }
+            $game = $this->store->game($systemId, $run, $system->currentGameSeq);
+            if ($game === null || $game->rules !== null || $game->phase !== 'playing') {
+                return;
+            }
+            // A name no event gave counts only when the game's start can tell its file from the last game's.
+            $file = $game->game ?? ($game->gameStart === null ? null : $file);
+            if ($file === null) {
+                return;
+            }
+            $version = $this->rules->version($systemId, $file);
+            $rules = $version === null ? null : $this->rules->rulesFor($systemId, $file, $game->gameStart);
+            if ($rules !== null) {
+                $this->store->commit($system, [$game->withRules($rules->toArray(), $version, $file)], []);
+            }
+        } finally {
+            $lock->release();
+        }
+    }
+
+    /**
      * The result file of a game has been imported, or gives no results (nobody shot): the screens stop waiting for the
      * results of that game. The file name
      * alone does not tell two systems of one type apart, so the game must also have started when the file says.

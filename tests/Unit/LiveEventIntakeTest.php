@@ -16,6 +16,7 @@ use RuntimeException;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Lock\LockFactory;
 use Symfony\Component\Lock\Store\InMemoryStore;
+use Tests\Support\Agent\FixedLiveRules;
 use Tests\Support\Agent\InMemoryLiveStateStore;
 use Tests\Support\InProcessLiveEventPublisher;
 
@@ -233,6 +234,25 @@ final class LiveEventIntakeTest extends TestCase
         self::assertSame('2026-12-21T19:30:00', $game?->gameStart);
         self::assertTrue($game?->partial);
         self::assertSame('0259.game', $game?->game);
+    }
+
+    #[Test]
+    public function a_result_file_written_after_the_start_is_read_with_the_next_state_of_the_agent(): void {
+        $rules = new FixedLiveRules(null);
+        $intake = new LiveEventIntake(
+            $this->store,
+            $this->publisher,
+            new MockClock('2026-12-22 18:00:00'),
+            new LockFactory(new InMemoryStore()),
+            rules: $rules,
+        );
+        $intake->accept(self::SYSTEM, self::RUN, [self::event(1, 'phase', ['phase' => 'playing'])]);
+        self::assertNull($this->store->game(self::SYSTEM, self::RUN, 1)?->rules);
+
+        $rules->rules = FixedLiveRules::teams();
+        $intake->refreshRules(self::SYSTEM, self::RUN, '0259.game');
+
+        self::assertNotNull($this->store->game(self::SYSTEM, self::RUN, 1)?->rules);
     }
 
     #[Test]

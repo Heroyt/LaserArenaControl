@@ -1,5 +1,7 @@
 import {formatClock, LiveHit, LivePlayer, LiveSnapshot, LiveTeam, LiveView} from './liveFeed';
 import type {LiveNotice} from './liveNotices';
+import {takeFlashes} from './liveFlashes';
+import {logFlashes, logKey} from './liveLog';
 
 /** The translated texts of the live screens, handed over by the server (`LiveLabels`). */
 export type LiveLabels = Record<string, string>;
@@ -76,6 +78,8 @@ interface Row {
 	powerTimer: number | null,
 	/** `performance.now()` of the last respawn */
 	respawnedAt: number,
+	/** The end of the light of a scorer */
+	highlightTimer: number | null,
 }
 
 /** The rows of a ranking list by vest: they stay while the order changes, so that they can move and flash. */
@@ -243,23 +247,46 @@ function stopRow(row: Row): void {
 		clearTimeout(row.powerTimer);
 		row.powerTimer = null;
 	}
+	if (row.highlightTimer !== null) {
+		clearTimeout(row.highlightTimer);
+		row.highlightTimer = null;
+	}
+}
+
+/** The flashes of the last second in a ranking list, of all its rows together */
+const listFlashes = new WeakMap<Element, number[]>();
+
+/**
+ * Whether the list of the row may flash `count` times now. The rows stand close and change places, their glow reaches
+ * over the next ones: only one budget for the whole list keeps every spot of it within the limit.
+ */
+function mayFlash(row: Row, count: number): boolean {
+	const list = row.element.parentElement;
+	if (list === null) {
+		return false;
+	}
+	const recent = listFlashes.get(list) ?? [];
+	listFlashes.set(list, recent);
+	return takeFlashes(recent, count, performance.now());
 }
 
 /**
  * The pack of the player is out: a white flash, the row dimmed for the rest of the time, then the flashes of a respawn.
- * No box flashes more than three times in a second.
+ * The ranking flashes no more than three times in a second, all its rows together.
  */
 function die(row: Row, restMs: number, flash: boolean): void {
 	stopDeath(row);
 	row.element.classList.add('live-dead');
-	if (flash && performance.now() - row.respawnedAt > 1000) {
+	if (flash && performance.now() - row.respawnedAt > 1000 && mayFlash(row, 1)) {
 		restart(row.element, 'live-hit-flash');
 		window.setTimeout(() => row.element.classList.remove('live-hit-flash'), HIT_FLASH_MS);
 	}
 	row.timer = window.setTimeout(() => {
 		row.element.classList.remove('live-dead', 'live-hit-flash');
 		row.respawnedAt = performance.now();
-		restart(row.element, 'live-respawn');
+		if (mayFlash(row, 2)) {
+			restart(row.element, 'live-respawn');
+		}
 		row.timer = window.setTimeout(() => {
 			row.element.classList.remove('live-respawn');
 			row.timer = null;
@@ -312,9 +339,13 @@ function fillRow(
 	if (before !== null && !view.hidden) {
 		const highlight = player.hits > before.hits ? 'scored' : !gate && player.deaths > before.deaths ? 'was-hit' : null;
 		if (highlight !== null) {
+			// One timer: an earlier hit's one must not put the light out, to be lit again by the next.
+			if (row.highlightTimer !== null) {
+				clearTimeout(row.highlightTimer);
+			}
 			row.element.classList.remove('scored', 'was-hit');
 			row.element.classList.add(highlight);
-			window.setTimeout(() => row.element.classList.remove(highlight), HIGHLIGHT_MS);
+			row.highlightTimer = window.setTimeout(() => row.element.classList.remove(highlight), HIGHLIGHT_MS);
 		}
 	}
 	row.player = player;
@@ -410,7 +441,7 @@ export function renderRanking(list: HTMLElement, view: LiveView | null, labels: 
 				player: null,
 				hitAt: null,
 				timer: null,
-				powerTimer: null,
+				powerTimer: null, highlightTimer: null,
 				respawnedAt: -Infinity,
 			};
 			rows.set(player.vest, row);
@@ -521,17 +552,20 @@ export function renderHits(
 	events: LiveNotice[] = [],
 	icons?: LiveIcons,
 ): void {
-	const newest = hits.at(-1)?.seq ?? 0;
-	const signature = `${view?.systemType ?? ''}|${newest}|${hits.length}|${view?.players.length ?? 0}|${events.length}`;
-	if (list.dataset.signature === signature) {
-		return;
-	}
-	list.dataset.signature = signature;
-
 	// Hits arrive out of order (a pack uploads late). What happened stands above the hit that made it.
 	const latest: (LiveHit | LiveNotice)[] = [...hits, ...events]
 		.sort((a, b) => b.t - a.t || b.seq - a.seq || Number('kind' in b) - Number('kind' in a))
 		.slice(0, max);
+	const keys = latest.map(logKey);
+	const signature = `${view?.systemType ?? ''}|${view?.players.length ?? 0}|${keys.join('|')}`;
+	if (list.dataset.signature === signature) {
+		return;
+	}
+	// The rows drawn before stay the elements they are: a row lights up once, and nothing restarts it.
+	const before = list.dataset.signature === undefined
+		? null
+		: new Map([...list.querySelectorAll<HTMLElement>(':scope > [data-key]')].map(item => [item.dataset.key!, item]));
+	list.dataset.signature = signature;
 	if (latest.length === 0) {
 		const empty = document.createElement('li');
 		empty.className = 'live-empty';
@@ -539,16 +573,16 @@ export function renderHits(
 		list.replaceChildren(empty);
 		return;
 	}
+	const now = performance.now();
+	const flash = logFlashes(before === null ? null : new Set(before.keys()), keys, now, Number(list.dataset.flashedAt ?? -Infinity));
+	if (flash) {
+		list.dataset.flashedAt = String(now);
+	}
 
 	const names = new Map(view?.players.map(player => [player.vest, player]) ?? []);
 	// With more than one mine in the log, each shows its number.
 	const mines = new Set(latest.flatMap(entry => 'kind' in entry ? [] : [entry.shooter, entry.target])
 		.filter(unit => unit >= FIRST_MINE));
-	// What is newer than the last drawing flashes; the first drawing does not.
-	const known = Number(list.dataset.lastSeq ?? Infinity);
-	const knownEvents = Number(list.dataset.events ?? Infinity);
-	list.dataset.lastSeq = String(newest);
-	list.dataset.events = String(events.length);
 	const person = (vest: number, team: number | null): HTMLElement => {
 		if (vest >= FIRST_MINE) {
 			const mine = document.createElement('span');
@@ -572,12 +606,16 @@ export function renderHits(
 		return element;
 	};
 
-	list.replaceChildren(...latest.map(entry => {
-		const item = document.createElement('li');
+	const items = latest.map((entry, i) => {
+		const old = before?.get(keys[i]);
+		const item = old ?? document.createElement('li');
+		item.dataset.key = keys[i];
+		const lit = old?.classList.contains('live-hit-new') || (flash && !old);
+		item.replaceChildren();
 		const time = part(item, 'span', 'live-hit-time');
 		time.textContent = entry.t < 0 ? '-' + formatClock(-entry.t) : formatClock(entry.t);
 		if ('kind' in entry) {
-			item.className = events.indexOf(entry) >= knownEvents ? 'live-hit live-event live-hit-new' : 'live-hit live-event';
+			item.className = 'live-hit live-event';
 			item.dataset.kind = entry.kind;
 			if (entry.team !== null && view) {
 				item.style.setProperty('--pack', `var(--team-${view.systemType}-${entry.team})`);
@@ -588,15 +626,27 @@ export function renderHits(
 			}
 			part(item, 'span', 'live-event-text').textContent = entry.text;
 		} else {
-			item.className = entry.seq > known ? 'live-hit live-hit-new' : 'live-hit';
+			item.className = 'live-hit';
 			const who = part(item, 'span', 'live-hit-who');
 			who.append(person(entry.shooter, null));
 			const target = part(who, 'span', 'live-hit-target');
 			part(target, 'span', 'live-hit-arrow').textContent = '→';
 			target.append(person(entry.target, entry.targetTeam));
 		}
+		item.classList.toggle('live-hit-new', lit === true);
 		return item;
-	}));
+	});
+	// Only the new rows go in, where they belong; moving a row would start its light again.
+	const keep = new Set<Element>(items);
+	[...list.children].filter(child => !keep.has(child)).forEach(child => child.remove());
+	let next = list.firstElementChild;
+	for (const item of items) {
+		if (item === next) {
+			next = item.nextElementSibling;
+		} else {
+			list.insertBefore(item, next);
+		}
+	}
 }
 
 export function renderPhase(element: HTMLElement, snapshot: LiveSnapshot | null, labels: LiveLabels): void {

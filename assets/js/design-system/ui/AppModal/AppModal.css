@@ -60,4 +60,11 @@
         padding: var(--space-s) var(--space-m);
         border-block-start: thin solid var(--border);
     }
+
+    @media (pointer: coarse) {
+        .app-modal .app-dialog__header .app-button {
+            min-block-size: var(--control-min-block-size);
+            min-inline-size: var(--control-min-block-size);
+        }
+    }
 }

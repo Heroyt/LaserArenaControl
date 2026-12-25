@@ -143,6 +143,15 @@
         --center-gutter: var(--space-s);
     }
 
+    /* Fingers need larger targets than a mouse pointer: 44 px (WCAG 2.5.5). */
+    @media (pointer: coarse) {
+        :root,
+        [data-theme] {
+            --control-min-block-size: 2.75rem;
+            --vest-row-block-size: 2.75rem;
+        }
+    }
+
     [data-theme='light'] {
         color-scheme: light;
     }

@@ -60,12 +60,23 @@
         translate: calc(-1 * var(--team-index) * var(--team-segment-inline-size)) 0;
     }
 
-    .app-team-picker[data-collapsed]:is(:hover, :focus-within) {
+    .app-team-picker[data-collapsed]:is([data-open], :focus-within) {
         max-inline-size: calc(var(--team-count) * var(--team-segment-inline-size));
     }
 
-    .app-team-picker[data-collapsed]:is(:hover, :focus-within) .app-team-picker__track {
+    .app-team-picker[data-collapsed]:is([data-open], :focus-within) .app-team-picker__track {
         translate: 0 0;
+    }
+
+    /* Hover only where there is one: on touch screens a tap opens it. */
+    @media (hover: hover) {
+        .app-team-picker[data-collapsed]:hover {
+            max-inline-size: calc(var(--team-count) * var(--team-segment-inline-size));
+        }
+
+        .app-team-picker[data-collapsed]:hover .app-team-picker__track {
+            translate: 0 0;
+        }
     }
 
     @media (prefers-reduced-motion: no-preference) {

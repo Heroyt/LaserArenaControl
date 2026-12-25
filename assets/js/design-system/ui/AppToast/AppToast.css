@@ -73,4 +73,11 @@
         overflow-wrap: anywhere;
         font-size: var(--step--1);
     }
+
+    @media (pointer: coarse) {
+        .app-toast__close {
+            inline-size: var(--control-min-block-size);
+            block-size: var(--control-min-block-size);
+        }
+    }
 }

@@ -1,12 +1,13 @@
 <script setup lang="ts">
-import { computed, useId } from 'vue';
+import { computed, onBeforeUnmount, ref, useId, watch } from 'vue';
 import { langText } from '../../../copy';
 import type { TeamDef, TeamKey } from '../gameTypes';
 import './AppTeamPicker.css';
 
 /**
  * The team of one player: a native radio per team, in the team's colour; a click on the chosen one clears it.
- * `collapsed` shows only the chosen team and opens on hover or focus (narrow rows). Team colours and names come from the server.
+ * `collapsed` shows only the chosen team (narrow rows). It opens on a tap or click, and also on hover or keyboard focus. Team colours and
+ * names come from the server.
  */
 const props = withDefaults(defineProps<{ teams: TeamDef[]; allowed?: TeamKey[]; collapsed?: boolean; label?: string }>(), {
     allowed: undefined,
@@ -24,6 +25,28 @@ const index = computed(() =>
     ),
 );
 
+const root = ref<HTMLElement>();
+const open = ref(false);
+
+// The first tap on a collapsed picker (collapsed by the prop or by a narrow row) only opens it: a finger cannot hover, and the
+// visible team is the chosen one, which a click would clear. Keyboard clicks (detail 0) choose as usual.
+function onClickCapture(event: MouseEvent) {
+    const element = root.value!;
+    if (open.value || event.detail === 0 || element.scrollWidth <= element.clientWidth + 1) return;
+    event.preventDefault();
+    event.stopPropagation();
+    open.value = true;
+}
+const onOutside = (event: Event) => {
+    if (!root.value?.contains(event.target as Node)) open.value = false;
+};
+watch(open, (value) => {
+    if (value) document.addEventListener('pointerdown', onOutside);
+    else document.removeEventListener('pointerdown', onOutside);
+});
+watch(model, () => (open.value = false));
+onBeforeUnmount(() => document.removeEventListener('pointerdown', onOutside));
+
 function toggle(key: TeamKey) {
     if (model.value === key) model.value = null;
 }
@@ -31,10 +54,13 @@ function toggle(key: TeamKey) {
 
 <template>
     <div
+        ref="root"
         class="app-team-picker"
         role="radiogroup"
         :aria-label="label ?? langText('game.row.team')"
         :data-collapsed="collapsed || undefined"
+        :data-open="open || undefined"
+        @click.capture="onClickCapture"
         :style="{ '--team-index': index, '--team-count': shown.length }"
     >
         <div class="app-team-picker__track">

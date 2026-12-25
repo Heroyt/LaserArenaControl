@@ -124,4 +124,11 @@
         padding-block-end: var(--space-3xs);
         translate: none;
     }
+
+    /* A taller target for a finger; the number beside it opens the vest, so the sign does not grow sideways. */
+    @media (pointer: coarse) {
+        .app-vest-number:not([data-both]) .app-vest-number__sign {
+            block-size: 100%;
+        }
+    }
 }

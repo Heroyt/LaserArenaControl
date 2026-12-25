@@ -76,4 +76,10 @@
         font-size: var(--step--1);
         color: var(--danger-text);
     }
+
+    @media (pointer: coarse) {
+        .app-select[data-size='s'] .app-select__control {
+            min-block-size: var(--control-min-block-size);
+        }
+    }
 }

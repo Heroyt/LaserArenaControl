@@ -1,5 +1,5 @@
 import { useLacEvents } from '@/composables/useLacEvents';
-import { request } from '@/utils/http';
+import { HttpError, request } from '@/utils/http';
 import { onScopeDispose, ref, shallowRef } from 'vue';
 
 /** `GET /api/game/loaded`: the part the header's clock reads. */
@@ -17,13 +17,16 @@ export type ActiveGame = NonNullable<LoadedGame['game']>;
 
 /**
  * The seconds left of the running game (null without one; below zero once its time is up and until the game is over) and the
- * game itself. Follows the game events and asks again every 30 s, as the Latte pages do. Who shows the clock decides from
- * how many minutes on.
+ * game itself. Follows the game events, reads again when the events are back after a lost connection and 30 s after the last
+ * read, as the Latte pages do. A read that fails leaves what is known; only "no game" (404) takes it away. Who shows the
+ * clock decides from how many minutes on.
  */
 export function useGameTimer(eventsUrl: string, offset: number) {
     const left = ref<number | null>(null);
     const active = shallowRef<ActiveGame | null>(null);
     let end = 0;
+    let reload: number | undefined;
+    let gone = false;
 
     const tick = () => {
         left.value = end ? Math.floor(end - Date.now() / 1000) : null;
@@ -34,20 +37,26 @@ export function useGameTimer(eventsUrl: string, offset: number) {
             active.value = game.ended ? null : (game.game ?? null);
             const running = game.started && !game.ended && !game.finished && game.startTime && game.gameLength;
             end = running ? game.startTime! + game.gameLength! + offset : 0;
-        } catch {
-            // Without a game the server answers 404.
-            active.value = null;
-            end = 0;
+        } catch (error) {
+            if (error instanceof HttpError && error.status === 404) {
+                active.value = null;
+                end = 0;
+            }
         }
         tick();
+        // In case an event was missed.
+        window.clearTimeout(reload);
+        if (!gone) reload = window.setTimeout(() => void load(), 30_000);
     };
 
-    useLacEvents(eventsUrl).on(['game-started', 'game-loaded', 'game-imported'], () => void load());
+    const events = useLacEvents(eventsUrl);
+    events.on(['game-started', 'game-loaded', 'game-imported'], () => void load());
+    events.onReconnect(() => void load());
     const second = window.setInterval(tick, 250);
-    const reload = window.setInterval(() => void load(), 30_000);
     onScopeDispose(() => {
+        gone = true;
         window.clearInterval(second);
-        window.clearInterval(reload);
+        window.clearTimeout(reload);
     });
     void load();
 

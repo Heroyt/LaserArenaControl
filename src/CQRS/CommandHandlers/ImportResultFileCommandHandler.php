@@ -280,13 +280,20 @@ readonly class ImportResultFileCommandHandler implements CommandHandlerInterface
             return;
         }
         try {
+            $content = $command->content ?? (string) file_get_contents($command->path);
+            // The console may have rewritten the file since it was parsed: that version is imported by itself.
+            if ($command->content === null && hash('sha256', $content) !== $command->contentHash) {
+                return;
+            }
+            $vests = $game->getMeta()['vests'] ?? [];
             $this->packs->results(
                 $type,
                 $command->path,
-                $command->content ?? (string) file_get_contents($command->path),
+                $content,
                 $game->code,
                 $game->start,
                 $playedAt,
+                is_array($vests) ? $vests : [],
             );
         } catch (Throwable $e) {
             $logger->warning('Failed to record the packs of the game', ['game' => $game->code]);

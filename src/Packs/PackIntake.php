@@ -6,7 +6,6 @@ namespace App\Packs;
 
 use App\Models\System;
 use App\Models\SystemType;
-use App\Tools\GameLoading\LasermaxxLoadData;
 use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
@@ -81,6 +80,8 @@ readonly class PackIntake
      *
      * @param SystemType $type The game system the file belongs to
      * @param string $path The result file
+     * @param array<mixed> $loadedByLac The vests LAC loaded, from the game's checked metadata (a note of another game
+     *                                  must not name vests of this one)
      */
     public function results(
         SystemType        $type,
@@ -89,6 +90,7 @@ readonly class PackIntake
         string            $gameCode,
         DateTimeInterface $startedAt,
         DateTimeInterface $playedAt,
+        array             $loadedByLac = [],
     ): void {
         preg_match_all('/^\s*PACK\{\s*(\d+)\s*,/m', $content, $loaded);
         preg_match_all('/^\s*PACKX\{\s*(\d+)\s*,/m', $content, $sent);
@@ -98,10 +100,8 @@ readonly class PackIntake
             return;
         }
         $sent = array_flip(array_map(intval(...), $sent[1]));
-        preg_match('/^\s*GROUP\{[^,]*,([^,}]*)/m', $content, $group);
-        $loadedByLac = LasermaxxLoadData::decodeMeta(trim($group[1] ?? ''))['vests'] ?? [];
         $lost = [];
-        foreach ([...$loaded[1], ...(is_array($loadedByLac) ? $loadedByLac : [])] as $vest) {
+        foreach ([...$loaded[1], ...$loadedByLac] as $vest) {
             $lost[(int) $vest] = ! isset($sent[(int) $vest]);
         }
         $this->repository->saveGame($systemId, $gameCode, basename($path), $startedAt, $playedAt, $lost);

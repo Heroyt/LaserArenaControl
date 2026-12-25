@@ -99,7 +99,8 @@ function fixtureArena(): FormCatalog {
 
 const games: [string, () => GameImport, 'stars' | 'rating', (() => FormCatalog)?][] = [
     ['a finished game', finished, 'rating'],
-    ['a finished game of a group no longer listed', () => ({ ...finished(), group: { id: 99, name: 'Gone' } }), 'rating'],
+    // Its table is free; a table others sit at is not taken (rules.test.ts).
+    ['a finished game of a group no longer listed', () => ({ ...finished(), group: { id: 99, name: 'Gone' }, table: { id: 2 } }), 'rating'],
     ['a finished game without variations', () => ({ ...finished(), mode: { id: 1, variations: [] } }), 'rating'],
     [
         'a finished game with low ratings',
@@ -181,14 +182,6 @@ describe('import()', () => {
         today.game.import(prepared());
         form.import(prepared(), 'stars');
         expectSame(today, form);
-    });
-
-    it('selects the group of the table when the game brings only a table', () => {
-        const form = newForm();
-        form.import({ playerCount: 0, table: { id: 3 } }, 'rating');
-        // Today `tables.ts` selects the group of an occupied table on the change of the select.
-        expect(form.group.value).toBe(6);
-        expect(form.tableId.value).toBe(3);
     });
 
     it('of the export gives the export back', () => {

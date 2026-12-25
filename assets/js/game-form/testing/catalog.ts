@@ -1,4 +1,5 @@
 import { vi } from 'vitest';
+import type { MaybeRefOrGetter } from 'vue';
 import type { FormCatalog, GameExport } from '../types';
 import { useGameForm, type GameForm } from '../useGameForm';
 
@@ -81,7 +82,8 @@ export function memoryStorage(entries: Record<string, string> = {}): Storage {
     } as Storage;
 }
 
-export const newForm = (offer: FormCatalog = catalog(), storage: Storage = memoryStorage()): GameForm => useGameForm(offer, storage);
+export const newForm = (offer: MaybeRefOrGetter<FormCatalog> = catalog(), storage: Storage = memoryStorage()): GameForm =>
+    useGameForm(offer, storage);
 
 /** `Math.random()` from a seed (mulberry32): the same draws for today's code and the new one. */
 export function seedRandom(seed: number): void {

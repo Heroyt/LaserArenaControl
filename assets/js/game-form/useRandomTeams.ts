@@ -119,7 +119,12 @@ export function useRandomTeams(form: GameForm): RandomTeams {
     });
 
     function split(assign: (vests: number[], teams: TeamKey[]) => TeamAssignment[]): boolean {
-        const vests = form.activeVests.value;
+        const active = form.activeVests.value;
+        // A registered player on two vests is one person: dealt once, and the link gives both vests the team.
+        const vests = active.filter((vest) => {
+            const { code } = form.players[vest]!;
+            return code === '' || active.find((other) => form.players[other]!.code === code) === vest;
+        });
         const teams = selected.value;
         if (vests.length < 2) {
             form.report({ rows: 'no-players' });

@@ -36,6 +36,8 @@ export interface MusicChoice {
     choosePlaylist(id: number): void;
     /** The one music mode a game is saved with: a random one of the playlist or of the group. */
     pickId(): number | null;
+    /** After the lists changed: a choice they no longer offer gives way to a fresh form's. */
+    follow(): void;
 }
 
 /** The music of a game: one mode, one of a group of modes, or one of a playlist. */
@@ -70,11 +72,12 @@ export function useMusicChoice(
         return list;
     });
 
-    state.value = options.value[0]?.value ?? '';
-    if (state.grouped) {
+    /** A fresh form's choice: the first one; grouped, the group of the first mode. */
+    function fresh(): string {
         const first = toValue(music)[0];
-        if (first) state.value = holding(first.id) ?? state.value;
+        return (state.grouped && first ? holding(first.id) : undefined) ?? options.value[0]?.value ?? '';
     }
+    state.value = fresh();
 
     /** The group choice that holds the mode. */
     function holding(id: number): string | undefined {
@@ -96,6 +99,16 @@ export function useMusicChoice(
         } else if (wasGroup) {
             state.value = String(random(members));
         }
+    }
+
+    function follow(): void {
+        if (state.value !== '' && !options.value.some((option) => option.value === state.value)) {
+            // A group whose modes changed is still that group.
+            const members = state.value.startsWith('g-') ? state.value.slice(2).split('-').map(Number) : [];
+            state.value = members.map((id) => holding(id)).find((value) => value !== undefined) ?? fresh();
+        }
+        const lists = toValue(playlists);
+        if (state.playlistId !== null && !lists.some((list) => list.id === state.playlistId)) state.playlistId = lists[0]?.id ?? null;
     }
 
     function setUsePlaylist(usePlaylist: boolean): void {
@@ -152,5 +165,6 @@ export function useMusicChoice(
         choose,
         choosePlaylist,
         pickId,
+        follow,
     };
 }

@@ -72,7 +72,7 @@ describe('validation', () => {
         // Today it loads without a word.
         expect(today.validate()).toBe(true);
         expect(form.validate()).toBe(true);
-        expect(form.problems.value).toEqual({ rows: null, missingTeam: [3], colours: false });
+        expect(form.problems.value).toEqual({ rows: null, missingTeam: [3], colours: false, table: null });
     });
 
     it('F-07: with fewer than two players in teams the load is refused on their rows', () => {

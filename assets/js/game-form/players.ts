@@ -34,3 +34,10 @@ export function isBirthday(birthday: string, today = new Date()): boolean {
     const date = new Date(birthday);
     return date.getDate() === today.getDate() && date.getMonth() === today.getMonth();
 }
+
+/** Another name, not the same one typed on: the field emptied, or written over so that neither end is left. */
+export function isAnotherName(before: string, now: string): boolean {
+    const old = before.trim().toLowerCase();
+    const next = now.trim().toLowerCase();
+    return old !== '' && (next === '' || (old[0] !== next[0] && old.at(-1) !== next.at(-1)));
+}

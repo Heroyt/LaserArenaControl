@@ -28,8 +28,11 @@ export function useModeVariationMemory(storage: Pick<Storage, 'getItem' | 'setIt
     const valuesFor = (modeId: number): Values | undefined => memory[modeId];
 
     function ensure(mode: GameMode): void {
-        if (mode.variations.length === 0) return;
-        const values = (memory[mode.id] ??= {});
+        const values = mode.variations.length > 0 ? (memory[mode.id] ??= {}) : memory[mode.id];
+        if (!values) return;
+        for (const id of Object.keys(values)) {
+            if (!mode.variations.some((variation) => String(variation.id) === id)) delete values[id];
+        }
         for (const variation of mode.variations) {
             const chosen = values[variation.id];
             if (chosen === undefined || !variation.values.some((value) => value.suffix === chosen)) {

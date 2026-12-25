@@ -21,7 +21,7 @@ export interface ValidatedForm {
  * means those players are left out (the server drops them).
  */
 export function validateForm(form: ValidatedForm): { ok: boolean; problems: FormProblems } {
-    const problems: FormProblems = { rows: null, missingTeam: [], colours: false };
+    const problems: FormProblems = { rows: null, missingTeam: [], colours: false, table: null };
     const active = form.order.filter((vest) => isActive(form.players[vest]!));
     if (active.length < 2) return { ok: false, problems: { ...problems, rows: 'no-players' } };
     if (!form.teams) return { ok: true, problems };

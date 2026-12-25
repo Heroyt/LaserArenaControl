@@ -1,7 +1,8 @@
 /** What a reload of the page, or the arena's lists changing under it, must not change. */
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { nextTick, reactive } from 'vue';
+import { nextTick, reactive, shallowRef } from 'vue';
 import { catalog, json, memoryStorage, newForm } from './testing/catalog';
+import type { FormCatalog } from './types';
 import type { GameForm } from './useGameForm';
 import { useRandomTeams } from './useRandomTeams';
 
@@ -145,6 +146,99 @@ describe('the arena’s lists changing under the open page', () => {
         offer.teams = [...offer.teams, ocean];
         expect(form.toLoadBody('load').team[5]).toEqual({ name: 'Ocean team' });
         expect(form.toLoadBody('load').team[0]).toEqual({ name: 'Reds' });
+    });
+});
+
+describe('what the page no longer offers', () => {
+    /** The page's props: a new catalog replaces the old one. */
+    function page() {
+        const offer = shallowRef(catalog());
+        const form = newForm(() => offer.value);
+        return { offer, form, change: (part: Partial<FormCatalog>) => (offer.value = { ...offer.value, ...part }) };
+    }
+
+    it('a chosen mode that is switched off leaves the form as a choice of the first mode would', () => {
+        const { offer, form, change } = page();
+        form.modeId.value = 5;
+        form.hiddenTeams.value = true;
+        form.setName(1, 'A');
+        form.setName(2, 'B');
+        change({ modes: offer.value.modes.filter((mode) => mode.id !== 5) });
+        expect(form.modeId.value).toBe(1);
+        expect(form.hiddenTeams.value).toBe(false);
+        // Players need teams again; none is sent as if the teams were hidden.
+        expect(form.validate()).toBe(false);
+        expect(form.toLoadBody('load').player[1]).not.toHaveProperty('team');
+    });
+
+    it('a colour the chosen mode stops allowing is taken from its players', () => {
+        const { offer, form, change } = page();
+        form.setName(1, 'A');
+        form.setTeam(1, 0);
+        change({ modes: offer.value.modes.map((mode) => (mode.id === 1 ? { ...mode, teams: [1, 2] } : mode)) });
+        expect(form.players[1]!.team).toBeNull();
+        expect(form.modeId.value).toBe(1);
+    });
+
+    it('a table that is gone is not sent', () => {
+        const { form, change } = page();
+        form.tableId.value = 2;
+        change({ tables: [{ id: 3, name: '3', groupId: null }] });
+        expect(form.tableId.value).toBeNull();
+        expect(form.toLoadBody('load').tableSelect).toBe('');
+    });
+
+    it('a variation value that is gone falls back to the default, a variation that is gone is forgotten', () => {
+        const { offer, form, change } = page();
+        form.setVariation(1, '-BM');
+        form.setVariation(3, '-L9');
+        const mines = {
+            id: 1,
+            name: 'Mines',
+            values: ['', '-NEW'].map((suffix) => ({ suffix, label: suffix })),
+        };
+        change({ modes: offer.value.modes.map((mode) => (mode.id === 1 ? { ...mode, variations: [mines] } : mode)) });
+        expect(form.variations.value).toEqual({ 1: '' });
+        expect(form.toLoadBody('load').variation).toEqual({ 1: '' });
+        expect(form.toExport().mode.variations).toEqual({ 1: '' });
+    });
+
+    it('a music mode that is gone gives way to the default', () => {
+        const { offer, form, change } = page();
+        form.music.value.value = '24';
+        change({ music: offer.value.music.filter((mode) => mode.id !== 24) });
+        expect(form.music.value.value).toBe('9');
+        expect(form.toLoadBody('load').music).toBe('9');
+    });
+
+    it('a chosen music group stays chosen when its modes change, and goes when it is gone', () => {
+        const { offer, form, change } = page();
+        form.music.grouped.value = true;
+        form.music.value.value = 'g-23-24-27';
+        change({ music: offer.value.music.filter((mode) => mode.id !== 24) });
+        expect(form.music.value.value).toBe('g-23-27');
+        change({ music: offer.value.music.filter((mode) => mode.group !== 'Rock') });
+        expect(form.music.value.value).toBe('9');
+    });
+
+    it('a playlist that is gone gives way to the first one', () => {
+        const { offer, form, change } = page();
+        form.music.usePlaylist.value = true;
+        form.music.playlistId.value = 2;
+        change({ playlists: offer.value.playlists.filter((list) => list.id !== 2) });
+        expect(form.toLoadBody('load').playlist).toBe('1');
+    });
+});
+
+describe('linked players', () => {
+    it('a player without a team is not the one of the same name in the first team', () => {
+        const form = newForm();
+        form.setName(1, 'Petr');
+        form.setName(2, 'Petr');
+        form.setTeam(2, 0);
+        expect(form.links.value).toEqual({});
+        form.stepSkill(1, 1);
+        expect([form.players[1]!.skill, form.players[2]!.skill]).toEqual([2, 1]);
     });
 });
 

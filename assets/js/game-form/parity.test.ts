@@ -214,6 +214,9 @@ describe('linked players', () => {
             for (const vest of vests) {
                 today.type(vest, name);
                 form.setName(vest, name);
+                // In a team: without one the new form links by code only (rules.test.ts).
+                today.team(vest, 0);
+                form.setTeam(vest, 0);
             }
         };
         both('Alpha', 1, 2, 3);
@@ -283,13 +286,13 @@ describe('random teams', () => {
 
     for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) {
         for (const kind of ['shuffle', 'shuffleFair'] as const) {
-            it(`${kind} with seed ${seed} deals as today, the linked rows too`, () => {
+            it(`${kind} with seed ${seed} deals as today`, () => {
                 const today = openToday(catalog());
                 const form = newForm();
                 const random = useRandomTeams(form);
                 catalog().vests.forEach(({ num }, i) => {
-                    // Two rows of one name and, sometimes, a row left empty.
-                    const name = num === 7 ? 'P1' : num === 6 && seed % 2 === 0 ? '' : `P${num}`;
+                    // Sometimes a row left empty. Linked rows differ from today on purpose (rules.test.ts).
+                    const name = num === 6 && seed % 2 === 0 ? '' : `P${num}`;
                     today.type(num, name);
                     form.setName(num, name);
                     today.skill(num, stars[i]!);

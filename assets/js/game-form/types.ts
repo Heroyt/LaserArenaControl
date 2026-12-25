@@ -73,7 +73,10 @@ export interface FormPlayer {
     realSkill: number;
     vip: boolean;
     birthday: boolean;
-    /** The stars were set for this row by hand (or came as stars): picking a registered player leaves them. */
+    /**
+     * The stars were set for this row by hand (or came as stars): picking a registered player into another row leaves
+     * them. Picked into this row, the player brings their own.
+     */
     handSkill: boolean;
     /** The birthday mark came with the player in the row, so another name takes it away. */
     birthdayOfRecord: boolean;
@@ -100,6 +103,8 @@ export interface FormProblems {
     missingTeam: number[];
     /** On the colours of the random teams: fewer than two are picked. */
     colours: boolean;
+    /** The table of an imported game was not taken: other people sit at it. */
+    table: 'occupied' | null;
 }
 
 export type TeamNameProblem = 'empty' | 'long';

@@ -35,7 +35,7 @@ export interface PlayerLink {
 }
 
 /** Who is the same person: the same code, or without a code the same name in the same team. */
-export const playerIdentifier = (player: Readonly<FormPlayer>): string => player.code || `${player.name}|${player.team ?? '0'}`;
+export const playerIdentifier = (player: Readonly<FormPlayer>): string => player.code || `${player.name}|${player.team}`;
 
 export function linkHash(identifier: string): number {
     let hash = 0;
@@ -60,7 +60,8 @@ export function usePlayerLinks(players: Readonly<Record<number, Readonly<FormPla
         const groups = new Map<string, number[]>();
         for (const vest of toValue(order)) {
             const player = players[vest]!;
-            if (!isActive(player)) continue;
+            // Without a code and a team, the same name says nothing: two players, not one.
+            if (!isActive(player) || (player.code === '' && player.team === null)) continue;
             const identifier = playerIdentifier(player);
             const group = groups.get(identifier);
             if (group) group.push(vest);

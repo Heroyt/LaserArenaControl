@@ -5,7 +5,7 @@ This file lists the tools the project uses and how to run them.
 
 ## Versions
 
-> **Project exception:** PHP 8.6, with code and tests valid on 8.4 until the production image and CI move; the other rows apply. ([ADR](../../docs/adr/0006-php-8-6.md))
+> **Project exception:** PHP 8.6 in the image and CI; `composer.json` needs at least 8.5; the other rows apply. ([ADR](../../docs/adr/0006-php-8-6.md))
 
 | Area                 | Tool                                                                                             |
 | -------------------- | ------------------------------------------------------------------------------------------------ |

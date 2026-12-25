@@ -1,91 +1,146 @@
 import { useBusy } from '@/composables/useBusy';
 import { useLacEvents } from '@/composables/useLacEvents';
 import { useNotifications } from '@/composables/useNotifications';
-import { HttpError, request } from '@/utils/http';
-import { getCurrentScope, onScopeDispose, readonly, shallowRef, toValue, watch, type MaybeRefOrGetter } from 'vue';
+import { request } from '@/utils/http';
+import { computed, getCurrentScope, onScopeDispose, shallowRef, toValue, watch, type MaybeRefOrGetter, type ShallowRef } from 'vue';
 
-export type ConsoleStatus = 'DOWNLOAD' | 'DOWNLOADING' | 'STANDBY' | 'ARMED' | 'PLAYING';
+const STATUSES = ['DOWNLOAD', 'DOWNLOADING', 'STANDBY', 'ARMED', 'PLAYING', 'UNKNOWN'] as const;
 
-type StatusResponse = { values?: { status?: ConsoleStatus } };
+export type ConsoleStatus = (typeof STATUSES)[number];
 
-/** How often the status is read: every minute, and often while the console downloads by itself. */
+/** `values.status` of `GameControl`: the answer to `status`, and to a command it refuses because of it. */
+type StatusResponse = { values?: { status?: string } };
+
+/** How often the status is read: every minute, and often while the scores wait for a decision or download. */
 export const POLL_MS = 60_000;
-export const DOWNLOADING_POLL_MS = 5_000;
+export const DOWNLOAD_POLL_MS = 5_000;
 
-// Module state: the console's status as last read, also for parts outside the game form (the idle screen).
-const consoleStatus = shallowRef<ConsoleStatus | null>(null);
+/** The console of one system, shared by everybody who watches it. */
+type System = {
+    readonly id: number | null;
+    readonly status: ShallowRef<ConsoleStatus | null>;
+    users: number;
+    /** The number of the newest status read: the answer to an older one is out of date. */
+    reads: number;
+    reading: Promise<ConsoleStatus | null> | null;
+    timer: ReturnType<typeof setInterval> | undefined;
+};
 
-/** The status of the console as last read by any `useConsoleControl`. */
-export const currentConsoleStatus = readonly(consoleStatus);
+// Module state: the watched systems, and the one chosen last for parts outside the game form (the idle screen).
+const systems = new Map<number | null, System>();
+const latest = shallowRef<System | null>(null);
+
+/** The status of the console of the system chosen last, as last read. */
+export const currentConsoleStatus = computed(() => latest.value?.status.value ?? null);
+
+const url = (command: string, id: number | null) => (id === null ? `/control/${command}` : `/control/${command}/${id}`);
+
+/** The console answers with what it says itself, which may be an error text. */
+const known = (status: string | undefined): ConsoleStatus | null =>
+    status === undefined ? null : (STATUSES.find((name) => name === status) ?? 'UNKNOWN');
+
+/** Starts the wait for the next poll anew, as long as the status now known asks for. */
+function schedule(system: System): void {
+    clearInterval(system.timer);
+    if (system.users === 0) return;
+    const status = system.status.value;
+    system.timer = setInterval(() => void share(system), status === 'DOWNLOAD' || status === 'DOWNLOADING' ? DOWNLOAD_POLL_MS : POLL_MS);
+}
+
+function apply(system: System, status: ConsoleStatus | null): void {
+    if (status !== null) system.status.value = status;
+    schedule(system);
+}
+
+/** A new status read; answers to the ones asked before it no longer count. */
+function read(system: System): Promise<ConsoleStatus | null> {
+    const number = ++system.reads;
+    const reading: Promise<ConsoleStatus | null> = request<StatusResponse>(url('status', system.id))
+        .then((response) => {
+            const status = known(response.values?.status);
+            if (number === system.reads) apply(system, status);
+            return status;
+        })
+        .catch((error: unknown) => {
+            if (system.users > 0) useNotifications().notifyError(error);
+            if (number === system.reads) schedule(system);
+            return null;
+        })
+        .finally(() => {
+            if (system.reading === reading) system.reading = null;
+        });
+    return (system.reading = reading);
+}
+
+/** The status read in flight, or a new one: enough for polls and events, which only ask what is new. */
+const share = (system: System) => system.reading ?? read(system);
+
+function attach(id: number | null): System {
+    let system = systems.get(id);
+    if (!system) systems.set(id, (system = { id, status: shallowRef(null), users: 0, reads: 0, reading: null, timer: undefined }));
+    if (system.users++ === 0) schedule(system);
+    latest.value = system;
+    return system;
+}
+
+function detach(system: System): void {
+    if (--system.users > 0) return;
+    clearInterval(system.timer);
+    system.reads++;
+    systems.delete(system.id);
+}
 
 /**
  * The console of a system: its status, kept current by the arena's events and by polling, and the commands of the new
- * game page (`GameControl`). A command shows the loading indicator and reports failures itself; it resolves to whether
- * the console did it.
+ * game page (`GameControl`). A command shows the loading indicator and reports failures itself; it reads the status
+ * again and resolves to whether the console did it.
  *
  * @param systemId The system, or null for the default one.
  * @param eventsUrl The `shell.eventsUrl` prop.
  */
 export function useConsoleControl(systemId: MaybeRefOrGetter<number | null>, eventsUrl: string) {
     const busy = useBusy();
-    const notifications = useNotifications();
     const events = useLacEvents(eventsUrl);
-    let reading: Promise<ConsoleStatus | null> | null = null;
-    let timer: ReturnType<typeof setInterval> | undefined;
+    const watched = shallowRef(attach(toValue(systemId)));
+    void share(watched.value);
 
-    const url = (command: string) => {
-        const id = toValue(systemId);
-        return id === null ? `/control/${command}` : `/control/${command}/${id}`;
-    };
+    // Synchronous, so that a command given right after the switch goes to the new system.
+    watch(
+        () => toValue(systemId),
+        (id) => {
+            const left = watched.value;
+            watched.value = attach(id);
+            detach(left);
+            void share(watched.value);
+        },
+        { flush: 'sync' },
+    );
+    events.on(['game-imported', 'game-started', 'game-loaded'], () => void share(watched.value));
+    // What happened while the connection was down may be newer than a read still in flight.
+    events.onReconnect(() => void read(watched.value));
+    if (getCurrentScope()) onScopeDispose(() => detach(watched.value));
 
-    function setStatus(status: ConsoleStatus): void {
-        if (consoleStatus.value === 'DOWNLOADING' && status !== 'DOWNLOADING') poll(POLL_MS);
-        else if (consoleStatus.value !== 'DOWNLOADING' && status === 'DOWNLOADING') poll(DOWNLOADING_POLL_MS);
-        consoleStatus.value = status;
-    }
-
-    function poll(every: number): void {
-        clearInterval(timer);
-        timer = setInterval(() => void refresh(), every);
-    }
-
-    /** Reads the status; calls while one is running share it. */
-    function refresh(): Promise<ConsoleStatus | null> {
-        reading ??= request<StatusResponse>(url('status'))
-            .then((response) => {
-                const status = response.values?.status ?? null;
-                if (status !== null) setStatus(status);
-                return status;
-            })
-            .catch((error: unknown) => {
-                notifications.notifyError(error);
-                return null;
-            })
-            .finally(() => (reading = null));
-        return reading;
-    }
-
-    function failed(error: unknown): false {
-        notifications.notifyError(error);
-        // LAC answers a command during a download with the status instead of doing it.
-        if (error instanceof HttpError && (error.body as { message?: unknown } | null)?.message === 'DOWNLOAD') setStatus('DOWNLOAD');
-        return false;
-    }
-
-    /** A command LAC answers with a status instead of doing it, when the console is busy. */
-    async function command(name: string, body: Record<string, unknown>, then: ConsoleStatus): Promise<boolean> {
-        const response = await request<StatusResponse>(url(name), { method: 'POST', body });
-        if (response.values?.status !== undefined) {
-            setStatus(response.values.status);
-            return false;
+    /**
+     * @param then The status the console is in once it has done the command; null when only it can tell.
+     */
+    async function command(system: System, name: string, then: ConsoleStatus | null, body?: Record<string, unknown>): Promise<boolean> {
+        let done = false;
+        try {
+            const response = await request<StatusResponse>(url(name, system.id), { method: 'POST', body });
+            // LAC answers with the status instead of doing the command while the console is busy.
+            const refused = known(response.values?.status);
+            done = refused === null;
+            apply(system, refused ?? then);
+        } catch (error) {
+            useNotifications().notifyError(error);
         }
-        setStatus(then);
-        return true;
+        await read(system);
+        return done;
     }
 
     /** Loads the game mode into the console (arms it). */
     function load(mode: string): Promise<boolean> {
-        return busy.run(() => command('loadSafe', { mode }, 'ARMED').catch(failed));
+        return busy.run(() => command(watched.value, 'loadSafe', 'ARMED', { mode }));
     }
 
     /**
@@ -94,9 +149,10 @@ export function useConsoleControl(systemId: MaybeRefOrGetter<number | null>, eve
      */
     function start(mode: string | null = null): Promise<boolean> {
         return busy.run(async () => {
-            const status = await refresh();
-            if (status === 'ARMED') return command('startSafe', { mode: null }, 'PLAYING').catch(failed);
-            if (status === 'STANDBY') return command('startSafe', { mode }, 'ARMED').catch(failed);
+            const system = watched.value;
+            const status = await read(system);
+            if (status === 'ARMED') return command(system, 'startSafe', 'PLAYING', { mode: null });
+            if (status === 'STANDBY') return command(system, 'startSafe', 'ARMED', { mode });
             return false;
         });
     }
@@ -104,39 +160,26 @@ export function useConsoleControl(systemId: MaybeRefOrGetter<number | null>, eve
     /** Ends the armed or running game. */
     function stop(): Promise<boolean> {
         return busy.run(async () => {
-            const status = await refresh();
+            const system = watched.value;
+            const status = await read(system);
             if (status !== 'ARMED' && status !== 'PLAYING') return false;
-            return command('stop', {}, 'STANDBY').catch(failed);
-        });
-    }
-
-    /** A command whose outcome only the next status tells. */
-    function decide(name: string): Promise<boolean> {
-        return busy.run(async () => {
-            try {
-                await request(url(name), { method: 'POST' });
-            } catch (error) {
-                return failed(error);
-            }
-            await refresh();
-            return true;
+            return command(system, 'stop', 'STANDBY');
         });
     }
 
     /** While the console waits for a decision about the scores: try again. */
-    const retryDownload = () => decide('retry');
+    const retryDownload = () => busy.run(() => command(watched.value, 'retry', null));
     /** While the console waits for a decision about the scores: give them up. */
-    const cancelDownload = () => decide('cancel');
+    const cancelDownload = () => busy.run(() => command(watched.value, 'cancel', null));
 
-    events.on(['game-imported', 'game-started', 'game-loaded'], () => void refresh());
-    events.onReconnect(() => void refresh());
-    watch(
-        () => toValue(systemId),
-        () => void refresh(),
-        { immediate: true },
-    );
-    poll(POLL_MS);
-    if (getCurrentScope()) onScopeDispose(() => clearInterval(timer));
-
-    return { status: currentConsoleStatus, refresh, load, start, stop, retryDownload, cancelDownload };
+    return {
+        status: computed(() => watched.value.status.value),
+        /** Reads the status; calls while one is running share it. */
+        refresh: () => share(watched.value),
+        load,
+        start,
+        stop,
+        retryDownload,
+        cancelDownload,
+    };
 }

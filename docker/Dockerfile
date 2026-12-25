@@ -1,4 +1,4 @@
-# PHP version of the image: 8.6, as production runs (D-106); composer.json needs at least 8.5.
+# PHP version of the image: 8.6, as production runs; composer.json needs at least 8.5.
 ARG PHP_VERSION=8.6
 
 FROM php:${PHP_VERSION}-cli-alpine AS ext-builder

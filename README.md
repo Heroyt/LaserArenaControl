@@ -196,7 +196,7 @@ Builds webpack assets. Watches assets changes and auto-builds on save.
 
 The Latte pages keep working beside the Vue pages; a moved page replaces the Latte one (no switch).
 
-1. **Components first** (D-184): the page is built only from components seen and approved in Storybook (`pnpm run storybook`).
+1. **Components first**: the page is built only from components seen and approved in Storybook (`pnpm run storybook`).
    UI comes from `@/design-system`; the rules are in `docs/design-system/`.
 2. **Controller**: extend `App\Http\Inertia\VuePageController` and return `$this->vuePage('settings/Packs', [...])` with typed
    props (never a prop named `app`, `page` or `request`: Inertia drops them; the shell's own prop is `shell`).

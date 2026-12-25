@@ -16,17 +16,17 @@ type LoadedGame = {
 export type ActiveGame = NonNullable<LoadedGame['game']>;
 
 /**
- * The seconds left of the running game for the header's clock (null while there is nothing to show: no game, or more time left
- * than `showAfter` minutes) and the game itself. Follows the game events and asks again every 30 s, as the Latte header does.
+ * The seconds left of the running game (null without one; below zero once its time is up and until the game is over) and the
+ * game itself. Follows the game events and asks again every 30 s, as the Latte pages do. Who shows the clock decides from
+ * how many minutes on.
  */
-export function useGameTimer(eventsUrl: string, offset: number, showAfter: number) {
-    const seconds = ref<number | null>(null);
+export function useGameTimer(eventsUrl: string, offset: number) {
+    const left = ref<number | null>(null);
     const active = shallowRef<ActiveGame | null>(null);
     let end = 0;
 
     const tick = () => {
-        const left = end - Date.now() / 1000;
-        seconds.value = left > 0 && left <= showAfter * 60 ? Math.floor(left) : null;
+        left.value = end ? Math.floor(end - Date.now() / 1000) : null;
     };
     const load = async () => {
         try {
@@ -51,5 +51,8 @@ export function useGameTimer(eventsUrl: string, offset: number, showAfter: numbe
     });
     void load();
 
-    return { seconds, game: active };
+    return { left, game: active };
 }
+
+/** What a clock shows of the seconds left: from `minutes` before the end, staying at zero after it; null before. */
+export const clock = (left: number | null, minutes: number): number | null => (left === null || left > minutes * 60 ? null : Math.max(0, left));

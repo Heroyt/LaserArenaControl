@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useGameTimer } from '@/composables/useGameTimer';
+import { clock, useGameTimer } from '@/composables/useGameTimer';
 import { langText } from '@/copy';
 import { AppGameTimer, AppLanguageMenu, AppNavBar, AppSkipLink, AppThemeSwitch, AppToast } from '@/design-system';
 import type { MenuItemProps, ShellProps } from '@/payload/types';
@@ -23,7 +23,10 @@ const items = computed(() => {
     );
 });
 
-const { seconds, game } = useGameTimer(shell.value.eventsUrl, shell.value.timer.offset, shell.value.timer.idleShowAfter);
+const { left, game } = useGameTimer(shell.value.eventsUrl, shell.value.timer.offset);
+// The Latte header's clock: from half an hour before the end. The idle screen has its own setting.
+const headerSeconds = computed(() => clock(left.value, 30));
+const idleSeconds = computed(() => clock(left.value, shell.value.timer.idleShowAfter));
 
 const theme = ref(shell.value.theme);
 const remember = (name: string, value: string) => {
@@ -72,7 +75,7 @@ const restart = async (event: MouseEvent) => {
     <div class="staff-layout__header" @click.capture="restart">
         <AppNavBar brand="LaserArenaControl" :items="items">
             <template #actions>
-                <AppGameTimer v-if="seconds !== null" :seconds="seconds" />
+                <AppGameTimer v-if="headerSeconds !== null" :seconds="headerSeconds" />
                 <AppThemeSwitch :theme="theme" @change="setTheme" />
                 <AppLanguageMenu :languages="shell.languages" @select="setLanguage" />
             </template>
@@ -92,5 +95,5 @@ const restart = async (event: MouseEvent) => {
         />
         <slot name="toasts" />
     </div>
-    <IdleScreen :game="game" :seconds="seconds" />
+    <IdleScreen :game="game" :seconds="idleSeconds" />
 </template>

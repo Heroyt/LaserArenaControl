@@ -10,6 +10,7 @@
         --team-text: var(--text);
         --team-index: 0;
         --team-count: 6;
+        --team-shift: 0;
 
         display: flex;
         flex: none;

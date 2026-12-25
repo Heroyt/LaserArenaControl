@@ -6,7 +6,7 @@ import AppModal from '../ui/AppModal/AppModal.vue';
 import AppPlayerRow from '../ui/AppPlayerRow/AppPlayerRow.vue';
 import AppThresholdForm from '../ui/AppThresholdForm/AppThresholdForm.vue';
 import AppToast from '../ui/AppToast/AppToast.vue';
-import type { ConsoleStatus } from '../ui/gameTypes';
+import type { ConsoleStatus, PlayerEntry, TeamKey } from '../ui/gameTypes';
 import { stack, teams } from './lac'; // also loads the catalog's texts
 
 // Declared, or Storybook drops them from the URL.
@@ -83,8 +83,8 @@ const chosen = {
     setup() {
         const first = [0, 2, 5, null] as const;
         const rows = [459, 550].flatMap((width) => first.map((team) => ({ width, team, id: `${width}-${team ?? 'none'}` })));
-        const picked = ref<Record<string, number | null>>({});
-        const value = (row: (typeof rows)[number]) => (row.id in picked.value ? picked.value[row.id]! : row.team);
+        const picked = ref<Record<string, TeamKey | null>>({});
+        const value = (row: (typeof rows)[number]): TeamKey | null => (row.id in picked.value ? picked.value[row.id]! : row.team);
         return () =>
             stack([
                 button('Znovu', () => (picked.value = {})),
@@ -93,9 +93,9 @@ const chosen = {
                         h(AppPlayerRow, {
                             teams,
                             vest: { num: 1, type: 'vest', status: 'ok', info: '' },
-                            player: { name: 'Hráč', team: value(row), vip: false, birthday: false, skill: 1 },
-                            onUpdate: (change: { team?: number | null }) => {
-                                if ('team' in change) picked.value = { ...picked.value, [row.id]: change.team! };
+                            player: { name: 'Hráč', team: value(row), vip: false, birthday: false, skill: 1, registered: false },
+                            onUpdate: (change: Partial<PlayerEntry>) => {
+                                if (change.team !== undefined) picked.value = { ...picked.value, [row.id]: change.team };
                             },
                         }),
                     ]),

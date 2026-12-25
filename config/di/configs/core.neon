@@ -1,5 +1,4 @@
 services:
-	version: App\Services\VersionService
 	regression: App\Services\RegressionCalculator
 
 	image: App\Services\ImageService([1000,600,250])

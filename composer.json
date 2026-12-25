@@ -97,7 +97,8 @@
     "lsr/otel": "^0.1.9",
     "lsr/inertia": "^0.1.9",
     "lsr/text-catalog": "^0.5",
-    "nette/assets": "^1.0"
+    "nette/assets": "^1.0",
+    "vlucas/phpdotenv": "^5.6"
   },
   "require-dev": {
     "roave/security-advisories": "dev-latest",

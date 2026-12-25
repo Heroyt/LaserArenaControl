@@ -9,7 +9,8 @@ parameters:
 		charset: utf8mb4
 		database: lac
 		user: root
-		password: 'laser-arena-control'
+		# No default: DB_PASSWORD (config/di/environment.php) or private/config.neon
+		password: ''
 services:
 	# The database log keeps its own daily file (logs/db-*.log) instead of the autowired application logger
 	db.logger:

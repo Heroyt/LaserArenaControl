@@ -13,10 +13,7 @@ declare(strict_types=1);
 use App\Core\Di\EnvironmentParameters;
 use App\Core\Telemetry\Telemetry;
 
-$env = static function (string $name): ?string {
-    $value = $_ENV[$name] ?? $_SERVER[$name] ?? getenv($name);
-    return is_string($value) ? $value : null;
-};
+$env = EnvironmentParameters::reader(ROOT);
 $parameters = EnvironmentParameters::collect($env);
 $config = ['parameters' => $parameters];
 if (Telemetry::isEnabled($env)) {

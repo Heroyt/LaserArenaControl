@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Core\Di;
 
+use Dotenv\Dotenv;
 use InvalidArgumentException;
 
 /**
@@ -21,13 +22,18 @@ final class EnvironmentParameters
     /**
      * Environment variable => [parameter path in dot notation, type of the value].
      *
-     * Only variables that no shipped compose file or image sets belong here: the DB_* variables are set by
-     * docker-compose-*.yml but have never been read, so reading them changes where an arena connects. They are mapped
-     * only once the owner decides so.
+     * The database connection: the password has no default in the neon files, so an installation names it here (or in
+     * `private/config.neon`). `DB_DATABASE` is what the compose files of this repository set; `DB_NAME` wins over it.
      *
      * @var array<string, array{string, ParameterType}>
      */
     public const array MAP = [
+        'DB_HOST'                                       => ['db.host', 'string'],
+        'DB_PORT'                                       => ['db.port', 'int'],
+        'DB_DATABASE'                                   => ['db.database', 'string'],
+        'DB_NAME'                                       => ['db.database', 'string'],
+        'DB_USER'                                       => ['db.user', 'string'],
+        'DB_PASSWORD'                                   => ['db.password', 'string'],
         'REDIS_HOST'                                    => ['redis.host', 'string'],
         'GOTENBERG_HOST'                                => ['gotenberg.host', 'string'],
         'GOTENBERG_PORT'                                => ['gotenberg.port', 'int'],
@@ -59,6 +65,24 @@ final class EnvironmentParameters
             $parameters = self::set($parameters, explode('.', $path), self::cast($variable, $raw, $type));
         }
         return $parameters;
+    }
+
+    /**
+     * Reads one variable: the environment of the process first, then the `.env` file of the directory.
+     *
+     * The file is read here and not taken from the framework's configuration: that one skips it when its own cache is
+     * valid, and the container is compiled in such processes too.
+     *
+     * @return callable(string): ?string
+     */
+    public static function reader(string $directory): callable {
+        Dotenv::createImmutable($directory)->safeLoad();
+        return static function (string $name): ?string {
+            // The process first: phpdotenv does not see a variable that exists only in getenv()
+            $process = getenv($name);
+            $value = $process !== false ? $process : ($_ENV[$name] ?? $_SERVER[$name] ?? null);
+            return is_string($value) ? $value : null;
+        };
     }
 
     /**

@@ -25,6 +25,8 @@ lsrPipeline(
     image: 'laser-arena-control',
     phpImage: 'php:8.6',
     nodeImage: 'php-node:8.6',
+    // The test images are public: no registry login, so no build of a branch or a pull request needs a registry key.
+    testRegistryLogin: false,
     // The tests copy `tests/private/config.ini` themselves; the boot check needs the same files and the DI/Latte temp directories.
     prepareCommand: 'mkdir -p temp/di temp/latte && (test -f private/config.ini || cp tests/private/config.ini private/config.ini) && php bin/console list --no-interaction',
     php: [

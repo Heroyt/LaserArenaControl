@@ -1,35 +1,42 @@
 import { useBusy } from '@/composables/useBusy';
-import type { ConsoleStatus } from '@/composables/useConsoleControl';
 import { useNotifications } from '@/composables/useNotifications';
 import { request } from '@/utils/http';
-import { getCurrentScope, onScopeDispose, readonly, shallowRef, toValue, type MaybeRefOrGetter, type Ref } from 'vue';
+import { getCurrentScope, onScopeDispose, readonly, shallowRef, type Ref } from 'vue';
 import type { LoadBody } from './types';
 import type { GameForm } from './useGameForm';
+import type { SavedForm } from './useSavedForm';
 
 /** `values` of the answer of `POST /api/game/load/{system}`. */
 type LoadResponse = { values?: { mode?: string; group?: number | string | null; groupName?: string | null } };
 
 /** What a load needs of `useConsoleControl`. */
 export interface ConsoleCommands {
-    refresh(): Promise<ConsoleStatus | null>;
     load(mode: string): Promise<boolean>;
-    start(mode?: string | null): Promise<boolean>;
+    /** An armed console starts at once; one standing by is given what `mode()` loads. */
+    start(mode: () => Promise<string | null>): Promise<boolean>;
 }
 
 export interface GameLoadOptions {
-    systemId: MaybeRefOrGetter<number>;
-    form: Pick<GameForm, 'validate' | 'toLoadBody' | 'toExport' | 'group' | 'groupCreated'>;
+    /** The page's system: another one is another page. */
+    systemId: number;
+    form: Pick<GameForm, 'validate' | 'toLoadBody' | 'toExport' | 'group' | 'customGroupName' | 'groupCreated'>;
     /** Null without the feature `control`: Load only writes the game file and Start does nothing. */
     control: ConsoleCommands | null;
+    saved: Pick<SavedForm, 'groupMade'>;
     /** The feature `preparedGames`: what goes to the vests is kept as "last loaded". */
     keepLoaded?: boolean;
     /** After it was kept. */
     onKept?: () => void;
 }
 
+/** Why a load that LAC accepted did not reach the console: the page shows it. */
+export type LoadFailure = 'mode-without-load-name';
+
 export interface GameLoad {
-    /** A load or start is on its way; another one is ignored. */
+    /** A game is on its way to LAC; another load is ignored. Start does not wait for it on an armed console. */
     loading: Readonly<Ref<boolean>>;
+    /** Of the last load or start. */
+    failure: Readonly<Ref<LoadFailure | null>>;
     /** True when the game is on the vests (and in the console). */
     load(): Promise<boolean>;
     /** Starts the armed game; a console standing by loads the form first. */
@@ -37,62 +44,77 @@ export interface GameLoad {
 }
 
 /** The Load and Start buttons: the form to LAC, then the command to the console. */
-export function useGameLoad({ systemId, form, control, keepLoaded = false, onKept }: GameLoadOptions): GameLoad {
+export function useGameLoad({ systemId, form, control, saved, keepLoaded = false, onKept }: GameLoadOptions): GameLoad {
     const busy = useBusy();
     const loading = shallowRef(false);
+    const failure = shallowRef<LoadFailure | null>(null);
+    let starting = false;
     // A page that was left no longer owns the form; the operator's load still reaches the console.
     let left = false;
     if (getCurrentScope()) onScopeDispose(() => (left = true));
 
-    async function send(action: LoadBody['action'], command: ((mode: string) => Promise<boolean>) | null): Promise<boolean> {
-        const system = toValue(systemId);
+    /** The form to LAC: the mode the console is to load, or null when there is nothing to load. */
+    async function send(action: LoadBody['action']): Promise<string | null> {
         const body = form.toLoadBody(action);
+        const newGroup = form.group.value === 'new-custom' ? form.customGroupName.value : null;
         if (keepLoaded) {
             // Not awaited: keeping the game never delays it.
-            request('/prepared/loaded', { method: 'POST', body: { ...form.toExport(), system } })
+            request('/prepared/loaded', { method: 'POST', body: { ...form.toExport(), system: systemId } })
                 .then(onKept)
                 .catch((error: unknown) => useNotifications().notifyError(error));
         }
         try {
-            const { values } = await request<LoadResponse>(`/api/game/load/${system}`, { method: 'POST', body });
-            if (!values?.mode) return false;
+            const { values } = await request<LoadResponse>(`/api/game/load/${systemId}`, { method: 'POST', body });
             // The new group exists now: the next load must not make another one.
-            if (!left && typeof values.group === 'number' && form.group.value === 'new-custom') {
-                form.groupCreated(values.group, values.groupName ?? '');
+            if (newGroup !== null && typeof values?.group === 'number') {
+                if (left) saved.groupMade(newGroup, values.group);
+                else if (form.group.value === 'new-custom' && form.customGroupName.value === newGroup) {
+                    form.groupCreated(values.group, values.groupName ?? newGroup);
+                }
             }
-            return command ? await command(values.mode) : true;
+            if (values?.mode) return values.mode;
+            // The game file is written, but the console cannot be told which style to load.
+            failure.value = 'mode-without-load-name';
         } catch (error) {
             useNotifications().notifyError(error);
-            return false;
         }
+        return null;
     }
 
-    /** One load or start at a time. */
-    async function once(task: () => Promise<boolean>): Promise<boolean> {
-        if (loading.value) return false;
+    async function onItsWay<T>(task: () => Promise<T>): Promise<T> {
         loading.value = true;
         try {
-            return await task();
+            return await busy.run(task, 'full');
         } finally {
             loading.value = false;
         }
     }
 
-    return {
-        loading: readonly(loading),
-        load: () =>
-            once(async () => {
-                if (!form.validate()) return false;
-                return busy.run(() => send('load', control && ((mode) => control.load(mode))), 'full');
-            }),
-        start: () =>
-            once(async () => {
-                if (!control) return false;
-                const status = await control.refresh();
-                if (status === 'ARMED') return control.start(null);
-                // Only a console standing by is given the form, so only then is it checked.
-                if (status !== 'STANDBY' || !form.validate()) return false;
-                return busy.run(() => send('start', (mode) => control.start(mode)), 'full');
-            }),
-    };
+    async function load(): Promise<boolean> {
+        if (loading.value || starting) return false;
+        failure.value = null;
+        if (!form.validate()) return false;
+        return onItsWay(async () => {
+            const mode = await send('load');
+            if (mode === null) return false;
+            return control ? control.load(mode) : true;
+        });
+    }
+
+    async function start(): Promise<boolean> {
+        if (!control || starting) return false;
+        failure.value = null;
+        starting = true;
+        try {
+            // Only a console standing by is given the form, so only then is it checked.
+            return await control.start(async () => {
+                if (loading.value || !form.validate()) return null;
+                return (await onItsWay(async () => (await send('start')) ?? false)) || null;
+            });
+        } finally {
+            starting = false;
+        }
+    }
+
+    return { loading: readonly(loading), failure: readonly(failure), load, start };
 }

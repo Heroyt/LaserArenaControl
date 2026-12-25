@@ -2,9 +2,10 @@
 import { useConsoleControl } from '@/composables/useConsoleControl';
 import { useNotifications } from '@/composables/useNotifications';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { effectScope, type EffectScope } from 'vue';
-import { json, newForm } from './testing/catalog';
+import { effectScope, nextTick, type EffectScope } from 'vue';
+import { json, memoryStorage, newForm } from './testing/catalog';
 import { useGameLoad } from './useGameLoad';
+import { useSavedForm } from './useSavedForm';
 
 type Answer = { code?: number; body: unknown };
 
@@ -19,6 +20,8 @@ let sent: [string, Record<string, unknown> | undefined][];
 let answers: Record<string, Answer>;
 /** The load answers only when this resolves. */
 let held: Promise<void> | null;
+/** Status reads answer only when this resolves. */
+let heldStatus: Promise<void> | null;
 let scopes: EffectScope[];
 
 const success = (values?: Record<string, unknown>): Answer => ({ body: { message: 'Success', ...(values && { values }) } });
@@ -43,12 +46,14 @@ beforeEach(() => {
     sent = [];
     answers = {};
     held = null;
+    heldStatus = null;
     scopes = [];
     vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
         const body = init.body === undefined ? undefined : (JSON.parse(init.body as string) as Record<string, unknown>);
         if (!url.startsWith('/control/status')) sent.push([`${init.method} ${url}`, body]);
         const answer = answers[url] ?? lac(url, body);
         if (url.startsWith('/api/game/load')) await held;
+        if (url.startsWith('/control/status')) await heldStatus;
         return new Response(JSON.stringify(answer.body), {
             status: answer.code ?? 200,
             headers: { 'Content-Type': 'application/json' },
@@ -76,9 +81,12 @@ function open({ control = true, keepLoaded = false, named = true } = {}) {
             form.setTeam(2, 1);
         }
         const console_ = control ? useConsoleControl(SYSTEM, '') : null;
+        const storage = memoryStorage();
+        const saved = useSavedForm(form, storage, () => {});
         const onKept = vi.fn();
-        const game = useGameLoad({ systemId: SYSTEM, form, control: console_, keepLoaded, onKept });
-        return { form, game, console: console_, onKept, leave: () => scope.stop() };
+        const game = useGameLoad({ systemId: SYSTEM, form, control: console_, saved, keepLoaded, onKept });
+        const stored = () => JSON.parse(storage.getItem('new-game-data') ?? 'null');
+        return { form, game, console: console_, onKept, stored, leave: () => scope.stop() };
     })!;
 }
 
@@ -142,7 +150,6 @@ describe('Load (NG-010)', () => {
         const first = page.game.load();
         expect(page.game.loading.value).toBe(true);
         await expect(page.game.load()).resolves.toBe(false);
-        await expect(page.game.start()).resolves.toBe(false);
 
         page.leave();
         resolve();
@@ -150,6 +157,52 @@ describe('Load (NG-010)', () => {
         // What the operator asked for reaches the console; the form of the left page stays as it was.
         expect(addresses()).toEqual([LOAD, LOAD_SAFE]);
         expect(page.form.group.value).toBe('new-custom');
+    });
+
+    it('writes the group the server made into the saved form of a page that was left', async () => {
+        const page = open();
+        const { promise, resolve } = Promise.withResolvers<void>();
+        held = promise;
+        page.form.import({ playerCount: 0, group: { id: -1, name: 'Party' } }, 'stars');
+        page.form.setName(1, 'Alpha');
+        page.form.setTeam(1, 0);
+        page.form.setName(2, 'Bravo');
+        page.form.setTeam(2, 1);
+        await nextTick();
+        expect(page.stored().group).toEqual({ id: -1, name: 'Party', active: true });
+        answers[`/api/game/load/${SYSTEM}`] = loaded({ group: 8, groupName: 'Party' });
+
+        const first = page.game.load();
+        page.leave();
+        resolve();
+        await first;
+        // The next page restores the group: a second load makes no second "Party".
+        expect(page.stored().group).toEqual({ id: 8, name: 'Party', active: true });
+    });
+
+    it('says why nothing reached the console when the mode has no load name', async () => {
+        const page = open();
+        answers[`/api/game/load/${SYSTEM}`] = loaded({ mode: '' });
+        await expect(page.game.load()).resolves.toBe(false);
+        expect(addresses()).toEqual([LOAD]);
+        expect(page.game.failure.value).toBe('mode-without-load-name');
+
+        delete answers[`/api/game/load/${SYSTEM}`];
+        await page.game.load();
+        expect(page.game.failure.value).toBeNull();
+    });
+
+    it('frees the button as soon as the console has the game, without waiting for its status', async () => {
+        const page = open();
+        const { promise, resolve } = Promise.withResolvers<void>();
+        // The status read after the command: up to 3 s on an arena.
+        heldStatus = promise;
+        await expect(page.game.load()).resolves.toBe(true);
+        expect(page.game.loading.value).toBe(false);
+        heldStatus = null;
+        await expect(page.game.start()).resolves.toBe(true);
+        expect(addresses()).toEqual([LOAD, LOAD_SAFE, START]);
+        resolve();
     });
 
     it('chooses the group the server made for a new one, so the next load makes no other', async () => {
@@ -184,6 +237,35 @@ describe('Start (NG-011)', () => {
         const page = open({ named: false });
         await expect(page.game.start()).resolves.toBe(true);
         expect(sent).toEqual([[START, { mode: null }]]);
+    });
+
+    it('starts an armed console while a load is still on its way', async () => {
+        const page = open();
+        const { promise, resolve } = Promise.withResolvers<void>();
+        held = promise;
+        const load = page.game.load();
+        // Armed meanwhile (a second tablet, or the answer is late).
+        status = 'ARMED';
+        await expect(page.game.start()).resolves.toBe(true);
+        expect(sent.at(-1)).toEqual([START, { mode: null }]);
+        resolve();
+        await load;
+    });
+
+    it('takes one Start at a time, and reads the status once for it', async () => {
+        status = 'ARMED';
+        const page = open({ named: false });
+        const reads: string[] = [];
+        const answer = globalThis.fetch;
+        vi.stubGlobal('fetch', (url: string, init: RequestInit) => {
+            if (url.startsWith('/control/status')) reads.push(url);
+            return answer(url, init);
+        });
+        const [first, second] = await Promise.all([page.game.start(), page.game.start()]);
+        expect([first, second]).toEqual([true, false]);
+        expect(sent).toEqual([[START, { mode: null }]]);
+        // One before the command and one after it.
+        expect(reads).toHaveLength(2);
     });
 
     it('does nothing while the console plays', async () => {

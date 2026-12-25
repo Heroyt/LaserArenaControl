@@ -68,17 +68,22 @@ lsrPipeline(
 /** Builds, scans and smoke-tests the images on the builder of one architecture. */
 void imageCheck(String label) {
     node(label) {
-        try {
-            deleteDir()
-            checkout scm
-            // The GitHub App's token only raises the download limit of composer (all packages are public); never an SSH key.
-            withComposerBuildAuth([sshCredentials: false]) { Map build ->
-                sh(build.preamble + "sh docker/ci-image.sh ${build.flags}")
+        // A workspace of its own: two agents of one machine may share their root, and Jenkins then gives this check the
+        // directory another part of the build works in. The build number keeps a second build of the branch out too.
+        ws("${env.WORKSPACE}-image-${label}-${env.BUILD_NUMBER}") {
+            try {
+                deleteDir()
+                checkout scm
+                // The GitHub App's token only raises the download limit of composer (all packages are public); never an SSH key.
+                withComposerBuildAuth([sshCredentials: false]) { Map build ->
+                    sh(build.preamble + "sh docker/ci-image.sh ${build.flags}")
+                }
+            } finally {
+                // An aborted run may have been killed before it cleaned up: by the names of this build and architecture.
+                sh(script: 'test ! -f docker/ci-image.sh || sh docker/ci-image.sh --cleanup', returnStatus: true)
+                deleteDir()
+                dir("${pwd()}@tmp") { deleteDir() }
             }
-        } finally {
-            // An aborted run may have been killed before it cleaned up: by the names of this build and architecture.
-            sh(script: 'test ! -f docker/ci-image.sh || sh docker/ci-image.sh --cleanup', returnStatus: true)
-            deleteDir()
         }
     }
 }

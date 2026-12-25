@@ -171,17 +171,22 @@ timeout(time: 240, unit: 'MINUTES') {
         parallel(platforms.collectEntries { platform ->
             [(platform): {
                 node(settings.platforms[platform]) {
-                    try {
-                        checkoutRelease()
-                        withRegistry {
-                            def references = settings.images.collect { image -> platformReference(platform, staged[image.name]) }
-                            references.each { reference -> sh "docker pull --platform ${platform} ${reference}" }
-                            sh "sh docker/smoke-test.sh ${references[0]} ${references[1]}"
+                    // These run at the same time: two agents of one machine may share their root and would be given the
+                    // same directory.
+                    ws("${env.WORKSPACE}-smoke-${settings.platforms[platform]}-${env.BUILD_NUMBER}") {
+                        try {
+                            checkoutRelease()
+                            withRegistry {
+                                def references = settings.images.collect { image -> platformReference(platform, staged[image.name]) }
+                                references.each { reference -> sh "docker pull --platform ${platform} ${reference}" }
+                                sh "sh docker/smoke-test.sh ${references[0]} ${references[1]}"
+                            }
+                        } finally {
+                            // An aborted run may have been killed before it cleaned up.
+                            sh(script: 'test ! -f docker/smoke-test.sh || sh docker/smoke-test.sh --down', returnStatus: true)
+                            deleteDir()
+                            dir("${pwd()}@tmp") { deleteDir() }
                         }
-                    } finally {
-                        // An aborted run may have been killed before it cleaned up.
-                        sh(script: 'test ! -f docker/smoke-test.sh || sh docker/smoke-test.sh --down', returnStatus: true)
-                        deleteDir()
                     }
                 }
             }]

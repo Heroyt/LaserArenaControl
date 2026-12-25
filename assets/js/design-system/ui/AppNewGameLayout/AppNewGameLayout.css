@@ -94,6 +94,12 @@
         max-inline-size: 10.5rem;
     }
 
+    /* Its label wraps before clear all drops to a line of its own (a tablet's larger controls). */
+    .app-new-game-layout__area[data-area='vestsBar'] > .app-max-skill {
+        flex: 1 1 11rem;
+        max-inline-size: max-content;
+    }
+
     .app-new-game-layout__area[data-area='vests'] {
         grid-area: vests;
     }

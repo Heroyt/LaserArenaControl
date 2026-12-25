@@ -1,7 +1,10 @@
-import {formatClock, LiveHit, LivePlayer, LiveSnapshot, LiveTeam, LiveView} from './liveFeed';
+import {formatClock, LiveHit, LivePlayer, LiveSnapshot, LiveView} from './liveFeed';
 import type {LiveNotice} from './liveNotices';
 import {takeFlashes} from './liveFlashes';
 import {logFlashes, logKey} from './liveLog';
+import {gameKey, HIGHLIGHT_MS, liveWarnings, playerName, rankHighlight, scoreText, teamNumbersHidden, teamStandings} from './liveData';
+
+export {playerName, scoreText};
 
 /** The translated texts of the live screens, handed over by the server (`LiveLabels`). */
 export type LiveLabels = Record<string, string>;
@@ -34,20 +37,7 @@ function setClass(element: Element, className: string): void {
 	}
 }
 
-export function playerName(player: { name: string, vest: number }): string {
-	return player.name !== '' ? player.name : `#${player.vest}`;
-}
-
-/** A score as the live screens write it, with a real minus sign. */
-export function scoreText(score: number | null): string {
-	if (score === null) {
-		return '';
-	}
-	return `${score < 0 ? '−' : ''}${Math.abs(score).toLocaleString('cs-CZ')}`;
-}
-
 const LALIGA_USER = 'https://laserliga.cz/user/';
-const HIGHLIGHT_MS = 700;
 /**
  * Icons of the powers of the packs; `power` for one the screens do not know, `bonus` for a pickup whose power the
  * agent could not tell (`unknown`).
@@ -336,8 +326,8 @@ function fillRow(
 	score.classList.toggle('live-no-score', player.score === null);
 
 	const before = row.player;
-	if (before !== null && !view.hidden) {
-		const highlight = player.hits > before.hits ? 'scored' : !gate && player.deaths > before.deaths ? 'was-hit' : null;
+	if (!view.hidden) {
+		const highlight = rankHighlight(before, player, !gate);
 		if (highlight !== null) {
 			// One timer: an earlier hit's one must not put the light out, to be lit again by the next.
 			if (row.highlightTimer !== null) {
@@ -388,7 +378,7 @@ export const TWO_COLUMNS_FROM = 13;
 export function renderRanking(list: HTMLElement, view: LiveView | null, labels: LiveLabels, options: RankingOptions = {}): void {
 	const gate = options.gate ?? false;
 	const players = view?.players ?? [];
-	const game = view === null ? '' : `${view.systemId}/${view.run}/${view.gameSeq}`;
+	const game = gameKey(view);
 	let rows = rankingRows.get(list);
 	if (rows === undefined || list.dataset.game !== game) {
 		rows?.forEach(stopRow);
@@ -488,14 +478,11 @@ export function renderTeams(box: HTMLElement, view: LiveView | null, labels: Liv
 	}
 	box.dataset.signature = signature;
 
-	const value = (team: LiveTeam) => team.score ?? team.hits;
-	const top = Math.max(1, ...teams.map(value));
-
-	box.replaceChildren(...teams.map(team => {
+	box.replaceChildren(...teamStandings(view).map(team => {
 		const item = document.createElement('div');
 		item.className = `live-team text-bg-team-${view?.systemType}-${team.team}`;
 		part(item, 'span', 'live-team-name').textContent = team.name;
-		if (view?.hidden && !view.frozen) {
+		if (teamNumbersHidden(view)) {
 			return item;
 		}
 		const score = part(item, 'span', 'live-team-score');
@@ -506,26 +493,17 @@ export function renderTeams(box: HTMLElement, view: LiveView | null, labels: Liv
 		if (icons) {
 			score.append(icons[team.score === null ? 'hits' : 'score'].cloneNode(true));
 		}
-		part(item, 'span', 'live-team-bar').style.transform = `scaleX(${Math.max(0, value(team) / top)})`;
+		part(item, 'span', 'live-team-bar').style.transform = `scaleX(${team.share})`;
 		return item;
 	}));
 }
 
-/**
- * What the reader of the numbers has to know: the feed is interrupted, the counts are incomplete, or there is no score.
- * @param interrupted The screen has not heard from LAC (the view says the same of the agent)
- */
+/** The warnings of `liveWarnings()` as lines of the screen. */
 export function renderWarnings(box: HTMLElement, view: LiveView | null, labels: LiveLabels, interrupted: boolean): void {
-	const warnings: [string, string][] = [];
-	if (interrupted || view?.interrupted) {
-		warnings.push(['interrupted', labels['interrupted'] ?? '']);
-	}
-	if (view?.incompleteSince) {
-		warnings.push(['incomplete', `${labels['incomplete'] ?? ''} ${view.incompleteSince}`]);
-	}
-	if (view && view.unscored !== null && view.players.length > 0) {
-		warnings.push(['unscored', labels['unscored'] ?? '']);
-	}
+	const warnings = liveWarnings(view, interrupted).map((warning): [string, string] => [
+		warning.kind,
+		warning.kind === 'incomplete' ? `${labels['incomplete'] ?? ''} ${warning.since}` : labels[warning.kind] ?? '',
+	]);
 	const signature = JSON.stringify(warnings);
 	if (box.dataset.signature === signature) {
 		return;

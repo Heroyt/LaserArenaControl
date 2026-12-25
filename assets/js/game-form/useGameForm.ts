@@ -1,0 +1,536 @@
+import type { PlayerEntry, SkillLevel, TeamDef, TeamKey } from '@/design-system';
+import { computed, reactive, shallowRef, toValue, type ComputedRef, type MaybeRefOrGetter, type ShallowRef, type WritableComputedRef } from 'vue';
+import { buildExport, buildLoadBody, type FormSnapshot } from './export';
+import { groupGame, type GroupSelection } from './groupGame';
+import { asSkill, blankPlayer, isActive, isBirthday, starScale } from './players';
+import type {
+    FormCatalog,
+    FormPlayer,
+    FormProblems,
+    GameExport,
+    GameImport,
+    GameMode,
+    GroupChoice,
+    GroupOption,
+    LoadBody,
+    MaxSkill,
+    PlayerRecord,
+    TeamNameProblem,
+} from './types';
+import { useModeVariationMemory, type ModeVariationMemory } from './useModeVariationMemory';
+import { useMusicChoice, type MusicChoice } from './useMusicChoice';
+import { usePlayerLinks, type PlayerLink } from './usePlayerLinks';
+import { teamNameProblem, validateForm } from './validation';
+
+/** A team with players, as the list of teams shows it. */
+export interface FormTeam extends Pick<TeamDef, 'key' | 'color' | 'textColor'> {
+    count: number;
+    name: string;
+    error: TeamNameProblem | undefined;
+}
+
+export interface GameForm {
+    /** The rows by vest number; change them only through the functions below. */
+    readonly players: Readonly<Record<number, Readonly<FormPlayer>>>;
+    /** The vest numbers in the order of the rows. */
+    order: ComputedRef<number[]>;
+    /** The vests with a named player. */
+    activeVests: ComputedRef<number[]>;
+    /** The rows as `AppPlayerRow` takes them. */
+    entries: ComputedRef<Record<number, PlayerEntry>>;
+    links: ComputedRef<Record<number, PlayerLink>>;
+    music: MusicChoice;
+
+    mode: ComputedRef<GameMode>;
+    modeId: WritableComputedRef<number>;
+    /** The chosen suffix of each variation of the mode. */
+    variations: ComputedRef<Record<string, string>>;
+    /** The mode's team colours, in the order of the colours. */
+    allowedTeams: ComputedRef<TeamKey[]>;
+    /** The team parts of the page are shown. */
+    showTeams: ComputedRef<boolean>;
+    showVip: ComputedRef<boolean>;
+    /** The teams with players, in the order of the colours; none while the teams are not shown. */
+    teams: ComputedRef<FormTeam[]>;
+
+    hiddenTeams: WritableComputedRef<boolean>;
+    hideResults: WritableComputedRef<boolean>;
+    maxSkill: WritableComputedRef<MaxSkill>;
+    group: WritableComputedRef<GroupChoice>;
+    /** The name of the new group a game brought (`group` is `new-custom`). */
+    customGroupName: ComputedRef<string>;
+    /** The arena's groups, and those a game brought that are no longer listed. */
+    groupOptions: ComputedRef<GroupOption[]>;
+    /** Choosing an occupied table chooses its group. */
+    tableId: WritableComputedRef<number | null>;
+
+    /** What the last validation or random split refused or warns of; any change of the form clears it. */
+    problems: Readonly<ShallowRef<FormProblems>>;
+
+    /** A change of a row's control: the `update` of `AppPlayerRow`. */
+    update(vest: number, patch: Partial<PlayerEntry>): void;
+    /** The name as typed: the row is no registered player any more. */
+    setName(vest: number, name: string): void;
+    /** A click on a team: this row only. */
+    setTeam(vest: number, team: TeamKey | null): void;
+    /** The team from the keyboard or a random split: everybody linked with the row. */
+    assignTeam(vest: number, team: TeamKey | null): void;
+    /** ↑ and ↓ in a name: the stars of everybody linked with the row, wrapping at the maximum. */
+    stepSkill(vest: number, step: 1 | -1): void;
+    pickPlayer(vest: number, record: PlayerRecord): void;
+    clearPlayer(vest: number): void;
+    /** A row dragged onto another: the players trade their vests. */
+    swap(a: number, b: number): void;
+    clearAll(): void;
+    shuffleMode(): void;
+    setVariation(variationId: number, suffix: string): void;
+    setTeamName(team: TeamKey, name: string): void;
+    report(problems: Partial<FormProblems> | null): void;
+    /** The server made the group of a `new-custom` load: it is the chosen group from now on. */
+    groupCreated(id: number, name: string): void;
+    /**
+     * @param skills Whether the players' `skill` is stars (the saved form, prepared games) or a rating (finished
+     *     games, groups), which is scaled onto the stars.
+     */
+    import(data: GameImport, skills: 'stars' | 'rating'): void;
+    /** A group's ticked players on the vests; false, and nothing changes, with nobody ticked. */
+    loadGroup(group: GroupSelection): boolean;
+    /** The checks before the form goes to the vests (Load, Start from standby); what failed is in `problems`. */
+    validate(): boolean;
+    toExport(): GameExport;
+    toLoadBody(action: LoadBody['action']): LoadBody;
+    /** Everything the export consists of, for a deep watch. */
+    watched(): unknown[];
+}
+
+const noProblems = (): FormProblems => ({ rows: null, missingTeam: [], colours: false });
+
+/**
+ * The state of the new game form and everything that can be done with it.
+ *
+ * @param catalog What the page offers; the vests and teams are read once, the lists may change.
+ */
+export function useGameForm(catalog: MaybeRefOrGetter<FormCatalog>, storage: Pick<Storage, 'getItem' | 'setItem'> = localStorage): GameForm {
+    const offer = () => toValue(catalog);
+    const firstMode = offer().modes[0]!;
+    const state = reactive({
+        players: Object.fromEntries(offer().vests.map((vest) => [vest.num, blankPlayer()])) as Record<number, FormPlayer>,
+        teamNames: Object.fromEntries(offer().teams.map((team) => [team.key, team.defaultName])) as Record<number, string>,
+        modeId: firstMode.id,
+        hiddenTeams: false,
+        hideResults: false,
+        maxSkill: 3 as MaxSkill,
+        group: null as GroupChoice,
+        customGroupName: '',
+        addedGroups: [] as GroupOption[],
+        tableId: null as number | null,
+    });
+    const { players } = state;
+    const problems = shallowRef<FormProblems>(noProblems());
+    const changed = () => (problems.value = noProblems());
+
+    const order = computed(() => offer().vests.map((vest) => vest.num));
+    const teamKeys = computed(() => offer().teams.map((team) => team.key));
+    const music = useMusicChoice(
+        () => offer().music,
+        () => offer().playlists,
+        storage,
+    );
+    const memory: ModeVariationMemory = useModeVariationMemory(storage);
+    const { links, groupOf } = usePlayerLinks(players, order);
+
+    const findMode = (id: number) => offer().modes.find((mode) => mode.id === id);
+    const mode = computed(() => findMode(state.modeId) ?? offer().modes[0]!);
+    memory.ensure(mode.value);
+
+    const activeVests = computed(() => order.value.filter((vest) => isActive(players[vest]!)));
+    const teamCounts = computed(() => {
+        const counts: Record<number, number> = {};
+        for (const key of teamKeys.value) counts[key] = 0;
+        for (const vest of order.value) {
+            const team = players[vest]!.team;
+            if (team !== null) counts[team]!++;
+        }
+        return counts;
+    });
+    const showTeams = computed(() => (mode.value.type === 'TEAM' || mode.value.script === 'barvicky') && !state.hiddenTeams);
+    const groupOptions = computed(() => {
+        const listed = offer().groups ?? [];
+        return [...listed, ...state.addedGroups.filter((added) => !listed.some((group) => group.id === added.id))];
+    });
+    const table = () => offer().tables?.find((item) => item.id === state.tableId) ?? null;
+
+    /** A mode of one colour gives it to every named player and to nobody else. */
+    function normalize(vest: number): void {
+        const allowed = mode.value.teams;
+        const player = players[vest]!;
+        if (allowed.length === 1) player.team = isActive(player) ? allowed[0]! : null;
+    }
+
+    function setName(vest: number, name: string): void {
+        const player = players[vest]!;
+        if (name === player.name) return;
+        player.name = name;
+        player.code = '';
+        if (player.birthdayOfRecord) {
+            player.birthday = false;
+            player.birthdayOfRecord = false;
+        }
+        player.realSkill = player.skill;
+        normalize(vest);
+        changed();
+    }
+
+    function putTeam(vests: readonly number[], team: TeamKey | null): void {
+        if (team !== null && !mode.value.teams.includes(team)) return;
+        for (const vest of vests) players[vest]!.team = team;
+        for (const vest of vests) normalize(vest);
+        changed();
+    }
+
+    function putSkill(vests: readonly number[], skill: SkillLevel): void {
+        for (const vest of vests) {
+            const player = players[vest]!;
+            player.skill = player.realSkill = skill;
+            player.handSkill = true;
+        }
+        changed();
+    }
+
+    function setFlags(vest: number, { vip, birthday }: Partial<PlayerEntry>): void {
+        const player = players[vest]!;
+        if (vip !== undefined) player.vip = vip;
+        if (birthday !== undefined) {
+            player.birthday = birthday;
+            player.birthdayOfRecord = false;
+        }
+        changed();
+    }
+
+    function update(vest: number, patch: Partial<PlayerEntry>): void {
+        if (patch.name !== undefined) setName(vest, patch.name);
+        if (patch.team !== undefined) putTeam([vest], patch.team);
+        if (patch.skill !== undefined) putSkill([vest], patch.skill);
+        if (patch.vip !== undefined || patch.birthday !== undefined) setFlags(vest, patch);
+    }
+
+    /** New stars from the ratings, on the scale of everybody named; linked rows get the same. */
+    function rescale(eligible: (player: FormPlayer) => boolean = () => true): void {
+        const active = activeVests.value;
+        const scale = starScale(
+            active.map((vest) => players[vest]!.realSkill),
+            state.maxSkill,
+        );
+        const done = new Set<number>();
+        for (const vest of active) {
+            if (done.has(vest) || !eligible(players[vest]!)) continue;
+            const skill = scale(players[vest]!.realSkill);
+            for (const linked of groupOf(vest)) {
+                if (!eligible(players[linked]!)) continue;
+                players[linked]!.skill = skill;
+                done.add(linked);
+            }
+        }
+    }
+
+    function pickPlayer(vest: number, record: PlayerRecord): void {
+        const player = players[vest]!;
+        player.name = record.nickname;
+        player.code = record.code;
+        player.realSkill = record.rank;
+        player.handSkill = false;
+        if (record.birthday) {
+            player.birthday = isBirthday(record.birthday);
+            player.birthdayOfRecord = player.birthday;
+        } else if (player.birthdayOfRecord) {
+            player.birthday = false;
+            player.birthdayOfRecord = false;
+        }
+        normalize(vest);
+        // Only registered players have a rating to get stars from.
+        rescale((other) => other.code !== '' && !other.handSkill);
+        changed();
+    }
+
+    function clearPlayer(vest: number): void {
+        Object.assign(players[vest]!, blankPlayer());
+        changed();
+    }
+
+    function swap(a: number, b: number): void {
+        if (a === b) return;
+        const first = { ...players[a]! };
+        Object.assign(players[a]!, players[b]!);
+        Object.assign(players[b]!, first);
+        normalize(a);
+        normalize(b);
+        changed();
+    }
+
+    function setMode(id: number): void {
+        const next = findMode(id);
+        if (!next) return;
+        state.modeId = id;
+        state.hiddenTeams = false;
+        memory.ensure(next);
+        for (const vest of order.value) {
+            const player = players[vest]!;
+            if (player.team !== null && !next.teams.includes(player.team)) player.team = null;
+            normalize(vest);
+        }
+        changed();
+    }
+
+    function clearAll(): void {
+        for (const vest of order.value) Object.assign(players[vest]!, blankPlayer());
+        for (const team of offer().teams) state.teamNames[team.key] = team.defaultName;
+        state.hideResults = false;
+        state.group = null;
+        state.customGroupName = '';
+        state.tableId = null;
+        setMode(offer().modes[0]!.id);
+    }
+
+    function selectTable(id: number | null): void {
+        state.tableId = id;
+        const groupId = table()?.groupId;
+        if (groupId && offer().groups) state.group = groupOptions.value.some((group) => group.id === groupId) ? groupId : null;
+        changed();
+    }
+
+    function addGroup(id: number, name: string): void {
+        if (!groupOptions.value.some((group) => group.id === id)) state.addedGroups.push({ id, name });
+    }
+
+    function importGroup(group: GameImport['group']): void {
+        if (!group?.id) return;
+        if (group.id === -1) {
+            state.group = 'new-custom';
+            state.customGroupName = group.name;
+            return;
+        }
+        addGroup(group.id, group.name);
+        state.group = group.id;
+    }
+
+    function importPlayers(data: GameImport, skills: 'stars' | 'rating'): void {
+        if (!((data.playerCount ?? 0) > 0)) return;
+        const imported = Object.values(data.players ?? {});
+        const ratings = skills === 'rating' ? imported.map((player) => player.avgSkill || player.skill!) : [];
+        const scale = starScale(ratings, state.maxSkill);
+        for (const entry of imported) {
+            const vest = Number(entry.vest);
+            const player = players[vest];
+            if (!player) continue;
+            player.name = entry.name;
+            if (typeof entry.color === 'number' && mode.value.teams.includes(entry.color as TeamKey)) player.team = entry.color as TeamKey;
+            normalize(vest);
+            const skill = skills === 'rating' ? scale(entry.skill!) : asSkill(entry.skill);
+            for (const linked of groupOf(vest)) players[linked]!.skill = skill;
+            player.realSkill = skills === 'rating' ? entry.skill! : skill;
+            player.handSkill = skills === 'stars';
+            if (entry.vip) player.vip = true;
+            if (entry.birthday) {
+                player.birthday = true;
+                player.birthdayOfRecord = skills === 'rating';
+            }
+            if (entry.code) player.code = entry.code;
+        }
+        for (const team of Object.values(data.teams ?? {})) {
+            if (typeof team.color === 'number' && team.color in state.teamNames) state.teamNames[team.color] = team.name;
+        }
+        // Stars over three need the longer scale.
+        if (skills === 'rating' ? Math.max(3, ...ratings) > 3 : imported.some((player) => asSkill(player.skill) > 3)) {
+            state.maxSkill = 6;
+            if (skills === 'rating') rescale();
+        }
+    }
+
+    function importGame(data: GameImport, skills: 'stars' | 'rating'): void {
+        clearAll();
+        const sent = data.mode;
+        const known = sent?.id ? findMode(sent.id) : offer().modes.find((item) => item.name === sent?.name);
+        // The mode first: its colours decide which teams the players keep.
+        if (known) {
+            memory.replace(known.id, sent!.variations);
+            setMode(known.id);
+        }
+        importPlayers(data, skills);
+        if (data.music?.id) music.choose(data.music.id);
+        if (data.hideResults !== undefined) state.hideResults = data.hideResults;
+        if (data.playlist) music.choosePlaylist(data.playlist);
+        if (offer().groups) importGroup(data.group);
+        if (offer().tables) {
+            state.tableId = offer().tables!.some((item) => item.id === data.table?.id) ? data.table!.id : null;
+            if (!data.group && state.tableId !== null) selectTable(state.tableId);
+        }
+    }
+
+    function loadGroup(group: GroupSelection): boolean {
+        const data = groupGame(group, order.value, { id: mode.value.id, variations: memory.chosen(mode.value) });
+        if (!data) return false;
+        importGame(data, 'rating');
+        const seat = offer().tables?.find((item) => item.groupId === group.id);
+        if (seat) selectTable(seat.id);
+        return true;
+    }
+
+    function validate(): boolean {
+        const result = validateForm({
+            players,
+            order: order.value,
+            teams: mode.value.type === 'TEAM' && !state.hiddenTeams,
+            teamNames: state.teamNames,
+        });
+        problems.value = result.problems;
+        return result.ok;
+    }
+
+    function snapshot(): FormSnapshot {
+        const choice = offer().groups ? state.group : null;
+        return {
+            players,
+            order: order.value,
+            mode: mode.value,
+            teamKeys: teamKeys.value,
+            teamNames: state.teamNames,
+            teamCounts: teamCounts.value,
+            group:
+                choice === null
+                    ? null
+                    : {
+                          choice,
+                          name:
+                              typeof choice === 'number'
+                                  ? (groupOptions.value.find((group) => group.id === choice)?.name ?? '')
+                                  : state.customGroupName,
+                      },
+            hideResults: state.hideResults,
+        };
+    }
+
+    return {
+        players,
+        order,
+        activeVests,
+        entries: computed(() => {
+            const entries: Record<number, PlayerEntry> = {};
+            for (const vest of order.value) {
+                const { name, team, skill, vip, birthday, code } = players[vest]!;
+                entries[vest] = { name, team, skill, vip, birthday, registered: code !== '' };
+            }
+            return entries;
+        }),
+        links,
+        music,
+        mode,
+        modeId: computed({ get: () => state.modeId, set: setMode }),
+        variations: computed(() => memory.chosen(mode.value)),
+        allowedTeams: computed(() => teamKeys.value.filter((key) => mode.value.teams.includes(key))),
+        showTeams,
+        showVip: computed(() => mode.value.script !== 'gladiator'),
+        teams: computed(() => {
+            if (!showTeams.value) return [];
+            return offer()
+                .teams.filter((team) => teamCounts.value[team.key]! > 0)
+                .map(({ key, color, textColor }) => ({
+                    key,
+                    color,
+                    textColor,
+                    count: teamCounts.value[key]!,
+                    name: state.teamNames[key]!,
+                    error: teamNameProblem(state.teamNames[key]!),
+                }));
+        }),
+        hiddenTeams: computed({
+            get: () => state.hiddenTeams,
+            set: (value: boolean) => {
+                state.hiddenTeams = value;
+                changed();
+            },
+        }),
+        hideResults: computed({
+            get: () => state.hideResults,
+            set: (value: boolean) => {
+                state.hideResults = value;
+                changed();
+            },
+        }),
+        maxSkill: computed({
+            get: () => state.maxSkill,
+            set: (max: MaxSkill) => {
+                if (max === state.maxSkill) return;
+                state.maxSkill = max;
+                rescale();
+                changed();
+            },
+        }),
+        group: computed({
+            get: () => state.group,
+            set: (group: GroupChoice) => {
+                state.group = group;
+                changed();
+            },
+        }),
+        customGroupName: computed(() => state.customGroupName),
+        groupOptions,
+        tableId: computed({ get: () => state.tableId, set: selectTable }),
+        problems,
+        update,
+        setName,
+        setTeam: (vest, team) => putTeam([vest], team),
+        assignTeam: (vest, team) => putTeam(groupOf(vest), team),
+        stepSkill(vest, step) {
+            const { skill } = players[vest]!;
+            const max = state.maxSkill;
+            const next = step === 1 ? (skill >= max ? 1 : skill + 1) : skill <= 1 ? max : skill - 1;
+            putSkill(groupOf(vest), next as SkillLevel);
+        },
+        pickPlayer,
+        clearPlayer,
+        swap,
+        clearAll,
+        shuffleMode() {
+            const { modes } = offer();
+            setMode(modes[Math.floor(Math.random() * modes.length)]!.id);
+        },
+        setVariation(variationId, suffix) {
+            memory.set(state.modeId, variationId, suffix);
+            changed();
+        },
+        setTeamName(team, name) {
+            state.teamNames[team] = name;
+            changed();
+        },
+        report(reported) {
+            problems.value = { ...noProblems(), ...reported };
+        },
+        groupCreated(id, name) {
+            addGroup(id, name);
+            state.group = id;
+        },
+        import: importGame,
+        loadGroup,
+        validate,
+        toExport: () =>
+            buildExport(snapshot(), {
+                links: links.value,
+                variations: memory.valuesFor(state.modeId),
+                musicId: music.pickId(),
+                playlistId: music.state.playlistId,
+                table: offer().tables ? table() : null,
+            }),
+        toLoadBody: (action) =>
+            buildLoadBody(action, snapshot(), {
+                variations: memory.chosen(mode.value),
+                hiddenTeams: state.hiddenTeams,
+                usePlaylist: music.state.usePlaylist,
+                playlistId: music.state.playlistId,
+                music: music.state.value,
+                groupSelect: offer().groups ? state.group : undefined,
+                tableSelect: offer().tables ? state.tableId : undefined,
+                maxSkill: state.maxSkill,
+            }),
+        watched: () => [state, music.state, memory.memory],
+    };
+}

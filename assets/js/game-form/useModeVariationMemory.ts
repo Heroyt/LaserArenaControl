@@ -1,0 +1,72 @@
+import { reactive } from 'vue';
+import type { GameMode } from './types';
+
+/** The same key and shape as the Latte pages: `{[modeId]: {[variationId]: suffix}}`. */
+const KEY = 'modeVariationMemory';
+
+type Values = Record<string, string>;
+
+export interface ModeVariationMemory {
+    /** For watching: everything remembered. */
+    readonly memory: Readonly<Record<string, Values>>;
+    /** What is remembered for a mode, with variations it no longer has; undefined for a mode never shown. */
+    valuesFor(modeId: number): Values | undefined;
+    /** Chooses the default for every variation of the mode that has no value it offers. */
+    ensure(mode: GameMode): void;
+    /** The chosen suffix of each variation the mode has now. */
+    chosen(mode: GameMode): Values;
+    set(modeId: number, variationId: number | string, suffix: string): void;
+    /** The choices a game was played with replace what is remembered; undefined forgets the mode. */
+    replace(modeId: number, values: Values | unknown[] | undefined): void;
+}
+
+/** The variations last chosen for each game mode, kept in the browser. */
+export function useModeVariationMemory(storage: Pick<Storage, 'getItem' | 'setItem'> = localStorage): ModeVariationMemory {
+    const memory = reactive<Record<string, Values>>(read(storage.getItem(KEY)));
+    const persist = () => storage.setItem(KEY, JSON.stringify(memory));
+
+    const valuesFor = (modeId: number): Values | undefined => memory[modeId];
+
+    function ensure(mode: GameMode): void {
+        if (mode.variations.length === 0) return;
+        const values = (memory[mode.id] ??= {});
+        for (const variation of mode.variations) {
+            const chosen = values[variation.id];
+            if (chosen === undefined || !variation.values.some((value) => value.suffix === chosen)) {
+                values[variation.id] = variation.values[0]?.suffix ?? '';
+            }
+        }
+        persist();
+    }
+
+    function chosen(mode: GameMode): Values {
+        const values = memory[mode.id];
+        const result: Values = {};
+        for (const variation of mode.variations) result[variation.id] = values?.[variation.id] ?? variation.values[0]?.suffix ?? '';
+        return result;
+    }
+
+    function set(modeId: number, variationId: number | string, suffix: string): void {
+        (memory[modeId] ??= {})[variationId] = suffix;
+        persist();
+    }
+
+    function replace(modeId: number, values: Values | unknown[] | undefined): void {
+        if (values === undefined) delete memory[modeId];
+        // PHP writes no choices as an empty list.
+        else memory[modeId] = Array.isArray(values) ? {} : { ...values };
+        persist();
+    }
+
+    return { memory, valuesFor, ensure, chosen, set, replace };
+}
+
+function read(saved: string | null): Record<string, Values> {
+    if (saved === null) return {};
+    try {
+        return (JSON.parse(saved) as Record<string, Values> | null) ?? {};
+    } catch (error) {
+        console.error('The remembered variations are damaged', error);
+        return {};
+    }
+}

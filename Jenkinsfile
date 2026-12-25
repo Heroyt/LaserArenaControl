@@ -1,8 +1,8 @@
 @Library(['dockerHelpers', 'testing', 'deploy', 'pipelines']) _
 
 // Checks of Laser Arena Control on eSoul's shared `lsrPipeline` (library `pipelines`, see `pipelines/vars/lsrPipeline.txt` of the
-// eSoul-cz/jenkins-libraries repository). The multibranch job builds `next` and pull requests into `next`, pushes nothing and
-// holds no publishing credential: there is no `deploy` rule, and publication is `ci/release.Jenkinsfile`, run by another job
+// eSoul-cz/jenkins-libraries repository). The multibranch job builds `next` and pull requests into `next` and pushes
+// nothing: there is no `deploy` rule, and publication is `ci/release.Jenkinsfile`, run by a separate job
 // (docker/README.md, "Publishing").
 //
 // What runs (PHP 8.6, the version of the release image; composer.json needs at least 8.5):
@@ -13,16 +13,18 @@
 //   system (added by the step because package.json has those scripts).
 // - `JS tests`: Vitest and the node tests (`pnpm run test`) and the frontend build (`pnpm run build`). Both run PHP
 //   (the text catalog of the Vue pages is compiled by PHP), so the node image has both.
-//
-//   (the text catalog of the Vue pages is compiled by PHP), so the node image has both.
 // - `Production image amd64` and `Production image arm64`: `docker/ci-image.sh` on a builder of each architecture builds
 //   the production and web images, reads every layer for secrets and runs the smoke test (`docker-compose.ci.yml`).
+//
+// Left out on purpose, until their findings are cleaned up (a failing check on every pull request is not a signal):
 // - `composer validate --strict` (the `version` field and the `@dev` constraints of the module packages, both removed in S2);
 // - `composer audit` and `pnpm audit` (advisories in the current locks);
-// - type and lint checks of the Latte pages' TypeScript and SCSS (`tsconfig.json`: 800+ type errors);
-// - the pull request test build of the image (see `testDockerBuild`).
-//
 // - type and lint checks of the Latte pages' TypeScript and SCSS (`tsconfig.json`: 800+ type errors).
+//
+// The step's own test build of the image is off (`testDockerBuild`): the two image checks above build it.
+//
+// The submodules (`src/GameModels`, `languages`) are checked out by the job's Git behaviours ("Advanced sub-modules
+// behaviours"), not by this file: the pipeline's `checkout scm` does not update them.
 lsrPipeline(
     image: 'laser-arena-control',
     phpImage: 'php:8.6',
@@ -55,6 +57,7 @@ lsrPipeline(
     changeFilter: [
         areas : [image: [add: [
             'composer.json', 'composer.lock', 'package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', 'esbuild.mjs', 'vite.config.ts',
+            'postcss.config.cjs', 'tsconfig*.json', 'assets/**', 'templates/**', 'texts/**', 'languages', 'routes/**',
             'psr-worker.php', 'bin/**', 'include/**', 'config/**', 'src/Install/**', 'src/Core/**',
         ]]],
         stages: ['Production image amd64': ['image'], 'Production image arm64': ['image']],

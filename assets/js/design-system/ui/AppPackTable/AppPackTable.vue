@@ -17,7 +17,12 @@ const emit = defineEmits<{ manual: [id: number, status: PackRow['status']]; char
 
 const id = useId();
 const quiet = (row: PackRow) => row.severity === 'ok' && row.lost === 0 && row.dropouts === 0 && row.repair === null;
-const statuses = () => (['ok', 'playable', 'broken'] as const).map((value) => ({ value, label: langText(`packs.manual.${value}`) }));
+// Literal keys only: the production build compiles them.
+const statuses = () => [
+    { value: 'ok', label: langText('packs.manual.ok') },
+    { value: 'playable', label: langText('packs.manual.playable') },
+    { value: 'broken', label: langText('packs.manual.broken') },
+];
 </script>
 
 <template>
@@ -41,7 +46,7 @@ const statuses = () => (['ok', 'playable', 'broken'] as const).map((value) => ({
                 <tr v-for="row in rows" :key="row.id" :data-severity="row.severity" :data-quiet="quiet(row) || undefined">
                     <th :id="`${id}-${row.id}`" scope="row" class="app-pack-table__num">
                         <span class="app-pack-table__icon" :data-type="row.type" aria-hidden="true"></span>
-                        <span class="visually-hidden">{{ langText(row.type === 'gun' ? 'packs.gun' : 'packs.vest') }}</span>
+                        <span class="visually-hidden">{{ row.type === 'gun' ? langText('packs.gun') : langText('packs.vest') }}</span>
                         {{ row.num }}
                     </th>
                     <td class="app-pack-table__state">

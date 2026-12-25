@@ -20,9 +20,15 @@ const props = withDefaults(
 const emit = defineEmits<{ save: [repair: Repair]; cancel: [] }>();
 
 const repair = reactive<Repair>({ parts: [], at: props.today, note: '' });
-const parts = computed(() =>
-    (['battery', 'cable', 'radio', 'sensors', 'gun', 'other'] as const).map((value) => ({ value, label: langText(`packs.part.${value}`) })),
-);
+// Literal keys only: the production build compiles them.
+const parts = computed(() => [
+    { value: 'battery', label: langText('packs.part.battery') },
+    { value: 'cable', label: langText('packs.part.cable') },
+    { value: 'radio', label: langText('packs.part.radio') },
+    { value: 'sensors', label: langText('packs.part.sensors') },
+    { value: 'gun', label: langText('packs.part.gun') },
+    { value: 'other', label: langText('packs.part.other') },
+]);
 </script>
 
 <template>

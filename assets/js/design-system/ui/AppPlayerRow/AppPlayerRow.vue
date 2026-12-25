@@ -34,7 +34,10 @@ const emit = defineEmits<{ update: [patch: Partial<PlayerEntry>]; search: []; cl
 
 const team = computed(() => props.teams.find((item) => item.key === props.player.team));
 const why = computed(() => (props.pack?.severity === 'bad' ? props.pack.reasons[0] : undefined));
-const vestName = computed(() => langText(props.vest.type === 'gun' ? 'game.row.groupGun' : 'game.row.group', { vest: String(props.vest.num) }));
+const vestName = computed(() => {
+    const vest = String(props.vest.num);
+    return props.vest.type === 'gun' ? langText('game.row.groupGun', { vest }) : langText('game.row.group', { vest });
+});
 const nextSkill = () => emit('update', { skill: ((props.player.skill % props.maxSkill) + 1) as SkillLevel });
 </script>
 

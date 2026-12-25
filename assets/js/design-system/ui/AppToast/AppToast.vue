@@ -16,13 +16,22 @@ const say = () =>
 onMounted(say);
 watch(() => props.message, say, { flush: 'post' });
 defineEmits<{ close: [] }>();
+
+// Literal keys only: the production build compiles them.
+const toneName = () =>
+    ({
+        info: langText('game.ui.tone.info'),
+        success: langText('game.ui.tone.success'),
+        warning: langText('game.ui.tone.warning'),
+        error: langText('game.ui.tone.error'),
+    })[props.tone];
 </script>
 
 <template>
     <div class="app-toast" :data-tone="tone" ref="root">
         <div class="app-toast__header">
             <span class="app-toast__mark" aria-hidden="true"></span>
-            <span class="visually-hidden">{{ langText(`game.ui.tone.${tone}`) }}</span>
+            <span class="visually-hidden">{{ toneName() }}</span>
             <strong class="app-toast__title">{{ title ?? (tone === 'error' ? langText('game.ui.error') : '') }}</strong>
             <button type="button" class="app-toast__close" :aria-label="langText('game.ui.close')" @click="$emit('close')">
                 <i class="fa-solid fa-xmark" aria-hidden="true"></i>

@@ -13,14 +13,12 @@ use PHPUnit\Framework\TestCase;
  */
 final class EnvironmentParametersTest extends TestCase
 {
-    private const array NAMES = ['DB_PASSWORD', 'DB_HOST', 'DB_PORT'];
-
     /** @var array<string, array{mixed, mixed, string|false}> */
     private array $before = [];
     private string $directory;
 
     protected function setUp(): void {
-        foreach (self::NAMES as $name) {
+        foreach (array_keys(EnvironmentParameters::MAP) as $name) {
             $this->before[$name] = [$_ENV[$name] ?? null, $_SERVER[$name] ?? null, getenv($name)];
             unset($_ENV[$name], $_SERVER[$name]);
             putenv($name);

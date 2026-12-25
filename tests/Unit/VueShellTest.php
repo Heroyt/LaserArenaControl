@@ -63,6 +63,25 @@ final class VueShellTest extends TestCase
     }
 
     #[Test]
+    public function a_rebuild_in_progress_leaves_the_last_build_served(): void {
+        $before = self::data($this->page())['version'];
+
+        foreach ([null, '{"assets/js/app.ts":{"fi'] as $manifest) {
+            FileSystem::delete($this->build . '/.vite/manifest.json');
+            if ($manifest !== null) {
+                FileSystem::write($this->build . '/.vite/manifest.json', $manifest);
+            }
+            $during = $this->page();
+
+            self::assertSame($before, self::data($during)['version']);
+            self::assertStringContainsString('/dist/vite/app-OLD.js', $during);
+        }
+
+        $this->rebuild('app-NEW.js');
+        self::assertStringContainsString('/dist/vite/app-NEW.js', $this->page());
+    }
+
+    #[Test]
     public function a_name_that_opens_a_script_comment_stays_inside_the_page_data(): void {
         $name = '<!--<script>';
         $html = $this->page(['name' => $name]);

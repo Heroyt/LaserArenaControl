@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Inertia;
 
+use Exception;
 use Nette\Assets\Asset;
 use Nette\Assets\Registry;
 use Nette\Assets\ViteMapper;
@@ -29,22 +30,33 @@ final class ViteBuild
     }
 
     /**
-     * Looks at the manifest again; {@see Asset()} serves what it found.
+     * Looks at the manifest again; {@see self::asset()} serves what it found. A rebuild removes the manifest and writes
+     * it anew: until it can be read again, the last build read stays.
      *
      * @return string|null The version of the build, null without one
      */
     public function refresh(): ?string {
         $version = $this->hash();
         while ($this->mapper === null || $version !== $this->version) {
+            if ($version === null && $this->version !== null) {
+                break;
+            }
             $mapper = clone $this->unread;
             if ($version !== null) {
-                $mapper->getAsset(self::ENTRY); // Reads the manifest now, not when the page is rendered
+                try {
+                    $mapper->getAsset(self::ENTRY); // Reads the manifest now, not when the page is rendered
+                } catch (Exception $e) { // Nette declares only AssetNotFoundException, and throws RuntimeException
+                    if ($this->version === null) {
+                        throw $e; // Nothing to serve instead
+                    }
+                    break;
+                }
             }
             $this->mapper = $mapper;
             $this->version = $version;
             $version = $this->hash(); // Replaced while it was read: once more
         }
-        return $version;
+        return $this->version;
     }
 
     public function asset(string $reference): Asset {

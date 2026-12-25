@@ -6,8 +6,8 @@ namespace App\Http\Inertia;
 
 use Exception;
 use Nette\Assets\Asset;
-use Nette\Assets\ScriptAsset;
 use Nette\Assets\Registry;
+use Nette\Assets\ScriptAsset;
 use Nette\Assets\ViteMapper;
 
 /**

@@ -25,15 +25,15 @@ The guidelines above apply. The rules below are LaserArenaControl's own and add 
 ## Project Shape
 
 LaserArenaControl is a PHP application for LaserGame arena control, result import, game management, gates/screens,
-printing, and LaserLiga integration. The dev image and the composer platform (`config.platform.php`) are PHP 8.6; the production image and CI are still PHP 8.4, so keep the code and the tests valid on both.
+printing, and LaserLiga integration. The images, CI and the composer platform (`config.platform.php`) are PHP 8.6; `composer.json` needs at least 8.5.
 
 - Main app namespace: `App\`, mapped to `src/`.
 - Optional feature areas live in `src/Arena/Tables` (`App\Arena\Tables\`) and `src/Competition` (`App\Competition\`); extension contracts are in `src/Core/Extensions`. There is no module loader: their services are in `config/di/configs/tables.neon` and `config/di/configs/competition.neon`, routes in `routes/arena` and `routes/competition`, templates in `templates/arena` and `templates/competition`, assets in `assets/*/tables` and `assets/*/tournament`.
 - Runtime stack: RoadRunner, Nginx, MariaDB, Redis/KeyDB, Gotenberg, Prometheus/Grafana in Docker.
 - Backend framework pieces: LSR packages, Nette DI, LSR routing, Dibi ORM/database access, Latte templates, Symfony
   Console/Serializer/Lock, `lsr/console` and `lsr/scheduler` (the scheduler runs as a RoadRunner `service`, see `.rr.yaml`).
-- Frontend stack: TypeScript, SCSS, Bootstrap 5, Font Awesome subsets, esbuild, pnpm.
-- The frontend is two things for now: the old pages (Latte on Bootstrap) and the new ones (Vue on the eSoul kit), see
+- Frontend stack: the Latte pages use TypeScript, SCSS, Bootstrap 5, Font Awesome subsets and esbuild; the Vue pages use
+  Vue 3 + Inertia, the eSoul design system (`assets/js/design-system`, `docs/design-system/`) and Vite; pnpm for both. See
   [Two frontends](docs/project_guidelines/project.md#two-frontends).
 
 ## Read First

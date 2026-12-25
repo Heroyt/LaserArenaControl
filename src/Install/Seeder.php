@@ -848,107 +848,20 @@ class Seeder implements InstallInterface
                 );
             }
 
-            // Info
+            // Info: the start of every installation runs this, so what the arena has set in the settings stays. An
+            // address named by LIGA_API_URL is the operator's choice and is written as before.
             /** @var Config $config */
             $config = App::getServiceByType(Config::class);
-            Info::set('liga_api_url', self::resolveLigaApiUrl($config->getConfig('ENV')));
-            Info::set('default_print_template', 'graphical');
-
-            // Default gate
-            $defaultGate = GateType::getBySlug('default');
-            if ( ! isset($defaultGate)) {
-                $defaultGate = new GateType();
-                $defaultGate->setName('Výchozí')
-                    ->setSlug('default')
-                    ->setDescription('Výchozí výsledková tabule.')
-                    ->setLocked(true);
+            $env = $config->getConfig('ENV');
+            $namedLigaUrl = $env['LIGA_API_URL'] ?? null;
+            if ($fresh || (is_string($namedLigaUrl) && trim($namedLigaUrl) !== '') || Info::get('liga_api_url') === null) {
+                Info::set('liga_api_url', self::resolveLigaApiUrl($env));
+            }
+            if ($fresh || Info::get('default_print_template') === null) {
+                Info::set('default_print_template', 'graphical');
             }
 
-            $idleScreens = $defaultGate->getScreensForTrigger(ScreenTriggerType::DEFAULT);
-            $idleScreen = $idleScreens[0] ?? new GateScreenModel();
-            if ( ! isset($idleScreens[0])) {
-                $defaultGate->addScreenModel($idleScreen);
-            }
-            $idleScreen->screenSerialized = TimerScreen::getDiKey();
-            $idleScreen->order = 99;
-
-            $child1 = new GateScreenModel();
-            $child1->screenSerialized = GeneralStatsScreen::getDiKey();
-
-            $child2 = new GateScreenModel();
-            $child2->screenSerialized = HighlightsScreen::getDiKey();
-
-            $child3 = new GateScreenModel();
-            $child3->screenSerialized = TopPlayersScreen::getDiKey();
-
-
-            $idleScreen->setSettings(
-                new TimerSettings(
-                    [$child1, $child2, $child3],
-                    60,
-                ),
-            );
-
-            $vestsScreens = $defaultGate->getScreensForTrigger(ScreenTriggerType::GAME_LOADED);
-            $vestsScreen = $vestsScreens[0] ?? new GateScreenModel();
-            if ( ! isset($vestsScreens[0])) {
-                $defaultGate->addScreenModel($vestsScreen);
-            }
-            $vestsScreen->order = 10;
-            $vestsScreen->trigger = ScreenTriggerType::GAME_LOADED;
-            $vestsScreen->setSettings(new VestsSettings());
-            $vestsScreen->screenSerialized = VestsScreen::getDiKey();
-
-            // The live screen of a running game (LAC-91). Only when nothing is set for a running game: a gate that was
-            // configured by hand keeps its screens. Without an agent feeding it, it is never active.
-            if ($defaultGate->getScreensForTrigger(ScreenTriggerType::GAME_PLAYING) === []) {
-                $liveScreen = new GateScreenModel();
-                $defaultGate->addScreenModel($liveScreen);
-                $liveScreen->order = 10;
-                $liveScreen->trigger = ScreenTriggerType::GAME_PLAYING;
-                $liveScreen->screenSerialized = LiveGameScreen::getDiKey();
-            }
-
-            $resultsScreens = $defaultGate->getScreensForTrigger(ScreenTriggerType::GAME_ENDED);
-
-            $vestGunScreen = $resultsScreens[0] ?? new GateScreenModel();
-            if ( ! isset($resultsScreens[0])) {
-                $defaultGate->addScreenModel($vestGunScreen);
-            }
-            $vestGunScreen->order = 5;
-            $vestGunScreen->trigger = ScreenTriggerType::GAME_ENDED;
-            $vestGunScreen->setSettings(new VestGunAfterGameSettings(20));
-            $vestGunScreen->screenSerialized = VestGunAfterGameScreen::getDiKey();
-
-            $resultsScreen = $resultsScreens[1] ?? new GateScreenModel();
-            if ( ! isset($resultsScreens[1])) {
-                $defaultGate->addScreenModel($resultsScreen);
-            }
-            $resultsScreen->order = 10;
-            $resultsScreen->trigger = ScreenTriggerType::GAME_ENDED;
-            $resultsScreen->setSettings(new ResultsSettings(120));
-            $resultsScreen->screenSerialized = ResultsScreen::getDiKey();
-
-            $manualScreens = $defaultGate->getScreensForTrigger(ScreenTriggerType::RESULTS_MANUAL);
-            $manualScreen = $manualScreens[0] ?? new GateScreenModel();
-            if ( ! isset($manualScreens[0])) {
-                $defaultGate->addScreenModel($manualScreen);
-            }
-            $manualScreen->order = 1;
-            $manualScreen->trigger = ScreenTriggerType::RESULTS_MANUAL;
-            $manualScreen->setSettings(new ResultsSettings());
-            $manualScreen->screenSerialized = ResultsScreen::getDiKey();
-
-            $musicScreens = $defaultGate->getScreensForTrigger(ScreenTriggerType::CUSTOM);
-            $musicScreen = $musicScreens[0] ?? new GateScreenModel();
-            if ( ! isset($musicScreens[0])) {
-                $defaultGate->addScreenModel($musicScreen);
-            }
-            $musicScreen->order = 0;
-            $musicScreen->trigger = ScreenTriggerType::CUSTOM;
-            $musicScreen->triggerValue = lang('Hudba');
-            $musicScreen->setSettings(new MusicModeSettings());
-            $musicScreen->screenSerialized = MusicModesScreen::getDiKey();
+            self::seedDefaultGate($output);
 
             // SYSTEMS
             if ( ! System::exists(1)) {
@@ -964,15 +877,108 @@ class Seeder implements InstallInterface
                 );
                 DB::update(Vest::TABLE, ['id_system' => 1], ['id_system IS NULL']);
             }
-
-
-            if ( ! $defaultGate->save()) {
-                self::printDebug('Failed to save default gate.', $output);
-            }
         } catch (Exception $e) {
             self::printException($e, $output);
             return false;
         }
         return true;
+    }
+
+    /**
+     * The standard results board `default`. A trigger that has no screen gets the standard ones; screens that exist keep
+     * their order, screen and settings, and nothing is saved when nothing was missing.
+     *
+     * @throws Exception
+     */
+    private static function seedDefaultGate(?OutputInterface $output): void {
+        $gate = GateType::getBySlug('default');
+        $isNew = ! isset($gate);
+        if ($isNew) {
+            $gate = new GateType();
+            $gate->setName('Výchozí')
+                ->setSlug('default')
+                ->setDescription('Výchozí výsledková tabule.')
+                ->setLocked(true);
+        }
+
+        $missing = static fn (ScreenTriggerType $trigger): bool => $gate->getScreensForTrigger($trigger) === [];
+        $added = [];
+
+        if ($missing(ScreenTriggerType::DEFAULT)) {
+            $child1 = new GateScreenModel();
+            $child1->screenSerialized = GeneralStatsScreen::getDiKey();
+
+            $child2 = new GateScreenModel();
+            $child2->screenSerialized = HighlightsScreen::getDiKey();
+
+            $child3 = new GateScreenModel();
+            $child3->screenSerialized = TopPlayersScreen::getDiKey();
+
+            $idleScreen = new GateScreenModel();
+            $idleScreen->screenSerialized = TimerScreen::getDiKey();
+            $idleScreen->order = 99;
+            $idleScreen->setSettings(new TimerSettings([$child1, $child2, $child3], 60));
+            $added[] = $idleScreen;
+        }
+
+        if ($missing(ScreenTriggerType::GAME_LOADED)) {
+            $vestsScreen = new GateScreenModel();
+            $vestsScreen->order = 10;
+            $vestsScreen->trigger = ScreenTriggerType::GAME_LOADED;
+            $vestsScreen->setSettings(new VestsSettings());
+            $vestsScreen->screenSerialized = VestsScreen::getDiKey();
+            $added[] = $vestsScreen;
+        }
+
+        // The live screen of a running game (LAC-91). Without an agent feeding it, it is never active.
+        if ($missing(ScreenTriggerType::GAME_PLAYING)) {
+            $liveScreen = new GateScreenModel();
+            $liveScreen->order = 10;
+            $liveScreen->trigger = ScreenTriggerType::GAME_PLAYING;
+            $liveScreen->screenSerialized = LiveGameScreen::getDiKey();
+            $added[] = $liveScreen;
+        }
+
+        if ($missing(ScreenTriggerType::GAME_ENDED)) {
+            $vestGunScreen = new GateScreenModel();
+            $vestGunScreen->order = 5;
+            $vestGunScreen->trigger = ScreenTriggerType::GAME_ENDED;
+            $vestGunScreen->setSettings(new VestGunAfterGameSettings(20));
+            $vestGunScreen->screenSerialized = VestGunAfterGameScreen::getDiKey();
+
+            $resultsScreen = new GateScreenModel();
+            $resultsScreen->order = 10;
+            $resultsScreen->trigger = ScreenTriggerType::GAME_ENDED;
+            $resultsScreen->setSettings(new ResultsSettings(120));
+            $resultsScreen->screenSerialized = ResultsScreen::getDiKey();
+            array_push($added, $vestGunScreen, $resultsScreen);
+        }
+
+        if ($missing(ScreenTriggerType::RESULTS_MANUAL)) {
+            $manualScreen = new GateScreenModel();
+            $manualScreen->order = 1;
+            $manualScreen->trigger = ScreenTriggerType::RESULTS_MANUAL;
+            $manualScreen->setSettings(new ResultsSettings());
+            $manualScreen->screenSerialized = ResultsScreen::getDiKey();
+            $added[] = $manualScreen;
+        }
+
+        if ($missing(ScreenTriggerType::CUSTOM)) {
+            $musicScreen = new GateScreenModel();
+            $musicScreen->order = 0;
+            $musicScreen->trigger = ScreenTriggerType::CUSTOM;
+            $musicScreen->triggerValue = lang('Hudba');
+            $musicScreen->setSettings(new MusicModeSettings());
+            $musicScreen->screenSerialized = MusicModesScreen::getDiKey();
+            $added[] = $musicScreen;
+        }
+
+        if ($added === [] && ! $isNew) {
+            return;
+        }
+        $gate->addScreenModel(...$added);
+        if ( ! $gate->save()) {
+            self::printDebug('Failed to save default gate.', $output);
+        }
     }
 }

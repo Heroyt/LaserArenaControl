@@ -52,13 +52,14 @@ image_runs() {
 # running. The image is updated apart from the code (docs/adr/0006-php-8-6.md), and installing code that needs another
 # PHP leaves the container restarting for ever.
 update_to() {
-  if git rev-parse --quiet --verify HEAD >/dev/null && ! image_runs "origin/$1"; then
+  # The commit that is checked is the one installed: a pull would fetch again and could bring a newer one.
+  target="$(git rev-parse --verify "origin/$1^{commit}")"
+  if git rev-parse --quiet --verify HEAD >/dev/null && ! image_runs "$target"; then
     echo "NOT UPDATING: origin/$1 does not run on this image. Keeping the installed version: pull the new image and recreate the container."
     return 0
   fi
   git switch "$1"
-  git reset --hard "origin/$1"
-  git pull --recurse-submodules origin "$1"
+  git reset --hard "$target"
 }
 
 if [ "$LAC_VERSION" != "dev" ]; then

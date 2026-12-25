@@ -41,7 +41,7 @@ Use the narrowest meaningful check:
 ```sh
 vendor/bin/phpunit
 composer phpstan
-vendor/bin/phpcs
+composer cs
 pnpm run build
 ```
 

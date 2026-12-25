@@ -1,0 +1,68 @@
+{
+    "layers": [
+        "general",
+        "framework/lsr",
+        "package/lsr-cqrs",
+        "package/mariadb",
+        "package/inertia-vue",
+        "package/mutation-testing",
+        "package/design-system"
+    ],
+    "exceptions": [
+        {
+            "rule": "framework/lsr/architecture.md#templates-and-frontend-shell",
+            "instead": "Printing stays in Latte templates rendered to HTML and converted to PDF; it does not move to Vue.",
+            "adr": "docs/adr/0001-printing-stays-in-latte.md"
+        },
+        {
+            "rule": "package/design-system/frontend.md#browser-support",
+            "instead": "Vue pages support Chrome only: features are judged by Chrome, and there is no fallback or polyfill for other engines.",
+            "adr": "docs/adr/0002-vue-pages-support-chrome-only.md"
+        },
+        {
+            "rule": "general/workflow.md#branches",
+            "instead": "Until the release the branches are stable (production, default), staging (pre-release) and next (integration).",
+            "adr": "docs/adr/0003-branches-stay-stable-staging-next-until-the-release.md"
+        },
+        {
+            "rule": "general/code-review.md#who-reviews",
+            "instead": "For pull requests into next the review agent's review takes the place of the human review, and the authoring agent merges once the checks pass; stable is merged by the owner.",
+            "adr": "docs/adr/0004-the-review-agent-reviews-and-agents-merge-into-next.md"
+        },
+        {
+            "rule": "general/workflow.md#pull-requests",
+            "instead": "A pull request into next needs no human reviewer or approval and is merged by the authoring agent after the review agent's review; the other rules of this section apply.",
+            "adr": "docs/adr/0004-the-review-agent-reviews-and-agents-merge-into-next.md"
+        },
+        {
+            "rule": "general/workflow.md#tasking",
+            "instead": "Tasks are GitHub issues, and a change does not need an issue or a Freelo task.",
+            "adr": "docs/adr/0005-tasking-stays-light.md"
+        },
+        {
+            "rule": "framework/lsr/tools.md#versions",
+            "instead": "PHP 8.6, with code and tests valid on 8.4 until the production image and CI move; the other rows apply.",
+            "adr": "docs/adr/0006-php-8-6.md"
+        },
+        {
+            "rule": "general/deployment.md#database",
+            "instead": "Each arena runs its own MariaDB beside the application, not a shared database server.",
+            "adr": "docs/adr/0007-arenas-are-self-contained-installations.md"
+        },
+        {
+            "rule": "framework/lsr/deployment.md#stack-runtime",
+            "instead": "The database is the arena's own MariaDB beside the application, not the shared one of a host.",
+            "adr": "docs/adr/0007-arenas-are-self-contained-installations.md"
+        },
+        {
+            "rule": "general/deployment.md#the-production-start-entrypoint",
+            "instead": "bin/console install runs at every start and also adds missing basic data. This allows no change of existing data.",
+            "adr": "docs/adr/0007-arenas-are-self-contained-installations.md"
+        },
+        {
+            "rule": "general/domain.md#time-and-dates",
+            "instead": "The application clock is Europe/Prague and the database holds local time; a time exchanged with another system carries its offset.",
+            "adr": "docs/adr/0008-the-database-keeps-local-time.md"
+        }
+    ]
+}

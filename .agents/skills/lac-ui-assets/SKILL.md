@@ -19,7 +19,8 @@ screens, public/results pages, and esbuild build behavior.
 
 ## Rules
 
-- Match the existing Bootstrap 5 and Latte style before introducing new UI conventions.
+- On Latte pages match the existing Bootstrap 5 and Latte style before introducing new UI conventions. Vue pages
+  follow `docs/project_guidelines/frontend.md` instead.
 - Prefer existing components/partials under `templates/components/` and page-specific directories.
 - Keep gate screens readable at distance and resilient to auto-refresh/reload behavior.
 - Keep print templates conservative; layout changes may affect physical result printing.
@@ -35,7 +36,7 @@ For asset/template changes:
 
 ```sh
 pnpm run build
-vendor/bin/phpcs
+composer cs
 ```
 
 For PHP-backed UI changes:

@@ -85,7 +85,7 @@ Use the narrowest meaningful checks:
 
 ```sh
 pnpm run build
-vendor/bin/phpcs
+composer cs
 composer phpstan
 ```
 

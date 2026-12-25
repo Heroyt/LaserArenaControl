@@ -4,7 +4,7 @@
     "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
     "This file is @generated automatically"
   ],
-  "content-hash": "4f0781cb51b88cab51aee92b4f742435",
+  "content-hash": "27eb062e16ed3cce49886837f2d020c2",
   "packages": [
     {
       "name": "ayesh/php-timer",
@@ -8405,6 +8405,75 @@
         "source": "https://github.com/ergebnis/agent-detector"
       },
       "time": "2026-05-07T08:19:07+00:00"
+    },
+    {
+      "name": "esoul-cz/guidelines",
+      "version": "v0.10.0",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/eSoul-cz/guidelines.git",
+        "reference": "b7f4ded52e4d72694d979abb4514ca57b6b252c3"
+      },
+      "dist": {
+        "type": "zip",
+        "url": "https://api.github.com/repos/eSoul-cz/guidelines/zipball/b7f4ded52e4d72694d979abb4514ca57b6b252c3",
+        "reference": "b7f4ded52e4d72694d979abb4514ca57b6b252c3",
+        "shasum": ""
+      },
+      "require": {
+        "composer/semver": "^3.4",
+        "php": "^8.4",
+        "symfony/console": "^7.4 || ^8.0",
+        "symfony/filesystem": "^7.4 || ^8.0",
+        "symfony/process": "^7.4 || ^8.0",
+        "symfony/yaml": "^7.4 || ^8.0"
+      },
+      "require-dev": {
+        "esoul-cz/coding-standard": "^0.1",
+        "phpstan/extension-installer": "^1",
+        "phpstan/phpstan": "^2",
+        "phpstan/phpstan-deprecation-rules": "^2",
+        "phpstan/phpstan-phpunit": "^2",
+        "phpstan/phpstan-strict-rules": "^2",
+        "phpunit/phpunit": "^12.0 || ^13.0"
+      },
+      "bin": [
+        "bin/esoul-guidelines"
+      ],
+      "type": "library",
+      "autoload": {
+        "psr-4": {
+          "Esoul\\Guidelines\\": "src/"
+        }
+      },
+      "autoload-dev": {
+        "psr-4": {
+          "Esoul\\Guidelines\\Tests\\": "tests/"
+        }
+      },
+      "scripts": {
+        "test": [
+          "phpunit"
+        ],
+        "phpstan": [
+          "phpstan analyse --memory-limit=1G --no-progress"
+        ],
+        "cs": [
+          "php-cs-fixer fix --dry-run --diff"
+        ],
+        "cs:fix": [
+          "php-cs-fixer fix"
+        ],
+        "build:phar": [
+          "scripts/build-phar"
+        ]
+      },
+      "license": [
+        "MIT"
+      ],
+      "description": "Layered, mergeable project guidelines for eSoul projects (Laravel, LSR, Astro) with drift detection.",
+      "time": "2026-12-11T15:00:32+00:00",
+      "published-time": "2026-12-25T03:07:45+00:00"
     },
     {
       "name": "evenement/evenement",

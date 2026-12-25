@@ -3,6 +3,25 @@
 These instructions apply to the whole repository. Follow them before making changes in this project, regardless of the
 agent or editor being used.
 
+<!-- esoul-guidelines:begin agents -->
+## Project guidelines
+
+Before changing code, read [docs/project_guidelines/index.md](docs/project_guidelines/index.md) and the guidelines that cover what you touch. They take precedence over generic framework documentation and generated advice. This block is managed by `esoul-guidelines`; do not edit it, run `esoul-guidelines sync` (`vendor/bin/esoul-guidelines sync` where the package is a Composer dependency of the project) instead.
+
+Rules for every task:
+
+- [Testing](docs/project_guidelines/testing.md) - Which tests the project keeps and how many per risk tier, how error messages and authorization are tested, regression and test-writing rules, the cost of integration tests, the suite time budget, test groups, flaky tests and the testing workflow.
+- [Security and data](docs/project_guidelines/security-and-data.md) - Secrets, personal and client data, real data and anonymized dumps, production access, authorization and its tests, sessions and accounts.
+- [Workflow](docs/project_guidelines/workflow.md) - Tasking basics, branch naming, commit convention, repository rules, pull request rules and the path from issue to merge.
+<!-- esoul-guidelines:end agents -->
+
+## Project rules
+
+The guidelines above apply. The rules below are LaserArenaControl's own and add to them; the longer ones are in
+[docs/project_guidelines/project.md](docs/project_guidelines/project.md), the recorded exceptions in
+[docs/adr/index.md](docs/adr/index.md) (a guideline marks each place they override). What
+`project.md` marks as **Target** is not done yet; do not close it in passing.
+
 ## Project Shape
 
 LaserArenaControl is a PHP application for LaserGame arena control, result import, game management, gates/screens,
@@ -14,7 +33,8 @@ printing, and LaserLiga integration. The dev image and the composer platform (`c
 - Backend framework pieces: LSR packages, Nette DI, LSR routing, Dibi ORM/database access, Latte templates, Symfony
   Console/Serializer/Lock, `lsr/console` and `lsr/scheduler` (the scheduler runs as a RoadRunner `service`, see `.rr.yaml`).
 - Frontend stack: TypeScript, SCSS, Bootstrap 5, Font Awesome subsets, esbuild, pnpm.
-- Tests use basic PHPUnit. Static analysis uses PHPStan level 8. Formatting uses PHPCS with the repository `phpcs.xml`.
+- The frontend is two things for now: the old pages (Latte on Bootstrap) and the new ones (Vue on the eSoul kit), see
+  [Two frontends](docs/project_guidelines/project.md#two-frontends).
 
 ## Read First
 
@@ -34,24 +54,16 @@ Before changing behavior, inspect the relevant nearby files and config:
 
 ## Coding Rules
 
-- Use `declare(strict_types=1);` in new PHP files unless matching an existing file family that omits it.
-- Prefer constructor injection and existing services over `App::getService()` in new code; route files and legacy code
-  may still use service lookups.
 - Keep public API route names, URL shapes, payload keys, and result file semantics backward compatible unless the task
   explicitly calls for a break.
-- Follow existing model and repository patterns around Dibi/LSR ORM instead of introducing a second persistence style.
-- Use typed properties, return types, enums, readonly DTOs/services, and PHPDoc generics where they help PHPStan
-  understand the code.
-- Do not add unrelated refactors while fixing a bug. This codebase has legacy and modern styles side by side; match the
-  edited area.
+- Use readonly DTOs/services and PHPDoc generics where they help PHPStan understand the code.
+- This codebase has legacy and modern styles side by side; match the edited area.
 - Be careful with hardware/control flows. Game loading, gates, vest sync, RTSP, and Windows `lmxControl/` scripts affect
   real arena operations.
-- Do not commit secrets or local runtime config. `private/`, `.env`, `logs/`, `temp/`, `upload/`, `lac/`, `lmx/`,
-  `node_modules/`, `vendor/`, and `dist/` are local/generated.
+- `private/`, `.env`, `logs/`, `temp/`, `upload/`, `lac/`, `lmx/`, `node_modules/`, `vendor/`, and `dist/` are
+  local/generated and never committed.
 
 ## Validation
-
-Run the smallest useful check for the change, then broaden if the touched area is shared.
 
 - Tests: `composer test` (unit suite, no database needed), or a specific test file such as `vendor/bin/phpunit tests/Unit/FairTeamsTest.php`. Database-backed tests live in `tests/Integration`: `composer test:integration`. The FUNSPACE prepared-game contract (`tests/Integration/PreparedGamesContractTest.php`) is one of them; its fixtures and how to start the MariaDB and Redis it needs are in `tests/Fixtures/PreparedGames/README.md`. Coverage: `composer test:coverage`.
 - Golden files (`tests/Golden/`): the parsed result, recalculated scores, skill, trophies and the LaserLiga payload of sanitised
@@ -59,7 +71,8 @@ Run the smallest useful check for the change, then broaden if the touched area i
   review the diff in the PR; add result files with `composer golden:add -- <file.game>` (never copy raw files). See
   `tests/Golden/README.md`.
 - Static analysis: `composer phpstan`.
-- Coding standard: `composer cs`; automatic PHP fixes: `composer cbf`.
+- Coding standard: `composer cs`; automatic PHP fixes: `composer cs:fix`.
+- Guidelines: `vendor/bin/esoul-guidelines check`.
 - Frontend build: `pnpm run build`.
 - Frontend watch during active work: `pnpm run watch`.
 - Docker dev stack: `docker compose -f docker-compose-dev.yml up`.
@@ -79,3 +92,7 @@ Repository-local skills live under `.agents/skills/`. Load the relevant `SKILL.m
   commands, precache, highlights, or LaserLiga result sync.
 - `.agents/skills/lac-ui-assets/SKILL.md` for Latte templates, Bootstrap UI, SCSS, TypeScript, gate screens,
   public/results pages, and esbuild assets.
+- `.agents/skills/lac-gates-screens/SKILL.md` for gate screens and their settings.
+
+The `lac-*` skills are this repository's own. The others are installed by `esoul-skills` and recorded in
+`skills-lock.json`; their licences are in `.agents/skills/THIRD-PARTY-NOTICES.md`.

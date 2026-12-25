@@ -107,7 +107,8 @@
     "phpstan/phpstan-dibi": "^2.0",
     "phpstan/phpstan-nette": "^2.0",
     "phpstan/phpstan-phpunit": "^2.0",
-    "friendsofphp/php-cs-fixer": "^3.95"
+    "friendsofphp/php-cs-fixer": "^3.95",
+    "esoul-cz/guidelines": "^0.10.0"
   },
   "license": "GPL-3.0-or-later",
   "autoload": {

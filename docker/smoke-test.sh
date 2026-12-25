@@ -6,7 +6,7 @@
 #
 # Checks: first start, /health, a Latte page, the files of the Vue entry, the import of result files, a print through
 # Gotenberg, a second start that changes nothing in the database, a stop and a power cut in the middle of the import,
-# and the restart button. A copy of real data runs without a route to the outside, and only table names and counts of
+# the restart button, and a start without the console share. A copy of real data runs without a route to the outside, and only table names and counts of
 # it are ever printed. Run from the repository root.
 set -eu
 
@@ -175,5 +175,12 @@ while [ "$(docker inspect -f '{{.State.StartedAt}}' "$(dc ps -q php)")" = "$star
   sleep 3
 done
 start_stack
+
+say "start without the console share"
+LAC_CI_SHARE_MODE=ro
+export LAC_CI_SHARE_MODE
+start_stack
+dc logs --no-color --since 5m php | grep -q 'WARNING: lmx is not writable' || fail "the start did not report the unusable share"
+page /health >/dev/null || fail "/health without the console share"
 
 say "PASSED (version $VERSION)"

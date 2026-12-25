@@ -52,7 +52,8 @@ services:
       - upload:/var/www/upload
       - private:/var/www/private
       - logs:/var/www/logs
-      - lmx:/var/www/lmx
+      # `ro` stands for a console share that LAC cannot use (docker/smoke-test.sh)
+      - lmx:/var/www/lmx:${LAC_CI_SHARE_MODE:-rw}
     depends_on:
       db:
         condition: service_healthy

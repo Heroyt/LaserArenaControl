@@ -8,19 +8,28 @@ RUN_AS="${LAC_RUN_AS:-www-data}"
 HEALTH_URL="${RR_HEALTHCHECK_URL:-http://localhost:2114/health}"
 HEALTH_INTERVAL="${RR_HEALTHCHECK_INTERVAL:-5}"
 HEALTH_MAX_FAILURES="${RR_HEALTHCHECK_MAX_FAILURES:-3}"
-WRITABLE="temp logs upload private lmx lmx6"
+WRITABLE="temp logs upload private"
+# The folders shared with the console's computer. It may be off or unreachable when LAC starts, so nothing here waits for
+# them long or needs them: games can also come through the agent, and the share is used again once it is back.
+SHARES="lmx lmx6"
+SHARE_WAIT=15
 
 log() { echo "[lac-start] $*"; }
 
 # The folders the console and LAC exchange files in are made as an installation has had them.
-mkdir -p temp/latte temp/di temp/models temp/cache logs/tracy upload private lmx/results lmx/games lmx6 2>/dev/null || true
+mkdir -p temp/latte temp/di temp/models temp/cache logs/tracy upload private 2>/dev/null || true
+timeout "$SHARE_WAIT" mkdir -p lmx/results lmx/games lmx6 2>/dev/null || true
 
 # Volumes come with the owner of whoever filled them (an older installation ran as root): give them to the user the
 # application runs as, then go on as that user.
 if [ "$(id -u)" = 0 ] && [ "$RUN_AS" != root ]; then
   group="$(id -gn "$RUN_AS")"
+  for dir in $SHARES; do
+    # A network share keeps its own owner and refuses.
+    timeout "$SHARE_WAIT" find "$dir" ! -user "$RUN_AS" -exec chown "$RUN_AS:$group" {} + 2>/dev/null || true
+  done
   for dir in $WRITABLE; do
-    # A network share keeps its own owner and refuses; the check below decides whether that is enough.
+    # A mounted directory may refuse a new owner; the check below decides whether that is enough.
     find "$dir" ! -user "$RUN_AS" -exec chown "$RUN_AS:$group" {} + 2>/dev/null || true
     if ! su-exec "$RUN_AS" test -w "$dir"; then
       log "ERROR: $dir is not writable by $RUN_AS. Change the owner or mode of the mounted directory, or set LAC_RUN_AS=root."
@@ -37,6 +46,12 @@ fi
 
 log "Laser Arena Control $(cat build.json), running as $(id -un)"
 trap 'exit 143' TERM INT
+
+for dir in $SHARES; do
+  if ! timeout "$SHARE_WAIT" test -w "$dir"; then
+    log "WARNING: $dir is not writable by $(id -un) or does not answer. LAC starts without it: files cannot be exchanged with the console there until it is."
+  fi
+done
 
 # Left by the restart button or by the previous start of this container.
 rm -rf temp/restart.txt temp/di/* temp/models/* temp/cache/* temp/latte/* temp/*.php temp/*.lock

@@ -33,12 +33,12 @@ const pack = (num: number, status: Status = 'ok') => ({
 
 /** Serves the page and its endpoints; returns what the page sent. */
 /** What a test can make the mocked server do: hold the reloads and saves back, refuse a state. */
-type Server = { holdReload?: Promise<void>; holdPost?: Promise<void>; refuse?: Status };
+type Server = { holdReload?: Promise<void>; holdPost?: Promise<void>; refuse?: Status; locale?: 'en_US'; rows?: ReturnType<typeof pack>[] };
 
 async function serve(page: Page, game: object | null = null, idleShowAfter = 30, server: Server = {}) {
     const manifest = JSON.parse(readFileSync(path.join(root, 'dist/vite/.vite/manifest.json'), 'utf8')) as Record<string, { file: string }>;
     const sent: { url: string; body: unknown }[] = [];
-    const rows = [pack(1), pack(2)];
+    const rows = server.rows ?? [pack(1), pack(2)];
     const data = () => ({
         component: 'settings/Packs',
         url: '/settings/packs',
@@ -46,7 +46,8 @@ async function serve(page: Page, game: object | null = null, idleShowAfter = 30,
         props: {
             systems: [{ id: 1, name: 'Evo' }],
             system: 1,
-            rows,
+            // The labels the server writes, in the request's language.
+            rows: server.locale ? rows.map((row) => ({ ...row, severityLabel: row.severityLabel && { ok: 'OK', out: 'Out of service' }[row.severity] })) : rows,
             contacts: false,
             contactsReadAt: null,
             thresholds: { charge: 7, empty: null, console: 4 },
@@ -54,10 +55,10 @@ async function serve(page: Page, game: object | null = null, idleShowAfter = 30,
             errors: {},
             shell: {
                 appName: 'LAC',
-                locale: 'cs_CZ',
+                locale: server.locale ?? 'cs_CZ',
                 theme: 'light',
                 languages: [{ id: 'cs_CZ', country: 'Czech Republic', flag: '/assets/flags/Czech%20Republic.png', current: true }],
-                menu: [],
+                menu: [{ name: 'Restart', url: '/restart', icon: '', active: false, restart: true, children: [] }],
                 notices: [],
                 eventsUrl: '',
                 timer: { offset: 0, idleShowAfter },
@@ -78,6 +79,9 @@ async function serve(page: Page, game: object | null = null, idleShowAfter = 30,
         if (url.pathname.startsWith('/assets/')) return route.fulfill({ path: path.join(root, decodeURIComponent(url.pathname)) });
         if (url.pathname === '/api/game/loaded') {
             return game ? route.fulfill({ json: game }) : route.fulfill({ status: 404, json: {} });
+        }
+        if (url.pathname === '/restart') {
+            return route.fulfill({ contentType: 'text/plain', body: 'Restarting...' });
         }
         if (request.method() === 'POST') {
             const body = request.postDataJSON() as { vest?: Record<string, { status: Status }> } | null;
@@ -102,7 +106,7 @@ async function serve(page: Page, game: object | null = null, idleShowAfter = 30,
         return route.fulfill({ status: 404, body: '' });
     });
     await page.goto(`${origin}/settings/packs`);
-    await expect(page.getByRole('heading', { name: 'Stav vest', level: 1 })).toBeVisible();
+    await expect(page.getByRole('heading', { name: server.locale ? 'Vest status' : 'Stav vest', level: 1 })).toBeVisible();
     return sent;
 }
 
@@ -301,5 +305,72 @@ test('Stav vest › in forced colours the logo, the way home, stays visible', as
     await serve(page);
     const color = (selector: string) => page.locator(selector).evaluate((element) => getComputedStyle(element).backgroundColor);
     expect(await color('.app-nav-bar__logo')).not.toBe(await color('.app-nav-bar'));
+});
+
+/** The Czech sources of the catalog that another language writes differently: none may show on a page in that language. */
+function czechSources(locale: string): RegExp[] {
+    const po = readFileSync(path.join(root, `texts/languages/${locale}/LC_MESSAGES/vue.po`), 'utf8');
+    return [...po.matchAll(/^msgid "(.+)"\nmsgstr "(.+)"$/gm)]
+        .filter(([, source, text]) => source !== text && source!.length >= 4 && !source!.includes('%{'))
+        .map(([, source]) => new RegExp(`(?<!\\p{L})${source!.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?!\\p{L})`, 'u'));
+}
+
+test('Stav vest › in English, nothing that happens after the first rendering is in Czech', async ({ page }) => {
+    const server: Server = { locale: 'en_US' };
+    const sent = await serve(page, null, 30, server);
+    const sources = czechSources('en_US');
+    expect(sources.length).toBeGreaterThan(50);
+    // What is read and what is heard: the text, the names of controls, the live regions.
+    const czech = async () => {
+        const all = await page.evaluate(() =>
+            [
+                document.title,
+                document.body.textContent ?? '',
+                ...[...document.querySelectorAll('[aria-label], [title]')].flatMap((element) => [
+                    element.getAttribute('aria-label') ?? '',
+                    element.getAttribute('title') ?? '',
+                ]),
+            ].join('\n'),
+        );
+        return sources.filter((source) => source.test(all)).map((source) => source.source);
+    };
+    const state = page.getByRole('combobox', { name: 'Manual status 2' });
+    expect(await czech()).toEqual([]);
+
+    await state.selectOption('playable');
+    await expect(page.getByText('the new status is saved')).toBeVisible();
+    await expect(page.locator('.packs-page__summary')).toContainText('1 × Playable');
+    expect(await czech()).toEqual([]);
+
+    server.refuse = 'broken';
+    await state.selectOption('broken');
+    await expect(page.locator('.app-toast[data-tone="error"]')).toBeVisible();
+    expect(await czech()).toEqual([]);
+
+    server.refuse = undefined;
+    await page.getByRole('button', { name: 'Undo' }).click();
+    await expect(state).toHaveValue('ok');
+    expect(await czech()).toEqual([]);
+
+    await page.getByRole('button', { name: 'Switch to dark mode' }).click();
+    await expect(page.getByRole('button', { name: 'Switch to light mode' })).toBeVisible();
+    await page.getByRole('row').filter({ has: state }).getByRole('button', { name: 'Repaired' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Save' }).click();
+    await expect.poll(() => sent.length).toBe(4);
+    await page.locator('header').getByRole('link', { name: 'Restart' }).click();
+    await expect(page.getByText('System is restarting')).toBeVisible();
+    expect(await czech()).toEqual([]);
+});
+
+test('Stav vest › the summary runs worst first, and a narrow screen folds only a row with nothing to say', async ({ page }) => {
+    await page.setViewportSize({ width: 834, height: 1112 });
+    const repaired = { ...pack(2), repair: { date: '2. 1. 2026', parts: 'Kabel / nabíjení', note: 'Nový kabel' } };
+    const check = { ...pack(3), severity: 'check', severityLabel: 'Zkontrolovat' };
+    await serve(page, null, 30, { rows: [check, pack(1), repaired] });
+    await expect(page.locator('.packs-page__summary .app-badge')).toHaveText(['1 × Zkontrolovat', '2 × V pořádku']);
+    const row = (num: number) => page.getByRole('row').filter({ has: page.getByRole('combobox', { name: `Ruční stav ${num}` }) });
+    // Folded: only the number, the state and the actions stay.
+    await expect(row(1).getByText('Poslední kontakt').or(row(1).getByText('Neposlané výsledky (30 dní)'))).toBeHidden();
+    await expect(row(2).getByText('Nový kabel')).toBeVisible();
 });
 

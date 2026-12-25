@@ -66,6 +66,17 @@ moves forward.
 
 The restart button of the application restarts the container, nothing else.
 
+An arena that mounts its own `/etc/nginx` passes requests to PHP as the image's `locations.conf` does, so that an update
+needs no restart of `web`:
+
+```nginx
+resolver 127.0.0.11 valid=10s;
+set $php php:9000;
+fastcgi_pass $php;
+```
+
+With `fastcgi_pass php:9000;` nginx keeps the address of the replaced container: `docker compose restart web` after it.
+
 ## Trying the images locally
 
 ```bash

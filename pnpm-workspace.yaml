@@ -12,3 +12,6 @@ overrides:
   domutils@3: ^4.1.0
   serialize-javascript@<7.0.5: '>=7.0.5'
   serialize-javascript@<=7.0.2: '>=7.0.3'
+  # vue3-gettext 4.0.1, the newest, declares glob ^13.0.6, and every release that range allows is reported (GHSA-qxr8-q827-836c, fixed in 14.0.6). Its
+  # CLI carries its own copy and imports none: leave out once vue3-gettext allows glob 14 or drops the dependency.
+  vue3-gettext>glob: 14.0.6

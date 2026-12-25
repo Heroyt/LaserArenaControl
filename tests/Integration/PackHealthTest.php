@@ -234,6 +234,46 @@ final class PackHealthTest extends TestCase
         self::assertSame(0, preg_match('/<tr class="pack-ok pack-quiet">(?:(?!<\/tr>).)*nova/s', $repaired));
     }
 
+    /** "Not heard from since the last game" (D-176): only a reading made after the game can say it. */
+    #[Test]
+    public function a_pack_is_silent_only_by_a_reading_made_after_its_game(): void {
+        $started = time() - 600;
+        $read = fn (int $at, int $second, int $third) => $this->send(
+            ['type' => 'hello', 'v' => 0, 'system' => (string) self::SYSTEM_ID, 'run' => 'silent-' . bin2hex(random_bytes(4)), 'capabilities' => ['packs']],
+            ['type' => 'packs', 'at' => gmdate('Y-m-d\TH:i:s.000\Z', $at), 'source' => 'system-use', 'packs' => [
+                ['vest' => 2, 'battery' => 9, 'lastContact' => gmdate('Y-m-d\TH:i:s\Z', $second)],
+                ['vest' => 3, 'battery' => 9, 'lastContact' => gmdate('Y-m-d\TH:i:s\Z', $third)],
+            ]],
+        );
+        $read($started - 60, $started - 90, $started - 90);
+        $body = (string) preg_replace('/20\d{12}/', date('YmdHis', $started), (string) file_get_contents(self::PLAYED));
+        $this->file = 'agent://' . self::SYSTEM_ID . '/0615.game';
+        $response = InProcessClient::send(
+            'POST',
+            '/api/agent/v0/results?process=sync',
+            $body,
+            $this->auth() + ['X-Result-File' => '0615.game', 'Content-Type' => 'application/octet-stream'],
+        );
+        self::assertSame(201, $response->getStatusCode(), (string) $response->getBody());
+        $result = json_decode((string) $response->getBody(), true, flags: JSON_THROW_ON_ERROR);
+        self::assertIsArray($result);
+        $this->codes[] = $result['game'];
+        $silent = fn (): array => array_keys(array_filter(
+            $this->signs()['vests'],
+            static fn (array $sign): bool => str_contains(implode(' ', array_column($sign['reasons'], 'text')), 'neozvala'),
+        ));
+
+        // The agent reconnects and sends the reading it had from before the game: with its own time, or (an older
+        // agent) with the time of sending.
+        $read($started - 60, $started - 90, $started - 90);
+        self::assertSame([], $silent());
+        $read(time(), $started - 90, $started - 90);
+        self::assertSame([], $silent());
+        // Read anew after the game: vest 2 answered since, vest 3 did not.
+        $read(time(), time(), $started - 90);
+        self::assertSame([3], $silent());
+    }
+
     /** The console keeps the note of the game loaded before it: its vests were not in this game. */
     #[Test]
     public function a_note_left_from_another_game_names_no_vests_of_this_one(): void {

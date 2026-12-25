@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 import { expectNoAxeViolations, openStory } from '../a11y-harness';
+import { expectContained } from '../AppPopover/expectContained';
 
 const STORY = 'lac-základ-appactionmenu--stavy';
 
@@ -34,5 +35,18 @@ test.describe('by touch', () => {
         await item.tap();
         await expect(page.getByRole('status').first()).toHaveText('Vybráno: 5');
         await expect(page.getByRole('menu')).toBeHidden();
+    });
+});
+
+test.describe('at 320 px', () => {
+    test.use({ viewport: { width: 320, height: 700 } });
+
+    test('AppActionMenu › the menu holds its items, long and German', async ({ page }) => {
+        await openStory(page, STORY);
+        for (const name of ['Akce výsledkové tabule', 'Ergebnisanzeige']) {
+            await page.getByRole('button', { name }).click();
+            await expectContained(page.getByRole('menu'), name);
+            await page.keyboard.press('Escape');
+        }
     });
 });

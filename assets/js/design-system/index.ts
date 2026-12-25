@@ -46,7 +46,6 @@ export { default as AppToast } from './ui/AppToast/AppToast.vue';
 export { default as AppToggleChips } from './ui/AppToggleChips/AppToggleChips.vue';
 export { default as AppTooltip } from './ui/AppTooltip/AppTooltip.vue';
 export { default as AppVestList } from './ui/AppVestList/AppVestList.vue';
-export type { VestRowError } from './ui/AppVestList/AppVestList.vue';
 export { default as AppVestNumber } from './ui/AppVestNumber/AppVestNumber.vue';
 export { default as AppVestStatus } from './ui/AppVestStatus/AppVestStatus.vue';
 export type { ConsoleStatus, PackSign, PlayerEntry, SkillLevel, TeamDef, TeamKey, Vest } from './ui/gameTypes';

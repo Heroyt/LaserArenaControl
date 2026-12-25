@@ -6,19 +6,23 @@
         display: grid;
         gap: var(--space-m);
         justify-items: stretch;
-        /* Today's panel is 345 px wide. */
-        inline-size: 19.5rem;
+        /* As wide as its three choices in any language, at least today's panel; never wider than the window. */
+        inline-size: max-content;
+        min-inline-size: min(19.5rem, 100%);
         max-inline-size: 100%;
     }
 
     .app-vest-status__choice {
         display: flex;
+        flex-wrap: wrap;
         justify-self: start;
         border-radius: var(--radius-control);
         box-shadow: var(--shadow-overlay);
     }
 
     .app-vest-status__option {
+        flex: 1 0 auto;
+        justify-content: center;
         --_color: var(--success);
         --_contrast: var(--lac-success-contrast);
         --_text: var(--success-text);
@@ -29,6 +33,7 @@
         padding-inline: var(--space-s);
         border: thin solid var(--_color);
         white-space: nowrap;
+        line-height: 1.5;
         color: var(--_text);
         cursor: pointer;
     }
@@ -65,7 +70,9 @@
     }
 
     .app-vest-status__note {
-        inline-size: 100%;
+        /* The panel's width is the choices', not the field's own. */
+        inline-size: 0;
+        min-inline-size: 100%;
         min-block-size: 6.875rem;
         padding: var(--space-xs) var(--space-s);
         border: thin solid var(--border);
@@ -73,6 +80,13 @@
         background: var(--surface);
         color: var(--text);
         resize: vertical;
+    }
+
+    @media (width < 24rem) {
+        .app-vest-status__option {
+            padding-inline: var(--space-xs);
+            font-size: var(--step--1);
+        }
     }
 
     @media (pointer: coarse) {

@@ -48,14 +48,6 @@
         inline-size: 0;
     }
 
-    .app-player-row .app-player-row__link {
-        position: absolute;
-        inset-block-start: -0.3rem;
-        inset-inline-start: -0.3rem;
-        z-index: 1;
-        color: var(--link-color);
-    }
-
     .app-player-row__search {
         inline-size: 2.25rem;
         background: var(--lac-info);
@@ -193,21 +185,35 @@
         box-shadow: var(--shadow-overlay);
     }
 
-    /* With two groups and more the sign carries the group's number, on a chip so that both are read. */
-    .app-player-row .app-player-row__link-group {
-        margin-inline-start: var(--space-3xs);
-        font-family: var(--font-body);
-        font-size: var(--step--1);
-        font-weight: 700;
-        line-height: 1;
-        color: var(--text);
+    .app-player-row__line .app-player-row__move:has(.app-player-row__link) {
+        flex-direction: column;
     }
 
-    .app-player-row .app-player-row__link:has(.app-player-row__link-group) {
-        padding: var(--space-3xs);
+    /* A badge of its own ground: readable on the handle in both themes; the group's colour is its frame. */
+    .app-player-row .app-player-row__link {
+        display: flex;
+        align-items: center;
+        gap: var(--space-3xs);
+        padding-inline: var(--space-3xs);
+        border: 0.125rem solid var(--link-color);
         border-radius: var(--radius-small);
         background: var(--surface);
-        box-shadow: var(--shadow-raised);
+        color: var(--text);
+        font-size: 0.6875rem;
+        font-weight: 700;
+        line-height: 1.2;
+    }
+
+    .app-player-row__warning p {
+        margin: 0;
+        padding: var(--space-2xs) var(--space-xs);
+        border-radius: 0 0 var(--radius-control) var(--radius-control);
+        background: color-mix(in srgb, var(--lac-warning) 25%, var(--surface));
+        font-size: var(--step--1);
+    }
+
+    .app-player-row__warning[data-tone='danger'] p {
+        background: color-mix(in srgb, var(--danger) 12%, var(--surface));
     }
 
     @container app-player-row (width < 37.5rem) {

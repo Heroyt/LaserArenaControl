@@ -6,7 +6,8 @@ setup:
 	error:
 		missingTeam: 'Hráč nemá tým, do hry se nenahraje.'
 		noPlayers: 'Vyplňte alespoň dva hráče.'
-		oneTeam: 'Vyberte alespoň dva týmy.'
+		twoTeams: 'Vyberte alespoň dva týmy.'
+		assignTeam: 'Hráči musíte přiřadit tým.'
 	move:
 		grabbed: 'Hráč z vesty %{vest} je zvednutý. Šipkami vyberte vestu, mezerníkem nebo Enterem je prohodíte, Esc zruší.'
 		target: 'Cíl: vesta %{vest}'

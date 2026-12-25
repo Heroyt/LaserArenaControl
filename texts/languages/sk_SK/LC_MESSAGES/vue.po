@@ -395,6 +395,11 @@ msgid "Vesta"
 msgstr "Vesta"
 
 #: texts/catalog/setup.neon
+msgctxt "setup.error.assignTeam"
+msgid "Hráči musíte přiřadit tým."
+msgstr "Hráčovi musíte priradiť tím."
+
+#: texts/catalog/setup.neon
 msgctxt "setup.error.missingTeam"
 msgid "Hráč nemá tým, do hry se nenahraje."
 msgstr "Hráč nemá tím, do hry sa nenahrá."
@@ -405,7 +410,7 @@ msgid "Vyplňte alespoň dva hráče."
 msgstr "Vyplňte aspoň dvoch hráčov."
 
 #: texts/catalog/setup.neon
-msgctxt "setup.error.oneTeam"
+msgctxt "setup.error.twoTeams"
 msgid "Vyberte alespoň dva týmy."
 msgstr "Vyberte aspoň dva tímy."
 

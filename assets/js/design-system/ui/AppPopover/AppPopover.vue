@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { PopoverAnchor, PopoverArrow, PopoverContent, PopoverPortal, PopoverRoot } from 'reka-ui';
-import { watch } from 'vue';
+import { shallowRef, watch } from 'vue';
 import './AppPopover.css';
 
 /**
@@ -23,13 +23,25 @@ const props = withDefaults(
 );
 const open = defineModel<boolean>('open', { required: true });
 
+/** The width a panel beside its anchor is taken to need (22rem). */
+const BESIDE_PX = 352;
+const placed = shallowRef(props.side);
 let from: HTMLElement | null = null;
 let outside = false;
-watch(open, (value) => {
-    if (!value) return;
-    from = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    outside = false;
-});
+watch(
+    open,
+    (value) => {
+        if (!value) return;
+        from = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+        outside = false;
+        // The engine flips a panel to the other side, not below: with room on neither side (a narrow window) it opens below.
+        const beside = props.side === 'left' || props.side === 'right';
+        const box = beside ? props.anchor?.getBoundingClientRect() : undefined;
+        const narrow = box && box.left < BESIDE_PX && document.documentElement.clientWidth - box.right < BESIDE_PX;
+        placed.value = narrow ? 'bottom' : props.side;
+    },
+    { immediate: true },
+);
 
 function onInteractOutside(event: Event) {
     // A press on the anchor is the anchor's own: the button closes the panel itself, it does not close and open it again.
@@ -50,7 +62,7 @@ function onCloseAutoFocus(event: Event) {
             <div v-if="dim && open" class="app-popover__backdrop" aria-hidden="true"></div>
             <PopoverContent
                 class="app-popover"
-                :side="side"
+                :side="placed"
                 :align="align"
                 :side-offset="4"
                 :collision-padding="8"

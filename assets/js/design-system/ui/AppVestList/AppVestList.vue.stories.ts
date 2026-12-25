@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/vue3';
 import { h, ref } from 'vue';
 import { caption, inLanguage, stack, teams, themes } from '../../stories/lac';
 import type { PackSign, PlayerEntry, PlayerSuggestion, Vest } from '../gameTypes';
-import AppVestList, { type VestRowError } from './AppVestList.vue';
+import AppVestList from './AppVestList.vue';
 
 type ListVest = Pick<Vest, 'num' | 'type' | 'status' | 'info'>;
 const vest = (num: number, extra: Partial<Vest> = {}): ListVest => ({ num, type: num > 11 ? 'gun' : 'vest', status: 'ok', info: '', ...extra });
@@ -22,16 +22,17 @@ const sign: PackSign = {
     reasons: [{ text: 'Vesta 5 neposlala výsledky.', hint: 'Před další hrou ji nabijte.' }],
 };
 const found: PlayerSuggestion[] = [
-    { code: '9-TST01', name: 'Alpha Test' },
-    { code: '9-TST02', name: 'Alpine' },
+    { code: '9-TST01', nickname: 'Alpha Test', rank: 200 },
+    { code: '9-TST02', nickname: 'Alpine', rank: 100 },
 ];
 
 /** A list that keeps its own players, so that typing, swapping and the vest status work in the Storybook. */
 const listOf = (options: {
     vests: ListVest[];
     players: Record<number, PlayerEntry>;
-    errors?: Record<number, VestRowError>;
-    links?: Record<number, string>;
+    problems?: { rows: 'no-players' | 'two-teams' | null; missingTeam: number[] };
+    links?: Record<number, { color: string }>;
+    warningPlace?: 'line' | 'bubble';
     packs?: Record<number, PackSign>;
     solo?: boolean;
     width?: string;
@@ -54,7 +55,10 @@ const listOf = (options: {
                         suggestions: suggestions.value,
                         packsUrl: '#packs',
                         onUpdate: set,
-                        onClear: (num: number) => (players.value = { ...players.value, [num]: player() }),
+                        onStepSkill: (num: number, step: number) =>
+                            set(num, { skill: ((((players.value[num]?.skill ?? 1) - 1 + step + 3) % 3) + 1) as 1 | 2 | 3 }),
+                        onAssignTeam: (num: number, team: PlayerEntry['team']) => set(num, { team }),
+                        onClearPlayer: (num: number) => (players.value = { ...players.value, [num]: player() }),
                         onSwap: (from: number, to: number) => {
                             players.value = { ...players.value, [from]: players.value[to] ?? player(), [to]: players.value[from] ?? player() };
                             said.value = `prohozeno ${from} a ${to}`;
@@ -63,9 +67,9 @@ const listOf = (options: {
                         onQuery: (num: number, text: string) =>
                             (suggestions.value = {
                                 vest: num,
-                                players: found.filter((item) => item.name.toLowerCase().startsWith(text.toLowerCase())),
+                                players: found.filter((item) => item.nickname.toLowerCase().startsWith(text.toLowerCase())),
                             }),
-                        onPick: (num: number, item: PlayerSuggestion) => set(num, { name: item.name, registered: true }),
+                        onPickPlayer: (num: number, item: PlayerSuggestion) => set(num, { name: item.nickname, registered: true }),
                         onVestStatus: (num: number, value: { status: Vest['status']; info: string }) =>
                             (vests.value = vests.value.map((item) => (item.num === num ? { ...item, ...value } : item))),
                         onCharged: (num: number) => (said.value = `nabitá ${num}`),
@@ -88,8 +92,8 @@ const filled = {
         6: player({ name: 'Golf', team: 3 }),
         7: player({ name: 'Hotel', team: 4 }),
     },
-    errors: { 4: 'missing-team' as const },
-    links: { 5: '#f58231', 6: '#f58231' },
+    problems: { rows: null, missingTeam: [4] },
+    links: { 5: { color: '#f58231' }, 6: { color: '#f58231' } },
     packs: { 5: sign },
 };
 
@@ -107,8 +111,75 @@ export const Prazdny: Story = {
         setup: () => () => listOf({ vests: Array.from({ length: 20 }, (_, i) => vest(i + 1)), players: {} }),
     }),
 };
+const link = (color: string) => ({ color });
+/** Six rows, one of each team colour, in three groups of merged results. */
+const linked = {
+    vests: [1, 2, 3, 4, 5, 6].map((num) => vest(num)),
+    players: {
+        1: player({ name: 'Golf', team: 0 }),
+        2: player({ name: 'Golf', team: 1 }),
+        3: player({ name: 'India', team: 2 }),
+        4: player({ name: 'India', team: 3 }),
+        5: player({ name: 'Kilo', team: 4 }),
+        6: player({ name: 'Kilo', team: 5 }),
+    },
+    links: { 1: link('#e6194b'), 2: link('#e6194b'), 3: link('#4363d8'), 4: link('#4363d8'), 5: link('#ffe119'), 6: link('#ffe119') },
+};
+
+export const Propojeni: Story = {
+    name: 'Propojení na všech barvách týmů',
+    render: () => ({
+        setup: () => () =>
+            themes(
+                () =>
+                    stack([
+                        caption('Jedna skupina: jen znak'),
+                        listOf({
+                            vests: [vest(1), vest(2)],
+                            players: { 1: player({ name: 'Golf', team: 0 }), 2: player({ name: 'Golf', team: 0 }) },
+                            links: { 1: link('#f58231'), 2: link('#f58231') },
+                        }),
+                        caption('Tři skupiny: znak s číslem skupiny'),
+                        listOf(linked),
+                    ]),
+                '44rem',
+            ),
+    }),
+};
+
+/** Four players without a team one below another, after two with teams. */
+const left = {
+    vests: [1, 2, 3, 4, 5, 6].map((num) => vest(num)),
+    players: {
+        1: player({ name: 'Alpha', team: 0 }),
+        2: player({ name: 'Bravo', team: 1 }),
+        3: player({ name: 'Charlie' }),
+        4: player({ name: 'Delta' }),
+        5: player({ name: 'Echo' }),
+        6: player({ name: 'Foxtrot' }),
+    },
+    problems: { rows: null, missingTeam: [3, 4, 5, 6] },
+};
+
+export const BezTymu: Story = {
+    name: 'Hráči bez týmu pod sebou',
+    render: () => ({
+        setup: () => () =>
+            themes(
+                () =>
+                    stack([
+                        caption('Řádek pod hráčem (doporučeno): nic nezakrývá'),
+                        listOf(left),
+                        caption('Bubliny nad řádkem (jako dnes): každá zakrývá řádek nad sebou'),
+                        listOf({ ...left, warningPlace: 'bubble' }),
+                    ]),
+                '44rem',
+            ),
+    }),
+};
+
 export const Stavy: Story = {
-    name: 'Chyby, propojení a sólo',
+    name: 'Chyby a sólo',
     render: () => ({
         setup: () => () =>
             themes(
@@ -117,29 +188,36 @@ export const Stavy: Story = {
                         [
                             caption('Aspoň dva hráči (chyba blokuje nahrání)'),
                             h('div', { style: { paddingBlockStart: '3rem' } }, [
-                                listOf({ vests: [vest(1), vest(2)], players: {}, errors: { 1: 'no-players' } }),
+                                listOf({ vests: [vest(1), vest(2)], players: {}, problems: { rows: 'no-players', missingTeam: [] } }),
                             ]),
                             caption('Aspoň dva týmy'),
                             h('div', { style: { paddingBlockStart: '3rem' } }, [
-                                listOf({ vests: [vest(1)], players: { 1: player({ name: 'Alpha', team: 0 }) }, errors: { 1: 'one-team' } }),
+                                listOf({
+                                    vests: [vest(1)],
+                                    players: { 1: player({ name: 'Alpha', team: 0 }) },
+                                    problems: { rows: 'two-teams', missingTeam: [] },
+                                }),
                             ]),
-                            caption('Dvě skupiny propojených hráčů: kromě barvy je rozliší číslo'),
-                            listOf({
-                                vests: [1, 2, 3, 4].map((num) => vest(num)),
-                                players: {
-                                    1: player({ name: 'Golf', team: 0 }),
-                                    2: player({ name: 'Golf', team: 0 }),
-                                    3: player({ name: 'India', team: 2 }),
-                                    4: player({ name: 'India', team: 2 }),
-                                },
-                                links: { 1: '#e6194b', 2: '#e6194b', 3: '#4363d8', 4: '#4363d8' },
-                            }),
+                            caption('Hráč bez týmu, když se bez něj nahrát nedá (tým má jen jeden)'),
+                            h('div', { style: { paddingBlockStart: '3rem' } }, [
+                                listOf({
+                                    vests: [vest(1), vest(2)],
+                                    players: { 1: player({ name: 'Alpha', team: 0 }), 2: player({ name: 'Bravo' }) },
+                                    problems: { rows: null, missingTeam: [2] },
+                                }),
+                            ]),
                             caption('Mód bez týmů'),
                             listOf({ vests: [vest(1), vest(12)], players: { 1: player({ name: 'Alpha' }) }, solo: true }),
                             inLanguage('de_DE', () =>
-                                h('div', { style: { paddingBlockStart: '4rem' } }, [
-                                    listOf({ vests: [vest(2)], players: { 2: player({ name: 'Juliett' }) }, errors: { 2: 'missing-team' } }),
-                                ]),
+                                listOf({
+                                    vests: [vest(1), vest(2), vest(3)],
+                                    players: {
+                                        1: player({ name: 'Golf', team: 0 }),
+                                        2: player({ name: 'Hotel', team: 1 }),
+                                        3: player({ name: 'Juliett' }),
+                                    },
+                                    problems: { rows: null, missingTeam: [3] },
+                                }),
                             ),
                         ],
                         '0.75rem',
@@ -148,7 +226,6 @@ export const Stavy: Story = {
             ),
     }),
 };
-
 const press = async (canvas: HTMLElement, selector: string) => {
     await new Promise((resolve) => setTimeout(resolve, 100));
     canvas.querySelector<HTMLElement>(selector)!.click();
@@ -162,4 +239,9 @@ export const PanelSady: Story = {
     name: 'Panel sady',
     render: () => ({ setup: () => () => h('div', { style: { minBlockSize: '28rem' } }, [listOf(filled)]) }),
     play: async ({ canvasElement }) => press(canvasElement, '[data-vest="5"] .app-vest-number__sign'),
+};
+export const PanelStavuNemecky: Story = {
+    name: 'Panel stavu vesty německy',
+    render: () => ({ setup: () => () => h('div', { style: { minBlockSize: '28rem' } }, [inLanguage('de_DE', () => listOf(filled))]) }),
+    play: async ({ canvasElement }) => press(canvasElement, '[data-vest="3"] .app-vest-number__button'),
 };

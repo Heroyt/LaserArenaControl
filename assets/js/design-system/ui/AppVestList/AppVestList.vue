@@ -10,8 +10,6 @@ import type { PackSign, PlayerEntry, PlayerSuggestion, TeamDef, TeamKey, Vest } 
 import './AppVestList.css';
 import { useSwapDrag } from './useSwapDrag';
 
-/** What a row's bubble says. `missing-team` only warns: the game loads without the player. */
-export type VestRowError = 'missing-team' | 'no-players' | 'one-team';
 type ListVest = Pick<Vest, 'num' | 'type' | 'status' | 'info'>;
 
 /**
@@ -30,10 +28,13 @@ const props = withDefaults(
         solo?: boolean;
         maxSkill?: 3 | 6;
         hideVip?: boolean;
-        /** Link colour by vest number: players of one colour have their results merged. */
-        links?: Record<number, string | undefined>;
+        /** By vest number (the form's `links`): players of one colour have their results merged. */
+        links?: Record<number, { color: string } | undefined>;
         packs?: Record<number, PackSign | undefined>;
-        errors?: Record<number, VestRowError | undefined>;
+        /** The form's `problems`: what stops the load shows on the first row, the rows of players without a team on themselves. */
+        problems?: { rows: 'no-players' | 'two-teams' | null; missingTeam: readonly number[] };
+        /** A player without a team, when the load goes on: a line under the row, or a bubble over the row above. */
+        warningPlace?: 'line' | 'bubble';
         /** Registered players offered at one vest's name. */
         suggestions?: { vest: number; players: PlayerSuggestion[] } | null;
         /** The page of all battery packs. */
@@ -44,37 +45,48 @@ const props = withDefaults(
         maxSkill: 3,
         links: () => ({}),
         packs: () => ({}),
-        errors: () => ({}),
+        problems: () => ({ rows: null, missingTeam: [] }),
+        warningPlace: 'line',
         suggestions: null,
         packsUrl: '',
     },
 );
 const emit = defineEmits<{
     update: [vest: number, patch: Partial<PlayerEntry>];
-    clear: [vest: number];
+    stepSkill: [vest: number, step: 1 | -1];
+    assignTeam: [vest: number, team: TeamKey];
+    clearPlayer: [vest: number];
     swap: [from: number, to: number];
     search: [vest: number];
     query: [vest: number, text: string];
-    pick: [vest: number, suggestion: PlayerSuggestion];
+    pickPlayer: [vest: number, record: PlayerSuggestion];
     vestStatus: [vest: number, value: { status: Vest['status']; info: string }];
     charged: [vest: number];
 }>();
 
 const EMPTY: PlayerEntry = { name: '', team: null, skill: 1, vip: false, birthday: false, registered: false };
-const messages: Record<VestRowError, () => string> = {
-    'missing-team': () => langText('setup.error.missingTeam'),
-    'no-players': () => langText('setup.error.noPlayers'),
-    'one-team': () => langText('setup.error.oneTeam'),
-};
+/** With fewer than two named players in a team nothing loads; otherwise the others are left out and the game goes on. */
+const blocked = computed(() => props.vests.filter(({ num }) => props.players[num]?.name.trim() && props.players[num]?.team !== null).length < 2);
+function rowError(num: number): { text: string; tone: 'danger' | 'warning' } | undefined {
+    const { rows, missingTeam } = props.problems;
+    if (rows && num === props.vests[0]?.num) {
+        return { text: rows === 'no-players' ? langText('setup.error.noPlayers') : langText('setup.error.twoTeams'), tone: 'danger' };
+    }
+    if (!missingTeam.includes(num)) return undefined;
+    return blocked.value
+        ? { text: langText('setup.error.assignTeam'), tone: 'danger' }
+        : { text: langText('setup.error.missingTeam'), tone: 'warning' };
+}
+const errors = computed(() => new Map(props.vests.map(({ num }) => [num, rowError(num)])));
 
 const list = useTemplateRef<HTMLOListElement>('list');
 const { drag, press, grab, aim, drop, cancel } = useSwapDrag(list, (from, to) => emit('swap', from, to));
 
 const linkGroups = computed(() => {
-    const colors = [...new Set(props.vests.map((vest) => props.links[vest.num]).filter((color) => color !== undefined))];
+    const colors = [...new Set(props.vests.flatMap((vest) => props.links[vest.num]?.color ?? []))];
     return colors.length > 1 ? colors : [];
 });
-const linkGroup = (num: number) => linkGroups.value.indexOf(props.links[num]!) + 1 || undefined;
+const linkGroup = (num: number) => linkGroups.value.indexOf(props.links[num]?.color ?? '') + 1 || undefined;
 
 const describe = (num: number) => {
     const name = props.players[num]?.name.trim();
@@ -157,19 +169,22 @@ function charged(vest: number) {
                     :max-skill="maxSkill"
                     :hide-vip="hideVip"
                     :pack="vest.status === 'broken' ? undefined : packs[vest.num]"
-                    :error="errors[vest.num] ? messages[errors[vest.num]!]() : undefined"
-                    :error-tone="errors[vest.num] === 'missing-team' ? 'warning' : 'danger'"
-                    :link-color="links[vest.num]"
+                    :error="errors.get(vest.num)?.text"
+                    :error-tone="errors.get(vest.num)?.tone"
+                    :error-place="errors.get(vest.num)?.tone === 'warning' ? warningPlace : 'bubble'"
+                    :link-color="links[vest.num]?.color"
                     :link-group="linkGroup(vest.num)"
                     :grabbed="drag?.from === vest.num"
                     :target="!!drag && drag.to === vest.num && drag.from !== vest.num"
                     :suggestions="suggestions?.vest === vest.num ? suggestions.players : undefined"
                     :name-tabindex="vest.num"
                     @update="emit('update', vest.num, $event)"
-                    @clear="emit('clear', vest.num)"
+                    @step-skill="emit('stepSkill', vest.num, $event)"
+                    @assign-team="emit('assignTeam', vest.num, $event)"
+                    @clear="emit('clearPlayer', vest.num)"
                     @search="emit('search', vest.num)"
                     @query="emit('query', vest.num, $event)"
-                    @pick="emit('pick', vest.num, $event)"
+                    @pick-player="emit('pickPlayer', vest.num, $event)"
                     @open-status="toggle('status', vest.num)"
                     @open-pack="toggle('pack', vest.num)"
                     @move-pointerdown="press(vest.num, $event)"

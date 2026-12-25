@@ -11,6 +11,8 @@
     .app-action-menu {
         z-index: var(--z-overlay);
         min-inline-size: var(--menu-min-inline-size);
+        max-inline-size: calc(100vw - var(--space-m));
+        overflow-wrap: anywhere;
         padding-block: var(--space-xs);
         border: thin solid var(--overlay-border);
         border-radius: var(--radius-control);

@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 import { expectNoAxeViolations, openStory, pressTab } from '../a11y-harness';
+import { expectContained } from './expectContained';
 
 const STORY = 'lac-základ-apppopover--zavreny';
 
@@ -57,5 +58,14 @@ test.describe('by touch', () => {
         await expect(panel).toBeVisible();
         await page.touchscreen.tap(400, 900);
         await expect(panel).toBeHidden();
+    });
+});
+
+test.describe('at 320 px', () => {
+    test.use({ viewport: { width: 320, height: 700 } });
+
+    test('AppPopover › the panel holds a long text', async ({ page }) => {
+        await openStory(page, 'lac-základ-apppopover--otevreny');
+        await expectContained(page.getByRole('dialog', { name: 'Sada', exact: true }), 'popover');
     });
 });

@@ -33,8 +33,10 @@ export interface PlayerEntry {
     birthday: boolean;
     registered: boolean;
 }
-/** A registered player offered under the name field. */
+/** A registered player offered under the name field, as `/players/find` answers (the form's `PlayerRecord`). */
 export interface PlayerSuggestion {
+    nickname: string;
     code: string;
-    name: string;
+    rank: number;
+    birthday?: string | null;
 }

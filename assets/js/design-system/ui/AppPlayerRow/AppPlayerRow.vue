@@ -28,6 +28,8 @@ const props = withDefaults(
         error?: string;
         /** `warning` tells without blocking the load. */
         errorTone?: 'danger' | 'warning';
+        /** Where the message stands: a bubble over the row above, or a line under the row, which covers nothing. */
+        errorPlace?: 'bubble' | 'line';
         /** Players with the same colour have their results merged. */
         linkColor?: string;
         /** The number of the player's link group, where there is more than one: the groups do not differ by colour alone. */
@@ -47,6 +49,7 @@ const props = withDefaults(
         pack: undefined,
         error: undefined,
         errorTone: 'danger',
+        errorPlace: undefined,
         linkColor: undefined,
         linkGroup: undefined,
         suggestions: () => [],
@@ -54,33 +57,37 @@ const props = withDefaults(
     },
 );
 const emit = defineEmits<{
+    /** A control of this row only. */
     update: [patch: Partial<PlayerEntry>];
+    /** ↑ and ↓, and Ctrl+1 to 9, in the name: the form applies them to everybody linked with the row. */
+    stepSkill: [step: 1 | -1];
+    assignTeam: [team: TeamKey];
     search: [];
     clear: [];
     openStatus: [];
     openPack: [];
     query: [text: string];
-    pick: [suggestion: PlayerSuggestion];
+    pickPlayer: [suggestion: PlayerSuggestion];
     movePointerdown: [event: PointerEvent];
     moveKeydown: [event: KeyboardEvent];
     moveBlur: [];
 }>();
 
 const errorId = useId();
+/** Several warnings one below another must not cover each other: they are lines; a blocking error is today's bubble. */
+const line = computed(() => (props.errorPlace ?? (props.errorTone === 'warning' ? 'line' : 'bubble')) === 'line');
 const team = computed(() => props.teams.find((item) => item.key === props.player.team));
 const why = computed(() => (props.pack?.severity === 'bad' ? props.pack.reasons[0] : undefined));
 const vestName = computed(() => {
     const vest = String(props.vest.num);
     return props.vest.type === 'gun' ? langText('game.row.groupGun', { vest }) : langText('game.row.group', { vest });
 });
-const stepSkill = (step: 1 | -1) =>
-    emit('update', { skill: ((((props.player.skill - 1 + step) % props.maxSkill) + props.maxSkill) % props.maxSkill) + 1 } as {
-        skill: SkillLevel;
-    });
+/** A click on the stars: one more, one after the maximum. */
+const nextSkill = () => emit('update', { skill: ((props.player.skill % props.maxSkill) + 1) as SkillLevel });
 /** Ctrl+1 to 9 in the name: the team at that place of the colour list, when the mode has it. */
 function teamAt(position: number) {
     const picked = props.teams[position - 1];
-    if (!props.solo && picked && (props.allowed?.includes(picked.key) ?? true)) emit('update', { team: picked.key });
+    if (!props.solo && picked && (props.allowed?.includes(picked.key) ?? true)) emit('assignTeam', picked.key);
 }
 </script>
 
@@ -91,7 +98,7 @@ function teamAt(position: number) {
         :aria-label="vestName"
         :data-target="target || undefined"
         :data-grabbed="grabbed || undefined"
-        :data-notice="why ? true : undefined"
+        :data-notice="why || (line && error) ? true : undefined"
     >
         <div class="app-player-row__line" data-picker-bounds>
             <AppVestNumber
@@ -112,6 +119,17 @@ function teamAt(position: number) {
                 @blur="emit('moveBlur')"
                 @contextmenu.prevent
             >
+                <!-- The sign of merged results, on the handle: it covers neither the vest nor its number, on any team's colour. -->
+                <span
+                    v-if="linkColor"
+                    class="app-player-row__link"
+                    :style="{ '--link-color': linkColor }"
+                    :title="langText('setup.linkedHint')"
+                    aria-hidden="true"
+                >
+                    <i class="fa-solid fa-link"></i>
+                    <span v-if="linkGroup" class="app-player-row__link-group">{{ linkGroup }}</span>
+                </span>
                 <i class="fa-solid fa-grip-lines" aria-hidden="true"></i>
             </button>
             <AppPlayerName
@@ -125,20 +143,12 @@ function teamAt(position: number) {
                 :tabindex="nameTabindex"
                 @update:model-value="emit('update', { name: $event })"
                 @query="emit('query', $event)"
-                @pick="emit('pick', $event)"
-                @skill="stepSkill"
+                @pick="emit('pickPlayer', $event)"
+                @skill="emit('stepSkill', $event)"
                 @team="teamAt"
                 @toggle-vip="!hideVip && emit('update', { vip: !player.vip })"
                 @clear="emit('clear')"
             />
-            <i
-                v-if="linkColor"
-                class="fa-solid fa-link app-player-row__link"
-                :style="{ '--link-color': linkColor }"
-                :title="langText('setup.linkedHint')"
-                aria-hidden="true"
-                ><span v-if="linkGroup" class="app-player-row__link-group">{{ linkGroup }}</span></i
-            >
             <span v-if="linkColor" class="visually-hidden"
                 >{{ langText('game.row.linked') }}<template v-if="linkGroup"> {{ linkGroup }}</template></span
             >
@@ -184,7 +194,7 @@ function teamAt(position: number) {
                 :data-skill="player.skill"
                 :aria-label="langText('game.row.skill', { level: String(player.skill) })"
                 :title="langText('game.row.skill', { level: String(player.skill) })"
-                @click="stepSkill(1)"
+                @click="nextSkill"
             >
                 <span class="app-player-row__stars" aria-hidden="true"></span>
             </button>
@@ -201,6 +211,10 @@ function teamAt(position: number) {
         <p v-if="why" class="app-player-row__why">
             <strong>{{ why.text }}</strong> {{ why.hint }}
         </p>
-        <AppBubble :id="errorId" class="app-player-row__bubble" :message="error" :tone="errorTone" />
+        <!-- Live regions stay in the page, so that a message is announced when it appears. -->
+        <div v-if="line" :id="errorId" class="app-player-row__warning" :data-tone="errorTone" role="status">
+            <p v-if="error">{{ error }}</p>
+        </div>
+        <AppBubble v-else :id="errorId" class="app-player-row__bubble" :message="error" :tone="errorTone" />
     </div>
 </template>

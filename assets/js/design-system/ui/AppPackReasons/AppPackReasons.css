@@ -5,6 +5,7 @@
     .app-pack-reasons {
         display: grid;
         gap: var(--space-xs);
+        max-inline-size: 17.5rem;
     }
 
     .app-pack-reasons__title,

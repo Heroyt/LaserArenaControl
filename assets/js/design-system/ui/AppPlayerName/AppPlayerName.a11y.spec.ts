@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 import { expectNoAxeViolations, openStory } from '../a11y-harness';
+import { expectContained } from '../AppPopover/expectContained';
 
 const STORY = 'lac-hra-appplayername--stavy';
 const field = (page: Page) => page.getByRole('combobox').first();
@@ -63,5 +64,15 @@ test.describe('by touch', () => {
         expect((await option.boundingBox())!.height).toBeGreaterThanOrEqual(36);
         await option.tap();
         await expect(input).toHaveValue('Alpha Test');
+    });
+});
+
+test.describe('at 320 px', () => {
+    test.use({ viewport: { width: 320, height: 700 } });
+
+    test('AppPlayerName › the list holds its names', async ({ page }) => {
+        await openStory(page, STORY);
+        await field(page).pressSequentially('Alp');
+        await expectContained(page.getByRole('listbox').first(), 'suggestions');
     });
 });

@@ -11,7 +11,9 @@
 
     .app-popover {
         z-index: var(--z-overlay);
-        max-inline-size: min(22rem, calc(100vw - var(--space-m)));
+        /* As wide as its content, within the window. */
+        max-inline-size: calc(100vw - var(--space-m));
+        overflow-wrap: anywhere;
         border: thin solid var(--overlay-border);
         border-radius: var(--radius-surface);
         background: var(--surface);
@@ -37,6 +39,12 @@
 
     .app-popover__body {
         padding: var(--space-m);
+    }
+
+    @media (width < 24rem) {
+        .app-popover__body {
+            padding: var(--space-s);
+        }
     }
 
     .app-popover .app-popover__arrow {

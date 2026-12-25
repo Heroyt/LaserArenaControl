@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 import { expectNoAxeViolations, openStory, pressTab } from '../a11y-harness';
+import { expectContained } from '../AppPopover/expectContained';
 
 const STORY = 'lac-hra-appvestlist--vyplneny';
 const item = (page: Page, vest: number) => page.locator(`.app-vest-list__item[data-vest="${vest}"]`);
@@ -141,4 +142,68 @@ test('AppVestList › a drag at the edge of the window scrolls the page', async 
     await page.mouse.move(from.x, 390, { steps: 5 });
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(100);
     await page.mouse.up();
+});
+
+for (const width of [320, 1280]) {
+    test.describe(`at ${width} px`, () => {
+        test.use({ viewport: { width, height: 800 } });
+
+        for (const [language, story, dialog] of [
+            ['Czech', 'panel-stavu', 'Stav vesty 3'],
+            ['German', 'panel-stavu-nemecky', /3/],
+        ] as const) {
+            test(`AppVestList › the vest status holds its content, ${language}`, async ({ page }) => {
+                await openStory(page, `lac-hra-appvestlist--${story}`);
+                await expectContained(page.getByRole('dialog', { name: dialog }), `vest status ${language} ${width}`);
+            });
+        }
+
+        test('AppVestList › the pack reasons hold their content', async ({ page }) => {
+            await openStory(page, 'lac-hra-appvestlist--panel-sady');
+            await expectContained(page.getByRole('dialog', { name: 'Vesta 5' }), `pack reasons ${width}`);
+        });
+    });
+}
+
+test('AppVestList › the sign of merged results covers no vest number and is readable in both themes', async ({ page }) => {
+    await openStory(page, 'lac-hra-appvestlist--propojeni');
+    const faults = await page.evaluate(() => {
+        const channel = (value: number) => (value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+        const context = document.createElement('canvas').getContext('2d')!;
+        const luminance = (color: string) => {
+            context.fillStyle = color;
+            context.fillRect(0, 0, 1, 1);
+            const [r, g, b] = context.getImageData(0, 0, 1, 1).data;
+            return 0.2126 * channel(r! / 255) + 0.7152 * channel(g! / 255) + 0.0722 * channel(b! / 255);
+        };
+        const out: string[] = [];
+        const badges = document.querySelectorAll('.app-player-row__link');
+        for (const badge of badges) {
+            const box = badge.getBoundingClientRect();
+            const row = badge.closest('.app-player-row')!;
+            const cell = row.querySelector('.app-vest-number')!.getBoundingClientRect();
+            const handle = badge.closest('button')!.getBoundingClientRect();
+            if (box.left < cell.right - 0.5) out.push('covers the vest cell');
+            if (box.left < handle.left || box.right > handle.right || box.top < handle.top || box.bottom > handle.bottom) {
+                out.push('sticks out of the handle');
+            }
+            const style = getComputedStyle(badge);
+            const [light, dark] = [luminance(style.color), luminance(style.backgroundColor)].sort((a, b) => b - a);
+            const ratio = (light! + 0.05) / (dark! + 0.05);
+            if (ratio < 4.5) out.push(`contrast ${ratio.toFixed(2)}`);
+        }
+        if (badges.length !== 16) out.push(`${badges.length} badges`);
+        return out;
+    });
+    expect(faults).toEqual([]);
+});
+
+test('AppVestList › warnings of rows one below another cover no row', async ({ page }) => {
+    await openStory(page, 'lac-hra-appvestlist--bez-tymu');
+    const list = page.locator('[data-theme="light"] .app-vest-list').first();
+    const boxes = await list
+        .locator('.app-player-row__line, .app-player-row__warning p')
+        .evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect()).map((box) => [box.top, box.bottom]));
+    expect(boxes).toHaveLength(10);
+    for (let i = 1; i < boxes.length; i++) expect(boxes[i]![0]).toBeGreaterThanOrEqual(boxes[i - 1]![1]! - 0.5);
 });

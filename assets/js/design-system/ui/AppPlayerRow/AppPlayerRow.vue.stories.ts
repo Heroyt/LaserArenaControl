@@ -38,6 +38,9 @@ const rowOf = (props: Record<string, unknown> & { vest: ReturnType<typeof vest>;
                         player: state.value,
                         onUpdate: (patch: Partial<PlayerEntry>) => (state.value = { ...state.value, ...patch }),
                         onClear: () => (state.value = player()),
+                        onStepSkill: (step: number) =>
+                            (state.value = { ...state.value, skill: (((state.value.skill - 1 + step + 3) % 3) + 1) as 1 | 2 | 3 }),
+                        onAssignTeam: (team: PlayerEntry['team']) => (state.value = { ...state.value, team }),
                     }),
                 ]);
         },

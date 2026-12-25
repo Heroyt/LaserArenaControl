@@ -4,7 +4,8 @@
 @layer components {
     .app-tooltip {
         z-index: var(--z-overlay);
-        max-inline-size: 16rem;
+        max-inline-size: min(16rem, calc(100vw - var(--space-m)));
+        overflow-wrap: anywhere;
         padding: var(--space-2xs) var(--space-xs);
         border-radius: var(--radius-control);
         /* The other way round than the page, as Bootstrap's tooltip. */

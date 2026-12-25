@@ -6,9 +6,9 @@ import type { PlayerSuggestion } from '../gameTypes';
 import AppPlayerName from './AppPlayerName.vue';
 
 const players: PlayerSuggestion[] = [
-    { code: '9-TST01', name: 'Alpha Test' },
-    { code: '9-TST02', name: 'Alpine' },
-    { code: '9-TST03', name: 'Alpaka Dlouhá' },
+    { code: '9-TST01', nickname: 'Alpha Test', rank: 300 },
+    { code: '9-TST02', nickname: 'Alpine', rank: 200 },
+    { code: '9-TST03', nickname: 'Alpaka Dlouhá', rank: 100 },
 ];
 
 /** A field that answers its own `query` from the test players, and says what the shortcuts emitted. */
@@ -29,8 +29,8 @@ const field = (props: Record<string, unknown> = {}) =>
                             suggestions: found.value,
                             'onUpdate:modelValue': (value: string) => ((name.value = value), (found.value = [])),
                             onQuery: (text: string) =>
-                                (found.value = players.filter((player) => player.name.toLowerCase().startsWith(text.toLowerCase()))),
-                            onPick: (player: PlayerSuggestion) => (name.value = player.name),
+                                (found.value = players.filter((player) => player.nickname.toLowerCase().startsWith(text.toLowerCase()))),
+                            onPick: (player: PlayerSuggestion) => (name.value = player.nickname),
                             onSkill: (step: number) => (said.value = `hvězdy ${step > 0 ? '+1' : '−1'}`),
                             onTeam: (position: number) => (said.value = `tým ${position}`),
                             onToggleVip: () => (said.value = 'VIP'),

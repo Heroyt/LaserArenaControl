@@ -1,16 +1,27 @@
 import { useLacEvents } from '@/composables/useLacEvents';
 import { request } from '@/utils/http';
-import { onScopeDispose, ref } from 'vue';
+import { onScopeDispose, ref, shallowRef } from 'vue';
 
 /** `GET /api/game/loaded`: the part the header's clock reads. */
-type LoadedGame = { started?: boolean; ended?: boolean; finished?: boolean; startTime?: number; gameLength?: number };
+type LoadedGame = {
+    started?: boolean;
+    ended?: boolean;
+    finished?: boolean;
+    startTime?: number;
+    gameLength?: number;
+    game?: { system: string; players: Record<string, { name: string; teamNum: number }> };
+};
+
+/** The game that is loaded or running, for the idle screen. */
+export type ActiveGame = NonNullable<LoadedGame['game']>;
 
 /**
- * The seconds left of the running game for the header's clock, or null while there is nothing to show (no game, or more time
- * left than `showAfter` minutes). Follows the game events and asks again every 30 s, as the Latte header does.
+ * The seconds left of the running game for the header's clock (null while there is nothing to show: no game, or more time left
+ * than `showAfter` minutes) and the game itself. Follows the game events and asks again every 30 s, as the Latte header does.
  */
 export function useGameTimer(eventsUrl: string, offset: number, showAfter: number) {
     const seconds = ref<number | null>(null);
+    const active = shallowRef<ActiveGame | null>(null);
     let end = 0;
 
     const tick = () => {
@@ -20,9 +31,12 @@ export function useGameTimer(eventsUrl: string, offset: number, showAfter: numbe
     const load = async () => {
         try {
             const game = await request<LoadedGame>('/api/game/loaded');
+            active.value = game.ended ? null : (game.game ?? null);
             const running = game.started && !game.ended && !game.finished && game.startTime && game.gameLength;
             end = running ? game.startTime! + game.gameLength! + offset : 0;
         } catch {
+            // Without a game the server answers 404.
+            active.value = null;
             end = 0;
         }
         tick();
@@ -37,5 +51,5 @@ export function useGameTimer(eventsUrl: string, offset: number, showAfter: numbe
     });
     void load();
 
-    return seconds;
+    return { seconds, game: active };
 }

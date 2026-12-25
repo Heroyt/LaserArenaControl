@@ -6,6 +6,7 @@ import type { MenuItemProps, ShellProps } from '@/payload/types';
 import { request } from '@/utils/http';
 import { usePage } from '@inertiajs/vue3';
 import { computed, ref, watch } from 'vue';
+import IdleScreen from './IdleScreen.vue';
 import './StaffLayout.css';
 
 /**
@@ -22,7 +23,7 @@ const items = computed(() => {
     );
 });
 
-const seconds = useGameTimer(shell.value.eventsUrl, shell.value.timer.offset, shell.value.timer.idleShowAfter);
+const { seconds, game } = useGameTimer(shell.value.eventsUrl, shell.value.timer.offset, shell.value.timer.idleShowAfter);
 
 const theme = ref(shell.value.theme);
 const remember = (name: string, value: string) => {
@@ -91,4 +92,5 @@ const restart = async (event: MouseEvent) => {
         />
         <slot name="toasts" />
     </div>
+    <IdleScreen :game="game" :seconds="seconds" />
 </template>

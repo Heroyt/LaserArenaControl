@@ -1,0 +1,52 @@
+@layer components {
+    .idle-screen {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        background: color-mix(in srgb, var(--color-black) 60%, transparent);
+        backdrop-filter: blur(0.625rem);
+        visibility: hidden;
+        opacity: 0;
+        pointer-events: none;
+        transition:
+            opacity 200ms ease-in-out,
+            visibility 200ms;
+    }
+
+    .idle-screen[data-shown] {
+        visibility: visible;
+        opacity: 1;
+    }
+
+    /* Its middle at the golden ratio of the screen's height. */
+    .idle-screen__info {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        margin-block-start: 38.197vh;
+        padding: 3rem;
+        translate: 0 -50%;
+        color: var(--color-white);
+        text-align: center;
+    }
+
+    .idle-screen__players {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-evenly;
+        align-items: center;
+        inline-size: min(95vw, 75rem);
+        font-size: 2.5rem;
+    }
+
+    .idle-screen__player {
+        padding: 0.35em 0.65em;
+        border-radius: var(--radius-control);
+        font-size: 0.75em;
+        font-weight: 700;
+        line-height: 1;
+    }
+}

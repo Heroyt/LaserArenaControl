@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Core\Di;
 
+use Dotenv\Dotenv;
 use InvalidArgumentException;
 
 /**
@@ -64,6 +65,24 @@ final class EnvironmentParameters
             $parameters = self::set($parameters, explode('.', $path), self::cast($variable, $raw, $type));
         }
         return $parameters;
+    }
+
+    /**
+     * Reads one variable: the environment of the process first, then the `.env` file of the directory.
+     *
+     * The file is read here and not taken from the framework's configuration: that one skips it when its own cache is
+     * valid, and the container is compiled in such processes too.
+     *
+     * @return callable(string): ?string
+     */
+    public static function reader(string $directory): callable {
+        Dotenv::createImmutable($directory)->safeLoad();
+        return static function (string $name): ?string {
+            // The process first: phpdotenv does not see a variable that exists only in getenv()
+            $process = getenv($name);
+            $value = $process !== false ? $process : ($_ENV[$name] ?? $_SERVER[$name] ?? null);
+            return is_string($value) ? $value : null;
+        };
     }
 
     /**

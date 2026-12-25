@@ -87,7 +87,7 @@ compiling. The values are read when the container is compiled; after changing th
 | `RR_MEMORY_GUARD` | `rrMemoryGuard` | float (share of `memory_limit`) | `0.8` |
 
 The mapping lives in `App\Core\Di\EnvironmentParameters::MAP`. There is no default database password: an installation
-names it in `DB_PASSWORD` or in `private/config.neon`, and the production image does not start without one.
+names it in `DB_PASSWORD` or in `private/config.neon`. Without one it cannot connect.
 
 These variables were already read at runtime (through `Lsr\Core\Config`) and are unchanged: `FEATURE_<NAME>`
 (`liga`, `tournaments`, `preparedgames`, `event_server`, `control`, `gates`, `groups`, `tables`, `rtsp`),

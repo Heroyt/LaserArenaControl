@@ -137,13 +137,21 @@ readonly class PackBoard
         if ($game !== null && $game['playedAt'] >= $since) {
             $id[] = $game['code'];
             foreach ($game['lost'] as $vest) {
-                $level = ($facts[$vest] ?? null)?->level;
+                $pack = $facts[$vest] ?? new PackFacts();
+                // The staff repaired it since: the notice has nothing left to say.
+                if ($pack->repairedAt !== null && $pack->repairedAt >= $game['playedAt']) {
+                    continue;
+                }
+                // The cable only under the same condition as on the pack itself: again and again with a good battery.
+                $cable = array_any(
+                    $this->evaluator->evaluate($pack, $thresholds, $now)->reasons,
+                    static fn (PackReason $r): bool => $r->kind === PackReason::REPEATED,
+                );
                 $items[] = [
                     'severity' => PackSeverity::BAD->value,
                     'text'     => sprintf(lang('%s neposlala výsledky.', context: 'packs'), $names[$vest] ?? $this->name(null, $vest)),
-                    // A good battery is not why: then it is the cable or a contact.
                     'hint'     => lang('Výsledky z této hry jsou ztracené.', context: 'packs') . ' ' . (
-                        $level !== null && $level > $thresholds->charge
+                        $cable
                             ? lang('Zkontrolujte kabel a kontakty baterie.', context: 'packs')
                             : lang('Před další hrou ji nabijte.', context: 'packs')
                     ),

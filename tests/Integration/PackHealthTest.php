@@ -141,7 +141,8 @@ final class PackHealthTest extends TestCase
         self::assertSame(200, $this->post('/settings/packs/' . $this->vests[2] . '/charged')->getStatusCode());
         self::assertSame([], $this->signs()['vests']);
         // The same level read again is a newer reading: the sign is back.
-        $this->send(['type' => 'packs', 'at' => gmdate('Y-m-d\TH:i:s.000\Z', time() + 5), 'warnAt' => 3, 'packs' => [['vest' => 2, 'battery' => 7]]]);
+        sleep(1);
+        $this->send(['type' => 'packs', 'at' => gmdate('Y-m-d\TH:i:s.000\Z'), 'warnAt' => 3, 'packs' => [['vest' => 2, 'battery' => 7]]]);
         self::assertTrue($this->signs()['vests'][2]['battery'] ?? false);
         self::assertSame(200, $this->post('/settings/packs/' . $this->vests[2] . '/charged')->getStatusCode());
 

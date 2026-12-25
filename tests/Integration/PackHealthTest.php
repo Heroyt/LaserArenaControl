@@ -11,7 +11,9 @@ use App\Devices\DeviceType;
 use App\Devices\IssuedToken;
 use App\GameModels\Factory\GameFactory;
 use App\GameModels\Vest;
+use App\Http\Controllers\Settings\Settings;
 use App\Packs\PackRepository;
+use App\Services\EventService;
 use App\Services\ResultFileImportStateRepository;
 use App\Services\ResultPrintService;
 use App\Services\ResultsPrecacheService;
@@ -256,6 +258,34 @@ final class PackHealthTest extends TestCase
         self::assertSame('broken', $this->row(2)['status']);
         self::assertSame(200, $ajax('/settings/vests', '{"vest":{"' . $this->vests[2] . '":{"status":"ok"}}}'));
         self::assertSame('ok', $this->row(2)['status']);
+    }
+
+    /** A save of several vests that fails part way: what was saved is announced all the same. */
+    #[Test]
+    public function vests_saved_before_a_failure_are_announced(): void {
+        $events = $this->createMock(EventService::class);
+        $events->expects($this->once())->method('trigger')->with('packs-changed', '');
+        $container = App::getContainer();
+        $hub = $container->findByType(EventService::class)[0];
+        // The controller too: it is made again, with the double in its constructor.
+        $names = [$hub, ...$container->findByType(Settings::class)];
+        $originals = array_combine($names, array_map($container->getService(...), $names));
+        array_map($container->removeService(...), $names);
+        $container->addService($hub, $events);
+        try {
+            $response = InProcessClient::send(
+                'POST',
+                '/settings/vests',
+                '{"vest":{"' . $this->vests[2] . '":{"status":"broken"},"999999":{"status":"broken"}}}',
+            );
+            self::assertSame(400, $response->getStatusCode());
+        } finally {
+            foreach ($originals as $name => $service) {
+                $container->removeService($name);
+                $container->addService($name, $service);
+            }
+        }
+        self::assertSame('broken', $this->row(2)['status']);
     }
 
     /** "Hratelná" is the staff's word, shown on this overview; a finding of the pack itself leads over it. */

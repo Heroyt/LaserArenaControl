@@ -81,6 +81,8 @@ async function serve(page: Page, game: object | null = null, idleShowAfter = 30,
             return game ? route.fulfill({ json: game }) : route.fulfill({ status: 404, json: {} });
         }
         if (url.pathname === '/restart') {
+            sent.push({ url: url.pathname, body: null });
+            await server.holdPost;
             return route.fulfill({ contentType: 'text/plain', body: 'Restarting...' });
         }
         if (request.method() === 'POST') {
@@ -372,5 +374,26 @@ test('Stav vest › the summary runs worst first, and a narrow screen folds only
     // Folded: only the number, the state and the actions stay.
     await expect(row(1).getByText('Poslední kontakt').or(row(1).getByText('Neposlané výsledky (30 dní)'))).toBeHidden();
     await expect(row(2).getByText('Nový kabel')).toBeVisible();
+});
+
+// The Latte page blocks itself with its loader while the service restarts.
+test('Stav vest › a second click on a restart that has not answered posts nothing', async ({ page }) => {
+    let answer = () => {};
+    const sent = await serve(page, null, 30, { holdPost: new Promise<void>((resolve) => (answer = resolve)) });
+    const restart = page.locator('header').getByRole('link', { name: 'Restart' });
+    await restart.click();
+    await restart.click();
+    answer();
+    await expect(page.locator('.app-toast').getByText('Systém se restartuje')).toBeVisible();
+    expect(sent.filter(({ url }) => url === '/restart')).toHaveLength(1);
+});
+
+// `.fixed-top` on the Latte pages: the clock of the running game stays in sight however far the table is scrolled.
+test('Stav vest › the header stays at the top when the page is scrolled', async ({ page }) => {
+    await page.setViewportSize({ width: 1180, height: 420 });
+    await serve(page, null, 30, { rows: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((num) => pack(num)) });
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(200);
+    await expect(page.locator('header')).toBeInViewport({ ratio: 1 });
 });
 

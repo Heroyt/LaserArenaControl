@@ -15,6 +15,14 @@ import './StaffLayout.css';
  * The frame of the staff's Vue pages: the header with the clock of the running game, theme and language (stored in the cookies
  * the Latte pages read), and the server's notices. The page's own content is the default slot.
  */
+defineProps<{
+    /**
+     * The page must stay in sight, so the idle screen keeps away. The new game page says so while the console is STANDBY,
+     * DOWNLOAD or DOWNLOADING: LAC still takes the game for running until its results are in.
+     */
+    idleCovered?: boolean;
+}>();
+
 const shell = computed(() => usePage().props.shell as ShellProps);
 
 const flat = (items: MenuItemProps[]): MenuItemProps[] => items.flatMap((item) => [item, ...flat(item.children)]);
@@ -58,17 +66,22 @@ watch(
     { immediate: true },
 );
 
-// A menu link that restarts a service is posted in place, as on the Latte pages.
+// A menu link that restarts a service is posted in place, as on the Latte pages; not twice while the answer is awaited.
+let restarting = false;
 const restart = async (event: MouseEvent) => {
     const href = (event.target as Element).closest('a')?.getAttribute('href');
     if (!href || !flat(shell.value.menu).some((item) => item.restart && item.url === href)) return;
     event.preventDefault();
+    if (restarting) return;
+    restarting = true;
     try {
         if ((await request<string>(href, { method: 'POST' })) === 'Restarting...') {
             notify({ title: langText('shell.restart.title'), content: langText('shell.restart.content'), autohide: false });
         }
     } catch (error) {
         notifyError(error);
+    } finally {
+        restarting = false;
     }
 };
 </script>
@@ -91,5 +104,5 @@ const restart = async (event: MouseEvent) => {
         <NotificationStack />
         <slot name="toasts" />
     </div>
-    <IdleScreen :game="game" :seconds="idleSeconds" />
+    <IdleScreen :game="game" :seconds="idleSeconds" :covered="idleCovered" />
 </template>

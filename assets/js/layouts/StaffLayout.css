@@ -1,4 +1,16 @@
 @layer layout {
+    /* Fixed at the top, as on the Latte pages: the clock stays in sight however far the page is scrolled. */
+    .staff-layout__header {
+        position: sticky;
+        inset-block-start: 0;
+        z-index: 5;
+    }
+
+    /* What the keyboard moves to must not end up under it. */
+    :root:has(.staff-layout__header) {
+        scroll-padding-block-start: 4rem;
+    }
+
     /* The width of the content, as on the Latte pages (Bootstrap's `.container`), step by step. */
     .staff-layout__main {
         box-sizing: border-box;

@@ -107,7 +107,7 @@
         },
         "docs/project_guidelines/tools.md": {
             "block": "tools",
-            "sha256": "857925b198d37993ff6b072c6e597348081a8c0e83bbff737624b72796c381cf",
+            "sha256": "1c0904d27d81a9b3808899bcf262cc96edca1aa3da14ac66712b40fc7589123f",
             "sources": {
                 "framework/lsr/tools.md": "2cde4fe00cdd373db5587a0cff488ddf3c2398d499a1d95d409e2d4c56534fe5",
                 "package/mariadb/tools.md": "f827d6e7684c002b5352f5f2e2c304298dc0f77060e8cb6db1ecc6455556a971",

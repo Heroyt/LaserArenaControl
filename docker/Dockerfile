@@ -1,5 +1,5 @@
-# PHP version of the image. Production builds keep the default; the dev compose file builds 8.6 (LAC-15).
-ARG PHP_VERSION=8.4
+# PHP version of the image: 8.6, as production runs; composer.json needs at least 8.5.
+ARG PHP_VERSION=8.6
 
 FROM php:${PHP_VERSION}-cli-alpine AS ext-builder
 

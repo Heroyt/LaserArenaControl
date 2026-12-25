@@ -1,0 +1,66 @@
+msgid ""
+msgstr ""
+"Language: de_DE\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+"X-Domain: vue\n"
+
+#: texts/catalog/shell.neon
+msgctxt "shell.close"
+msgid "Zavřít"
+msgstr "Schließen"
+
+#: texts/catalog/shell.neon
+msgctxt "shell.error.network"
+msgid "Server neodpovídá. Zkontrolujte připojení a zkuste to znovu."
+msgstr "Der Server antwortet nicht. Prüfen Sie die Verbindung und versuchen Sie es erneut."
+
+#: texts/catalog/shell.neon
+msgctxt "shell.error.reload"
+msgid "Obnovit stránku"
+msgstr "Seite neu laden"
+
+#: texts/catalog/shell.neon
+msgctxt "shell.error.server"
+msgid "Server nahlásil chybu (%{status}). Zkuste to znovu, a pokud potíže trvají, obnovte stránku."
+msgstr "Der Server hat einen Fehler gemeldet (%{status}). Versuchen Sie es erneut; wenn es wieder passiert, laden Sie die Seite neu."
+
+#: texts/catalog/shell.neon
+msgctxt "shell.error.title"
+msgid "Chyba"
+msgstr "Fehler"
+
+#: texts/catalog/shell.neon
+msgctxt "shell.language"
+msgid "Jazyk"
+msgstr "Sprache"
+
+#: texts/catalog/shell.neon
+msgctxt "shell.loading"
+msgid "Načítání"
+msgstr "Wird geladen"
+
+#: texts/catalog/shell.neon
+msgctxt "shell.navigation.toggle"
+msgid "Přepnout navigaci"
+msgstr "Navigation umschalten"
+
+#: texts/catalog/shell.neon
+msgctxt "shell.restart.content"
+msgid "Restart může chvíli trvat."
+msgstr "Der Neustart kann einige Zeit dauern."
+
+#: texts/catalog/shell.neon
+msgctxt "shell.restart.title"
+msgid "Systém se restartuje"
+msgstr "System wird neu gestartet"
+
+#: texts/catalog/shell.neon
+msgctxt "shell.theme.toDark"
+msgid "Přepnout na tmavý režim"
+msgstr "Zum dunklen Modus wechseln"
+
+#: texts/catalog/shell.neon
+msgctxt "shell.theme.toLight"
+msgid "Přepnout na světlý režim"
+msgstr "Zum hellen Modus wechseln"
+

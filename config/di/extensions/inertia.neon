@@ -1,0 +1,22 @@
+extensions:
+	inertia: Lsr\Inertia\DI\InertiaExtension
+inertia:
+	rootId: app
+	# InertiaOptions::DEFAULT_JSON_OPTIONS | JSON_HEX_TAG: no `<` in the page's data script, so no string in it (a player's
+	# name `<!--<script>`) can change where the browser sees the script end.
+	jsonEncodeOptions: 2098433
+
+services:
+	# The `shell` prop of the Vue pages.
+	inertia.sharedProps: App\Http\Inertia\SharedProps
+	# Every Inertia instance carries the version of the Vue build. The extension's factory builds the instances, so the
+	# options above reach them.
+	inertia.viteBuild: App\Http\Inertia\ViteBuild
+	inertia.factory:
+		autowired: false
+		# Several normalizers exist: the one of the whole serializer. Merged with the extension's own arguments.
+		arguments: [normalizer: @symfony.serializer]
+	inertia.versionedFactory: App\Http\Inertia\VersionedInertiaFactory(@inertia.factory)
+	# The same as the extension's, which checks the version before the controller runs.
+	inertia.middleware:
+		create: App\Http\Inertia\VuePageMiddleware

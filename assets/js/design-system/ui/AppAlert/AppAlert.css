@@ -1,0 +1,38 @@
+/* AppAlert: a tinted message. The tone is data-tone (info, success, warning, danger); the text stays --text, so contrast does not depend on the tone. */
+@layer reset, tokens, base, layout, components, utilities;
+
+@layer components {
+    .app-alert {
+        --_tone: var(--accent);
+
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-2xs);
+        padding: var(--space-s) var(--space-m);
+        border: thin solid color-mix(in oklab, var(--_tone) 40%, var(--surface));
+        border-inline-start: 0.25rem solid var(--_tone);
+        border-radius: var(--radius-control);
+        background: color-mix(in oklab, var(--_tone) 10%, var(--surface));
+        color: var(--text);
+    }
+
+    .app-alert[data-tone='success'] {
+        --_tone: var(--success);
+    }
+
+    .app-alert[data-tone='warning'] {
+        --_tone: var(--warning);
+    }
+
+    .app-alert[data-tone='danger'] {
+        --_tone: var(--danger);
+    }
+
+    .app-alert__title {
+        font-weight: 600;
+    }
+
+    .app-alert__body > * + * {
+        margin-block-start: var(--space-2xs);
+    }
+}

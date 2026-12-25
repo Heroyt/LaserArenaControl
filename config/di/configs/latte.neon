@@ -4,6 +4,9 @@ services:
 		tags:
 			- templating
 
+	templating.latte.assets: Nette\Bridges\AssetsLatte\LatteExtension
+
 	templating.latte.engine:
 		setup:
 			- addExtension(@templating.latte.lac)
+			- addExtension(@templating.latte.assets)

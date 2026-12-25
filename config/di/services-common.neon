@@ -10,6 +10,8 @@ includes:
 	- extensions/otel.neon
 	- extensions/roadrunner.neon
 	- extensions/scheduler.neon
+	- extensions/inertia.neon
+	- extensions/assets.neon
 	- configs/database.neon
 	- configs/redis.neon
 	- configs/latte.neon

@@ -1,0 +1,13 @@
+/*
+ * The global CSS entry of the design system: the layer order, the reset, the base, the layout primitives and the utilities.
+ * It holds no component CSS: each component imports its own file, so a bundler loads it only where the component is used.
+ * The project's CSS entry imports it first, then the project's tokens.css (docs/design-system/README.md, "CSS").
+ * The layer statement is the same one every component's CSS starts with, so the order holds in whatever sequence a bundler loads the
+ * chunks (an Astro page can put a component's CSS before the global CSS). Never reorder or extend it in one file only.
+ */
+@layer reset, tokens, base, layout, components, utilities;
+
+@import './reset.css' layer(reset);
+@import './base.css' layer(base);
+@import './layout.css' layer(layout);
+@import './utilities.css' layer(utilities);

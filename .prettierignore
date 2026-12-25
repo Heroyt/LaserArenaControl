@@ -1,0 +1,31 @@
+# Agent skills installed by the eSoul skills installer (and the lock file it writes)
+.agents
+.claude
+.codex
+skills-lock.json
+# The frontend of the Latte pages (esbuild): not formatted until it moves
+assets/scss
+assets/icons
+assets/images
+assets/flags
+assets/fonts
+assets/favicon
+assets/*.json
+assets/*.svg
+assets/js/*.ts
+!assets/js/app.ts
+!assets/js/copy.ts
+!assets/js/copy.compiled.ts
+assets/js/api
+assets/js/components
+assets/js/game
+assets/js/gate
+assets/js/includes
+assets/js/interfaces
+assets/js/sw
+assets/js/tables
+assets/js/tournament
+assets/js/pages/*.ts
+assets/js/pages/newGame
+assets/js/pages/public
+assets/js/pages/settings/*.ts

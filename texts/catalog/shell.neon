@@ -1,0 +1,18 @@
+# Texts of the Vue page shell: navigation, header controls, notifications. Czech is the source language.
+shell:
+	navigation:
+		toggle: 'Přepnout navigaci'
+	theme:
+		toDark: 'Přepnout na tmavý režim'
+		toLight: 'Přepnout na světlý režim'
+	language: 'Jazyk'
+	close: 'Zavřít'
+	loading: 'Načítání'
+	restart:
+		title: 'Systém se restartuje'
+		content: 'Restart může chvíli trvat.'
+	error:
+		title: 'Chyba'
+		server: 'Server nahlásil chybu (%{status}). Zkuste to znovu, a pokud potíže trvají, obnovte stránku.'
+		network: 'Server neodpovídá. Zkontrolujte připojení a zkuste to znovu.'
+		reload: 'Obnovit stránku'

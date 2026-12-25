@@ -1,0 +1,47 @@
+{
+    "compilerOptions": {
+        "plugins": [{ "name": "@vue/typescript-plugin", "languages": ["vue"] }],
+        "target": "ESNext",
+        "ignoreDeprecations": "6.0",
+        "useDefineForClassFields": true,
+        "lib": ["ESNext", "DOM", "DOM.Iterable"],
+        "jsx": "preserve",
+        "jsxImportSource": "vue",
+        "module": "ESNext",
+        "moduleResolution": "bundler",
+        "baseUrl": ".",
+        "paths": {
+            "@/*": ["./assets/js/*"],
+            "@text-catalog/*": ["./temp/texts/*"]
+        },
+        "types": ["vite/client"],
+        "allowImportingTsExtensions": true,
+        "resolveJsonModule": true,
+        "allowJs": true,
+        "sourceMap": true,
+        "noEmit": true,
+        "isolatedModules": true,
+        "esModuleInterop": true,
+        "forceConsistentCasingInFileNames": true,
+        "strict": true,
+        "skipLibCheck": true
+    },
+    "include": [
+        "assets/js/app.ts",
+        "assets/js/copy.ts",
+        "assets/js/copy.compiled.ts",
+        "assets/js/payload/**/*.ts",
+        "assets/js/composables/**/*.ts",
+        "assets/js/utils/**/*.ts",
+        "assets/js/design-system/**/*.ts",
+        "assets/js/design-system/**/*.vue",
+        "assets/js/layouts/**/*.ts",
+        "assets/js/layouts/**/*.vue",
+        "assets/js/pages/**/*.vue",
+        "vite.config.ts",
+        "vitest.config.ts"
+    ],
+    "vueCompilerOptions": {
+        "strictTemplates": false
+    }
+}

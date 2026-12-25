@@ -1,0 +1,54 @@
+/* AppDialog: a native modal <dialog>. The top layer places it; the backdrop is the ::backdrop pseudo-element. */
+@layer reset, tokens, base, layout, components, utilities;
+
+@layer components {
+    .app-dialog {
+        inline-size: min(var(--dialog-inline-size), calc(100% - 2 * var(--space-m)));
+        max-block-size: calc(100dvb - 2 * var(--space-m));
+        margin: auto;
+        padding: var(--dialog-padding);
+        border: thin solid var(--border);
+        border-radius: var(--radius-surface);
+        background: var(--surface-raised);
+        color: var(--text);
+        box-shadow: var(--shadow-raised);
+        overflow: auto;
+    }
+
+    .app-dialog::backdrop {
+        background: color-mix(in oklab, var(--surface) 20%, oklch(0 0 0 / 0.6));
+    }
+
+    .app-dialog__header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: var(--space-m);
+        margin-block-end: var(--space-m);
+    }
+
+    .app-dialog__title {
+        font-size: var(--step-2);
+    }
+
+    .app-dialog__footer {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: var(--space-s);
+        margin-block-start: var(--space-l);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .app-dialog[open] {
+            animation: app-dialog-in 150ms ease-out;
+        }
+    }
+
+    @keyframes app-dialog-in {
+        from {
+            opacity: 0;
+            transform: translateY(var(--space-xs));
+        }
+    }
+}

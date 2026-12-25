@@ -27,11 +27,10 @@ final class Theme
     }
 
     public static function getCssVersion(): int {
-        $time = filemtime(ROOT . 'dist/theme.css');
-        if ($time === false) {
-            return 1;
-        }
-        return $time;
+        // Not generated yet right after an install (theme:generate runs while the server already answers).
+        $file = ROOT . 'dist/theme.css';
+        $time = is_file($file) ? filemtime($file) : false;
+        return $time === false ? 1 : $time;
     }
 
     public static function get(): Theme {

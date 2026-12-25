@@ -1,0 +1,33 @@
+{* The page shell of the Vue pages (App\Http\Inertia\VuePageController). *}
+{varType array $inertiaPage}
+{varType string $inertiaHead}
+{varType string $inertiaBody}
+{var array $shell = (array) $inertiaPage['props']['shell']}
+<!DOCTYPE html>
+<html lang="{str_replace('_', '-', $shell['locale'])}" data-theme="{$shell['theme']}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, minimum-scale=0.5">
+    <meta name="view-transition" content="same-origin">
+    <link rel="apple-touch-icon" sizes="180x180" href="/assets/favicon/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/android-chrome-192x192.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon/favicon-16x16.png">
+    <link rel="icon" href="/assets/favicon/favicon.ico">
+    <link rel="manifest" href="/assets/manifest.json">
+    <meta name="theme-color" content="#192029">
+    <meta name="mobile-web-app-capable" content="yes">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap">
+    <link rel="stylesheet" href="/dist/fontawesome.css?v={\App\Core\App::getInstance()->getCacheVersion()}">
+    <link rel="stylesheet" href="/dist/theme.css?v={\App\DataObjects\Theme::getCssVersion()}">
+    {asset viteAsset('assets/css/app.css')}
+    <title data-inertia="">{$shell['appName']}</title>
+    {$inertiaHead|noescape}
+</head>
+<body>
+    {$inertiaBody|noescape}
+    {asset viteAsset('assets/js/app.ts')}
+</body>
+</html>

@@ -4,7 +4,7 @@
     "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
     "This file is @generated automatically"
   ],
-  "content-hash": "27eb062e16ed3cce49886837f2d020c2",
+  "content-hash": "c350e462d01cb49df3be157c16145a29",
   "packages": [
     {
       "name": "ayesh/php-timer",
@@ -1934,6 +1934,86 @@
       "time": "2026-09-08T12:18:57+00:00"
     },
     {
+      "name": "lsr/inertia",
+      "version": "0.1.9",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/Heroyt/lsr-inertia.git",
+        "reference": "026c6796b1724f4dbd51f665e5fdafe411ef45c8"
+      },
+      "dist": {
+        "type": "zip",
+        "url": "https://api.github.com/repos/Heroyt/lsr-inertia/zipball/026c6796b1724f4dbd51f665e5fdafe411ef45c8",
+        "reference": "026c6796b1724f4dbd51f665e5fdafe411ef45c8",
+        "shasum": ""
+      },
+      "require": {
+        "lsr/interfaces": "^0.3.16",
+        "php": ">=8.4",
+        "psr/http-client": "^1",
+        "psr/http-factory": "^1",
+        "psr/http-message": "^1|^2",
+        "psr/http-server-middleware": "^1",
+        "symfony/serializer": "^8|^7|^6"
+      },
+      "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.95",
+        "latte/latte": "^3.1",
+        "nette/di": "^3.2",
+        "nyholm/psr7": "^1.8",
+        "phpstan/extension-installer": "^1.2",
+        "phpstan/phpstan": "^2.0",
+        "phpunit/phpunit": "^11",
+        "roave/security-advisories": "dev-latest"
+      },
+      "type": "library",
+      "autoload": {
+        "psr-4": {
+          "Lsr\\Inertia\\": "src/"
+        }
+      },
+      "autoload-dev": {
+        "psr-4": {
+          "Tests\\": "tests/"
+        }
+      },
+      "scripts": {
+        "test": [
+          "XDEBUG_MODE=coverage ./vendor/bin/phpunit"
+        ],
+        "docs": [
+          "doxygen"
+        ],
+        "phpstan": [
+          "./vendor/bin/phpstan"
+        ],
+        "cs:fix": [
+          "./vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php"
+        ],
+        "cbf": [
+          "@cs:fix"
+        ],
+        "cs": [
+          "./vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php --dry-run --diff"
+        ]
+      },
+      "license": [
+        "MIT"
+      ],
+      "authors": [
+        {
+          "name": "Tomáš Vojík",
+          "email": "vojik@wboy.cz"
+        }
+      ],
+      "description": "Laser framework core - Inertia adapter",
+      "support": {
+        "source": "https://github.com/Heroyt/lsr-inertia/tree/v0.1.9",
+        "issues": "https://github.com/Heroyt/lsr-inertia/issues"
+      },
+      "time": "2026-09-08T12:18:57+00:00"
+    },
+    {
       "name": "lsr/interfaces",
       "version": "0.3.23",
       "source": {
@@ -3016,6 +3096,110 @@
       "time": "2026-09-08T12:18:57+00:00"
     },
     {
+      "name": "lsr/text-catalog",
+      "version": "0.5.0",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/Heroyt/lsr-text-catalog.git",
+        "reference": "52301f4f7a9d01aa022230eb85b6287d4ee88ee5"
+      },
+      "dist": {
+        "type": "zip",
+        "url": "https://api.github.com/repos/Heroyt/lsr-text-catalog/zipball/52301f4f7a9d01aa022230eb85b6287d4ee88ee5",
+        "reference": "52301f4f7a9d01aa022230eb85b6287d4ee88ee5",
+        "shasum": ""
+      },
+      "require": {
+        "ext-dom": "*",
+        "ext-libxml": "*",
+        "gettext/gettext": "^5.7",
+        "gettext/languages": "^2.12",
+        "nette/neon": "^3.4",
+        "php": ">=8.5"
+      },
+      "conflict": {
+        "laravel/framework": "<12.0",
+        "lsr/translations": "<0.2"
+      },
+      "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.95",
+        "lsr/translations": "^0.2",
+        "nette/di": "^3.2",
+        "orchestra/testbench": "^10.0 || ^11.0",
+        "phpstan/phpstan": "^2.0",
+        "phpunit/phpunit": "^13",
+        "symfony/console": "^7.4 || ^8.0"
+      },
+      "suggest": {
+        "laravel/framework": "^12.0 || ^13.0 for the optional Laravel service provider.",
+        "lsr/console": "^0.2 for command discovery in LSR applications.",
+        "lsr/translations": "^0.2 for the optional TextTranslator adapter (native or php driver) and the PHP catalogs of the compiled domain.",
+        "nette/di": "^3.2 for the optional TextCatalogExtension.",
+        "symfony/console": "^7.4 || ^8.0 for the optional catalog compilation command."
+      },
+      "type": "library",
+      "extra": {
+        "laravel": {
+          "providers": [
+            "Lsr\\TextCatalog\\Laravel\\TextCatalogServiceProvider"
+          ]
+        }
+      },
+      "autoload": {
+        "psr-4": {
+          "Lsr\\TextCatalog\\": "src/"
+        }
+      },
+      "autoload-dev": {
+        "psr-4": {
+          "Tests\\": "tests/"
+        }
+      },
+      "archive": {
+        "exclude": [
+          "/vendor",
+          "/composer.lock",
+          "/temp",
+          "/build",
+          "/.phpunit.cache",
+          "/.phpunit.result.cache",
+          "/.php-cs-fixer.cache",
+          "/.idea",
+          "/.vscode",
+          "/.env*",
+          "/**/.DS_Store",
+          "/.DS_Store"
+        ]
+      },
+      "scripts": {
+        "cs:fix": [
+          "./vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php"
+        ],
+        "cbf": [
+          "@cs:fix"
+        ],
+        "cs": [
+          "./vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php --dry-run --diff"
+        ],
+        "phpstan": [
+          "./vendor/bin/phpstan analyse"
+        ],
+        "test": [
+          "./vendor/bin/phpunit"
+        ]
+      },
+      "license": [
+        "MIT"
+      ],
+      "description": "Standalone NEON source-copy catalog, gettext compiler, and optional framework integrations.",
+      "homepage": "https://github.com/Heroyt/lsr-text-catalog",
+      "support": {
+        "source": "https://github.com/Heroyt/lsr-text-catalog",
+        "issues": "https://github.com/Heroyt/lsr-text-catalog/issues"
+      },
+      "time": "2026-12-08T13:54:52+00:00"
+    },
+    {
       "name": "lsr/translations",
       "version": "0.2.0",
       "source": {
@@ -3118,6 +3302,82 @@
         "issues": "https://github.com/Heroyt/lsr-translations/issues"
       },
       "time": "2026-12-01T09:19:46+00:00"
+    },
+    {
+      "name": "nette/assets",
+      "version": "v1.0.8",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/nette/assets.git",
+        "reference": "1b2b83d1e5e38ee4bb433a1627e971179faf7221"
+      },
+      "dist": {
+        "type": "zip",
+        "url": "https://api.github.com/repos/nette/assets/zipball/1b2b83d1e5e38ee4bb433a1627e971179faf7221",
+        "reference": "1b2b83d1e5e38ee4bb433a1627e971179faf7221",
+        "shasum": ""
+      },
+      "require": {
+        "nette/utils": "^4.0.6",
+        "php": "8.1 - 8.6"
+      },
+      "conflict": {
+        "nette/bootstrap": "<3.2.5",
+        "nette/http": "<3.3.2"
+      },
+      "require-dev": {
+        "latte/latte": "^3.0.22",
+        "mockery/mockery": "^1.6@stable",
+        "nette/application": "^3.2",
+        "nette/di": "^3.2",
+        "nette/http": "^3.3.2",
+        "nette/phpstan-rules": "^1.0",
+        "nette/tester": "^2.6",
+        "phpstan/extension-installer": "^1.4@stable",
+        "phpstan/phpstan": "^2.1@stable",
+        "tracy/tracy": "^2.9"
+      },
+      "suggest": {
+        "latte/latte": "Allows using Assets in templates"
+      },
+      "type": "library",
+      "autoload": {
+        "psr-4": {
+          "Nette\\": "src"
+        },
+        "classmap": [
+          "src/"
+        ]
+      },
+      "notification-url": "https://packagist.org/downloads/",
+      "license": [
+        "BSD-3-Clause",
+        "GPL-2.0-only",
+        "GPL-3.0-only"
+      ],
+      "authors": [
+        {
+          "name": "David Grudl",
+          "homepage": "https://davidgrudl.com"
+        }
+      ],
+      "description": "🎨 Nette Assets: static files in PHP and Latte without hand-written paths, with automatic versioning for cache busting and Vite integration including HMR.",
+      "homepage": "https://doc.nette.org/assets",
+      "keywords": [
+        "asset management",
+        "assets",
+        "cache busting",
+        "latte",
+        "nette",
+        "static files",
+        "vite"
+      ],
+      "support": {
+        "issues": "https://github.com/nette/assets/issues",
+        "source": "https://github.com/nette/assets/tree/v1.0.8"
+      },
+      "time": "2026-10-27T01:16:34+00:00",
+      "published-time": "2026-10-27T01:17:08+00:00"
     },
     {
       "name": "nette/caching",
@@ -13048,7 +13308,7 @@
   "prefer-stable": true,
   "prefer-lowest": false,
   "platform": {
-    "php": "^8.4",
+    "php": "^8.5",
     "ext-curl": "*",
     "ext-fileinfo": "*",
     "ext-gettext": "*",

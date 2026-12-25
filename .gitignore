@@ -22,6 +22,7 @@ Network Trash Folder
 Temporary Items
 .apdisk
 *-lock.json
+!skills-lock.json
 temp/
 dist/
 node_modules/

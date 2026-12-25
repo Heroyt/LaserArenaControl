@@ -17,6 +17,11 @@
         cursor: pointer;
     }
 
+    /* As today, each tab covers the end of the one above it. */
+    .app-drawer-tab + .app-drawer-tab {
+        margin-block-start: -1.35rem;
+    }
+
     .app-drawer-tab[data-color='primary'] {
         background: var(--lac-tab-blue);
         color: var(--color-white);

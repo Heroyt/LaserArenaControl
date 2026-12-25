@@ -80,6 +80,17 @@
         color: var(--text);
     }
 
+    .app-nav-bar__sub[popover] {
+        min-inline-size: var(--menu-min-inline-size);
+        padding: var(--space-xs) 0;
+    }
+
+    .app-nav-bar[data-wide] .app-nav-bar__sub .app-nav-bar__link {
+        min-block-size: 2rem;
+        padding: var(--space-2xs) var(--space-m);
+        color: var(--text);
+    }
+
     /* The button that opened a popover is its anchor. */
     .app-nav-bar__sub[popover] {
         margin: 0;
@@ -115,5 +126,11 @@
         display: flex;
         align-items: center;
         margin-inline-start: auto;
+    }
+
+    @media (pointer: coarse) {
+        .app-nav-bar[data-wide] .app-nav-bar__sub .app-nav-bar__link {
+            min-block-size: var(--control-min-block-size);
+        }
     }
 }

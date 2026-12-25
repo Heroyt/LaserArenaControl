@@ -33,6 +33,7 @@
     }
 
     .app-drawer .app-dialog__header .app-button {
+        font-size: var(--step-2);
         min-inline-size: var(--control-min-block-size);
         min-block-size: var(--control-min-block-size);
     }

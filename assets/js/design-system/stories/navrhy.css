@@ -1,0 +1,69 @@
+/* Proposals the owner decides about: nothing here is used by a component. Each rule is under a .vp-* wrapper of the story. */
+
+.vp-signs .app-vest-number__marker[data-status='playable'] {
+    background: none;
+    box-shadow: none;
+}
+
+.vp-signs .app-vest-number__marker[data-status='playable'] i {
+    --fa: '\f071';
+}
+
+.vp-signs .app-vest-number__marker[data-status='broken'] i {
+    --fa: '\f057';
+}
+
+.vp-signs .app-vest-number[data-sign='bad'] .app-vest-number__sign i {
+    --fa: '\f244';
+}
+
+.vp-signs .app-player-row__birthday[aria-pressed='true'] {
+    box-shadow: inset 0 0 0 0.1875rem var(--color-black);
+}
+
+.vp-ring-now .is-focused {
+    outline: 0.1875rem solid var(--focus-ring);
+    outline-offset: 0.125rem;
+}
+
+/* A ring in the text's colour with a band of the page's colour inside it: visible on any ground. */
+.vp-ring .is-focused {
+    outline: 0.1875rem solid var(--text);
+    outline-offset: 0.125rem;
+    box-shadow: 0 0 0 0.125rem var(--surface);
+}
+
+.vp-ring .app-team-picker__team:has(input:checked) .app-team-picker__mark {
+    box-shadow: 0 0 0 0.09375rem var(--color-black);
+}
+
+.vp-borders {
+    --border: light-dark(var(--color-grey-500), var(--color-grey-600));
+}
+
+.vp-wide {
+    --team-segment-inline-size: 2.75rem;
+}
+
+.vp-wide .app-player-row__move,
+.vp-wide .app-player-row__line .app-player-row__move,
+.vp-wide .app-player-row__search,
+.vp-wide .app-player-row__line button.app-player-row__search,
+.vp-wide .app-player-row__birthday,
+.vp-wide .app-player-row__vip,
+.vp-wide .app-player-row__skill {
+    inline-size: 2.75rem;
+}
+
+.vp-sticky-box {
+    max-block-size: 18rem;
+    overflow: auto;
+}
+
+.vp-sticky .app-pack-table thead th {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 1;
+    background: var(--surface);
+    padding-block: var(--space-xs);
+}

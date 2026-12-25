@@ -8,6 +8,7 @@ const props = defineProps<{ languages: { id: string; country: string; flag: stri
 defineEmits<{ select: [id: string] }>();
 
 const id = useId();
+const others = computed(() => props.languages.filter((language) => !language.current));
 const current = computed(() => props.languages.find((language) => language.current) ?? props.languages[0]);
 </script>
 
@@ -23,15 +24,11 @@ const current = computed(() => props.languages.find((language) => language.curre
             <i class="fa-solid fa-caret-down" aria-hidden="true"></i>
         </button>
         <ul :id="id" class="app-language-menu__list" popover="auto">
-            <li v-for="language in languages" :key="language.id">
-                <button
-                    type="button"
-                    class="app-language-menu__item"
-                    :aria-current="language.current || undefined"
-                    @click="$emit('select', language.id)"
-                >
-                    <img :src="language.flag" alt="" width="32" height="32" />
-                    {{ language.country }}
+            <!-- As today: the other languages only. -->
+            <li v-for="language in others" :key="language.id">
+                <!-- As today: the flags alone; the country is the button's name. -->
+                <button type="button" class="app-language-menu__item" :title="language.country" @click="$emit('select', language.id)">
+                    <img :src="language.flag" :alt="language.country" width="32" height="32" />
                 </button>
             </li>
         </ul>

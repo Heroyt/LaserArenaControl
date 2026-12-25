@@ -1,9 +1,22 @@
 import type { Meta, StoryObj } from '@storybook/vue3';
 import { h, ref } from 'vue';
+import czech from '../../../../flags/Czech Republic.png';
+import french from '../../../../flags/France.png';
+import german from '../../../../flags/Germany.png';
+import slovak from '../../../../flags/Slovakia.png';
+import spanish from '../../../../flags/Spain.png';
+import ukrainian from '../../../../flags/Ukraine.png';
+import british from '../../../../flags/United States Of America.png';
 import { compare, row, stack, themes } from '../../stories/lac';
 import tabs from '../../stories/today/drawer-tabs.png';
 import header from '../../stories/today/header.png';
+import languageMenu from '../../stories/today/language-menu.png';
+import settingsMenu from '../../stories/today/settings-menu.png';
+import sidePanel from '../../stories/today/side-panel.png';
+import '../AppButton/AppButton.css';
 import AppColorButton from '../AppColorButton/AppColorButton.vue';
+import '../AppDialog/AppDialog.css';
+import '../AppDrawer/AppDrawer.css';
 import AppDrawer from '../AppDrawer/AppDrawer.vue';
 import AppDrawerTab from '../AppDrawerTab/AppDrawerTab.vue';
 import AppLanguageMenu from '../AppLanguageMenu/AppLanguageMenu.vue';
@@ -11,11 +24,15 @@ import AppThemeSwitch from '../AppThemeSwitch/AppThemeSwitch.vue';
 import AppNavBar from './AppNavBar.vue';
 import type { NavItem } from './types';
 
-const flag = (name: string) =>
-    `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><rect width="32" height="32" fill="${name}"/></svg>`)}`;
+/** The seven languages with the flags the server shows. */
 const languages = [
-    { id: 'cs', country: 'Czech Republic', flag: flag('#d7141a'), current: true },
-    { id: 'de', country: 'Germany', flag: flag('#333'), current: false },
+    { id: 'cs', country: 'Czech Republic', flag: czech, current: true },
+    { id: 'sk', country: 'Slovakia', flag: slovak, current: false },
+    { id: 'en', country: 'United Kingdom', flag: british, current: false },
+    { id: 'de', country: 'Germany', flag: german, current: false },
+    { id: 'fr', country: 'France', flag: french, current: false },
+    { id: 'es', country: 'Spain', flag: spanish, current: false },
+    { id: 'uk', country: 'Ukraine', flag: ukrainian, current: false },
 ];
 const items: NavItem[] = [
     { label: 'Nová hra', href: '/', icon: 'fa-solid fa-plus', current: true },
@@ -76,6 +93,67 @@ export const DnesNove: Story = {
                     { src: tabs, scale: 2 },
                 ],
                 () => stack([bar('100rem'), stack(drawerTabs(), '0')]),
+            ),
+    }),
+};
+
+/** The open panel and menus in the page, so that they can stand beside today's. */
+const openPanel = () =>
+    h(
+        'dialog',
+        {
+            class: 'app-dialog app-drawer',
+            open: true,
+            'data-size': 's',
+            'aria-label': 'Připravené hry',
+            style: { position: 'static', margin: 0, blockSize: '26rem' },
+        },
+        [
+            h('div', { class: 'app-dialog__header' }, [
+                h('h2', { class: 'app-dialog__title' }, 'Připravené hry'),
+                h('button', { type: 'button', class: 'app-button', 'data-variant': 'ghost', 'data-size': 's', 'aria-label': 'Zavřít' }, '×'),
+            ]),
+            h('div', { class: 'app-dialog__body' }, [h('p', 'Žádné připravené hry.')]),
+        ],
+    );
+const openSettings = () =>
+    h('div', { class: 'app-nav-bar', 'data-wide': 'true', style: { background: 'transparent', alignItems: 'flex-start', padding: 0 } }, [
+        h(
+            'ul',
+            { class: 'app-nav-bar__sub', popover: 'manual', style: { display: 'block', position: 'static' } },
+            ['Obecné', 'Systémy lasergame', 'Výsledková tabule', 'Herní módy', 'Tisk', 'Hudba', 'Tipy', 'Skupiny', 'Stoly', 'Turnaje'].map((label) =>
+                h('li', [h('a', { class: 'app-nav-bar__link', href: '#' }, label)]),
+            ),
+        ),
+    ]);
+const openLanguages = () =>
+    h('div', { class: 'app-language-menu' }, [
+        h(
+            'ul',
+            { class: 'app-language-menu__list', popover: 'manual', style: { display: 'block', position: 'static' } },
+            languages
+                .slice(1)
+                .map((language) =>
+                    h('li', [
+                        h('button', { type: 'button', class: 'app-language-menu__item', 'aria-label': language.country }, [
+                            h('img', { src: language.flag, alt: language.country, width: 32, height: 32 }),
+                        ]),
+                    ]),
+                ),
+        ),
+    ]);
+export const OtevreneNabidky: Story = {
+    name: 'Otevřený panel a nabídky: dnes | nově',
+    render: () => ({
+        setup: () => () =>
+            compare(
+                'Boční panel, nabídka Nastavení, jazyky',
+                [
+                    { src: sidePanel, scale: 2 },
+                    { src: settingsMenu, scale: 2 },
+                    { src: languageMenu, scale: 2 },
+                ],
+                () => row([openPanel(), openSettings(), openLanguages()], '2rem'),
             ),
     }),
 };

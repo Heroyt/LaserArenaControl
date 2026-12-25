@@ -18,7 +18,8 @@
     .app-language-menu__list {
         inset: auto;
         margin: 0;
-        padding: var(--space-2xs);
+        min-inline-size: 5rem;
+        padding: var(--space-xs) 0;
         border: thin solid var(--overlay-border);
         border-radius: var(--radius-control);
         background: var(--surface);
@@ -33,16 +34,12 @@
         gap: var(--space-xs);
         inline-size: 100%;
         min-block-size: var(--control-min-block-size);
-        padding: var(--space-2xs) var(--space-xs);
+        justify-content: center;
+        padding: var(--space-2xs) var(--space-m);
         border: 0;
-        border-radius: var(--radius-control);
         background: transparent;
         color: inherit;
         cursor: pointer;
-    }
-
-    .app-language-menu__item[aria-current='true'] {
-        background: var(--surface-raised);
     }
 
     @media (hover: hover) {

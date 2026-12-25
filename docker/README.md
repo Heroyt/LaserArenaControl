@@ -132,9 +132,15 @@ In a new directory:
 4. Write `.env`: the old one (the mounted file, or `/var/www/.env` of the code volume), plus:
    - every variable under `environment:` of the old `php` service (`APP_NAME`, `FEATURE_*`, …), except `DB_*` and
      `LAC_VERSION`: the new compose file does not set them;
-   - `DB_PASSWORD`, a new one for the new database. Every `DB_*` line is read now: remove `DB_HOST`, `DB_NAME` and
-     `DB_USER` lines unless they say `db`, `lac` and `root`, and check `private/config.neon` for a database of its own;
+   - `DB_PASSWORD`, a new one for the new database;
    - the two Mercure keys and the two image lines.
+
+   And remove:
+   - every other `DB_*` line (`DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_DATABASE`, `DB_USER`, …): the old stack did not read
+     them from `.env`, the new application does, and without them it uses the database of its own compose file. Check
+     `private/config.neon` for database settings too;
+   - every `COMPOSE_*` line: `COMPOSE_PROJECT_NAME` would override the name in the new compose file, and the new stack
+     would take over the containers of the old one.
 5. The application reads `.env` as uid 82: `sudo chgrp 82 .env && sudo chmod 640 .env` (or `LAC_RUN_AS=root`).
 6. Point `docker-compose.yml` at what the arena has: the same `private`, `upload` and `logs` directories
    (`LAC_*_DIR` in `.env` when they are not under `/home/lac`), its nginx configuration or certificates, and **the same
@@ -148,7 +154,10 @@ In a new directory:
    ```
 
    Not the old code, `assets` or `dist` volumes, not the mounted `start.sh`, not the git SSH keys.
-7. `docker compose pull`, so that nothing is downloaded on the night.
+7. Make sure that the two stacks are two projects, before anything of the new one is started: run
+   `docker compose config | grep '^name:'` in the old directory and in the new one. The new one says
+   `name: laser-arena`, the old one something else.
+8. `docker compose pull`, so that nothing is downloaded on the night.
 
 ### The move
 

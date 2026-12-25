@@ -15,7 +15,8 @@ HEALTH_TIMEOUT=5
 STOP_WAIT=35
 WRITABLE="temp logs upload private"
 # The folders shared with the console's computer. It may be off or unreachable when LAC starts, so nothing here waits for
-# them long or needs them: games can also come through the agent, and the share is used again once it is back.
+# them long or needs them: games can also come through the agent, and the share is used again once it is back. A share that
+# Docker mounts itself is out of its reach: without it the container does not start (docker/README.md).
 SHARES="lmx lmx6"
 SHARE_WAIT=15
 

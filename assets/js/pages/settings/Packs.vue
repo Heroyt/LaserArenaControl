@@ -7,7 +7,7 @@ import StaffLayout from '@/layouts/StaffLayout.vue';
 import type { ShellProps } from '@/payload/types';
 import { request } from '@/utils/http';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
-import { computed, onBeforeUnmount, ref } from 'vue';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import './Packs.css';
 
 /** "Stav vest" (/settings/packs): every pack of a system, what the staff did about one, and the battery levels that warn. */
@@ -49,6 +49,23 @@ const failure = ref<string | null>(null);
 /** The manual state saved last, with the one to return to. */
 const saved = ref<{ id: number; name: string; previous: PackRow['status'] } | null>(null);
 
+// The states chosen here that the overview may not show yet, so that a row shows the choice and a second change starts
+// from it; and the states the server has taken meanwhile. Both give way to the next overview with nothing left to send.
+const chosen = ref(new Map<number, PackRow['status']>());
+const taken = new Map<number, PackRow['status']>();
+let sending = 0;
+// One after another: the server takes them in the order they were made.
+let queue: Promise<unknown> = Promise.resolve();
+const shown = computed(() => props.rows.map((row) => (chosen.value.has(row.id) ? { ...row, status: chosen.value.get(row.id)! } : row)));
+watch(
+    () => props.rows,
+    () => {
+        if (sending) return;
+        chosen.value = new Map();
+        taken.clear();
+    },
+);
+
 /** Sends one change and reloads the rows; returns whether it was saved. */
 async function send(url: string, body: Record<string, unknown> = {}, failed = langText('shell.error.network')): Promise<boolean> {
     busy.value = true;
@@ -67,20 +84,36 @@ async function send(url: string, body: Record<string, unknown> = {}, failed = la
     }
 }
 
-// Only the state: the vest's note stays as it is.
-const saveStatus = (id: number, status: PackRow['status']) =>
-    send('/settings/vests', { vest: { [id]: { status } } }, langText('packs.manual.failed'));
-
-async function manual(id: number, status: PackRow['status']) {
-    const row = props.rows.find((one) => one.id === id)!;
-    const change = { id, name: name(row), previous: row.status };
-    saved.value = null;
-    if (await saveStatus(id, status)) saved.value = change;
+// Only the state: the vest's note stays as it is. `done` gets the state the server had before, once it takes the new one.
+function saveStatus(id: number, status: PackRow['status'], done: (previous: PackRow['status']) => void) {
+    chosen.value = new Map(chosen.value).set(id, status);
+    sending++;
+    queue = queue.then(async () => {
+        const previous = taken.get(id) ?? props.rows.find((row) => row.id === id)!.status;
+        const ok = await send('/settings/vests', { vest: { [id]: { status } } }, langText('packs.manual.failed'));
+        sending--;
+        if (ok) {
+            taken.set(id, status);
+            done(previous);
+        } else if (chosen.value.get(id) === status) {
+            chosen.value = new Map(chosen.value).set(id, previous);
+        }
+    });
 }
-async function undo() {
+
+// A refused change leaves "Vrátit" of the one before it.
+function manual(id: number, status: PackRow['status']) {
+    const row = props.rows.find((one) => one.id === id)!;
+    saveStatus(id, status, (previous) => (saved.value = { id, name: name(row), previous }));
+}
+function undo() {
     const change = saved.value!;
     saved.value = null;
-    await saveStatus(change.id, change.previous);
+    saveStatus(change.id, change.previous, () => {});
+    // Refused: it can be tried again, unless another change has taken its place.
+    void queue.then(() => {
+        if (taken.get(change.id) !== change.previous) saved.value ??= change;
+    });
 }
 
 const charged = (id: number) => send(`/settings/packs/${id}/charged`);
@@ -120,7 +153,7 @@ async function saveRepair(value: Repair) {
             <div class="packs-page__summary">
                 <AppBadge v-for="one in summary" :key="one.severity" :tone="one.severity">{{ one.count }} × {{ one.label }}</AppBadge>
             </div>
-            <AppPackTable :rows="rows" :levels="levels" :contacts="contacts" @manual="manual" @charged="charged" @repair="repair" />
+            <AppPackTable :rows="shown" :levels="levels" :contacts="contacts" @manual="manual" @charged="charged" @repair="repair" />
             <AppThresholdForm
                 v-if="levels && thresholds"
                 :key="system"

@@ -1,0 +1,291 @@
+/*
+ * AppLivePanel: today's card floating over the bottom right corner, under the drawers and the messages, beside the
+ * drawers' tabs (as wide as a control), so that neither covers the other.
+ */
+@layer reset, tokens, base, layout, components, utilities;
+
+@layer components {
+    .app-live-panel {
+        position: fixed;
+        inset-block-end: var(--space-m);
+        inset-inline-end: calc(var(--control-min-block-size) + var(--space-2xs));
+        z-index: 5;
+        inline-size: min(21rem, calc(100% - var(--control-min-block-size) - var(--space-l)));
+        max-block-size: calc(100dvb - 2 * var(--space-m));
+        overflow: auto;
+        border: thin solid var(--border);
+        border-radius: var(--radius-surface);
+        background: var(--surface);
+        color: var(--text);
+        box-shadow: var(--shadow-overlay);
+    }
+
+    .app-live-panel__header {
+        position: sticky;
+        inset-block-start: 0;
+        z-index: 1;
+        margin: 0;
+        background: var(--surface-raised);
+        font: inherit;
+    }
+
+    .app-live-panel__toggle {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-2xs) var(--space-xs);
+        inline-size: 100%;
+        min-block-size: var(--control-min-block-size);
+        padding: var(--space-xs) var(--space-m);
+        border: 0;
+        background: none;
+        color: inherit;
+        font: inherit;
+        font-weight: 700;
+        text-align: start;
+        cursor: pointer;
+    }
+
+    .app-live-panel__toggle:focus-visible {
+        outline: 0.125rem solid var(--focus-ring);
+        outline-offset: -0.125rem;
+    }
+
+    /* A long state of the agent goes to a line of its own rather than squeezing the title. */
+    .app-live-panel__title {
+        flex: 1 1 8rem;
+        min-inline-size: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .app-live-panel__agent {
+        display: flex;
+        align-items: center;
+        gap: var(--space-2xs);
+        padding: var(--space-3xs) var(--space-xs);
+        border-radius: 1rem;
+        background: var(--lac-secondary);
+        color: var(--lac-secondary-contrast);
+        font-size: 0.8rem;
+        font-weight: 700;
+    }
+
+    .app-live-panel__agent[data-state='online'] {
+        background: var(--success);
+        color: var(--lac-success-contrast);
+    }
+
+    .app-live-panel__agent[data-state='offline'],
+    .app-live-panel__agent[data-state='failed'] {
+        background: var(--danger);
+        color: var(--danger-contrast);
+    }
+
+    .app-live-panel__body {
+        display: grid;
+        gap: var(--space-2xs);
+        padding: var(--space-s) var(--space-m) var(--space-m);
+    }
+
+    .app-live-panel__body p,
+    .app-live-panel__warnings,
+    .app-live-panel__teams,
+    .app-live-panel__counts {
+        margin: 0;
+    }
+
+    .app-live-panel__agent-name,
+    .app-live-panel__approx {
+        color: var(--text-muted);
+        font-size: var(--step--1);
+        overflow-wrap: anywhere;
+    }
+
+    .app-live-panel__now {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: var(--space-xs);
+    }
+
+    .app-live-panel__phase {
+        padding: var(--space-3xs) var(--space-xs);
+        border-radius: var(--radius-surface);
+        background: var(--lac-secondary);
+        color: var(--lac-secondary-contrast);
+    }
+
+    .app-live-panel__phase[data-phase='playing'] {
+        background: var(--success);
+        color: var(--lac-success-contrast);
+    }
+
+    .app-live-panel__clock {
+        display: grid;
+        justify-items: end;
+        margin-inline-start: auto;
+        color: var(--text-muted);
+        font-size: var(--step--1);
+    }
+
+    .app-live-panel__clock time {
+        color: var(--text);
+        font-size: 2rem;
+        font-weight: 700;
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .app-live-panel__warnings,
+    .app-live-panel__teams {
+        padding: 0;
+        list-style: none;
+    }
+
+    .app-live-panel__warnings {
+        display: grid;
+        gap: var(--space-3xs);
+    }
+
+    .app-live-panel__warnings li {
+        display: flex;
+        align-items: baseline;
+        gap: var(--space-2xs);
+        padding: var(--space-3xs) var(--space-xs);
+        border-radius: var(--radius-small);
+        background: var(--lac-warning);
+        color: var(--lac-warning-contrast);
+        font-size: var(--step--1);
+    }
+
+    .app-live-panel__warnings li[data-kind='interrupted'] {
+        background: var(--danger);
+        color: var(--danger-contrast);
+    }
+
+    .app-live-panel__teams {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-2xs);
+    }
+
+    .app-live-panel__team {
+        position: relative;
+        display: flex;
+        flex: 1 1 8rem;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 0 var(--space-xs);
+        min-inline-size: 0;
+        padding: var(--space-3xs) var(--space-xs) var(--space-2xs);
+        border-radius: var(--radius-small);
+        background: var(--team-color, var(--lac-secondary));
+        color: var(--team-text, var(--lac-secondary-contrast));
+        font-weight: 700;
+        overflow-wrap: anywhere;
+        overflow: hidden;
+    }
+
+    .app-live-panel__team-bar {
+        position: absolute;
+        inset-block-end: 0;
+        inset-inline-start: 0;
+        inline-size: calc(var(--share, 0) * 100%);
+        block-size: 0.1875rem;
+        background: currentcolor;
+        opacity: 0.7;
+    }
+
+    .app-live-panel__columns,
+    .app-live-panel__row {
+        display: grid;
+        grid-template-columns: 1.8rem minmax(0, 1fr) 2.6rem 2.6rem minmax(4.25rem, max-content);
+        gap: var(--space-2xs);
+        text-align: end;
+    }
+
+    .app-live-panel__columns {
+        color: var(--text-muted);
+        font-size: 0.65rem;
+    }
+
+    .app-live-panel__columns span:first-child {
+        grid-column: 3;
+    }
+
+    .app-live-panel__ranking {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-3xs);
+        max-block-size: 14rem;
+        margin: 0;
+        padding: 0;
+        overflow: auto;
+        list-style: none;
+    }
+
+    .app-live-panel__row {
+        align-items: center;
+        border-radius: var(--radius-small);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .app-live-panel__row[data-lit='scored'] {
+        background: color-mix(in srgb, var(--success) 30%, var(--surface));
+    }
+
+    .app-live-panel__row[data-lit='was-hit'] {
+        background: color-mix(in srgb, var(--danger) 30%, var(--surface));
+    }
+
+    .app-live-panel__position {
+        border-radius: var(--radius-small);
+        background: var(--team-color, var(--lac-secondary));
+        color: var(--team-text, var(--lac-secondary-contrast));
+        font-weight: 700;
+        text-align: center;
+    }
+
+    .app-live-panel__name {
+        min-inline-size: 0;
+        text-align: start;
+        overflow-wrap: anywhere;
+    }
+
+    .app-live-panel__row [data-negative] {
+        color: var(--danger-text);
+    }
+
+    .app-live-panel__empty {
+        color: var(--text-muted);
+        font-size: var(--step--1);
+    }
+
+    .app-live-panel__counts {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 0 var(--space-s);
+        font-size: var(--step--1);
+    }
+
+    .app-live-panel__counts dt {
+        font-weight: 700;
+    }
+
+    .app-live-panel__counts dd {
+        margin: 0;
+        text-align: end;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .app-live-panel__counts [data-bad] {
+        color: var(--danger-text);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .app-live-panel__moving {
+            transition: transform 400ms ease;
+        }
+    }
+}

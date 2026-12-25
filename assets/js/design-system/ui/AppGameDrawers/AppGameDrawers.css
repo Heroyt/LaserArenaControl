@@ -1,0 +1,27 @@
+/*
+ * AppGameDrawers: the tabs under the header on the right edge, above the live panel. The open drawer draws the same
+ * column on its own edge with only its own tab visible, so that the tab stays where it was.
+ */
+@layer reset, tokens, base, layout, components, utilities;
+
+@layer components {
+    .app-game-drawers__dock {
+        position: fixed;
+        inset-block-start: var(--drawer-tabs-start);
+        inset-inline-end: 0;
+        z-index: 6;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+    }
+
+    .app-game-drawers__edge {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+    }
+
+    .app-game-drawers__behind {
+        visibility: hidden;
+    }
+}

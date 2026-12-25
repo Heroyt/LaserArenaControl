@@ -28,6 +28,12 @@
         font-weight: var(--weight-heading);
     }
 
+    /* The × as large as today's: the kit's default glyph is hard to see in a 44 px target. */
+    .app-modal .app-dialog__header .app-button {
+        font-size: var(--step-3);
+        line-height: 1;
+    }
+
     .app-modal .app-dialog__body {
         padding: var(--space-m);
     }

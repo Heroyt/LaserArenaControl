@@ -48,6 +48,11 @@
             min-block-size: var(--control-min-block-size);
         }
 
+        /* Without the word a tab is short: covering it would leave too little to press. */
+        .app-drawer-tab + .app-drawer-tab {
+            margin-block-start: var(--space-3xs);
+        }
+
         .app-drawer-tab .app-drawer-tab__label {
             position: absolute;
             clip-path: inset(50%);

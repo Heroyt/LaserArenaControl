@@ -7,7 +7,7 @@ import { createCatalog, installCatalog, loadLocale, loadTexts, type Locale } fro
 import type { TeamDef } from '../ui/gameTypes';
 
 // The application's Vite plugin loads a component's texts with it; the Storybook has no plugin, so the group is loaded here.
-await loadTexts(['game', 'packs', 'setup', 'shell']);
+await loadTexts(['dialogs', 'drawers', 'game', 'live', 'packs', 'payments', 'setup', 'shell']);
 const catalog = createCatalog({ locale: 'cs_CZ' });
 setup((app) => installCatalog(app, catalog));
 
@@ -131,3 +131,26 @@ export function darkPage(content: () => VNodeChild) {
         }),
     );
 }
+
+/** A box as wide as a side panel, for the content of one. */
+export const panel = (width: string, content: VNodeChild) =>
+    h(
+        'div',
+        {
+            'data-panel': '',
+            style: { inlineSize: `min(100%, ${width})`, border: 'thin solid var(--border)', padding: '1rem', boxSizing: 'border-box' },
+        },
+        [content],
+    );
+
+/**
+ * Another story in a window of its own size: drawers, dialogs, the tabs and the panel stand at the edges of the window,
+ * so a sample of them at a chosen width is a frame with that story in it.
+ */
+export const storyFrame = (id: string, width: number, height: number, title: string) =>
+    h('iframe', {
+        src: `iframe.html?id=${encodeURIComponent(id)}&viewMode=story`,
+        title,
+        'data-story-frame': '',
+        style: { inlineSize: `${width}px`, blockSize: `${height}px`, border: 'thin solid var(--border)', background: 'var(--surface)' },
+    });

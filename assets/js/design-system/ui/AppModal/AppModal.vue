@@ -1,17 +1,21 @@
 <script setup lang="ts">
+import { computed } from 'vue';
 import { langText } from '../../../copy';
 import AppDialog from '../AppDialog/AppDialog.vue';
 import './AppModal.css';
 
 /**
  * LAC's dialog: the kit's AppDialog (native modal, focus kept inside, Esc) in today's look. `dismissible: false` is today's
- * static dialog: no × button, Esc and the backdrop do nothing.
+ * static dialog: no × button, Esc and the backdrop do nothing. `keepOnBackdrop`: a tap beside it does not close (what was
+ * typed stays), × and Esc do.
  */
-withDefaults(defineProps<{ title: string; size?: 'md' | 'xl'; dismissible?: boolean; plain?: boolean }>(), {
+const props = withDefaults(defineProps<{ title: string; size?: 'md' | 'xl'; dismissible?: boolean; keepOnBackdrop?: boolean; plain?: boolean }>(), {
     size: 'md',
     dismissible: true,
+    keepOnBackdrop: false,
     plain: false,
 });
+const closedby = computed(() => (!props.dismissible ? 'none' : props.keepOnBackdrop ? 'closerequest' : 'any'));
 const open = defineModel<boolean>('open', { default: false });
 const emit = defineEmits<{ close: [] }>();
 </script>
@@ -21,7 +25,7 @@ const emit = defineEmits<{ close: [] }>();
         v-model:open="open"
         class="app-modal"
         :title="title"
-        :closedby="dismissible ? 'any' : 'none'"
+        :closedby="closedby"
         :close-label="langText('game.ui.close')"
         :data-size="size"
         :data-plain="plain || undefined"

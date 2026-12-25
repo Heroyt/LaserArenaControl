@@ -1,0 +1,198 @@
+/*
+ * AppGroupDetail: today's scrolling modal. The players scroll, the total and the buttons stay at the bottom; a settled
+ * row is green and carries a tick. Under 36rem each row is a block.
+ */
+@layer reset, tokens, base, layout, components, utilities;
+
+@layer components {
+    .app-group-detail.app-modal.app-dialog[open] {
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+    .app-group-detail .app-dialog__header,
+    .app-group-detail .app-dialog__footer {
+        flex: none;
+    }
+
+    .app-group-detail .app-dialog__footer {
+        align-items: flex-end;
+    }
+
+    .app-group-detail .app-dialog__title {
+        overflow-wrap: anywhere;
+    }
+
+    .app-group-detail .app-dialog__body {
+        flex: 1;
+        min-block-size: 6rem;
+        overflow: auto;
+        overscroll-behavior: contain;
+        container: app-group-detail / inline-size;
+    }
+
+    .app-group-detail__tools {
+        display: flex;
+        justify-content: flex-end;
+        margin-block-end: var(--space-xs);
+    }
+
+    .app-group-detail__empty {
+        color: var(--text-muted);
+    }
+
+    .app-group-detail__table {
+        inline-size: 100%;
+        border-collapse: collapse;
+    }
+
+    .app-group-detail__table th,
+    .app-group-detail__table td {
+        padding: var(--space-xs);
+        border-block-end: thin solid var(--border);
+        text-align: start;
+        vertical-align: middle;
+    }
+
+    .app-group-detail__table tbody tr:nth-child(odd) {
+        background: var(--surface-raised);
+    }
+
+    .app-group-detail__row {
+        cursor: pointer;
+    }
+
+    .app-group-detail__table tbody tr[data-settled] {
+        background: color-mix(in srgb, var(--success) 22%, var(--surface));
+    }
+
+    .app-group-detail__table tbody tr[data-chosen] {
+        box-shadow: inset 0.25rem 0 0 var(--accent);
+    }
+
+    .app-group-detail__table th.app-group-detail__name {
+        font-weight: 400;
+        overflow-wrap: anywhere;
+    }
+
+    .app-group-detail__table .app-group-detail__counts {
+        text-align: end;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .app-group-detail__settled {
+        color: var(--success-text);
+        margin-inline-end: var(--space-2xs);
+    }
+
+    .app-group-detail__tick {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-xs);
+        min-block-size: var(--control-min-block-size);
+        min-inline-size: var(--control-min-block-size);
+    }
+
+    .app-group-detail__tick input {
+        inline-size: 1.125rem;
+        block-size: 1.125rem;
+        margin: 0;
+        accent-color: var(--accent);
+    }
+
+    .app-group-detail__tick-text {
+        display: none;
+    }
+
+    .app-group-detail__total {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: var(--space-xs);
+        margin-inline-end: auto;
+        max-block-size: 25dvb;
+        overflow: auto;
+    }
+
+    .app-group-detail__total ul {
+        margin: 0;
+        padding-inline-start: var(--space-l);
+    }
+
+    .app-group-detail__to-pay {
+        margin-block-start: var(--space-s);
+        font-weight: 600;
+    }
+
+    @container app-group-detail (width < 36rem) {
+        .app-group-detail__table,
+        .app-group-detail__table tbody,
+        .app-group-detail__table thead,
+        .app-group-detail__table tr,
+        .app-group-detail__table td,
+        .app-group-detail__table th {
+            display: block;
+        }
+
+        .app-group-detail__table tr {
+            display: grid;
+            grid-template-columns: auto minmax(0, 1fr) auto;
+            grid-template-areas:
+                'tick name counts'
+                'price price price';
+            align-items: center;
+            border-block-end: thin solid var(--border);
+        }
+
+        .app-group-detail__table th,
+        .app-group-detail__table td {
+            border: 0;
+            padding: var(--space-2xs) var(--space-xs);
+        }
+
+        .app-group-detail__table tr > td:first-child {
+            grid-area: tick;
+        }
+
+        /* The counts keep their heading; names and categories are named by their own fields. */
+        .app-group-detail__heads > th:not(.app-group-detail__counts) {
+            display: none;
+        }
+
+        .app-group-detail__heads > th.app-group-detail__counts {
+            grid-column: 1 / -1;
+            white-space: normal;
+        }
+
+        .app-group-detail__name {
+            grid-area: name;
+        }
+
+        .app-group-detail__price {
+            grid-area: price;
+        }
+
+        .app-group-detail__table tr > td.app-group-detail__counts {
+            grid-area: counts;
+        }
+
+        .app-group-detail__all > td:nth-child(2),
+        .app-group-detail__all > td:last-child {
+            display: none;
+        }
+
+        .app-group-detail__all > td:first-child {
+            grid-column: 1 / -1;
+        }
+
+        .app-group-detail__all > td:nth-child(3) {
+            grid-area: price;
+        }
+
+        .app-group-detail__tick-text {
+            display: inline;
+        }
+    }
+}

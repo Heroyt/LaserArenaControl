@@ -1,0 +1,29 @@
+/* AppPackNotice: today's stack of notices, "Stav vest" drawn as the button beside "Hide". */
+@layer reset, tokens, base, layout, components, utilities;
+
+@layer components {
+    .app-pack-notice {
+        display: grid;
+        gap: var(--space-xs);
+        margin-block-end: var(--space-m);
+    }
+
+    .app-pack-notice__link {
+        display: inline-flex;
+        align-items: center;
+        min-block-size: var(--control-min-block-size);
+        padding-inline: var(--space-xs);
+        border: thin solid var(--lac-secondary-text);
+        border-radius: var(--radius-small);
+        color: var(--lac-secondary-text);
+        font-size: var(--step--1);
+        text-decoration: none;
+    }
+
+    @media (hover: hover) {
+        .app-pack-notice__link:hover {
+            background: var(--lac-secondary);
+            color: var(--lac-secondary-contrast);
+        }
+    }
+}

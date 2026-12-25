@@ -68,6 +68,8 @@
         --lac-lime: var(--color-lime-500);
         --lac-muted: var(--color-grey-500);
         --lac-shade: var(--color-black);
+        /* The music overview's cards (today's dark grey under white text, both themes). */
+        --lac-card: var(--color-grey-700);
         /* The colours of Windows contrast themes (forced colors), for shapes that are drawn as backgrounds. */
         --system-text: CanvasText;
         --system-highlight: Highlight;
@@ -136,6 +138,8 @@
         /* Component tokens */
         --control-large-block-size: 3.625rem;
         --vest-row-block-size: 2.5rem;
+        /* Where the side panels' tabs begin, under the header. */
+        --drawer-tabs-start: 3.5rem;
         --team-segment-inline-size: 2rem;
         /* Ground of a vest cell without a team. */
         --vest-cell: light-dark(#e0e0e0, #707070);

@@ -230,7 +230,9 @@ game page, after a game and on `/settings/packs`:
 - The staff can say a pack was charged (hides the battery sign until a newer value) or repaired (starts its history
   anew). The warning levels (charge at 7 and below, empty at the console's level) are set on the overview.
 
-Nothing is shown for a system without an agent, and nothing ever blocks a game.
+Lost results are noted from every imported file, with or without an agent. The pages show them for a system with an
+agent, or one that has battery readings or drop-outs stored from an agent it had; other systems show nothing new. Nothing
+ever blocks a game.
 
 ## Connection state
 

@@ -32,8 +32,8 @@ readonly class PackBoard
 
     /**
      * Whether the pages of the system show anything of its packs: it has an agent, or one has told something before.
-     * Lost results come from the result files and drop-outs from the live events; the battery levels only when the
-     * agent can read them, so the pages work without them.
+     * Lost results are noted for every system, but an arena without an agent sees nothing new. The battery levels come
+     * only when the agent can read them, so the pages work without them.
      */
     public function isReporting(int $systemId): bool {
         return $this->devices->agentForSystem($systemId) !== null || $this->repository->isReporting($systemId);

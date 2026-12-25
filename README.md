@@ -24,7 +24,12 @@ workflow on that branch until the last installation has been moved ([ADR 0006](d
 
 ## Installation
 
-First, you need to set up the app's config file.
+An arena runs the production images: see [docker/README.md](docker/README.md). What follows is for running the
+checkout itself.
+
+Set the database password in `DB_PASSWORD` (there is no default, see `.env.example`).
+
+Then set up the app's config file.
 
 Copy the `/private/config_dummy.ini` file to `/private/config.ini` and change the necessary DB connection configuration.
 
@@ -68,7 +73,7 @@ The DI container is configured by the files listed in `config/services.php`. Lat
 Every variable is optional. A variable that is not set (or is empty) leaves the default of the parameter, so an
 installation without them behaves as before. A value of the wrong type (e.g. `GOTENBERG_PORT=web`) stops the container from
 compiling. The values are read when the container is compiled; after changing them run `bin/console cache:clean -d`
-(`start.sh` cleans the container on every start).
+(both start scripts clean the container on every start).
 
 | Variable | Parameter | Type | Default |
 |---|---|---|---|

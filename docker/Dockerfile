@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 #
-# Stages (docs/adr/0009-the-image-holds-the-application.md):
+# Stages (docs/adr/0010-the-image-holds-the-application.md):
 #   production  the finished application; the default target
 #   web         nginx with the static files of the same build
 #   dev         the tools for a mounted checkout (docker-compose-dev.yml)

@@ -30,4 +30,4 @@ Every installation is updated, backed up and repaired on its own. What the start
 
 ## Implementation status as of 2026-12-25
 
-`docker-compose-template.yml`, `start.sh`, `src/Install/Seeder.php`. Gaps: the start also changes existing rows, see [project.md](../project_guidelines/project.md#data-at-every-start); the cache is still KeyDB, see [project.md](../project_guidelines/project.md#cache) (No issue).
+`docker-compose.arena.yml`, `docker/production/start.sh`, `src/Install/Seeder.php`. Gaps: the start also changes existing rows, see [project.md](../project_guidelines/project.md#data-at-every-start); the cache is still KeyDB, see [project.md](../project_guidelines/project.md#cache) (No issue).

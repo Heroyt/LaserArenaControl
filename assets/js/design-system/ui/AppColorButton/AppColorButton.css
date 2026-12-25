@@ -71,11 +71,14 @@
     }
 
     .app-color-button.app-button[data-size='s'] {
+        padding: var(--space-2xs) var(--space-xs);
+        border-radius: var(--radius-small);
         font-size: var(--step--1);
     }
 
     .app-color-button.app-button[data-size='l'] {
         min-block-size: var(--control-large-block-size);
+        padding-inline: var(--space-s);
         font-size: var(--step-0);
     }
 

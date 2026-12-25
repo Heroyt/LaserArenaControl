@@ -29,18 +29,15 @@ const name = computed(() => {
         class="app-vest-number"
         :data-sign="pack?.severity"
         :data-team="team?.key"
-        :data-marked="vest.status !== 'ok' || undefined"
+        :data-both="(pack && vest.status !== 'ok') || undefined"
         :style="team ? { '--team-color': team.color, '--team-text': team.textColor } : undefined"
     >
         <button type="button" class="app-vest-number__button" :aria-label="name" :title="name" @click="$emit('openStatus')">
             <span class="app-vest-number__icon" :data-type="vest.type" aria-hidden="true"></span>
             <span class="app-vest-number__num">{{ vest.num }}</span>
-            <i
-                v-if="vest.status !== 'ok'"
-                class="fa-solid fa-circle-exclamation app-vest-number__marker"
-                :data-status="vest.status"
-                aria-hidden="true"
-            ></i>
+            <span v-if="vest.status !== 'ok'" class="app-vest-number__marker" :data-status="vest.status" aria-hidden="true">
+                <i class="fa-solid fa-circle-exclamation"></i>
+            </span>
         </button>
         <button
             v-if="pack"

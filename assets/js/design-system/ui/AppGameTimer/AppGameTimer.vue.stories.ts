@@ -17,7 +17,7 @@ export const Stavy: Story = {
                 stack([
                     row([time({ seconds: 754 }), time({ seconds: 0 }), time({ seconds: null }), time({ seconds: 5999 })], '2rem'),
                     row(
-                        [time({ seconds: 16, size: 'panel', label: 'Začátek za' }), time({ seconds: 612, size: 'panel', label: 'Do konce hry' })],
+                        [time({ seconds: 12, size: 'panel', label: 'Start za' }), time({ seconds: 612, size: 'panel', label: 'Do konce hry' })],
                         '2rem',
                     ),
                     time({ seconds: 481, size: 'screen' }),
@@ -29,6 +29,6 @@ export const DnesNove: Story = {
     name: 'Dnes | nově',
     render: () => ({
         setup: () => () =>
-            compare('Čas hry (v živém panelu)', [{ src: timer, scale: 1.25 }], () => time({ seconds: 16, size: 'panel', label: 'Začátek za' })),
+            compare('Čas hry (v živém panelu)', [{ src: timer, scale: 2 }], () => time({ seconds: 12, size: 'panel', label: 'Start za' })),
     }),
 };

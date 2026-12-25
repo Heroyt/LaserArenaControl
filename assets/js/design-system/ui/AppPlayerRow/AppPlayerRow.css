@@ -97,14 +97,14 @@
 
     .app-player-row__vip {
         inline-size: 2.5rem;
-        background: var(--lac-secondary);
-        color: var(--lac-secondary-contrast);
-        font-size: var(--step--1);
+        background: var(--lac-vip);
+        color: var(--lac-vip-text);
+        font-size: 0.8rem;
     }
 
     .app-player-row__vip[aria-pressed='true'] {
         background: var(--lac-gold);
-        color: var(--lac-gold-contrast);
+        color: var(--lac-vip-on-text);
     }
 
     .app-player-row__skill {
@@ -134,8 +134,8 @@
     }
 
     .app-player-row__stars {
-        inline-size: 1.75rem;
-        block-size: 1.75rem;
+        inline-size: 2.5rem;
+        block-size: 2.5rem;
         background: currentcolor;
         mask: url('../../../../icons/1-stars.svg') center / contain no-repeat;
     }
@@ -168,10 +168,18 @@
         color: var(--danger-contrast);
     }
 
+    /* A row with a notice and its notice are one block: the same edges, square where they meet. */
+    .app-player-row[data-notice] .app-player-row__line > :first-child {
+        border-end-start-radius: 0;
+    }
+
+    .app-player-row[data-notice] .app-player-row__line .app-player-row__clear {
+        border-end-end-radius: 0;
+    }
+
     .app-player-row__why {
         margin: 0;
         padding: var(--space-2xs) var(--space-xs);
-        border-inline-start: 0.4rem solid var(--danger);
         border-radius: 0 0 var(--radius-control) var(--radius-control);
         background: color-mix(in srgb, var(--danger) 12%, var(--surface));
         font-size: var(--step--1);
@@ -204,5 +212,21 @@
         .app-player-row .app-player-row__teams:not(:hover, :focus-within) .app-team-picker__track {
             translate: calc(-1 * var(--team-index) * var(--team-segment-inline-size)) 0;
         }
+    }
+
+    /* Today's input group: a border of its own colour around the handle, search and trash; a small magnifier. */
+    .app-player-row__line button.app-player-row__move {
+        inline-size: 2.375rem;
+        border: thin solid var(--border);
+    }
+
+    .app-player-row__line button.app-player-row__search {
+        border: thin solid var(--lac-info);
+        font-size: var(--step--1);
+    }
+
+    .app-player-row__line button.app-player-row__clear {
+        inline-size: 2.875rem;
+        border: thin solid var(--danger);
     }
 }

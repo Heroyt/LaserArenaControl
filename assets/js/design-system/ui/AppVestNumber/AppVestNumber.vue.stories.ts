@@ -51,17 +51,48 @@ export const DnesNove: Story = {
     name: 'Dnes | nově',
     render: () => ({
         setup: () => () =>
-            compare('Číslo vesty', [{ src: vestNumbers, scale: 1 }], () =>
+            compare('Číslo vesty', [{ src: vestNumbers, scale: 2 }], () =>
                 stack(
                     [
-                        cell({ vest: vest(1), team: teams[0], pack: sign('check') }),
+                        cell({ vest: vest(1), team: teams[0] }),
                         cell({ vest: vest(2), team: teams[1] }),
-                        cell({ vest: vest(3, { status: 'playable' }) }),
-                        cell({ vest: vest(4) }),
-                        cell({ vest: vest(5), pack: sign('check') }),
-                        cell({ vest: vest(6), pack: sign('check') }),
+                        cell({ vest: vest(3, { status: 'playable' }), team: teams[2], pack: sign('check') }),
+                        cell({ vest: vest(4), team: teams[3] }),
+                        cell({ vest: vest(5), team: teams[4] }),
+                        cell({ vest: vest(6), team: teams[5], pack: sign('check') }),
+                        cell({ vest: vest(18, { type: 'gun', status: 'broken' }) }),
                     ],
                     '0.5rem',
+                ),
+            ),
+    }),
+};
+
+/** Every sign on every team colour; a gun with two digits is the tightest case. */
+const signs: [Partial<Vest>, PackSign | undefined][] = [
+    [{}, undefined],
+    [{ status: 'playable' }, undefined],
+    [{ status: 'broken' }, undefined],
+    [{}, sign('check')],
+    [{}, sign('bad')],
+    [{ status: 'playable' }, sign('check')],
+    [{ status: 'broken' }, sign('bad')],
+];
+export const VsechnyZnaky: Story = {
+    name: 'Všechny znaky a barvy',
+    render: () => ({
+        setup: () => () =>
+            themes(() =>
+                stack(
+                    signs.flatMap(([extra, pack]) =>
+                        (['vest', 'gun'] as const).map((type) =>
+                            row(
+                                [undefined, ...teams].map((team) => cell({ vest: vest(type === 'gun' ? 18 : 6, { ...extra, type }), team, pack })),
+                                '0.5rem',
+                            ),
+                        ),
+                    ),
+                    '0.375rem',
                 ),
             ),
     }),

@@ -54,14 +54,14 @@
         position: absolute;
         inset-block-start: var(--space-2xs);
         inset-inline-start: var(--field-padding-inline);
-        font-size: var(--step--1);
-        color: var(--text-muted);
+        font-size: 0.85rem;
+        color: color-mix(in srgb, var(--text) 65%, transparent);
         pointer-events: none;
     }
 
     .app-select[data-floating] .app-select__control {
         min-block-size: var(--control-large-block-size);
-        padding-block-start: var(--space-l);
+        padding-block-start: 1.625rem;
     }
 
     .app-select__error {

@@ -8,8 +8,8 @@
         display: flex;
         flex-wrap: wrap;
         align-items: flex-start;
-        gap: var(--space-s);
-        padding: var(--space-xs) var(--space-m);
+        gap: 0.8rem;
+        padding: 0.6rem var(--space-m);
         border: 0.125rem solid var(--_tone);
         border-radius: var(--radius-surface);
         background: color-mix(in srgb, var(--_tone) 10%, var(--surface));
@@ -28,7 +28,7 @@
 
     .app-notice__title {
         margin: 0;
-        font-weight: 700;
+        font-weight: 600;
     }
 
     .app-notice__body {

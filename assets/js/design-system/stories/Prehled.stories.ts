@@ -12,7 +12,7 @@ import AppTeamPicker from '../ui/AppTeamPicker/AppTeamPicker.vue';
 import AppToast from '../ui/AppToast/AppToast.vue';
 import AppVestNumber from '../ui/AppVestNumber/AppVestNumber.vue';
 import type { PlayerEntry } from '../ui/gameTypes';
-import { caption, readableThemes, row, stack, teams, themes } from './lac';
+import { caption, row, stack, teams, themes } from './lac';
 
 const player = (extra: Partial<PlayerEntry>): PlayerEntry => ({
     name: '',
@@ -121,5 +121,3 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Vse: Story = { name: 'Celá sada', render: () => ({ setup: () => () => themes(all) }) };
-
-export const Citelnejsi: Story = { name: 'Celá sada, čitelnější', render: () => ({ setup: () => () => readableThemes(all) }) };

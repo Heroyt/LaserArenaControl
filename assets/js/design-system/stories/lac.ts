@@ -2,7 +2,7 @@
 import '@fortawesome/fontawesome-free/css/fontawesome.css';
 import '@fortawesome/fontawesome-free/css/solid.css';
 import { setup } from '@storybook/vue3-vite';
-import { defineComponent, h, onBeforeUnmount, ref, type VNodeChild } from 'vue';
+import { createApp, defineComponent, h, onBeforeUnmount, onMounted, ref, type App, type VNodeChild } from 'vue';
 import { createCatalog, installCatalog, loadLocale, loadTexts, type Locale } from '../../copy';
 import type { TeamDef } from '../ui/gameTypes';
 
@@ -49,26 +49,8 @@ const TodayImage = defineComponent({
         }),
 });
 
-/**
- * The smallest darkening (light mode) or lightening (dark mode) of today's colours at which every text passes the contrast check
- * (4.5 : 1, also on the notices' tints). Filled buttons keep their colours. The owner decides whether tokens.css takes them.
- */
-const readableColors = {
-    '--accent-text': 'light-dark(#2570af, #399df0)',
-    '--danger-text': 'light-dark(#c03f3f, #fb6868)',
-    '--success-text': 'light-dark(#177c4d, #57a782)',
-    '--lac-warning-text': 'light-dark(#876604, #ffc107)',
-    '--lac-info-text': 'light-dark(#08778e, #0dcaf0)',
-    '--lac-secondary-text': 'light-dark(#666e76, #92999f)',
-    '--lac-purple-text': 'light-dark(#8832f0, #b47ef6)',
-    '--lac-gold-contrast': '#000',
-};
-export const readable = (content: VNodeChild) => h('div', { style: { ...readableColors, display: 'contents' } }, [content]);
-/** Both colour modes in the readable colours. They are set inside the themed sections, which declare the tokens anew. */
-export const readableThemes = (content: () => VNodeChild) => themes(() => readable(content()));
-
-/** "Dnes | nově": today's picture left, the live component right, both at page scale; `readable` adds a third column. */
-export function compare(title: string, today: Today[], now: () => VNodeChild, readable?: () => VNodeChild) {
+/** "Dnes | nově": today's picture left, the live component right, both at page scale. */
+export function compare(title: string, today: Today[], now: () => VNodeChild) {
     const column = (heading: string, content: VNodeChild) =>
         h('div', { style: { display: 'grid', gap: '0.5rem', alignContent: 'start' } }, [caption(heading), content]);
     return h(
@@ -91,7 +73,6 @@ export function compare(title: string, today: Today[], now: () => VNodeChild, re
                               column('Nově', now()),
                           ]
                         : [column('Dnešní barvy', now())]),
-                    ...(readable ? [column('Čitelnější', readable())] : []),
                 ],
                 '2rem',
             ),
@@ -99,18 +80,25 @@ export function compare(title: string, today: Today[], now: () => VNodeChild, re
     );
 }
 
-/** Shows the story in another language of the catalog (German is the longest here), and returns to Czech on leaving. */
+/**
+ * Shows one sample in another language of the catalog (German is the longest here). It is an app of its own, because the catalog's
+ * language is one per app: switching it would translate the whole story.
+ */
 export function inLanguage(locale: Locale, content: () => VNodeChild) {
     return h(
         defineComponent({
             setup() {
-                const ready = ref(false);
-                void loadLocale(locale).then(() => {
-                    catalog.gettext.current = locale;
-                    ready.value = true;
+                const host = ref<HTMLElement>();
+                let app: App | undefined;
+                onMounted(async () => {
+                    await loadLocale(locale);
+                    app = createApp({ render: content });
+                    app.config.idPrefix = locale;
+                    installCatalog(app, createCatalog({ locale }));
+                    app.mount(host.value as HTMLElement);
                 });
-                onBeforeUnmount(() => (catalog.gettext.current = 'cs_CZ'));
-                return () => (ready.value ? content() : null);
+                onBeforeUnmount(() => app?.unmount());
+                return () => h('div', { ref: host, style: { inlineSize: '100%' } });
             },
         }),
     );

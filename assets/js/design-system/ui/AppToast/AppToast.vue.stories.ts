@@ -32,5 +32,5 @@ export const Stavy: Story = {
 };
 export const DnesNove: Story = {
     name: 'Dnes | nově',
-    render: () => ({ setup: () => () => compare('Toast', [{ src: toast, scale: 1.25 }], () => one(offline)) }),
+    render: () => ({ setup: () => () => compare('Toast', [{ src: toast, scale: 2 }], () => one(offline)) }),
 };

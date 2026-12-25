@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/vue3';
 import { h } from 'vue';
-import { caption, compare, inLanguage, readable, readableThemes, row, stack, themes } from '../../stories/lac';
+import { caption, compare, inLanguage, row, stack, themes } from '../../stories/lac';
 import clearAll from '../../stories/today/clear-all.png';
 import printButtons from '../../stories/today/print-buttons.png';
 import AppColorButton from './AppColorButton.vue';
@@ -57,8 +57,8 @@ export const DnesNove: Story = {
             compare(
                 'Tlačítka',
                 [
-                    { src: printButtons, scale: 1 },
-                    { src: clearAll, scale: 1 },
+                    { src: printButtons, scale: 2 },
+                    { src: clearAll, scale: 2 },
                 ],
                 () =>
                     stack(
@@ -78,14 +78,4 @@ export const DnesNove: Story = {
                     ),
             ),
     }),
-};
-
-export const StavyCitelne: Story = {
-    name: 'Stavy, čitelnější',
-    render: () => ({ setup: () => () => readableThemes(() => stack([all(), states()])) }),
-};
-const outlines = () => row(colors.map((color) => button({ color, outline: true }, color)));
-export const Citelnejsi: Story = {
-    name: 'Dnes | nově | čitelnější',
-    render: () => ({ setup: () => () => compare('Obrysová tlačítka (dnes např. „Skrýt“ a stav vesty)', [], outlines, () => readable(outlines())) }),
 };

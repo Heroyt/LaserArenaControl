@@ -2,7 +2,6 @@ import type { Meta, StoryObj } from '@storybook/vue3';
 import { h } from 'vue';
 import { caption, compare, inLanguage, stack, themes } from '../../stories/lac';
 import armed from '../../stories/today/controls-armed.png';
-import downloading from '../../stories/today/controls-downloading.png';
 import playing from '../../stories/today/controls-playing.png';
 import standby from '../../stories/today/controls-standby.png';
 import AppGameControls from './AppGameControls.vue';
@@ -43,16 +42,15 @@ export const DnesNove: Story = {
     render: () => ({
         setup: () => () =>
             compare(
-                'Ovládání hry',
+                'Ovládání hry: čeká, nahraná, hraje se',
                 [
-                    { src: standby, scale: 1.25 },
-                    { src: armed, scale: 1 },
-                    { src: playing, scale: 1 },
-                    { src: downloading, scale: 1 },
+                    { src: standby, scale: 2 },
+                    { src: armed, scale: 2 },
+                    { src: playing, scale: 2 },
                 ],
                 () =>
                     stack(
-                        (['STANDBY', 'ARMED', 'PLAYING', 'DOWNLOADING'] as const).map((status) => controls({ status })),
+                        (['STANDBY', 'ARMED', 'PLAYING'] as const).map((status) => controls({ status })),
                         '0.5rem',
                     ),
             ),

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/vue3';
 import { h, ref } from 'vue';
-import { caption, compare, inLanguage, readable, readableThemes, stack, teams, themes } from '../../stories/lac';
+import { caption, compare, inLanguage, stack, teams, themes } from '../../stories/lac';
 import broken from '../../stories/today/row-broken.png';
 import packBad from '../../stories/today/row-pack-bad.png';
 import red from '../../stories/today/row-red.png';
@@ -22,7 +22,7 @@ const sign = (severity: 'check' | 'bad'): PackSign => ({
     severity,
     battery: true,
     label: 'Sada',
-    reasons: [{ text: 'Vesta 6 neposlala výsledky.', hint: 'Před další hrou ji nabijte.' }],
+    reasons: [{ text: 'Neposlala výsledky (baterie naposledy 2 z 9).', hint: 'Před další hrou ji nabijte.' }],
 });
 
 /** A row that keeps its own player, so that the controls work in the Storybook. */
@@ -115,45 +115,39 @@ export const DnesNove: Story = {
             compare(
                 'Řádek hráče',
                 [
-                    { src: red, scale: 1.25 },
-                    { src: vip, scale: 1.25 },
-                    { src: broken, scale: 1.25 },
-                    { src: packBad, scale: 1 },
+                    { src: red, scale: 2 },
+                    { src: vip, scale: 2 },
+                    { src: broken, scale: 2 },
+                    { src: packBad, scale: 2 },
                 ],
                 () =>
-                    h('div', { style: { '--vest-number-inline-size': '5.75em' } }, [
-                        stack(
-                            [
-                                rowOf({ vest: vest(1), player: player({ name: 'Alpha', team: 0 }), pack: sign('check') }),
-                                rowOf({ vest: vest(4), player: player({ name: 'Delta', team: 3, vip: true }) }),
-                                rowOf({ vest: vest(18, { type: 'gun', status: 'broken' }), player: player() }),
-                                rowOf({ vest: vest(6), player: player({ name: 'Foxtrot' }), pack: sign('bad') }),
-                            ],
-                            '0.5rem',
-                        ),
-                    ]),
+                    stack(
+                        [
+                            rowOf({ vest: vest(1), player: player({ name: 'Alpha', team: 0 }) }),
+                            rowOf({ vest: vest(4), player: player({ name: 'Delta', team: 3, skill: 4 }), maxSkill: 6 }),
+                            rowOf({ vest: vest(18, { type: 'gun', status: 'broken' }), player: player() }),
+                            rowOf({ vest: vest(6), player: player({ name: 'Foxtrot', team: 5, skill: 6 }), maxSkill: 6, pack: sign('bad') }),
+                        ],
+                        '0.5rem',
+                    ),
             ),
     }),
 };
 
-const vipRow = () => rowOf({ vest: vest(4), player: player({ name: 'Delta', team: 3, vip: true }) });
-export const StavyCitelne: Story = {
-    name: 'Stavy, čitelnější',
+export const RadekSUpozornenim: Story = {
+    name: 'Řádek s upozorněním',
     render: () => ({
         setup: () => () =>
-            readableThemes(() =>
+            themes(() =>
                 stack(
                     [
-                        vipRow(),
-                        rowOf({ vest: vest(6), player: player({ name: 'Foxtrot' }), pack: sign('bad') }),
-                        rowOf({ vest: vest(2), player: player() }),
+                        rowOf({ vest: vest(5), player: player({ name: 'Echo', team: 4 }) }),
+                        rowOf({ vest: vest(6), player: player({ name: 'Foxtrot', team: 5 }), pack: sign('bad') }),
+                        rowOf({ vest: vest(7), player: player() }),
+                        rowOf({ vest: vest(8), player: player(), pack: sign('bad') }),
                     ],
                     '0.5rem',
                 ),
             ),
     }),
-};
-export const Citelnejsi: Story = {
-    name: 'Dnes | nově | čitelnější',
-    render: () => ({ setup: () => () => compare('Zapnuté VIP', [{ src: vip, scale: 1.25 }], vipRow, () => readable(vipRow())) }),
 };

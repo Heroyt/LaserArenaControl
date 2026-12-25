@@ -1,6 +1,7 @@
 /*
- * AppVestNumber: the number cell of a vest. data-team takes the team's colour (--team-color, --team-text, set by the component);
- * data-sign check | bad is the battery pack's sign, data-marked the staff's marker.
+ * AppVestNumber: the number cell of a vest, always the same width. data-team takes the team's colour (--team-color, --team-text, set by
+ * the component). The staff's marker and the battery pack's sign lie at the right edge; with both (data-both) one above the other.
+ * data-sign check | bad is the sign's severity.
  */
 @layer reset, tokens, base, layout, components, utilities;
 
@@ -8,48 +9,26 @@
     .app-vest-number {
         --team-color: transparent;
         --team-text: var(--text);
-        --_sign: var(--warning);
-        --_background: var(--surface-raised);
 
+        position: relative;
         display: flex;
-        align-items: center;
         flex: none;
-        inline-size: var(--vest-number-inline-size);
+        inline-size: 4em;
         min-block-size: var(--vest-row-block-size);
-        padding-inline-end: var(--space-2xs);
         border: thin solid var(--border);
-        background: var(--_background);
-        color: var(--text);
+        background: var(--vest-cell);
+        color: var(--vest-cell-text);
     }
 
     .app-vest-number[data-team] {
-        --_background: var(--team-color);
-
+        background: var(--team-color);
         color: var(--team-text);
-    }
-
-    .app-vest-number[data-sign] {
-        inline-size: max(var(--vest-number-inline-size), 5.75em);
-        border-inline-start: 0.4rem solid var(--_sign);
-    }
-
-    .app-vest-number[data-sign='bad'] {
-        --_sign: var(--danger);
-    }
-
-    .app-vest-number[data-sign]:not([data-team]) {
-        --_background: color-mix(in srgb, var(--_sign) 22%, var(--surface-raised));
-    }
-
-    .app-vest-number[data-sign][data-marked] {
-        inline-size: 6.75em;
     }
 
     .app-vest-number__button {
         display: flex;
         flex: 1;
         align-items: center;
-        align-self: stretch;
         min-inline-size: 0;
         padding: 0 0 0 var(--space-xs);
         border: 0;
@@ -62,7 +41,7 @@
         flex: none;
         inline-size: 1rem;
         block-size: 1rem;
-        margin-inline-end: var(--space-2xs);
+        margin-inline-end: var(--space-3xs);
         background: currentcolor;
         mask: url('../../../../icons/Vesta.svg') center / contain no-repeat;
     }
@@ -71,33 +50,70 @@
         mask-image: url('../../../../icons/gun.svg');
     }
 
-    .app-vest-number__num {
-        flex: 1;
-        text-align: start;
+    .app-vest-number__marker,
+    .app-vest-number__sign {
+        position: absolute;
+        inset-block-start: 50%;
+        inset-inline-end: var(--space-3xs);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        inline-size: 1rem;
+        block-size: 1rem;
+        line-height: 1;
+        translate: 0 -50%;
     }
 
-    /* The marker and the sign have their own light ground: the cell may be the same colour (red on red). */
+    /* A circle of the status colour; the light disc behind shows only through the glyph's cut-out, on any team colour. */
     .app-vest-number__marker {
-        flex: none;
         border-radius: 50%;
-        background: var(--lac-tint);
+        background: radial-gradient(circle closest-side, var(--lac-tint) 80%, transparent 85%);
         color: var(--lac-warning);
-        box-shadow: 0 0 1rem var(--lac-shade);
+        box-shadow: 0 0 0.75rem color-mix(in srgb, var(--lac-shade) 60%, transparent);
+    }
+
+    .app-vest-number__marker i {
+        --fa-width: 1em;
+
+        font-size: 1rem;
     }
 
     .app-vest-number__marker[data-status='broken'] {
         color: var(--danger);
     }
 
+    /* A 24 px target (the smallest a finger needs) around a small chip with its own light ground: the cell may have the sign's colour. */
     .app-vest-number__sign {
-        flex: none;
-        margin-inline-start: var(--space-2xs);
-        padding: var(--space-3xs);
+        inset-inline-end: 0;
+        inline-size: 1.5rem;
+        block-size: 1.5rem;
+        padding: 0;
         border: 0;
+        background: transparent;
+        color: var(--warning);
+        font-size: var(--step--1);
+        cursor: pointer;
+    }
+
+    .app-vest-number__sign i {
+        --fa-width: 1em;
+
+        padding: var(--space-3xs);
         border-radius: var(--space-2xs);
         background: var(--surface);
-        color: var(--_sign);
-        line-height: 1;
-        cursor: pointer;
+    }
+
+    .app-vest-number[data-sign='bad'] .app-vest-number__sign {
+        color: var(--danger);
+    }
+
+    .app-vest-number[data-both] .app-vest-number__marker {
+        inset-block-start: 0;
+        translate: none;
+    }
+
+    .app-vest-number[data-both] .app-vest-number__sign {
+        inset-block: auto 0;
+        translate: none;
     }
 }

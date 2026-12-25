@@ -67,16 +67,22 @@
         --lac-lime: var(--color-lime-500);
         --lac-muted: var(--color-grey-500);
         --lac-shade: var(--color-black);
-        /* Colours used as text (outline buttons, errors): today the same as the fill. Kept apart, so that they can be made
-           readable without changing any filled button (Storybook "čitelnější", the owner decides). */
-        --accent-text: var(--accent);
-        --danger-text: var(--danger);
-        --success-text: var(--success);
-        --lac-warning-text: var(--lac-warning);
-        --lac-info-text: var(--lac-info);
-        --lac-secondary-text: var(--lac-secondary);
-        --lac-purple-text: var(--lac-purple);
-        --lac-gold-contrast: var(--color-white);
+        /* Colours used as text (frame-only buttons, error and danger texts, links): today's colours darkened (light mode) or
+           lightened (dark mode) just enough for 4.5 : 1, also on the notices' tints. Filled controls keep today's colours. */
+        --accent-text: light-dark(#2570af, #399df0);
+        --danger-text: light-dark(#c03f3f, #fb6868);
+        --success-text: light-dark(#177c4d, #57a782);
+        --lac-warning-text: light-dark(#876604, #ffc107);
+        --lac-info-text: light-dark(#08778e, #0dcaf0);
+        --lac-secondary-text: light-dark(#666e76, #92999f);
+        --lac-purple-text: light-dark(#8832f0, #b47ef6);
+        /* VIP: today's grey made one step lighter (#6c757d), so that its letters pass 4.5 : 1 in both modes; dark on the gold. */
+        --lac-vip: #6e777f;
+        --lac-vip-text: light-dark(var(--color-black), var(--color-white));
+        --lac-vip-on-text: var(--color-black);
+        /* The border of dialogs and toasts (Bootstrap's translucent one). */
+        --overlay-border: light-dark(rgb(0 0 0 / 17.6%), rgb(255 255 255 / 15%));
+        --radius-small: 0.25rem;
         --lac-tint: var(--color-white);
 
         /* Space and radii */
@@ -115,10 +121,11 @@
 
         /* Component tokens */
         --control-large-block-size: 3.625rem;
-        --vest-row-block-size: 2.375rem;
+        --vest-row-block-size: 2.5rem;
         --team-segment-inline-size: 2rem;
-        /* A list with battery pack signs widens every number cell (5.75em), so that the names stay aligned. */
-        --vest-number-inline-size: 4em;
+        /* Ground of a vest cell without a team. */
+        --vest-cell: light-dark(#e0e0e0, #707070);
+        --vest-cell-text: light-dark(var(--color-black), var(--color-white));
         --control-min-block-size: 2.375rem;
         --button-padding-block: 0.375rem;
         --button-padding-inline: var(--space-s);
@@ -172,5 +179,27 @@
         :root {
             --center-max-inline-size: 81rem;
         }
+    }
+
+    /* The kit's reset draws text antialiased, which looks thinner on macOS; today's pages keep the browser's default. */
+    body {
+        -webkit-font-smoothing: auto;
+    }
+}
+
+@layer components {
+    /* The kit draws its links, errors and danger items in the fill colours; here they take the readable text colours. */
+    a:not([class]),
+    :root .app-link {
+        color: var(--accent-text);
+    }
+
+    :root .app-text-field__error,
+    :root .app-checkbox__error {
+        color: var(--danger-text);
+    }
+
+    :root .app-menu__item[data-variant='danger']:not([data-highlighted]) {
+        color: var(--danger-text);
     }
 }

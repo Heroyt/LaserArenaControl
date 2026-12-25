@@ -44,8 +44,8 @@ export const DnesNove: Story = {
             compare(
                 'Výběr týmu',
                 [
-                    { src: red, scale: 1.25 },
-                    { src: ocean, scale: 1.25 },
+                    { src: red, scale: 2 },
+                    { src: ocean, scale: 2 },
                 ],
                 () => stack([picker(0), picker(5)], '0.5rem'),
             ),

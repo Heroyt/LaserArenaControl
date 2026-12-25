@@ -38,7 +38,7 @@ const nextSkill = () => emit('update', { skill: ((props.player.skill % props.max
 </script>
 
 <template>
-    <div class="app-player-row" :data-target="target || undefined">
+    <div class="app-player-row" :data-target="target || undefined" :data-notice="why ? true : undefined">
         <div class="app-player-row__line">
             <AppVestNumber
                 :vest="vest"

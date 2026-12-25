@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/vue3';
 import { h } from 'vue';
-import { compare, readable, readableThemes, stack, themes } from '../../stories/lac';
+import { compare, stack, themes } from '../../stories/lac';
 import modeSelect from '../../stories/today/mode-select.png';
 import systemSelect from '../../stories/today/system-select.png';
 import AppColorButton from '../AppColorButton/AppColorButton.vue';
@@ -43,29 +43,21 @@ export const DnesNove: Story = {
     render: () => ({
         setup: () => () =>
             compare(
-                'Výběr herního módu a systému',
+                'Výběr herního módu a stolu',
                 [
-                    { src: modeSelect, scale: 1.25 },
-                    { src: systemSelect, scale: 1 },
+                    { src: modeSelect, scale: 2 },
+                    { src: systemSelect, scale: 2 },
                 ],
                 () =>
                     stack([
-                        select({ label: 'Herní mód:' }, true),
-                        select({ label: 'Systém LG', floating: true, options: [{ value: 1, label: 'Evo5' }] }),
+                        h('div', [
+                            select({ label: 'Herní mód:', options: [{ value: 1, label: 'Team deathmatch' }] }, true),
+                            h('div', { style: { color: 'var(--text-muted)' } }, 'Klasická týmová hra.'),
+                        ]),
+                        h('div', { style: { inlineSize: '8rem' } }, [
+                            h(AppSelect, { label: 'Stůl', floating: true, options: [{ value: 1, label: 'Bez stolu' }], modelValue: 1 }),
+                        ]),
                     ]),
             ),
     }),
-};
-
-const failed = () => select({ label: 'Chyba', error: 'Vyberte herní mód.' });
-export const StavyCitelne: Story = {
-    name: 'Stavy, čitelnější',
-    render: () => ({
-        setup: () => () =>
-            readableThemes(() => stack([select({ label: 'Normální' }, true), select({ label: 'Plovoucí popisek', floating: true }), failed()])),
-    }),
-};
-export const Citelnejsi: Story = {
-    name: 'Dnes | nově | čitelnější',
-    render: () => ({ setup: () => () => compare('Chyba u pole', [], failed, () => readable(failed())) }),
 };

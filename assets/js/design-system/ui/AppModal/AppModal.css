@@ -6,6 +6,7 @@
         --dialog-inline-size: 31.25rem;
 
         padding: 0;
+        border-color: var(--overlay-border);
         background: var(--surface);
         box-shadow: var(--shadow-overlay);
     }
@@ -23,6 +24,7 @@
 
     .app-modal .app-dialog__title {
         font-size: var(--step-1);
+        line-height: 1.5;
         font-weight: var(--weight-heading);
     }
 

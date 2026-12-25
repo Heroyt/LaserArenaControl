@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/vue3';
 import { h } from 'vue';
-import { compare, inLanguage, readable, readableThemes, themes } from '../../stories/lac';
+import { compare, inLanguage, themes } from '../../stories/lac';
 import packNotice from '../../stories/today/pack-notice.png';
 import AppColorButton from '../AppColorButton/AppColorButton.vue';
 import AppNotice from './AppNotice.vue';
@@ -48,25 +48,8 @@ export const DnesNove: Story = {
     name: 'Dnes | nově',
     render: () => ({
         setup: () => () =>
-            compare('Upozornění na sady', [{ src: packNotice, scale: 1 }], () =>
-                h('div', { style: { inlineSize: '81rem', maxInlineSize: '90vw' } }, [box([bad(), check()])]),
-            ),
-    }),
-};
-
-export const StavyCitelne: Story = {
-    name: 'Stavy, čitelnější',
-    render: () => ({ setup: () => () => readableThemes(() => box([bad(), check(), notice('check', 'Jen nadpis')])) }),
-};
-export const Citelnejsi: Story = {
-    name: 'Dnes | nově | čitelnější',
-    render: () => ({
-        setup: () => () =>
-            compare(
-                'Upozornění na sady',
-                [{ src: packNotice, scale: 1 }],
-                () => box([bad(), check()]),
-                () => readable(box([bad(), check()])),
+            compare('Upozornění na sady', [{ src: packNotice, scale: 2 }], () =>
+                h('div', { style: { inlineSize: '81rem', maxInlineSize: '90vw' } }, [box([bad()])]),
             ),
     }),
 };

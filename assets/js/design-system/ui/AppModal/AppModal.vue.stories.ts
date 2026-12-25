@@ -8,7 +8,7 @@ import './AppModal.css';
 import AppModal from './AppModal.vue';
 
 const paragraphs = () => [
-    h('p', 'Systém detekoval nedokončené stahování z výsledků. Zkontrolujte vesty a klikněte na „Opakovat“.'),
+    h('p', 'Systém detekoval nedokončené stahování z výsledků. Zkontrolujte vesty a případně klikněte na „Opakovat“.'),
     h('p', 'Při kliknutí na „Zrušit“ se výsledky z vest nestáhnou.'),
 ];
 const buttons =
@@ -82,7 +82,7 @@ export const DnesNove: Story = {
     // The dialog's own box is shown in the page (not modal), so it can stand beside the picture.
     render: () => ({
         setup: () => () =>
-            compare('Dialog stahování', [{ src: downloadDialog, scale: 1 }], () =>
+            compare('Dialog stahování', [{ src: downloadDialog, scale: 2 }], () =>
                 h(
                     'dialog',
                     {

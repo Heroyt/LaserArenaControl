@@ -16,6 +16,7 @@ use App\Services\ResultFileImportStateRepository;
 use App\Services\ResultPrintService;
 use App\Services\ResultsPrecacheService;
 use App\Tools\GameLoading\LasermaxxLoadData;
+use DateTimeImmutable;
 use Lsr\Db\DB;
 use Lsr\Roadrunner\Tasks\TaskProducer;
 use PHPUnit\Framework\Attributes\Test;
@@ -215,7 +216,7 @@ final class PackHealthTest extends TestCase
         foreach ([1, 2] as $day) {
             DB::insert(PackRepository::GAMES, [
                 'id_system' => self::SYSTEM_ID, 'game_code' => 'pack-earlier-' . $day, 'vest_num' => 3, 'results_file' => 'a.game',
-                'started_at' => new \DateTimeImmutable('@' . ($started - $day * 86400)), 'played_at' => new \DateTimeImmutable('@' . ($started - $day * 86400)), 'lost' => 1,
+                'started_at' => new DateTimeImmutable('@' . ($started - $day * 86400)), 'played_at' => new DateTimeImmutable('@' . ($started - $day * 86400)), 'lost' => 1,
             ]);
         }
         $this->send(['type' => 'packs', 'at' => gmdate('Y-m-d\TH:i:s.000\Z', time() + 10), 'packs' => [['vest' => 3, 'battery' => 9]]]);

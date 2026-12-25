@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace App\Agent\Protocol;
 
-use Throwable;
-use Psr\Log\LoggerInterface;
-use App\Core\Telemetry\Telemetry;
 use App\Agent\AgentSystems;
 use App\Agent\Commands\AgentCommandQueue;
 use App\Agent\Commands\AgentReply;
@@ -14,6 +11,7 @@ use App\Agent\Live\LiveEvent;
 use App\Agent\Live\LiveEventIntake;
 use App\Agent\State\AgentConnection;
 use App\Agent\State\AgentStateStore;
+use App\Core\Telemetry\Telemetry;
 use App\Devices\Device;
 use App\Http\Controllers\Api\AgentEndpoint;
 use App\Packs\PackIntake;
@@ -21,7 +19,9 @@ use DateTimeImmutable;
 use DateTimeZone;
 use JsonException;
 use Psr\Clock\ClockInterface;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\Lock\LockFactory;
+use Throwable;
 
 /**
  * LAC's side of the agent protocol (`docs/protocol.md` of lac-agent, version 0): the messages an agent sends and what

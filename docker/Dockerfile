@@ -13,8 +13,8 @@ ARG PHP_VERSION=8.6
 
 FROM ghcr.io/mlocati/php-extension-installer:2 AS extension-installer
 FROM ghcr.io/php/pie:1.6.1-bin AS pie
-# The stock RoadRunner: LAC needs no plugin of its own.
-FROM ghcr.io/roadrunner-server/roadrunner:2025.1.13 AS roadrunner
+# The stock RoadRunner: LAC needs no plugin of its own. The `production` and `dev` stages take it from here.
+FROM ghcr.io/roadrunner-server/roadrunner:3.5.1 AS roadrunner
 FROM composer:2 AS composer
 FROM node:26-alpine AS node
 
@@ -68,7 +68,7 @@ COPY --from=roadrunner /usr/bin/rr /usr/local/bin/rr
 COPY --chmod=755 start.sh /usr/local/bin/start.sh
 WORKDIR /var/www
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
-    CMD wget --spider --quiet http://localhost:2114/health || exit 1
+    CMD wget --spider --quiet http://127.0.0.1:2114/health || exit 1
 ENTRYPOINT ["/usr/local/bin/start.sh"]
 
 

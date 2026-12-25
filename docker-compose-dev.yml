@@ -94,6 +94,9 @@ services:
       # Never seed the live LaserLiga into a development install (see Seeder::resolveLigaApiUrl())
       LIGA_API_URL: "http://127.0.0.1:9/"
       PHP_IDE_CONFIG: serverName=docker
+      # RoadRunner's log: readable and verbose here, JSON at info in production (.rr.yaml)
+      RR_LOG_MODE: development
+      RR_LOG_LEVEL: debug
   nginx_exporter:
     restart: unless-stopped
     image: nginx/nginx-prometheus-exporter:latest

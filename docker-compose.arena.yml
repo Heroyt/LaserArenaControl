@@ -54,6 +54,8 @@ services:
       MERCURE_URL: "http://mercure/.well-known/mercure"
       # The start of the container reads it before the application reads .env.
       LAC_RUN_AS: ${LAC_RUN_AS:-www-data}
+      # `debug` in .env while a fault is being looked for
+      RR_LOG_LEVEL: ${RR_LOG_LEVEL:-info}
     volumes:
       - ./.env:/var/www/.env:ro
       - ${LAC_PRIVATE_DIR:-/home/lac/private}:/var/www/private

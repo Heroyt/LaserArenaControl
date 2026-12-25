@@ -38,6 +38,7 @@ continues as that user (`LAC_RUN_AS=root` for a mount whose owner cannot change)
   healthy). A stop waits for the running step, but after 40 s (`stop_grace_period`) the container is killed with it.
 - RoadRunner that fails three health checks ends the container. After a stop or restart it has 35 s to finish its
   requests and jobs.
+- RoadRunner logs one JSON record per line at `info`. `RR_LOG_LEVEL=debug` in `.env` shows more.
 
 ## The console share
 

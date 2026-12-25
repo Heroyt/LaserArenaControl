@@ -71,6 +71,7 @@ timeout(time: 240, unit: 'MINUTES') {
                 tag: 'stable',
                 repositories: repositories(settings.publicRegistry),
             )
+            currentBuild.keepLog = true
         }
         return
     }
@@ -205,6 +206,8 @@ timeout(time: 240, unit: 'MINUTES') {
                 },
             )
             release.images.each { published -> echo "Arenas pin: ${published.reference}" }
+            // Jenkins deletes builds after 14 days; the record of a published version stays.
+            currentBuild.keepLog = true
         }
     }
 }

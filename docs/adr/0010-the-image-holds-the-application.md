@@ -21,6 +21,7 @@ going back needed the old code and a matching image.
 - The application does not update itself: the update endpoints are gone.
 - An installation gives its database password itself; the image has none.
 - A start adds only missing basic data. What an arena has set stays.
+- The images carry the stock RoadRunner 3, a supported version; the development image takes it from the same stage.
 
 ## Consequences
 

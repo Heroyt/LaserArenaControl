@@ -83,6 +83,8 @@ final class PackStatusEvaluatorTest extends TestCase
         $status = $this->evaluate($facts);
         self::assertSame(PackReason::REPEATED, $status->reasons[0]->kind);
         self::assertFalse($status->hasBatteryReason(), 'Charging it does not answer this');
+        $twice = new PackFacts(level: 9, readAt: $this->at('22:00'), lostCount: 2);
+        self::assertSame(PackSeverity::OK, $this->evaluate($twice)->severity, 'Twice is not yet again and again');
         // With a low battery the battery stays the reason.
         $low = new PackFacts(level: 5, readAt: $this->at('20:00'), lostAt: $this->at('21:40'), lostCount: 3);
         self::assertSame(PackReason::LOST, $this->evaluate($low)->reasons[0]->kind);

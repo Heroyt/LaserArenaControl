@@ -17,6 +17,9 @@ use DateTimeImmutable;
  */
 final readonly class PackStatusEvaluator
 {
+    /** This many games without results in 30 days are "again and again". */
+    public const int REPEATED_LOSSES = 3;
+
     public function evaluate(PackFacts $facts, PackThresholds $thresholds, DateTimeImmutable $now): PackStatus {
         $reasons = [];
         $battery = $this->repeated($facts, $thresholds)
@@ -87,7 +90,7 @@ final readonly class PackStatusEvaluator
 
     /** A pack that lost results again and again although its battery is good: a cable or a contact. */
     private function repeated(PackFacts $facts, PackThresholds $thresholds): ?PackReason {
-        if ($facts->lostCount < 2 || $facts->level === null || $facts->level <= $thresholds->charge) {
+        if ($facts->lostCount < self::REPEATED_LOSSES || $facts->level === null || $facts->level <= $thresholds->charge) {
             return null;
         }
         return new PackReason(

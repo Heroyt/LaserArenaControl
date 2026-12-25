@@ -8,6 +8,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, minimum-scale=0.5">
+    <meta name="color-scheme" content="{$shell['theme']}">
     <meta name="view-transition" content="same-origin">
     <link rel="apple-touch-icon" sizes="180x180" href="/assets/favicon/apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/android-chrome-192x192.png">
@@ -27,6 +28,9 @@
     {$inertiaHead|noescape}
 </head>
 <body>
+    {* Live regions for notices and toasts: they must be in the page before anything is announced. *}
+    <div id="app-announcer" class="visually-hidden" role="status" aria-atomic="false"></div>
+    <div id="app-announcer-alert" class="visually-hidden" role="alert" aria-atomic="false"></div>
     {$inertiaBody|noescape}
     {asset viteAsset('assets/js/app.ts')}
 </body>

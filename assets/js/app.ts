@@ -1,10 +1,14 @@
 import { createCatalog, installCatalog, loadLocale } from '@/copy';
+import { loadPolyfills } from '@/design-system/polyfills';
 import type { ShellProps } from '@/payload/types';
 import { createInertiaApp } from '@inertiajs/vue3';
 import { createApp, h, type DefineComponent } from 'vue';
 
 // The pages of the controllers: `vuePage('settings/Packs')` is `pages/settings/Packs.vue`.
 const pages = import.meta.glob<DefineComponent>('./pages/**/*.vue', { import: 'default' });
+
+// The polyfills of the features that are not yet everywhere, before anything renders (they import nothing where the browser has them).
+await loadPolyfills().catch((error: unknown) => console.error(error));
 
 createInertiaApp({
     id: 'app',

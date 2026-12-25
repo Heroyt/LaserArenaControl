@@ -1,0 +1,53 @@
+# Texts of the page "Stav vest" (/settings/packs). The status reasons come from the server.
+packs:
+	title: 'Stav vest'
+	vest: 'Vesta'
+	gun: 'Zbraň'
+	noAgent: 'Stav vest se ukáže u systému s agentem.'
+	contacts:
+		hint: 'Kontakt a servisní data vest: otevřete v konzoli System > System Use.'
+		never: 'Zatím nenačteno.'
+		readAt: 'Naposledy načteno: %{at}'
+	column:
+		vest: 'Vesta'
+		state: 'Stav'
+		battery: 'Baterie'
+		lost: 'Neposlané výsledky (30 dní)'
+		dropouts: 'Hry s výpadky (30 dní)'
+		lastContact: 'Poslední kontakt'
+		service: 'Servis a poznámka'
+		actions: 'Akce'
+	batteryHistory: 'Průběh baterie: %{levels}'
+	date:
+		repaired: 'Opraveno %{date}'
+		battery: 'Baterie %{date}'
+		cable: 'Kabel %{date}'
+		assembly: 'Napájecí sada %{date}'
+	manual:
+		label: 'Ruční stav %{number}'
+		ok: 'V pořádku'
+		playable: 'Hratelná'
+		broken: 'Nefunkční'
+		failed: 'Stav vesty se nepodařilo uložit.'
+	charged: 'Nabitá'
+	repaired: 'Opraveno'
+	thresholds:
+		heading: 'Kdy upozornit na baterii'
+		charge: 'Nabít před hrou při úrovni nejvýše'
+		empty: 'Vybitá při úrovni nejvýše'
+		emptyHint: 'Prázdné = jako na konzoli.'
+		save: 'Uložit'
+	repair:
+		heading: '%{name}: co se opravilo?'
+		at: 'Kdy'
+		note: 'Poznámka'
+		effect: 'Upozornění zmizí a čísla se počítají znovu od tohoto data.'
+		back: 'Zpět'
+		save: 'Uložit'
+	part:
+		battery: 'Baterie'
+		cable: 'Kabel / nabíjení'
+		radio: 'Anténa / rádio'
+		sensors: 'Senzory'
+		gun: 'Zbraň / optika'
+		other: 'Jiné'

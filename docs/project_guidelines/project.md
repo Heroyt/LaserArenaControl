@@ -7,7 +7,7 @@ Rules of this repository that add to the managed guidelines. Recorded exceptions
 - Old pages are Latte templates with Bootstrap 5, SCSS and TypeScript built by esbuild. They are maintained in that style until the page moves; the rules of [frontend.md](frontend.md) do not apply to them.
 - New pages are Vue on the eSoul kit and follow [frontend.md](frontend.md). A Vue page replaces the old one in the same release: there is no switch between them and the two versions do not live side by side.
 - Printing stays in Latte ([ADR-0001](../adr/0001-printing-stays-in-latte.md)).
-- Vue pages support Chrome only ([ADR-0002](../adr/0002-vue-pages-support-chrome-only.md)).
+- Vue pages support Chrome and iPad: the browser rule of frontend.md, without an exception ([ADR-0009](../adr/0009-vue-pages-follow-the-browser-rule.md)).
 - **Target.** Every page except printing is a Vue page on the kit. The code does not do this yet: `templates/`, `assets/js`, `assets/scss` (No issue).
 
 ## Accounts and devices

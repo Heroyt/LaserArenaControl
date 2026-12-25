@@ -1,0 +1,130 @@
+/* AppColorButton: the kit's button (.app-button) in LAC's colours. data-color, data-outline, data-icon-only. */
+@layer reset, tokens, base, layout, components, utilities;
+
+@layer components {
+    .app-color-button.app-button {
+        --_color: var(--accent);
+        --_contrast: var(--accent-contrast);
+        /* Bootstrap: a button with dark text gets lighter on hover, one with light text darker. */
+        --_shade: var(--lac-tint);
+        --_text: var(--accent-text);
+        --_background: var(--_color);
+        --_foreground: var(--_contrast);
+        --_border: var(--_color);
+
+        gap: var(--space-2xs);
+        line-height: 1.5;
+    }
+
+    .app-color-button.app-button[data-color='secondary'] {
+        --_text: var(--lac-secondary-text);
+        --_color: var(--lac-secondary);
+        --_contrast: var(--lac-secondary-contrast);
+        --_shade: var(--lac-shade);
+    }
+
+    .app-color-button.app-button[data-color='success'] {
+        --_text: var(--success-text);
+        --_color: var(--success);
+        --_contrast: var(--lac-success-contrast);
+        --_shade: var(--lac-shade);
+    }
+
+    .app-color-button.app-button[data-color='danger'] {
+        --_text: var(--danger-text);
+        --_color: var(--danger);
+        --_contrast: var(--danger-contrast);
+    }
+
+    .app-color-button.app-button[data-color='warning'] {
+        --_text: var(--lac-warning-text);
+        --_color: var(--lac-warning);
+        --_contrast: var(--lac-warning-contrast);
+    }
+
+    .app-color-button.app-button[data-color='info'] {
+        --_text: var(--lac-info-text);
+        --_color: var(--lac-info);
+        --_contrast: var(--lac-info-contrast);
+    }
+
+    .app-color-button.app-button[data-color='purple'] {
+        --_text: var(--lac-purple-text);
+        --_color: var(--lac-purple);
+        --_contrast: var(--lac-purple-contrast);
+        --_shade: var(--lac-shade);
+    }
+
+    .app-color-button.app-button[data-outline] {
+        --_background: transparent;
+        --_foreground: var(--_text);
+    }
+
+    /* The kit's button darkens on hover also on touch, where the style sticks: here only a pointer that hovers changes it. */
+    .app-color-button.app-button:hover {
+        background: var(--_background);
+        color: var(--_foreground);
+    }
+
+    @media (hover: hover) {
+        .app-color-button.app-button:hover {
+            background: color-mix(in srgb, var(--_color) 85%, var(--_shade));
+            color: var(--_contrast);
+        }
+    }
+
+    .app-color-button.app-button:active {
+        background: color-mix(in srgb, var(--_color) 75%, var(--_shade));
+        color: var(--_contrast);
+    }
+
+    .app-color-button.app-button[data-size='s'] {
+        padding: var(--space-2xs) var(--space-xs);
+        border-radius: var(--radius-small);
+        font-size: var(--step--1);
+    }
+
+    .app-color-button.app-button[data-size='l'] {
+        min-block-size: var(--control-large-block-size);
+        padding-inline: var(--space-s);
+        font-size: var(--step-0);
+    }
+
+    .app-color-button.app-button[data-icon-only] {
+        min-inline-size: var(--control-min-block-size);
+    }
+
+    .app-color-button.app-button:is(:disabled, [aria-disabled='true']) {
+        opacity: 0.65;
+    }
+
+    .app-color-button.app-button:is(:disabled, [aria-disabled='true']):hover {
+        background: var(--_background);
+        color: var(--_foreground);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .app-color-button .app-color-button__spinner {
+            animation: app-color-button-spin 1s linear infinite;
+        }
+    }
+
+    @keyframes app-color-button-spin {
+        to {
+            transform: rotate(1turn);
+        }
+    }
+
+    @media (pointer: coarse) {
+        .app-color-button.app-button[data-size='s'] {
+            min-block-size: var(--control-min-block-size);
+        }
+    }
+
+    /* Slower, not stopped: a stopped spinner looks stuck (the kit's reset would run it once, in 0.01 ms). */
+    @media (prefers-reduced-motion: reduce) {
+        .app-color-button .app-color-button__spinner {
+            animation: app-color-button-spin 4s linear infinite;
+        }
+    }
+}

@@ -19,7 +19,7 @@
     "test": "vitest run && node --test \"tests/js/*.test.mjs\"",
     "pretest": "php bin/texts.php compile",
     "test:js": "node --test \"tests/js/*.test.mjs\"",
-    "test:a11y": "playwright test --config=playwright.a11y.config.ts",
+    "test:a11y": "playwright test --config=playwright.a11y.lac.config.ts",
     "build": "node esbuild.mjs && vite build",
     "dev": "vite",
     "watch": "node esbuild.mjs watch",

@@ -1,0 +1,27 @@
+/* AppBadge: a filled pill. data-tone ok | check | bad | out. */
+@layer reset, tokens, base, layout, components, utilities;
+
+@layer components {
+    .app-badge {
+        display: inline-block;
+        padding: 0.35em 0.65em;
+        border-radius: 50rem;
+        background: var(--success);
+        color: var(--lac-success-contrast);
+        font-size: 0.75rem;
+        font-weight: 700;
+        line-height: 1;
+        white-space: nowrap;
+    }
+
+    .app-badge[data-tone='check'] {
+        background: var(--warning);
+        color: var(--color-black);
+    }
+
+    .app-badge[data-tone='bad'],
+    .app-badge[data-tone='out'] {
+        background: var(--danger);
+        color: var(--danger-contrast);
+    }
+}

@@ -1,0 +1,79 @@
+/* AppBattery: a drawn cell filled to --level of 9, the number beside it and the history line under them. data-empty: red. */
+@layer reset, tokens, base, layout, components, utilities;
+
+@layer components {
+    .app-battery {
+        --level: 0;
+
+        display: inline-flex;
+        flex-direction: column;
+        align-items: flex-start;
+        font-variant-numeric: tabular-nums;
+    }
+
+    /* The history line keeps the text colour, as today: only the reading turns red. */
+    .app-battery[data-empty] .app-battery__gauge {
+        color: var(--danger-text);
+        font-weight: 700;
+    }
+
+    .app-battery__gauge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+    }
+
+    .app-battery__gauge i {
+        position: relative;
+        display: inline-block;
+        inline-size: 2.1rem;
+        block-size: 0.95rem;
+        border: 0.125rem solid currentcolor;
+        border-radius: 0.1875rem;
+    }
+
+    .app-battery__gauge i::before {
+        position: absolute;
+        inset-block: 0.0625rem;
+        inset-inline-start: 0.0625rem;
+        inline-size: calc(var(--level) * (100% - 0.125rem) / 9);
+        border-radius: 0.0625rem;
+        background: currentcolor;
+        content: '';
+    }
+
+    .app-battery__gauge i::after {
+        position: absolute;
+        inset-block-start: 25%;
+        inset-inline-end: -0.25rem;
+        inline-size: 0.125rem;
+        block-size: 50%;
+        background: currentcolor;
+        content: '';
+    }
+
+    .app-battery__history {
+        inline-size: 5.5rem;
+        max-inline-size: none;
+        block-size: 1.5rem;
+    }
+
+    .app-battery__history polyline {
+        fill: none;
+        stroke: currentcolor;
+        stroke-width: 2;
+    }
+
+    .app-battery__history circle {
+        fill: currentcolor;
+    }
+
+    /* Drawn shapes are backgrounds, which contrast themes repaint: give them the text's system colour. */
+    @media (forced-colors: active) {
+        .app-battery__gauge i::before,
+        .app-battery__gauge i::after {
+            forced-color-adjust: none;
+            background-color: var(--system-text);
+        }
+    }
+}

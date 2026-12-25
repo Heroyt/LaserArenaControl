@@ -1,0 +1,35 @@
+/* AppThresholdForm: a framed block with two fields and the button in a row, under each other when narrow. */
+@layer reset, tokens, base, layout, components, utilities;
+
+@layer components {
+    .app-threshold-form {
+        container: app-threshold-form / inline-size;
+        padding: var(--space-m);
+        border: thin solid var(--overlay-border);
+        border-radius: var(--radius-control);
+        background: var(--surface);
+    }
+
+    .app-threshold-form__title {
+        margin: 0 0 var(--space-xs);
+        font-size: var(--step-1);
+        font-weight: var(--weight-heading);
+    }
+
+    .app-threshold-form__fields {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        align-items: end;
+        gap: var(--space-m);
+    }
+
+    .app-threshold-form__save {
+        justify-self: start;
+    }
+
+    @container app-threshold-form (width < 34rem) {
+        .app-threshold-form__fields {
+            grid-template-columns: 1fr;
+        }
+    }
+}

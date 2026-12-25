@@ -1,0 +1,188 @@
+/* AppPackTable: rows with the severity's bar (data-severity), cards below 56.25rem of the table's own width. */
+@layer reset, tokens, base, layout, components, utilities;
+
+@layer components {
+    .app-pack-table {
+        container: app-pack-table / inline-size;
+    }
+
+    .app-pack-table__table {
+        --_severity: var(--success);
+
+        inline-size: 100%;
+        border-collapse: separate;
+        border-spacing: 0 0.45rem;
+        text-align: start;
+    }
+
+    /* The column names stay in view while the list scrolls. */
+    .app-pack-table thead th {
+        position: sticky;
+        inset-block-start: 0;
+        z-index: 1;
+        background: var(--surface);
+        padding-block: var(--space-xs);
+        padding: 0 0.7rem;
+        color: var(--text-muted);
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-align: start;
+        text-transform: uppercase;
+        vertical-align: bottom;
+    }
+
+    .app-pack-table tbody th {
+        text-align: start;
+    }
+
+    .app-pack-table tbody tr {
+        --_severity: var(--success);
+    }
+
+    .app-pack-table tbody tr[data-severity='check'] {
+        --_severity: var(--warning);
+    }
+
+    .app-pack-table tbody tr[data-severity='bad'],
+    .app-pack-table tbody tr[data-severity='out'] {
+        --_severity: var(--danger);
+    }
+
+    .app-pack-table :is(td, tbody th) {
+        padding: 0.55rem 0.7rem;
+        border-block: thin solid var(--border);
+        background: var(--surface);
+        vertical-align: middle;
+    }
+
+    .app-pack-table tbody th:first-child {
+        border-inline-start: 0.45rem solid var(--_severity);
+        border-radius: var(--radius-surface) 0 0 var(--radius-surface);
+    }
+
+    .app-pack-table td:last-child {
+        border-inline-end: thin solid var(--border);
+        border-radius: 0 var(--radius-surface) var(--radius-surface) 0;
+    }
+
+    .app-pack-table .app-pack-table__num {
+        font-size: 1.35rem;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .app-pack-table__icon {
+        display: inline-block;
+        /* As today: the same height, each drawing in its own proportions. */
+        inline-size: 0.955em;
+        block-size: 1.1em;
+        vertical-align: -0.15em;
+        background: currentcolor;
+        mask: url('../../../../icons/Vesta.svg') center / contain no-repeat;
+    }
+
+    .app-pack-table__icon[data-type='gun'] {
+        inline-size: 1.97em;
+        mask-image: url('../../../../icons/gun.svg');
+    }
+
+    .app-pack-table .app-pack-table__state {
+        min-inline-size: 18rem;
+    }
+
+    .app-pack-table__reason {
+        margin-block-start: var(--space-2xs);
+        font-weight: 600;
+    }
+
+    .app-pack-table__small {
+        font-size: var(--step--1);
+    }
+
+    .app-pack-table__muted {
+        color: var(--text-muted);
+        font-size: var(--step--1);
+    }
+
+    .app-pack-table__note {
+        font-style: italic;
+    }
+
+    .app-pack-table__actions > div {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        align-items: center;
+        gap: var(--space-xs);
+        min-inline-size: 12.5rem;
+    }
+
+    /* The manual state on a line of its own, the buttons under it. */
+    .app-pack-table__actions .app-select {
+        flex-basis: 100%;
+        align-items: flex-end;
+    }
+
+    .app-pack-table__label {
+        display: none;
+    }
+
+    @container app-pack-table (width < 56.25rem) {
+        .app-pack-table .app-pack-table__table,
+        .app-pack-table tbody {
+            display: block;
+        }
+
+        .app-pack-table thead {
+            display: none;
+        }
+
+        .app-pack-table tbody tr {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            margin-block-end: 0.6rem;
+            padding: var(--space-2xs);
+            border: thin solid var(--border);
+            border-inline-start: 0.45rem solid var(--_severity);
+            border-radius: var(--radius-surface);
+            background: var(--surface);
+        }
+
+        .app-pack-table tbody :is(td, th),
+        .app-pack-table tbody th:first-child,
+        .app-pack-table tbody td:last-child {
+            padding: 0.3rem 0.5rem;
+            border: 0;
+            border-radius: 0;
+        }
+
+        .app-pack-table .app-pack-table__state {
+            grid-column: 2 / -1;
+            min-inline-size: 0;
+        }
+
+        .app-pack-table .app-pack-table__actions {
+            grid-column: 1 / -1;
+        }
+
+        .app-pack-table__label {
+            display: block;
+            color: var(--text-muted);
+            font-size: 0.68rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .app-pack-table tr[data-quiet] td:not(.app-pack-table__num, .app-pack-table__state, .app-pack-table__actions) {
+            display: none;
+        }
+    }
+
+    /* Drawn shapes are backgrounds, which contrast themes repaint: give them the text's system colour. */
+    @media (forced-colors: active) {
+        .app-pack-table__icon {
+            forced-color-adjust: none;
+            background-color: var(--system-text);
+        }
+    }
+}

@@ -5,7 +5,10 @@
  * Colour mode is light-dark() on color-scheme: the application sets data-theme from the `mode` cookie.
  */
 @layer tokens {
-    :root {
+    /* On every themed element, not only the root: a build may rewrite light-dark() into variables, which a subtree with its own
+       data-theme (the Storybook shows both side by side) can then only follow if the tokens are declared on it. */
+    :root,
+    [data-theme] {
         color-scheme: light dark;
 
         /* Primitives */
@@ -22,6 +25,15 @@
         --color-red-500: #fa5252;
         --color-green-700: #198754;
         --color-orange-500: #fd7e14;
+        --color-grey-500: #868e96;
+        --color-grey-600: #6c757d;
+        --color-yellow-400: #ffc107;
+        --color-cyan-400: #0dcaf0;
+        --color-purple-300: #b984fa;
+        --color-purple-500: #8832f0;
+        --color-gold-300: #d4c05f;
+        --color-gold-600: #c2a61d;
+        --color-lime-500: #51cf66;
 
         /* Semantic tokens: surfaces and text */
         --surface: light-dark(var(--color-white), var(--color-night-950));
@@ -33,16 +45,53 @@
         --accent: var(--color-blue-500);
         --accent-contrast: var(--color-black);
         --border: light-dark(var(--color-grey-300), var(--color-grey-700));
-        --focus-ring: var(--accent);
+        /* The ring in the text's colour, with a band of the page's colour inside it (below): visible on any ground. */
+        --focus-ring: var(--text);
         --danger: var(--color-red-500);
         --danger-contrast: var(--color-black);
         --success: var(--color-green-700);
         --warning: var(--color-orange-500);
 
+        /* LAC's own colours (the Latte pages' Bootstrap theme), each with the text colour it carries today */
+        --lac-secondary: var(--color-grey-600);
+        --lac-secondary-contrast: var(--color-white);
+        --lac-success-contrast: var(--color-white);
+        --lac-warning: var(--color-yellow-400);
+        --lac-warning-contrast: var(--color-black);
+        --lac-info: var(--color-cyan-400);
+        --lac-info-contrast: var(--color-black);
+        --lac-purple: var(--color-purple-500);
+        --lac-purple-contrast: var(--color-white);
+        --lac-purple-light: var(--color-purple-300);
+        --lac-gold: var(--color-gold-600);
+        --lac-gold-light: var(--color-gold-300);
+        --lac-lime: var(--color-lime-500);
+        --lac-muted: var(--color-grey-500);
+        --lac-shade: var(--color-black);
+        /* The colours of Windows contrast themes (forced colors), for shapes that are drawn as backgrounds. */
+        --system-text: CanvasText;
+        --system-highlight: Highlight;
+        --system-highlight-text: HighlightText;
+        /* The side panels' tabs (today's darker blue and purple, white letters). */
+        --lac-tab-blue: #2578ce;
+        --lac-tab-purple: #7125cf;
         /* Colours used as text (frame-only buttons, error and danger texts, links): today's colours darkened (light mode) or
            lightened (dark mode) just enough for 4.5 : 1, also on the notices' tints. Filled controls keep today's colours. */
         --accent-text: light-dark(#2570af, #399df0);
         --danger-text: light-dark(#c03f3f, #fb6868);
+        --success-text: light-dark(#177c4d, #57a782);
+        --lac-warning-text: light-dark(#876604, #ffc107);
+        --lac-info-text: light-dark(#08778e, #0dcaf0);
+        --lac-secondary-text: light-dark(#666e76, #92999f);
+        --lac-purple-text: light-dark(#8832f0, #b47ef6);
+        /* VIP: today's grey made one step lighter (#6c757d), so that its letters pass 4.5 : 1 in both modes; dark on the gold. */
+        --lac-vip: #6e777f;
+        --lac-vip-text: light-dark(var(--color-black), var(--color-white));
+        --lac-vip-on-text: var(--color-black);
+        /* The border of dialogs and toasts (Bootstrap's translucent one). */
+        --overlay-border: light-dark(rgb(0 0 0 / 17.6%), rgb(255 255 255 / 15%));
+        --radius-small: 0.25rem;
+        --lac-tint: var(--color-white);
 
         /* Space and radii */
         --space-3xs: 0.125rem;
@@ -70,11 +119,21 @@
         --step-4: 2rem;
         --step-5: 2.5rem;
 
+        --weight-heading: 500;
+
         /* Elevation and layering */
         --shadow-raised: 0 0.125rem 0.25rem rgb(0 0 0 / 7.5%);
         --z-overlay: 1000;
 
+        --shadow-overlay: 0 0.5rem 1rem rgb(0 0 0 / 15%);
+
         /* Component tokens */
+        --control-large-block-size: 3.625rem;
+        --vest-row-block-size: 2.5rem;
+        --team-segment-inline-size: 2rem;
+        /* Ground of a vest cell without a team. */
+        --vest-cell: light-dark(#e0e0e0, #707070);
+        --vest-cell-text: light-dark(var(--color-black), var(--color-white));
         --control-min-block-size: 2.375rem;
         --button-padding-block: 0.375rem;
         --button-padding-inline: var(--space-s);
@@ -92,11 +151,20 @@
         --center-gutter: var(--space-s);
     }
 
-    :root[data-theme='light'] {
+    /* Fingers need larger targets than a mouse pointer: 44 px (WCAG 2.5.5). */
+    @media (pointer: coarse) {
+        :root,
+        [data-theme] {
+            --control-min-block-size: 2.75rem;
+            --vest-row-block-size: 2.75rem;
+        }
+    }
+
+    [data-theme='light'] {
         color-scheme: light;
     }
 
-    :root[data-theme='dark'] {
+    [data-theme='dark'] {
         color-scheme: dark;
     }
 
@@ -129,10 +197,19 @@
             --center-max-inline-size: 81rem;
         }
     }
+
+    /* The kit's reset draws text antialiased, which looks thinner on macOS; today's pages keep the browser's default. */
+    body {
+        -webkit-font-smoothing: auto;
+    }
 }
 
 @layer components {
     /* The kit draws its links, errors and danger items in the fill colours; here they take the readable text colours. */
+    :focus-visible {
+        box-shadow: 0 0 0 0.125rem var(--surface);
+    }
+
     a:not([class]),
     :root .app-link {
         color: var(--accent-text);

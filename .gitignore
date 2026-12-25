@@ -77,3 +77,4 @@ assets/images/optimized
 storybook-static/
 playwright-report/
 test-results/
+/tmp/

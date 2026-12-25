@@ -1,0 +1,275 @@
+/* AppPlayerRow: one joined line of controls (today's input group). data-target marks a drag target; --link-color is the merge group's. */
+@layer reset, tokens, base, layout, components, utilities;
+
+@layer components {
+    .app-player-row {
+        --link-color: var(--accent);
+        --team-index: 0;
+        --team-shift: 0;
+
+        position: relative;
+        container: app-player-row / inline-size;
+    }
+
+    .app-player-row[data-target] {
+        outline: 0.125rem solid var(--danger);
+    }
+
+    .app-player-row__line {
+        display: flex;
+        border-radius: var(--radius-control);
+    }
+
+    .app-player-row__line > :first-child {
+        border-start-start-radius: var(--radius-control);
+        border-end-start-radius: var(--radius-control);
+    }
+
+    .app-player-row__line button:not([class*='app-vest-number']) {
+        display: flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        min-block-size: var(--vest-row-block-size);
+        padding: 0;
+        border: 0;
+        cursor: pointer;
+    }
+
+    .app-player-row__move {
+        inline-size: 2.25rem;
+        background: var(--lac-secondary);
+        color: var(--lac-secondary-contrast);
+        cursor: grab;
+    }
+
+    .app-player-row__line .app-player-row__move {
+        cursor: grab;
+    }
+
+    .app-player-row__name {
+        flex: 1;
+        inline-size: 0;
+        min-inline-size: 5rem;
+        padding-inline: var(--field-padding-inline);
+        border: thin solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+    }
+
+    .app-player-row__name[data-registered] {
+        font-weight: 700;
+    }
+
+    .app-player-row__name[aria-invalid='true'] {
+        border-color: var(--danger);
+    }
+
+    .app-player-row .app-player-row__link {
+        position: absolute;
+        inset-block-start: -0.3rem;
+        inset-inline-start: -0.3rem;
+        z-index: 1;
+        color: var(--link-color);
+    }
+
+    .app-player-row__search {
+        inline-size: 2.25rem;
+        background: var(--lac-info);
+        color: var(--lac-info-contrast);
+    }
+
+    .app-player-row__birthday {
+        inline-size: 2rem;
+        background: var(--lac-muted);
+        color: var(--lac-shade);
+    }
+
+    .app-player-row__birthday[aria-pressed='true'] {
+        background: var(--lac-purple-light);
+    }
+
+    .app-player-row__cake {
+        inline-size: 1.5rem;
+        block-size: 1.5rem;
+        background: currentcolor;
+        mask: url('../../../../icons/cake.svg') center / contain no-repeat;
+    }
+
+    .app-player-row__vip {
+        inline-size: 2.5rem;
+        background: var(--lac-vip);
+        color: var(--lac-vip-text);
+        font-size: 0.8rem;
+    }
+
+    .app-player-row__vip[aria-pressed='true'] {
+        background: var(--lac-gold);
+        color: var(--lac-vip-on-text);
+    }
+
+    .app-player-row__skill {
+        inline-size: 2.5rem;
+        background: var(--lac-muted);
+        color: var(--lac-tint);
+    }
+
+    .app-player-row__skill[data-skill='2'] {
+        background: var(--accent);
+    }
+
+    .app-player-row__skill[data-skill='3'] {
+        background: var(--danger);
+    }
+
+    .app-player-row__skill[data-skill='4'] {
+        background: var(--lac-lime);
+    }
+
+    .app-player-row__skill[data-skill='5'] {
+        background: var(--lac-gold-light);
+    }
+
+    .app-player-row__skill[data-skill='6'] {
+        background: var(--lac-purple);
+    }
+
+    .app-player-row__stars {
+        inline-size: 2.5rem;
+        block-size: 2.5rem;
+        background: currentcolor;
+        mask: url('../../../../icons/1-stars.svg') center / contain no-repeat;
+    }
+
+    .app-player-row__skill[data-skill='2'] .app-player-row__stars {
+        mask-image: url('../../../../icons/2-stars.svg');
+    }
+
+    .app-player-row__skill[data-skill='3'] .app-player-row__stars {
+        mask-image: url('../../../../icons/3-stars.svg');
+    }
+
+    .app-player-row__skill[data-skill='4'] .app-player-row__stars {
+        mask-image: url('../../../../icons/4-stars.svg');
+    }
+
+    .app-player-row__skill[data-skill='5'] .app-player-row__stars {
+        mask-image: url('../../../../icons/5-stars.svg');
+    }
+
+    .app-player-row__skill[data-skill='6'] .app-player-row__stars {
+        mask-image: url('../../../../icons/6-stars.svg');
+    }
+
+    .app-player-row__line .app-player-row__clear {
+        inline-size: 2.625rem;
+        border-start-end-radius: var(--radius-control);
+        border-end-end-radius: var(--radius-control);
+        background: var(--danger);
+        color: var(--danger-contrast);
+    }
+
+    /* A row with a notice and its notice are one block: the same edges, square where they meet. */
+    .app-player-row[data-notice] .app-player-row__line > :first-child {
+        border-end-start-radius: 0;
+    }
+
+    .app-player-row[data-notice] .app-player-row__line .app-player-row__clear {
+        border-end-end-radius: 0;
+    }
+
+    .app-player-row__why {
+        margin: 0;
+        padding: var(--space-2xs) var(--space-xs);
+        border-radius: 0 0 var(--radius-control) var(--radius-control);
+        background: color-mix(in srgb, var(--danger) 12%, var(--surface));
+        font-size: var(--step--1);
+    }
+
+    .app-player-row__error {
+        position: absolute;
+        inset-block-end: calc(100% + var(--space-2xs));
+        inset-inline-end: 8rem;
+        z-index: 1;
+        max-inline-size: 14rem;
+        margin: 0;
+        padding: var(--space-2xs) var(--space-xs);
+        border-radius: var(--radius-control);
+        background: var(--danger);
+        color: var(--danger-contrast);
+        font-size: var(--step--1);
+        text-align: center;
+    }
+
+    @container app-player-row (width < 37.5rem) {
+        /* As the picker's own collapsed state: one segment's place, the open ones over the neighbours. */
+        .app-player-row .app-player-row__teams {
+            max-inline-size: var(--team-segment-inline-size);
+        }
+
+        .app-player-row .app-player-row__teams .app-team-picker__track {
+            translate: calc(-1 * var(--team-index) * var(--team-segment-inline-size)) 0;
+        }
+
+        .app-player-row .app-player-row__teams[data-open] {
+            position: relative;
+            z-index: 2;
+            overflow: visible;
+        }
+
+        .app-player-row .app-player-row__teams[data-open] .app-team-picker__track {
+            translate: var(--team-shift) 0;
+            box-shadow: var(--shadow-overlay);
+        }
+    }
+
+    /* Today's input group: a border of its own colour around the handle, search and trash; a small magnifier. */
+    .app-player-row__line button.app-player-row__move {
+        inline-size: 2.375rem;
+        border: thin solid var(--border);
+    }
+
+    .app-player-row__line button.app-player-row__search {
+        border: thin solid var(--lac-info);
+        font-size: var(--step--1);
+    }
+
+    .app-player-row__line button.app-player-row__clear {
+        inline-size: 2.875rem;
+        border: thin solid var(--danger);
+    }
+
+    /* Drawn shapes are backgrounds, which contrast themes repaint: give them the text's system colour. */
+    @media (forced-colors: active) {
+        .app-player-row__cake,
+        .app-player-row__stars {
+            forced-color-adjust: none;
+            background-color: var(--system-text);
+        }
+    }
+
+    /* Today's input group overlaps neighbours by their border: without it the name field would be 8 px shorter than today. */
+    .app-player-row__line > * + * {
+        margin-inline-start: -0.0625rem;
+    }
+
+    /*
+     * Where the row has room, the targets grow towards a finger's 44 px, and the name stays at least as wide as today (139 px):
+     * first the single buttons, then the team segments. The width of the row decides, not the device.
+     */
+    @container app-player-row (width >= 42rem) {
+        .app-player-row .app-player-row__line button.app-player-row__move,
+        .app-player-row .app-player-row__line button.app-player-row__search,
+        .app-player-row .app-player-row__line button.app-player-row__birthday,
+        .app-player-row .app-player-row__line button.app-player-row__vip,
+        .app-player-row .app-player-row__line button.app-player-row__skill {
+            inline-size: 2.75rem;
+        }
+    }
+
+    @container app-player-row (width >= 47rem) {
+        .app-player-row .app-player-row__line {
+            --team-segment-inline-size: 2.75rem;
+        }
+    }
+}

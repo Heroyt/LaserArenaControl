@@ -1,0 +1,50 @@
+/* AppToggleChips: outline buttons, filled while checked. */
+@layer reset, tokens, base, layout, components, utilities;
+
+@layer components {
+    .app-toggle-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-xs);
+        margin: 0;
+        padding: 0;
+        border: 0;
+    }
+
+    .app-toggle-chips__chip {
+        display: inline-flex;
+        align-items: center;
+        min-block-size: var(--control-min-block-size);
+        padding-inline: var(--space-s);
+        border: thin solid var(--accent);
+        border-radius: var(--radius-control);
+        color: var(--accent-text);
+        cursor: pointer;
+    }
+
+    .app-toggle-chips__chip:has(input:checked) {
+        background: var(--accent);
+        color: var(--accent-contrast);
+    }
+
+    /* Hover only where there is one: on touch it sticks, and a chip would look checked. */
+    @media (hover: hover) {
+        .app-toggle-chips__chip:hover {
+            background: var(--accent);
+            color: var(--accent-contrast);
+        }
+    }
+
+    .app-toggle-chips__chip:has(input:focus-visible) {
+        outline: 0.1875rem solid var(--focus-ring);
+        outline-offset: 0.125rem;
+    }
+
+    @media (forced-colors: active) {
+        .app-toggle-chips__chip:has(input:checked) {
+            forced-color-adjust: none;
+            background: var(--system-highlight);
+            color: var(--system-highlight-text);
+        }
+    }
+}

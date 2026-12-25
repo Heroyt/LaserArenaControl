@@ -1,0 +1,70 @@
+/* AppModal: the kit's dialog (.app-dialog) as today's Bootstrap modal: white, lines under the title and above the buttons. */
+@layer reset, tokens, base, layout, components, utilities;
+
+@layer components {
+    .app-modal.app-dialog {
+        --dialog-inline-size: 31.25rem;
+
+        padding: 0;
+        border-color: var(--overlay-border);
+        background: var(--surface);
+        box-shadow: var(--shadow-overlay);
+    }
+
+    .app-modal.app-dialog[data-size='xl'] {
+        --dialog-inline-size: 71.25rem;
+    }
+
+    .app-modal .app-dialog__header {
+        align-items: center;
+        margin: 0;
+        padding: var(--space-m);
+        border-block-end: thin solid var(--border);
+    }
+
+    .app-modal .app-dialog__title {
+        font-size: var(--step-1);
+        line-height: 1.5;
+        font-weight: var(--weight-heading);
+    }
+
+    .app-modal[data-dismissible='false'] .app-dialog__header .app-button {
+        display: none;
+    }
+
+    .app-modal .app-dialog__body {
+        padding: var(--space-m);
+    }
+
+    /* Today's repair dialog: wider, rounder, no lines and a larger title. */
+    .app-modal.app-dialog[data-plain] {
+        --dialog-inline-size: 34rem;
+
+        border: 0;
+        border-radius: 0.75rem;
+    }
+
+    .app-modal[data-plain] .app-dialog__header {
+        padding-block-end: 0;
+        border: 0;
+    }
+
+    .app-modal[data-plain] .app-dialog__title {
+        font-size: var(--step-2);
+        line-height: 1.2;
+    }
+
+    .app-modal .app-dialog__footer {
+        gap: var(--space-xs);
+        margin: 0;
+        padding: var(--space-s) var(--space-m);
+        border-block-start: thin solid var(--border);
+    }
+
+    @media (pointer: coarse) {
+        .app-modal .app-dialog__header .app-button {
+            min-block-size: var(--control-min-block-size);
+            min-inline-size: var(--control-min-block-size);
+        }
+    }
+}

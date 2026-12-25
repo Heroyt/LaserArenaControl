@@ -1,0 +1,136 @@
+/* AppNavBar: brand, navigation and actions in a row. data-wide: the list inline, its groups as popovers below their buttons. */
+@layer reset, tokens, base, layout, components, utilities;
+
+@layer components {
+    .app-nav-bar {
+        display: flex;
+        align-items: center;
+        gap: var(--space-s);
+        min-block-size: 3.375rem;
+        padding: var(--space-2xs) var(--space-s);
+        background: var(--surface-raised);
+        color: var(--text);
+    }
+
+    .app-nav-bar__brand {
+        display: flex;
+        align-items: center;
+        gap: var(--space-xs);
+        color: inherit;
+        font-size: var(--step-1);
+        text-decoration: none;
+    }
+
+    .app-nav-bar__logo {
+        inline-size: 1.5rem;
+        block-size: 1.75rem;
+        background: currentcolor;
+        mask: url('../../../../icons/Vesta.svg') center / contain no-repeat;
+    }
+
+    .app-nav-bar__nav {
+        flex: 1;
+        min-inline-size: 0;
+    }
+
+    .app-nav-bar__list,
+    .app-nav-bar__sub {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .app-nav-bar[data-wide] .app-nav-bar__list {
+        display: flex;
+        flex-wrap: wrap;
+    }
+
+    .app-nav-bar__link {
+        display: flex;
+        align-items: center;
+        gap: var(--space-2xs);
+        min-block-size: var(--control-min-block-size);
+        inline-size: 100%;
+        padding: var(--space-xs);
+        border: 0;
+        background: transparent;
+        color: var(--text-muted);
+        text-decoration: none;
+        white-space: nowrap;
+        cursor: pointer;
+    }
+
+    .app-nav-bar__link[aria-current='page'] {
+        color: var(--text);
+    }
+
+    @media (hover: hover) {
+        .app-nav-bar__link:hover {
+            color: var(--text);
+        }
+    }
+
+    .app-nav-bar__list[popover]:popover-open,
+    .app-nav-bar__sub[popover] {
+        inset: auto;
+        padding: var(--space-xs);
+        border: thin solid var(--overlay-border);
+        border-radius: var(--radius-control);
+        background: var(--surface);
+        color: var(--text);
+    }
+
+    .app-nav-bar__sub[popover] {
+        min-inline-size: var(--menu-min-inline-size);
+        padding: var(--space-xs) 0;
+    }
+
+    .app-nav-bar[data-wide] .app-nav-bar__sub .app-nav-bar__link {
+        min-block-size: 2rem;
+        padding: var(--space-2xs) var(--space-m);
+        color: var(--text);
+    }
+
+    /* The button that opened a popover is its anchor. */
+    .app-nav-bar__sub[popover] {
+        margin: 0;
+        position-area: block-end span-inline-end;
+        position-try-fallbacks: flip-inline;
+    }
+
+    .app-nav-bar__list[popover]:popover-open {
+        margin: 0;
+        position-area: block-end span-inline-end;
+    }
+
+    .app-nav-bar:not([data-wide]) .app-nav-bar__sub {
+        padding-inline-start: var(--space-m);
+    }
+
+    .app-nav-bar__toggle {
+        min-inline-size: var(--control-min-block-size);
+        min-block-size: var(--control-min-block-size);
+        border: thin solid var(--border);
+        border-radius: var(--radius-control);
+        background: transparent;
+        color: inherit;
+        cursor: pointer;
+    }
+
+    .app-nav-bar:not([data-wide]) .app-nav-bar__nav {
+        order: -1;
+        flex: 0;
+    }
+
+    .app-nav-bar__actions {
+        display: flex;
+        align-items: center;
+        margin-inline-start: auto;
+    }
+
+    @media (pointer: coarse) {
+        .app-nav-bar[data-wide] .app-nav-bar__sub .app-nav-bar__link {
+            min-block-size: var(--control-min-block-size);
+        }
+    }
+}

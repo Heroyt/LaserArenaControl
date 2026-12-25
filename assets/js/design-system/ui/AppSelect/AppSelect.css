@@ -1,0 +1,86 @@
+/* AppSelect: label and a native <select>, optionally with buttons attached. State is native: :disabled and [aria-invalid]. */
+@layer reset, tokens, base, layout, components, utilities;
+
+@layer components {
+    .app-select {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-2xs);
+        min-inline-size: 0;
+    }
+
+    .app-select__row {
+        display: flex;
+    }
+
+    .app-select__control {
+        flex: 1;
+        min-inline-size: 0;
+        /* A height, not only a minimum: WebKit's own select ignores the minimum and padding. */
+        block-size: var(--control-min-block-size);
+        padding-inline: var(--field-padding-inline) var(--space-xs);
+        border: thin solid var(--border);
+        border-radius: var(--radius-control);
+        background: var(--surface);
+        color: var(--text);
+        text-overflow: ellipsis;
+        cursor: pointer;
+    }
+
+    .app-select__control:focus-visible {
+        border-color: var(--accent);
+    }
+
+    .app-select__control:disabled {
+        background: var(--surface-raised);
+        cursor: not-allowed;
+    }
+
+    .app-select__control[aria-invalid='true'] {
+        border-color: var(--danger);
+    }
+
+    .app-select__row > :not(.app-select__control) {
+        border-start-start-radius: 0;
+        border-end-start-radius: 0;
+    }
+
+    .app-select__row > .app-select__control:not(:only-child) {
+        border-start-end-radius: 0;
+        border-end-end-radius: 0;
+    }
+
+    .app-select[data-floating] .app-select__label {
+        position: absolute;
+        inset-block-start: var(--space-2xs);
+        inset-inline-start: var(--field-padding-inline);
+        font-size: 0.85rem;
+        color: color-mix(in srgb, var(--text) 65%, transparent);
+        pointer-events: none;
+    }
+
+    .app-select[data-floating] .app-select__control {
+        block-size: var(--control-large-block-size);
+        padding-block-start: 1.625rem;
+    }
+
+    .app-select[data-size='s'] .app-select__control {
+        block-size: 1.9375rem;
+        padding-inline: var(--space-xs);
+        border-radius: var(--radius-small);
+        font-size: var(--step--1);
+    }
+
+    .app-select__error {
+        margin: 0;
+        font-size: var(--step--1);
+        color: var(--danger-text);
+    }
+
+    @media (pointer: coarse) {
+        .app-select[data-size='s'] .app-select__control {
+            block-size: var(--control-min-block-size);
+        }
+    }
+}

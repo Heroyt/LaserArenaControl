@@ -1,0 +1,94 @@
+/*
+ * AppTeamPicker: coloured segments of a radio group. --team-color and --team-text are set per segment, --team-index and --team-count
+ * on the picker. data-collapsed shows the chosen segment only.
+ */
+@layer reset, tokens, base, layout, components, utilities;
+
+@layer components {
+    .app-team-picker {
+        --team-color: transparent;
+        --team-text: var(--text);
+        --team-index: 0;
+        --team-count: 6;
+        --team-shift: 0;
+
+        display: flex;
+        flex: none;
+        min-block-size: var(--vest-row-block-size);
+        overflow: hidden;
+    }
+
+    .app-team-picker__track {
+        display: flex;
+    }
+
+    .app-team-picker__team {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        inline-size: var(--team-segment-inline-size);
+        margin: 0;
+        background: color-mix(in srgb, var(--team-color) 40%, var(--surface));
+        cursor: pointer;
+    }
+
+    @media (hover: hover) {
+        .app-team-picker__team:hover {
+            background: color-mix(in srgb, var(--team-color) 70%, var(--surface));
+        }
+    }
+
+    .app-team-picker__team:has(input:checked) {
+        background: var(--team-color);
+    }
+
+    .app-team-picker__team:has(input:focus-visible) {
+        outline: 0.1875rem solid var(--text);
+        outline-offset: -0.1875rem;
+    }
+
+    .app-team-picker__team:has(input:checked) .app-team-picker__mark {
+        inline-size: 0.5rem;
+        block-size: 0.5rem;
+        border-radius: 50%;
+        background: var(--lac-tint);
+        /* A dark rim: the white dot shows on yellow and turquoise too. */
+        box-shadow: 0 0 0 0.09375rem var(--color-black);
+    }
+
+    /* Collapsed: the picker keeps the width of one segment, open or not; open, the other segments lie over the neighbours. */
+    .app-team-picker[data-collapsed] {
+        max-inline-size: var(--team-segment-inline-size);
+    }
+
+    .app-team-picker[data-collapsed] .app-team-picker__track {
+        translate: calc(-1 * var(--team-index) * var(--team-segment-inline-size)) 0;
+    }
+
+    .app-team-picker[data-collapsed][data-open] {
+        position: relative;
+        z-index: 2;
+        overflow: visible;
+    }
+
+    /* --team-shift (set by the component when it opens) keeps the chosen segment where it was, inside the row. */
+    .app-team-picker[data-collapsed][data-open] .app-team-picker__track {
+        translate: var(--team-shift) 0;
+        box-shadow: var(--shadow-overlay);
+    }
+
+    /* A picker on its own has the room for a finger; the player row decides its own segments. */
+    @media (pointer: coarse) {
+        .app-team-picker:not(.app-player-row__teams) {
+            --team-segment-inline-size: 2.75rem;
+        }
+    }
+
+    /* The team colours are the content: Windows' contrast themes must not repaint them. */
+    @media (forced-colors: active) {
+        .app-team-picker {
+            forced-color-adjust: none;
+        }
+    }
+}

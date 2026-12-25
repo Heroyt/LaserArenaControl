@@ -1,0 +1,148 @@
+/*
+ * AppVestNumber: the number cell of a vest, always the same width. data-team takes the team's colour (--team-color, --team-text, set by
+ * the component). The staff's marker and the battery pack's sign lie at the right edge; with both (data-both) one above the other.
+ * data-sign check | bad is the sign's severity.
+ */
+@layer reset, tokens, base, layout, components, utilities;
+
+@layer components {
+    .app-vest-number {
+        --team-color: transparent;
+        --team-text: var(--text);
+
+        position: relative;
+        display: flex;
+        flex: none;
+        inline-size: 4em;
+        min-block-size: var(--vest-row-block-size);
+        border: thin solid var(--border);
+        background: var(--vest-cell);
+        color: var(--vest-cell-text);
+    }
+
+    .app-vest-number[data-team] {
+        background: var(--team-color);
+        color: var(--team-text);
+    }
+
+    .app-vest-number__button {
+        display: flex;
+        flex: 1;
+        align-items: center;
+        min-inline-size: 0;
+        padding: 0 0 0 var(--space-2xs);
+        border: 0;
+        background: transparent;
+        color: inherit;
+        cursor: pointer;
+    }
+
+    .app-vest-number__icon {
+        flex: none;
+        inline-size: 1rem;
+        block-size: 1rem;
+        margin-inline-end: var(--space-3xs);
+        background: currentcolor;
+        mask: url('../../../../icons/Vesta.svg') center / contain no-repeat;
+    }
+
+    .app-vest-number__icon[data-type='gun'] {
+        mask-image: url('../../../../icons/gun.svg');
+    }
+
+    .app-vest-number__marker,
+    .app-vest-number__sign {
+        position: absolute;
+        inset-block-start: 50%;
+        inset-inline-end: var(--space-3xs);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        inline-size: 1rem;
+        block-size: 1rem;
+        line-height: 1;
+        translate: 0 -50%;
+    }
+
+    /* A circle of the status colour; the light disc behind shows only through the glyph's cut-out, on any team colour. */
+    .app-vest-number__marker {
+        border-radius: 50%;
+        background: radial-gradient(circle closest-side, var(--lac-tint) 80%, transparent 85%);
+        color: var(--lac-warning);
+        box-shadow: 0 0 0.75rem color-mix(in srgb, var(--lac-shade) 60%, transparent);
+    }
+
+    .app-vest-number__marker i {
+        --fa-width: 1em;
+
+        font-size: 1rem;
+    }
+
+    /* A different shape for each state, not only a different colour: a triangle for playable, a crossed circle for broken. */
+    .app-vest-number__marker[data-status='playable'] {
+        background: none;
+        box-shadow: none;
+    }
+
+    .app-vest-number__marker[data-status='broken'] {
+        color: var(--danger);
+    }
+
+    /* A 24 px target (the smallest a finger needs) around a small chip with its own light ground: the cell may have the sign's colour. */
+    .app-vest-number__sign {
+        justify-content: flex-end;
+        inset-inline-end: 0;
+        inline-size: 1.5rem;
+        block-size: 1.5rem;
+        padding: 0 var(--space-3xs) 0 0;
+        border: 0;
+        background: transparent;
+        color: var(--warning);
+        cursor: pointer;
+    }
+
+    /* The battery glyph is 1.25 em wide: the chip is wider than it, with the same room on both sides. */
+    .app-vest-number__sign i {
+        /* Font Awesome sizes its box through these; its own rules are not in a layer and would win over properties. */
+        --fa-width: 1.125rem;
+        --fa-display: inline-flex;
+
+        align-items: center;
+        justify-content: center;
+        block-size: 1rem;
+        border-radius: var(--space-2xs);
+        background: var(--surface);
+        font-size: 0.7rem;
+    }
+
+    .app-vest-number[data-sign='bad'] .app-vest-number__sign {
+        color: var(--danger);
+    }
+
+    .app-vest-number[data-both] .app-vest-number__marker {
+        inset-block-start: var(--space-3xs);
+        translate: none;
+    }
+
+    .app-vest-number[data-both] .app-vest-number__sign {
+        align-items: flex-end;
+        inset-block: auto 0;
+        padding-block-end: var(--space-3xs);
+        translate: none;
+    }
+
+    /* A taller target for a finger; the number beside it opens the vest, so the sign does not grow sideways. */
+    @media (pointer: coarse) {
+        .app-vest-number:not([data-both]) .app-vest-number__sign {
+            block-size: 100%;
+        }
+    }
+
+    /* Drawn shapes are backgrounds, which contrast themes repaint: give them the text's system colour. */
+    @media (forced-colors: active) {
+        .app-vest-number__icon {
+            forced-color-adjust: none;
+            background-color: var(--system-text);
+        }
+    }
+}

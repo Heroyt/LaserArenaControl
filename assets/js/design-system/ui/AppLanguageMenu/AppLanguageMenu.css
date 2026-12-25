@@ -1,0 +1,50 @@
+/* AppLanguageMenu: a flag button and its popover list, below it and aligned to its end. */
+@layer reset, tokens, base, layout, components, utilities;
+
+@layer components {
+    .app-language-menu__trigger {
+        display: flex;
+        align-items: center;
+        gap: var(--space-2xs);
+        min-block-size: 2.875rem;
+        padding-inline: var(--space-s);
+        border: 0;
+        border-radius: var(--radius-control);
+        background: var(--vest-cell);
+        color: var(--vest-cell-text);
+        cursor: pointer;
+    }
+
+    .app-language-menu__list {
+        inset: auto;
+        margin: 0;
+        min-inline-size: 5rem;
+        padding: var(--space-xs) 0;
+        border: thin solid var(--overlay-border);
+        border-radius: var(--radius-control);
+        background: var(--surface);
+        color: var(--text);
+        list-style: none;
+        position-area: block-end span-inline-start;
+    }
+
+    .app-language-menu__item {
+        display: flex;
+        align-items: center;
+        gap: var(--space-xs);
+        inline-size: 100%;
+        min-block-size: var(--control-min-block-size);
+        justify-content: center;
+        padding: var(--space-2xs) var(--space-m);
+        border: 0;
+        background: transparent;
+        color: inherit;
+        cursor: pointer;
+    }
+
+    @media (hover: hover) {
+        .app-language-menu__item:hover {
+            background: var(--surface-raised);
+        }
+    }
+}

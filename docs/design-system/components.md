@@ -11,14 +11,38 @@ A component's code is one folder, `ui/<Name>/`: `<Name>.vue` and/or `<Name>.astr
 
 `Status` is one of `template` (the copy as the addon shipped it), `edited` (the copy changed; the reason is in the Deviations table) or `own` (the project's own component).
 
-| Pencil component › variant | Component | Props / variant | Status |
+| Design component (inventory) | Component | Props / variant | Status |
 | -------------------------- | --------- | --------------- | ------ |
+| Button (kit) | `AppButton` | primary, secondary, ghost, danger | template |
+| LacButton › colour, outline, icon | `AppColorButton` | `color`, `outline`, `size`, `icon`, `label` | own |
+| FloatingSelect, ModeSelect field | `AppSelect` | `floating`, slot `after` | own |
+| PackNotice | `AppNotice` | `tone` check, bad | own |
+| LacDialog, DownloadDialog | `AppModal` (wraps `AppDialog`) | `size`, `dismissible` | own |
+| LacToast | `AppToast` | `tone` | own |
+| VestNumberButton, PackSignButton | `AppVestNumber` | `vest`, `team`, `pack` | own |
+| TeamPicker | `AppTeamPicker` | `teams`, `allowed`, `collapsed` | own |
+| VestRow | `AppPlayerRow` | `vest`, `player`, `solo`, `maxSkill`, `hideVip`, `pack`, `error` | own |
+| GameControlButtons | `AppGameControls` | `status`, `controlEnabled`, `preparedEnabled`, `busy` | own |
+| game timer (live panel, header, idle screen) | `AppGameTimer` | `size` bar, panel, screen | own |
+| pack badge | `AppBadge` | `tone` ok, check, bad, out | own |
+| battery level | `AppBattery` | `level`, `empty`, `history` | own |
+| pack table of Stav vest | `AppPackTable` | `rows`, `levels`, `contacts` | own |
+| RepairDialog | `AppRepairDialog` | `name`, `today`, `busy`, `errors` | own |
+| RepairForm | `AppRepairForm` | `today`, `busy`, `errors` | own |
+| battery thresholds form | `AppThresholdForm` | `charge`, `empty`, `consoleLevel`, `busy`, `errors` | own |
+| AppTextField with `LacField` look | `AppField` | `label`, `type`, `hint`, `error` | own |
+| checkbox chips of the repair | `AppToggleChips` | `label`, `options`, model | own |
+| header navigation | `AppNavBar` | `brand`, `items`, slot `actions` | own |
+| theme switch | `AppThemeSwitch` | `theme` | own |
+| language menu | `AppLanguageMenu` | `languages` | own |
+| side panel | `AppDrawer` | `title`, `side`, `size`, model `open` | own |
+| side tabs | `AppDrawerTab` | `label`, `icon`, `color` | own |
 
 ## Stories of own components
 
 The agent asks the user once whether the project's own components get stories, and records the answer here. The template's components keep their stories either way.
 
-Stories of own components: _not decided yet_ (`yes` or `no`, the date and who decided).
+Stories of own components: `yes`, 25 Dec 2026, the owner (components are designed in Storybook and approved before any page).
 
 ## Deviations
 

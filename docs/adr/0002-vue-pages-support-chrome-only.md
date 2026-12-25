@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: superseded by ADR-0009
 date: 2026-12-25
 deciders: eSoul
 ---
@@ -29,3 +29,5 @@ This overrides [frontend.md](../project_guidelines/frontend.md#browser-support) 
 ## Implementation status as of 2026-12-25
 
 No Vue page is released yet.
+
+Superseded by [ADR-0009](0009-vue-pages-follow-the-browser-rule.md): staff use the new game page on iPads.

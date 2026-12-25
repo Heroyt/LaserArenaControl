@@ -7,7 +7,7 @@ import path from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { defineConfig, type Plugin } from 'vite';
 
-// The Vue pages; the Latte pages' assets are built by esbuild.mjs. Chrome only (the arenas run Chrome).
+// The Vue pages; the Latte pages' assets are built by esbuild.mjs. Chrome and iPad (docs/adr/0009).
 
 /** nginx serves /dist with `gzip_static`: the compressed files lie beside the originals, as esbuild leaves them. */
 const precompress = (): Plugin => ({
@@ -40,7 +40,7 @@ export default defineConfig(({ command }) => ({
     build: {
         outDir: 'dist/vite',
         assetsDir: 'assets',
-        target: 'chrome128',
+        target: 'baseline-widely-available',
     },
     plugins: [
         textCatalog({

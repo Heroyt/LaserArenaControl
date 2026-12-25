@@ -32,6 +32,7 @@ final class VuePageMessagesTest extends TestCase
 {
     private string $build;
     private VersionedInertiaFactory $factory;
+    private bool $stubbedRedis = false;
 
     protected function setUp(): void {
         parent::setUp();
@@ -39,6 +40,7 @@ final class VuePageMessagesTest extends TestCase
         $container = App::getContainer();
         if ( ! $container->isCreated('redis')) {
             $container->addService('redis', $this->createStub(Redis::class));
+            $this->stubbedRedis = true;
         }
         // The menu reads gate types from the database.
         $container->removeService('menu.builder');
@@ -60,6 +62,9 @@ final class VuePageMessagesTest extends TestCase
     protected function tearDown(): void {
         App::getContainer()->removeService('menu.builder');
         App::getInstance()->session->getFlashMessages();
+        if ($this->stubbedRedis) {
+            App::getContainer()->removeService('redis');
+        }
         FileSystem::delete($this->build);
         parent::tearDown();
     }

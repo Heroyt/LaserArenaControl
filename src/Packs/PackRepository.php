@@ -21,12 +21,19 @@ class PackRepository
     public const string SERVICE = 'pack_service';
     public const string CONSOLE = 'pack_console';
     /** Drop-outs older than this say nothing about the pack now. */
-    private const string DROPOUT_WINDOW = '-60 days';
+    public const string DROPOUT_WINDOW = '-60 days';
 
     /** Whether an agent has ever told anything about the packs of the system: their levels, or a drop-out. */
     public function isReporting(int $systemId): bool {
         return DB::select(self::BATTERIES, '1')->where('id_system = %i', $systemId)->limit(1)->fetchSingle(false) !== null
-            || $this->dropoutGames($systemId, new DateTimeImmutable('@0')) !== [];
+            || DB::query(
+                'SELECT 1 FROM %n [g] JOIN [game_events] [e] ON [e].[game_code] = [g].[game_code] AND [e].[vest] = [g].[vest_num]
+                 WHERE [g].[id_system] = %i AND [e].[type] = %s AND [e].[code] = %i LIMIT 1',
+                self::GAMES,
+                $systemId,
+                EventType::Status->value,
+                ConsoleStatus::NoShotsYet->value,
+            )->fetchSingle() !== null;
     }
 
     /**
@@ -195,9 +202,16 @@ class PackRepository
     }
 
     /**
+     * @param list<array{vest: int, count: int, at: DateTimeImmutable}>|null $dropoutGames {@see self::dropoutGames()} of at
+     *                                                                                  least the window, when read already
      * @return array<int, PackFacts> By vest number, of the packs anything is known about
      */
-    public function facts(int $systemId, DateTimeImmutable $now, ?DateTimeImmutable $contactReadAt = null): array {
+    public function facts(
+        int                $systemId,
+        DateTimeImmutable  $now,
+        ?DateTimeImmutable $contactReadAt = null,
+        ?array             $dropoutGames = null,
+    ): array {
         /** @var array<int, array<string, mixed>> $facts */
         $facts = [];
         foreach ($this->latestLevels($systemId) as $vest => $level) {
@@ -218,7 +232,7 @@ class PackRepository
             $facts[$vest]['startedAt'] = $this->optionalTime($row->started_at);
             $facts[$vest]['playedAt'] = $this->optionalTime($row->played_at);
         }
-        foreach ($this->dropoutGames($systemId, $now->modify(self::DROPOUT_WINDOW)) as $game) {
+        foreach ($dropoutGames ?? $this->dropoutGames($systemId, $now->modify(self::DROPOUT_WINDOW)) as $game) {
             // Oldest first: the last game stays.
             $facts[$game['vest']]['dropouts'] = $game['count'];
             $facts[$game['vest']]['dropoutAt'] = $game['at'];

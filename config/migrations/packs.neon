@@ -1,6 +1,12 @@
 # The state of the packs (src/Agent/README.md, "Packs"): the charge levels the agent reads from the console, what each game did to
 # each pack, and what the staff did about it. The drop-outs are read from the stored timelines of the games.
 tables:
+	# The drop-outs of the packs are read from the timelines (lg-domain's table, this adds an index to it)
+	game_events:
+		indexes:
+			-
+				name: type_code_game
+				columns: [type, code, game_code, vest]
 	pack_batteries:
 		order: 91
 		definition: '''

@@ -45,12 +45,13 @@ readonly class PackBoard
     public function rows(int $systemId): array {
         $now = $this->now();
         $since = $now->modify(self::PERIOD);
-        $facts = $this->facts($systemId, $now);
+        // The longest look back of the two: read once for the facts and the column.
+        $dropouts = $this->repository->dropoutGames($systemId, $now->modify(PackRepository::DROPOUT_WINDOW));
+        $facts = $this->facts($systemId, $now, $dropouts);
         $thresholds = $this->settings->thresholds($systemId);
         $console = $this->repository->console($systemId);
         $history = $this->repository->levelHistory($systemId, $since);
         $lost = $this->repository->lostSince($systemId, $since);
-        $dropouts = $this->repository->dropoutGames($systemId, $since);
         $repairs = $this->repository->lastRepairs($systemId);
 
         $rows = [];
@@ -71,7 +72,7 @@ readonly class PackBoard
                     : $this->evaluator->evaluate($pack, $thresholds, $now),
                 $history[$number] ?? [],
                 count(array_filter($lost[$number] ?? [], $counts)),
-                count(array_filter($dropouts, static fn (array $g): bool => $g['vest'] === $number && $counts($g['at']))),
+                count(array_filter($dropouts, static fn (array $g): bool => $g['vest'] === $number && $g['at'] >= $since && $counts($g['at']))),
                 $repairs[$number] ?? null,
                 $console[$number] ?? null,
             );
@@ -183,9 +184,12 @@ readonly class PackBoard
         return $items === [] ? null : ['id' => implode('|', $id), 'items' => $items];
     }
 
-    /** @return array<int, PackFacts> */
-    private function facts(int $systemId, DateTimeImmutable $now): array {
-        return $this->repository->facts($systemId, $now, $this->settings->contactsReadAt($systemId));
+    /**
+     * @param list<array{vest: int, count: int, at: DateTimeImmutable}>|null $dropoutGames
+     * @return array<int, PackFacts>
+     */
+    private function facts(int $systemId, DateTimeImmutable $now, ?array $dropoutGames = null): array {
+        return $this->repository->facts($systemId, $now, $this->settings->contactsReadAt($systemId), $dropoutGames);
     }
 
     /** "Vesta 6", "Zbraň 12". */

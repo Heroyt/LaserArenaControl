@@ -37,7 +37,7 @@ msgstr "Sprache"
 #: texts/catalog/shell.neon
 msgctxt "shell.loading"
 msgid "Načítání"
-msgstr "Laden von"
+msgstr "Wird geladen"
 
 #: texts/catalog/shell.neon
 msgctxt "shell.navigation.toggle"

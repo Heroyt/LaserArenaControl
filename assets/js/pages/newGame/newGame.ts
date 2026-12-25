@@ -173,6 +173,7 @@ export default function initNewGamePage() {
 				const groups = new module.default(game, gameGroupsWrapper, gameGroupTemplate, gameGroupsSelect);
 				groups.updateGroups();
 				EventServerInstance.addEventListener('game-imported', () => groups.updateGroups());
+				EventServerInstance.addReconnectListener(() => groups.updateGroups());
 
 				document.dispatchEvent(new CustomEvent('groups-module-loaded', {detail: groups}));
 			});
@@ -191,6 +192,7 @@ export default function initNewGamePage() {
 	}
 
 	EventServerInstance.addEventListener('game-imported', loadLastGames);
+	EventServerInstance.addReconnectListener(loadLastGames);
 
 	initPrintButtons();
 

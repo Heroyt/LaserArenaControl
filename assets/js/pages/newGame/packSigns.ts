@@ -143,6 +143,7 @@ export default function initPackSigns(): void {
 	};
 
 	EventServerInstance.addEventListener(['game-imported', 'game-loaded', 'game-started'], refresh);
+	EventServerInstance.addReconnectListener(refresh);
 	setInterval(refresh, REFRESH_MS);
 	refresh();
 }

@@ -21,6 +21,7 @@ window.addEventListener('load', () => {
 	initContent(form);
 
 	EventServerInstance.addEventListener('game-imported', updateContent);
+	EventServerInstance.addReconnectListener(updateContent);
 
 	function updateContent() {
 		fetchGet(form.dataset.results)

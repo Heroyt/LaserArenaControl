@@ -62,6 +62,16 @@ final class VueShellTest extends TestCase
         self::assertStringNotContainsString('app-OLD.js', $after);
     }
 
+    #[Test]
+    public function a_name_that_opens_a_script_comment_stays_inside_the_page_data(): void {
+        $name = '<!--<script>';
+        $html = $this->page(['name' => $name]);
+
+        preg_match('~type="application/json">(.*?)</script>~s', $html, $script);
+        self::assertStringNotContainsString('<', $script[1] ?? '<');
+        self::assertSame($name, self::data($html)['props']['name']);
+    }
+
     private function factory(Registry $registry): VersionedInertiaFactory {
         $psr17 = new Psr17Factory();
         $engine = new Engine();

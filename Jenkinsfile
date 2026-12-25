@@ -3,7 +3,7 @@
 // Checks of Laser Arena Control on eSoul's shared `lsrPipeline` (library `pipelines`, see `pipelines/vars/lsrPipeline.txt` of the
 // eSoul-cz/jenkins-libraries repository). The multibranch job builds `next` and pull requests into `next`, pushes nothing and
 // holds no publishing credential: there is no `deploy` rule, and publication is `ci/release.Jenkinsfile`, run by another job
-// (docker/README.md, "Publishing"). This file must not name the publishing credential: a pull request can change this file.
+// (docker/README.md, "Publishing").
 //
 // What runs (PHP 8.6, the version of the release image; composer.json needs at least 8.5):
 // - `Prepare`: `composer install`, then the application boots (`bin/console list`).

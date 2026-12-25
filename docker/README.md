@@ -31,7 +31,7 @@ The database password has no default: set `DB_PASSWORD`.
 continues as that user (`LAC_RUN_AS=root` for a mount whose owner cannot change), waits for the database, runs
 `bin/console install` (schema and **missing** basic data), clears the caches, generates the theme and runs RoadRunner.
 A failed installation step is logged as `[lac-start] ERROR` and the application starts anyway: read the log after every
-update.
+update. The same holds for a console share that is missing or not writable: a warning, and it is used once it is back.
 
 ## The running version and updates
 
@@ -75,22 +75,8 @@ moved by a separate run (`dockerMoveReleaseTag`). Every login with the publishin
 An urgent release with a known weakness names it in `.trivyignore.yaml`, each entry with a `statement` and an
 `expired_at` date. A secret is never excepted.
 
-For the first release, note in its release notes: it is not yet proven that the registry answers "not found" for a
-repository that does not exist yet, which the publication relies on; if it answers otherwise, the run stops before
-anything is public.
-
-The repository is public, and a pull request of one of its branches runs its own `Jenkinsfile`. Code cannot keep a
-credential from it; Jenkins has to:
-
-- the publishing credential (Secret text `laser-arena-registry`) lies only in the store of the folder
-  `LaserArena` (every job in that folder can use it, so only the release job goes in), never globally and never at
-  the checks job;
-- the release job is a Pipeline, the only job of that folder, started by hand, reading `ci/release.Jenkinsfile` from `next`; it builds
-  no pull request and no other branch;
-- the checks job `LaserArenaControl` holds its own read-only `scaleway_secret_key`;
-- neither job discovers pull requests from forks;
-- `next` is protected by a ruleset (a change needs a reviewed pull request);
-- the node of the release job has Docker Buildx, Python 3 and Trivy.
+The release job is a Jenkins job of its own, started by hand; the checks of branches and pull requests build and test, and
+never publish.
 
 ## Moving an arena from the old layout (`heroyt/laser-arena-control`)
 
@@ -103,9 +89,8 @@ Before the night of the move:
 
 1. In the old code volume, look for files that exist only there: `git status --ignored` in `/var/www` (local edits,
    result files under `lmx/`, anything a person added). Copy what matters.
-2. Write the new `.env`: the old one plus `DB_PASSWORD` (the password of the database, which the old application never
-   read: it used `laser-arena-control`), the Mercure keys and the two image lines. Any `DB_*` line that is already there
-   is read now: check it.
+2. Write the new `.env`: the old one plus a `DB_PASSWORD` of its own for the new database, the Mercure keys and the two
+   image lines. Any `DB_*` line that is already there is read now: check it.
 
 The move:
 

@@ -88,7 +88,7 @@ export default defineConfig(({ command }) => ({
                                 groups: [
                                     {
                                         name: 'design-system-engine',
-                                        test: /\/design-system\/ui\/AppMenu\/|\/node_modules\/(reka-ui|@floating-ui|@internationalized|@tanstack\/vue-virtual|@vueuse|aria-hidden|defu|ohash)\//,
+                                        test: /\/design-system\/ui\/(AppActionMenu|AppMenu|AppPopover|AppTooltip)\/|\/node_modules\/(reka-ui|@floating-ui|@internationalized|@tanstack\/vue-virtual|@vueuse|aria-hidden|defu|ohash)\//,
                                         priority: 2,
                                         includeDependenciesRecursively: false,
                                     },

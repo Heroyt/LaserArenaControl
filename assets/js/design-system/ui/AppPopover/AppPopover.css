@@ -1,0 +1,46 @@
+/* AppPopover: a panel with an arrow, rendered by the engine at the end of the page. */
+@layer reset, tokens, base, layout, components, utilities;
+
+@layer components {
+    .app-popover__backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: var(--z-overlay);
+        background: var(--lac-backdrop);
+    }
+
+    .app-popover {
+        z-index: var(--z-overlay);
+        max-inline-size: min(22rem, calc(100vw - var(--space-m)));
+        border: thin solid var(--overlay-border);
+        border-radius: var(--radius-surface);
+        background: var(--surface);
+        color: var(--text);
+        box-shadow: var(--shadow-overlay);
+    }
+
+    .app-popover__title {
+        margin: 0;
+        padding: var(--space-xs) var(--space-m);
+        border-block-end: thin solid var(--overlay-border);
+        border-radius: var(--radius-surface) var(--radius-surface) 0 0;
+        background: var(--vest-cell);
+        color: var(--vest-cell-text);
+        font-family: var(--font-heading);
+        font-weight: var(--weight-heading);
+    }
+
+    /* Today's popover with a header is framed in the text's colour. */
+    .app-popover:has(> .app-popover__title) {
+        border-color: var(--text);
+    }
+
+    .app-popover__body {
+        padding: var(--space-m);
+    }
+
+    .app-popover .app-popover__arrow {
+        fill: var(--surface);
+        stroke: var(--overlay-border);
+    }
+}

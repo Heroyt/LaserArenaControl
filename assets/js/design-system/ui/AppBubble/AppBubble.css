@@ -1,0 +1,48 @@
+/* AppBubble: a message bubble with an arrow, above the middle of its positioned parent. data-tone: danger, warning. */
+@layer reset, tokens, base, layout, components, utilities;
+
+@layer components {
+    .app-bubble {
+        position: absolute;
+        inset-block-end: 100%;
+        inset-inline-start: 50%;
+        translate: -50% 0;
+        z-index: 4;
+        inline-size: max-content;
+        max-inline-size: 14rem;
+        pointer-events: none;
+    }
+
+    .app-bubble__text {
+        display: block;
+        position: relative;
+        margin-block-end: var(--space-xs);
+        padding: var(--space-2xs) var(--space-xs);
+        border-radius: var(--radius-control);
+        background: var(--danger);
+        color: var(--danger-contrast);
+        font-size: var(--step--1);
+        line-height: 1.5;
+        text-align: center;
+        /* Invisible unless the system replaces the colours. */
+        outline: thin solid transparent;
+    }
+
+    .app-bubble__text::after {
+        content: '';
+        position: absolute;
+        inset-block-start: 100%;
+        inset-inline-start: calc(50% - var(--space-2xs));
+        border: var(--space-2xs) solid transparent;
+        border-block-start-color: var(--danger);
+    }
+
+    .app-bubble[data-tone='warning'] .app-bubble__text {
+        background: var(--lac-warning);
+        color: var(--lac-warning-contrast);
+    }
+
+    .app-bubble[data-tone='warning'] .app-bubble__text::after {
+        border-block-start-color: var(--lac-warning);
+    }
+}

@@ -91,6 +91,12 @@
         /* The border of dialogs and toasts (Bootstrap's translucent one). */
         --overlay-border: light-dark(rgb(0 0 0 / 17.6%), rgb(255 255 255 / 15%));
         --radius-small: 0.25rem;
+        /* Today's light blue-grey panels (--background-1, --background-2: variations, name suggestions) and the dimming behind them. */
+        --lac-panel: light-dark(#e7edf7, #161f2f);
+        --lac-panel-strong: light-dark(#b8c6db, #323c4e);
+        --lac-backdrop: rgb(0 0 0 / 40%);
+        --lac-tooltip: light-dark(var(--color-black), var(--color-white));
+        --lac-tooltip-text: light-dark(var(--color-white), var(--color-black));
         --lac-tint: var(--color-white);
 
         /* Space and radii */

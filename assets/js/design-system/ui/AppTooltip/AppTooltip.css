@@ -1,0 +1,22 @@
+/* AppTooltip: the popup is rendered by the engine. */
+@layer reset, tokens, base, layout, components, utilities;
+
+@layer components {
+    .app-tooltip {
+        z-index: var(--z-overlay);
+        max-inline-size: 16rem;
+        padding: var(--space-2xs) var(--space-xs);
+        border-radius: var(--radius-control);
+        /* The other way round than the page, as Bootstrap's tooltip. */
+        background: var(--lac-tooltip);
+        color: var(--lac-tooltip-text);
+        font-size: var(--step--1);
+        line-height: 1.5;
+        text-align: center;
+        outline: thin solid transparent;
+    }
+
+    .app-tooltip .app-tooltip__arrow {
+        fill: var(--lac-tooltip);
+    }
+}

@@ -85,7 +85,10 @@ step() {
   timeout "$limit" php -d opcache.enable_cli=0 bin/console "$@" || log "ERROR: '$*' failed; the application starts anyway. Read the output above."
 }
 
-php -d opcache.enable_cli=0 docker/production/database-ready.php "${LAC_DB_WAIT:-120}"
+# Without a database there is nothing to start: it ends the container, and Docker starts it again. Waiting only reads, so
+# a TERM ends it at once.
+php -d opcache.enable_cli=0 docker/production/database-ready.php "${LAC_DB_WAIT:-120}" &
+wait $!
 step "database schema and missing basic data" 600 install
 step "caches" 120 cache:clean -dmic
 step "routes" 120 routes:cache:compile

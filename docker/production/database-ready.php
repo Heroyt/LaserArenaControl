@@ -2,7 +2,8 @@
 
 /**
  * Start of the production image: ends with a message when no database password is set, then waits for the database, so
- * that the schema is updated also when the database container starts after the application.
+ * that the schema is updated also when the database container starts after the application. Ends with an error when it
+ * does not answer in time: the schema would never be updated by a start that went on without it.
  *
  *     php docker/production/database-ready.php [seconds]
  */
@@ -37,9 +38,12 @@ while (true) {
         exit(0);
     } catch (PDOException $e) {
         if (time() >= $deadline) {
-            // Not a reason to stay down: the application reports the database itself (/health) and recovers with it.
-            fwrite(STDERR, 'WARNING: the database does not answer: ' . $e->getMessage() . "\n");
-            exit(0);
+            fwrite(
+                STDERR,
+                '[lac-start] ERROR: the database does not answer, the container ends and Docker starts it again: '
+                . $e->getMessage() . "\n",
+            );
+            exit(1);
         }
         sleep(2);
     }

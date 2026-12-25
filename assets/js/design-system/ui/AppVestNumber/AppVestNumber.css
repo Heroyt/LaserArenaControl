@@ -78,6 +78,12 @@
         font-size: 1rem;
     }
 
+    /* A different shape for each state, not only a different colour: a triangle for playable, a crossed circle for broken. */
+    .app-vest-number__marker[data-status='playable'] {
+        background: none;
+        box-shadow: none;
+    }
+
     .app-vest-number__marker[data-status='broken'] {
         color: var(--danger);
     }

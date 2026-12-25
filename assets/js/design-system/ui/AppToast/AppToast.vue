@@ -29,5 +29,6 @@ defineEmits<{ close: [] }>();
             </button>
         </div>
         <p class="app-toast__message">{{ message }}</p>
+        <div v-if="$slots.actions" class="app-toast__actions"><slot name="actions" /></div>
     </div>
 </template>

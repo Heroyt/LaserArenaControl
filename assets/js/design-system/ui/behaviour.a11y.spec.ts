@@ -77,3 +77,22 @@ test('AppPackTable › the table is named and every row has its vest as the head
     await expect(table.getByRole('rowheader', { name: 'Zbraň 18' })).toBeVisible();
     await expect(table.getByRole('button', { name: 'Opraveno' }).first()).toHaveAccessibleDescription('Vesta 2');
 });
+
+test('AppPlayerRow › the name is never shorter than today, and targets reach 44 px where there is room', async ({ page }) => {
+    await openStory(page, 'lac-hra-appplayerrow--sirky-sekce');
+    const widths = await page.locator('[data-section]').evaluateAll((sections) =>
+        sections.map((section) => {
+            const width = (selector: string) => section.querySelector(selector)!.getBoundingClientRect().width;
+            return {
+                section: Number((section as HTMLElement).dataset.section),
+                name: width('.app-player-row__name'),
+                birthday: width('.app-player-row__birthday'),
+                team: width('.app-team-picker__team'),
+            };
+        }),
+    );
+    for (const row of widths) expect(row.name, `name at ${row.section} px`).toBeGreaterThanOrEqual(139);
+    const widest = widths.find((row) => row.section === 780)!;
+    expect(widest.birthday).toBeGreaterThanOrEqual(44);
+    expect(widest.team).toBeGreaterThanOrEqual(44);
+});

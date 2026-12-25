@@ -52,6 +52,8 @@
         block-size: 0.5rem;
         border-radius: 50%;
         background: var(--lac-tint);
+        /* A dark rim: the white dot shows on yellow and turquoise too. */
+        box-shadow: 0 0 0 0.09375rem var(--color-black);
     }
 
     .app-team-picker[data-collapsed] {

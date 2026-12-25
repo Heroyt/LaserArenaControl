@@ -45,7 +45,8 @@
         --accent: var(--color-blue-500);
         --accent-contrast: var(--color-black);
         --border: light-dark(var(--color-grey-300), var(--color-grey-700));
-        --focus-ring: var(--accent);
+        /* The ring in the text's colour, with a band of the page's colour inside it (below): visible on any ground. */
+        --focus-ring: var(--text);
         --danger: var(--color-red-500);
         --danger-contrast: var(--color-black);
         --success: var(--color-green-700);
@@ -205,6 +206,10 @@
 
 @layer components {
     /* The kit draws its links, errors and danger items in the fill colours; here they take the readable text colours. */
+    :focus-visible {
+        box-shadow: 0 0 0 0.125rem var(--surface);
+    }
+
     a:not([class]),
     :root .app-link {
         color: var(--accent-text);

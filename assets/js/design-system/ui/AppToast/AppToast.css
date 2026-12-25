@@ -69,6 +69,13 @@
         }
     }
 
+    .app-toast__actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: var(--space-xs);
+        padding: 0 var(--space-s) var(--space-s);
+    }
+
     .app-toast__message {
         margin: 0;
         padding: var(--space-s);

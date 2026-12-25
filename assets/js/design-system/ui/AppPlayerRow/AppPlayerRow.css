@@ -248,4 +248,29 @@
             background-color: var(--system-text);
         }
     }
+
+    /* Today's input group overlaps neighbours by their border: without it the name field would be 8 px shorter than today. */
+    .app-player-row__line > * + * {
+        margin-inline-start: -0.0625rem;
+    }
+
+    /*
+     * Where the row has room, the targets grow towards a finger's 44 px, and the name stays at least as wide as today (139 px):
+     * first the single buttons, then the team segments. The width of the row decides, not the device.
+     */
+    @container app-player-row (width >= 42rem) {
+        .app-player-row .app-player-row__line button.app-player-row__move,
+        .app-player-row .app-player-row__line button.app-player-row__search,
+        .app-player-row .app-player-row__line button.app-player-row__birthday,
+        .app-player-row .app-player-row__line button.app-player-row__vip,
+        .app-player-row .app-player-row__line button.app-player-row__skill {
+            inline-size: 2.75rem;
+        }
+    }
+
+    @container app-player-row (width >= 47rem) {
+        .app-player-row .app-player-row__line {
+            --team-segment-inline-size: 2.75rem;
+        }
+    }
 }

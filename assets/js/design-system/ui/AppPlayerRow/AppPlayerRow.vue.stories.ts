@@ -151,3 +151,33 @@ export const RadekSUpozornenim: Story = {
             ),
     }),
 };
+
+/** The widths the vest column has: today's page on an iPad (portrait 459 px, landscape 619 px), desktop, and a full-width portrait. */
+const sections: [number, string][] = [
+    [459, 'iPad na výšku (810–834 px), dnešní dvousloupcové rozvržení'],
+    [550, 'obrazovka 1366 px'],
+    [619, 'iPad na šířku (1024–1194 px)'],
+    [640, 'počítač 1600 px'],
+    [700, 'širší sekce'],
+    [780, 'sekce přes celou šířku na výšku (834 px)'],
+];
+export const SirkySekce: Story = {
+    name: 'Šířky sekce',
+    render: () => ({
+        setup: () => () =>
+            stack(
+                sections.map(([width, label]) =>
+                    stack(
+                        [
+                            caption(`${width} px: ${label}`),
+                            h('div', { style: { inlineSize: `${width}px` }, 'data-section': String(width) }, [
+                                h(AppPlayerRow, { teams, vest: vest(1), player: player({ name: 'Maximilián', team: 0 }) }),
+                            ]),
+                        ],
+                        '0.25rem',
+                    ),
+                ),
+                '1rem',
+            ),
+    }),
+};

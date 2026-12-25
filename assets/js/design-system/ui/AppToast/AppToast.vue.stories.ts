@@ -47,3 +47,18 @@ const appearing = {
     },
 };
 export const Objeveni: Story = { name: 'Objevení hlášení', render: () => appearing };
+export const SVracenim: Story = {
+    name: 'S tlačítkem Vrátit',
+    render: () => ({
+        setup: () => () =>
+            themes(() =>
+                h(
+                    AppToast,
+                    { tone: 'success', title: 'Stav uložen', message: 'Vesta 5: nový stav je uložený.' },
+                    {
+                        actions: () => h(AppColorButton, { outline: true, icon: 'rotate-left' }, () => 'Vrátit'),
+                    },
+                ),
+            ),
+    }),
+};

@@ -36,7 +36,7 @@ const name = computed(() => {
             <span class="app-vest-number__icon" :data-type="vest.type" aria-hidden="true"></span>
             <span class="app-vest-number__num">{{ vest.num }}</span>
             <span v-if="vest.status !== 'ok'" class="app-vest-number__marker" :data-status="vest.status" aria-hidden="true">
-                <i class="fa-solid fa-circle-exclamation"></i>
+                <i class="fa-solid" :class="vest.status === 'broken' ? 'fa-circle-xmark' : 'fa-triangle-exclamation'"></i>
             </span>
         </button>
         <button
@@ -47,7 +47,11 @@ const name = computed(() => {
             :title="pack.label"
             @click="$emit('openPack')"
         >
-            <i class="fa-solid" :class="pack.battery ? 'fa-battery-quarter' : 'fa-triangle-exclamation'" aria-hidden="true"></i>
+            <i
+                class="fa-solid"
+                :class="!pack.battery ? 'fa-triangle-exclamation' : pack.severity === 'bad' ? 'fa-battery-empty' : 'fa-battery-quarter'"
+                aria-hidden="true"
+            ></i>
         </button>
     </div>
 </template>

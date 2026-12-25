@@ -1,6 +1,6 @@
 {
   "solid": [
-    "wrench", "caret-down", "floppy-disk", "spinner",
+    "wrench", "circle-xmark", "battery-empty", "rotate-left", "caret-down", "floppy-disk", "spinner",
     "sort",
     "sort-up",
     "sort-down",

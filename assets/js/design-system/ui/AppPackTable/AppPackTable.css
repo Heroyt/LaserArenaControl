@@ -15,7 +15,13 @@
         text-align: start;
     }
 
+    /* The column names stay in view while the list scrolls. */
     .app-pack-table thead th {
+        position: sticky;
+        inset-block-start: 0;
+        z-index: 1;
+        background: var(--surface);
+        padding-block: var(--space-xs);
         padding: 0 0.7rem;
         color: var(--text-muted);
         font-size: 0.75rem;

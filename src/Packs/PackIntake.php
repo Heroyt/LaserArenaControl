@@ -108,6 +108,7 @@ readonly class PackIntake
             $lost[(int) $vest] = ! isset($sent[(int) $vest]);
         }
         $this->repository->saveGame($systemId, $gameCode, basename($path), $startedAt, $playedAt, $lost);
+        $this->events?->trigger('packs-changed', '');
     }
 
     /** The system of an agent's upload or whose results folder holds the file; with one system of the type, that one. */

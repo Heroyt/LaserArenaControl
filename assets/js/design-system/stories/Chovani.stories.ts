@@ -1,6 +1,8 @@
 /** Scenarios for the behaviour tests (ui/behaviour.a11y.spec.ts): what was done shows below the component. */
 import type { Meta, StoryObj } from '@storybook/vue3';
 import { h, ref } from 'vue';
+import { useConsoleControl } from '../../composables/useConsoleControl';
+import NotificationStack from '../../layouts/NotificationStack.vue';
 import AppGameControls from '../ui/AppGameControls/AppGameControls.vue';
 import AppModal from '../ui/AppModal/AppModal.vue';
 import AppNotice from '../ui/AppNotice/AppNotice.vue';
@@ -170,6 +172,17 @@ export const HlaseniPredDialogem: Story = {
                     ...(toast.value ? [h(AppToast, { tone: 'info', message: 'Hra je nahraná.' })] : []),
                     h(AppModal, { open: open.value, title: 'Dialog' }, () => 'Obsah'),
                 ]);
+        },
+    }),
+};
+
+/** A console command whose error reaches the person: the stack the staff pages' layout shows. */
+export const ChybaKonzole: Story = {
+    name: 'Chyba příkazu konzole',
+    render: () => ({
+        setup() {
+            const console = useConsoleControl(1, '');
+            return () => stack([button('Nahrát', () => void console.load('0-TEAM')), h(NotificationStack)]);
         },
     }),
 };

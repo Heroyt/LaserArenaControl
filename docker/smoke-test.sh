@@ -105,6 +105,10 @@ results() { ls "$GOLDEN"/evo5-*.game | grep -v -e _error -e payload; }
 
 imported() { sql "SELECT COUNT(*) FROM result_file_imports WHERE status = 'imported' AND path LIKE '%/smoke-%'"; }
 games() { sql "SELECT COUNT(*) FROM evo5_games"; }
+# The games that the imported result files of this test led to, each counted once.
+imported_games() {
+  sql "SELECT COUNT(DISTINCT g.code) FROM result_file_imports i JOIN evo5_games g ON g.code = i.last_game_code WHERE i.status = 'imported' AND i.path LIKE '%/smoke-%'"
+}
 
 wait_for_imports() { # $1 = expected number of result files
   end=$(($(date +%s) + 240))
@@ -198,9 +202,12 @@ sleep 4
 dc kill php >/dev/null 2>&1
 start_stack "the start after a power cut"
 wait_for_imports 13
-# One game for every result file: none lost, none twice.
+# One game for every result file, none lost and no two in one. A copy of real data may hold some of them already, so the
+# games are found through the imports; the table growing by more would be a game stored a second time.
+stored="$(imported_games)"
+[ "$stored" = 13 ] || fail "13 result files are stored as $stored games"
 games_after="$(games)"
-[ "$games_after" = "$((games_before + 13))" ] || fail "13 result files made $((games_after - games_before)) games"
+[ "$((games_after - games_before))" -le 13 ] || fail "13 result files added $((games_after - games_before)) games"
 page /health >/dev/null || fail "/health after the restarts"
 
 say "restart button"

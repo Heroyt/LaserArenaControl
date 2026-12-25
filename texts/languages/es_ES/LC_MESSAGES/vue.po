@@ -109,6 +109,216 @@ msgctxt "game.ui.error"
 msgid "Chyba"
 msgstr "Error"
 
+#: texts/catalog/packs.neon
+msgctxt "packs.batteryHistory"
+msgid "Průběh baterie: %{levels}"
+msgstr "Historial de la batería: %{levels}"
+
+#: texts/catalog/packs.neon
+msgctxt "packs.charged"
+msgid "Nabitá"
+msgstr "Cargada"
+
+#: texts/catalog/packs.neon
+msgctxt "packs.column.actions"
+msgid "Akce"
+msgstr "Acciones"
+
+#: texts/catalog/packs.neon
+msgctxt "packs.column.battery"
+msgid "Baterie"
+msgstr "Batería"
+
+#: texts/catalog/packs.neon
+msgctxt "packs.column.dropouts"
+msgid "Hry s výpadky (30 dní)"
+msgstr "Partidos con cortes (30 días)"
+
+#: texts/catalog/packs.neon
+msgctxt "packs.column.lastContact"
+msgid "Poslední kontakt"
+msgstr "Último contacto"
+
+#: texts/catalog/packs.neon
+msgctxt "packs.column.lost"
+msgid "Neposlané výsledky (30 dní)"
+msgstr "Resultados no enviados (30 días)"
+
+#: texts/catalog/packs.neon
+msgctxt "packs.column.service"
+msgid "Servis a poznámka"
+msgstr "Servicio y nota"
+
+#: texts/catalog/packs.neon
+msgctxt "packs.column.state"
+msgid "Stav"
+msgstr "Estado"
+
+#: texts/catalog/packs.neon
+msgctxt "packs.column.vest"
+msgid "Vesta"
+msgstr "Chaleco"
+
+#: texts/catalog/packs.neon
+msgctxt "packs.contacts.hint"
+msgid "Kontakt a servisní data vest: otevřete v konzoli System > System Use."
+msgstr "Datos de contacto y servicio de los chalecos: abra System > System Use en la consola."
+
+#: texts/catalog/packs.neon
+msgctxt "packs.contacts.never"
+msgid "Zatím nenačteno."
+msgstr "Aún no se han leído."
+
+#: texts/catalog/packs.neon
+msgctxt "packs.contacts.readAt"
+msgid "Naposledy načteno: %{at}"
+msgstr "Última lectura: %{at}"
+
+#: texts/catalog/packs.neon
+msgctxt "packs.date.assembly"
+msgid "Napájecí sada %{date}"
+msgstr "Conjunto de alimentación %{date}"
+
+#: texts/catalog/packs.neon
+msgctxt "packs.date.battery"
+msgid "Baterie %{date}"
+msgstr "Batería %{date}"
+
+#: texts/catalog/packs.neon
+msgctxt "packs.date.cable"
+msgid "Kabel %{date}"
+msgstr "Cable %{date}"
+
+#: texts/catalog/packs.neon
+msgctxt "packs.date.repaired"
+msgid "Opraveno %{date}"
+msgstr "Reparado %{date}"
+
+#: texts/catalog/packs.neon
+msgctxt "packs.manual.broken"
+msgid "Nefunkční"
+msgstr "No funciona"
+
+#: texts/catalog/packs.neon
+msgctxt "packs.manual.failed"
+msgid "Stav vesty se nepodařilo uložit."
+msgstr "No se ha podido guardar el estado del chaleco."
+
+#: texts/catalog/packs.neon
+msgctxt "packs.manual.label"
+msgid "Ruční stav %{number}"
+msgstr "Estado manual %{number}"
+
+#: texts/catalog/packs.neon
+msgctxt "packs.manual.ok"
+msgid "V pořádku"
+msgstr "Correcto"
+
+#: texts/catalog/packs.neon
+msgctxt "packs.manual.playable"
+msgid "Hratelná"
+msgstr "Jugable"
+
+#: texts/catalog/packs.neon
+msgctxt "packs.noAgent"
+msgid "Stav vest se ukáže u systému s agentem."
+msgstr "El estado de los chalecos se muestra en un sistema con agente."
+
+#: texts/catalog/packs.neon
+msgctxt "packs.part.battery"
+msgid "Baterie"
+msgstr "Batería"
+
+#: texts/catalog/packs.neon
+msgctxt "packs.part.cable"
+msgid "Kabel / nabíjení"
+msgstr "Cable / carga"
+
+#: texts/catalog/packs.neon
+msgctxt "packs.part.gun"
+msgid "Zbraň / optika"
+msgstr "Arma / óptica"
+
+#: texts/catalog/packs.neon
+msgctxt "packs.part.other"
+msgid "Jiné"
+msgstr "Otro"
+
+#: texts/catalog/packs.neon
+msgctxt "packs.part.radio"
+msgid "Anténa / rádio"
+msgstr "Antena / radio"
+
+#: texts/catalog/packs.neon
+msgctxt "packs.part.sensors"
+msgid "Senzory"
+msgstr "Sensores"
+
+#: texts/catalog/packs.neon
+msgctxt "packs.repair.at"
+msgid "Kdy"
+msgstr "Cuándo"
+
+#: texts/catalog/packs.neon
+msgctxt "packs.repair.back"
+msgid "Zpět"
+msgstr "Atrás"
+
+#: texts/catalog/packs.neon
+msgctxt "packs.repair.effect"
+msgid "Upozornění zmizí a čísla se počítají znovu od tohoto data."
+msgstr "El aviso desaparece y las cifras se cuentan de nuevo desde esta fecha."
+
+#: texts/catalog/packs.neon
+msgctxt "packs.repair.heading"
+msgid "%{name}: co se opravilo?"
+msgstr "%{name}: ¿qué se ha reparado?"
+
+#: texts/catalog/packs.neon
+msgctxt "packs.repair.note"
+msgid "Poznámka"
+msgstr "Nota"
+
+#: texts/catalog/packs.neon
+msgctxt "packs.repair.save"
+msgid "Uložit"
+msgstr "Guardar"
+
+#: texts/catalog/packs.neon
+msgctxt "packs.repaired"
+msgid "Opraveno"
+msgstr "Reparado"
+
+#: texts/catalog/packs.neon
+msgctxt "packs.thresholds.charge"
+msgid "Nabít před hrou při úrovni nejvýše"
+msgstr "Cargar antes de jugar con nivel máximo de"
+
+#: texts/catalog/packs.neon
+msgctxt "packs.thresholds.empty"
+msgid "Vybitá při úrovni nejvýše"
+msgstr "Agotada con nivel máximo de"
+
+#: texts/catalog/packs.neon
+msgctxt "packs.thresholds.emptyHint"
+msgid "Prázdné = jako na konzoli."
+msgstr "Vacío = como en la consola."
+
+#: texts/catalog/packs.neon
+msgctxt "packs.thresholds.heading"
+msgid "Kdy upozornit na baterii"
+msgstr "Cuándo avisar sobre la batería"
+
+#: texts/catalog/packs.neon
+msgctxt "packs.thresholds.save"
+msgid "Uložit"
+msgstr "Guardar"
+
+#: texts/catalog/packs.neon
+msgctxt "packs.title"
+msgid "Stav vest"
+msgstr "Estado de los chalecos"
+
 #: texts/catalog/shell.neon
 msgctxt "shell.close"
 msgid "Zavřít"

@@ -7,7 +7,7 @@ import { createCatalog, installCatalog, loadLocale, loadTexts, type Locale } fro
 import type { TeamDef } from '../ui/gameTypes';
 
 // The application's Vite plugin loads a component's texts with it; the Storybook has no plugin, so the group is loaded here.
-await loadTexts(['game']);
+await loadTexts(['game', 'packs']);
 const catalog = createCatalog({ locale: 'cs_CZ' });
 setup((app) => installCatalog(app, catalog));
 
@@ -48,6 +48,9 @@ const TodayImage = defineComponent({
             },
         }),
 });
+
+/** Today's white on the red state badge fails the contrast check (3.3 : 1); black passes. The owner decides. */
+export const readable = (content: VNodeChild) => h('div', { style: { '--color-white': '#000', display: 'contents' } }, [content]);
 
 /** "Dnes | nově": today's picture left, the live component right, both at page scale. */
 export function compare(title: string, today: Today[], now: () => VNodeChild) {

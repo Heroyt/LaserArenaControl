@@ -102,6 +102,10 @@ readonly class PackBoard
         foreach ($this->vests($systemId) as $vest) {
             $number = (int) $vest->vestNum;
             $names[$number] = $this->name($vest);
+            // Marked as broken: the page shows that mark, and nothing about its battery.
+            if ($vest->status === VestStatus::BROKEN) {
+                continue;
+            }
             $status = $this->evaluator->evaluate($facts[$number] ?? new PackFacts(), $thresholds, $now);
             if ($status->severity !== PackSeverity::OK) {
                 $vests[$number] = [

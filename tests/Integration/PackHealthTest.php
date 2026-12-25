@@ -198,6 +198,7 @@ final class PackHealthTest extends TestCase
         DB::update('system_vests', ['status' => 'broken'], ['id_vest = %i', $this->vests[2]]);
         Vest::clearModelCache();
         self::assertStringContainsString('Ručně označená jako nefunkční.', $this->page('/settings/packs'));
+        self::assertArrayNotHasKey(2, $this->signs()['vests']);
         DB::update('system_vests', ['status' => 'ok'], ['id_vest = %i', $this->vests[2]]);
         Vest::clearModelCache();
 

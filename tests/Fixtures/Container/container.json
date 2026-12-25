@@ -386,13 +386,6 @@
                 "nette.inject": true
             }
         },
-        "#App\\Http\\Controllers\\Api\\Updater": {
-            "type": "App\\Http\\Controllers\\Api\\Updater",
-            "tags": {
-                "controllers": true,
-                "nette.inject": true
-            }
-        },
         "#App\\Http\\Controllers\\GameControl": {
             "type": "App\\Http\\Controllers\\GameControl",
             "tags": {
@@ -2132,10 +2125,6 @@
         "tournamentProvider": {
             "type": "App\\Competition\\Services\\TournamentProvider",
             "tags": []
-        },
-        "version": {
-            "type": "App\\Services\\VersionService",
-            "tags": []
         }
     },
     "wiring": {
@@ -3147,11 +3136,6 @@
                 "#App\\Http\\Controllers\\Api\\Tasks"
             ]
         ],
-        "App\\Http\\Controllers\\Api\\Updater": [
-            [
-                "#App\\Http\\Controllers\\Api\\Updater"
-            ]
-        ],
         "App\\Http\\Controllers\\E403": [
             [
                 "roadrunner.httpErrorHandler.403"
@@ -3577,11 +3561,6 @@
                 "resultPrecache"
             ]
         ],
-        "App\\Services\\VersionService": [
-            [
-                "version"
-            ]
-        ],
         "App\\Tasks\\GameHighlightsTask": [
             [
                 "task.gamesHighlights"
@@ -3788,8 +3767,7 @@
                 "#App\\Http\\Controllers\\Api\\Packs",
                 "#App\\Http\\Controllers\\Api\\PriceGroups",
                 "#App\\Http\\Controllers\\Api\\Results",
-                "#App\\Http\\Controllers\\Api\\Tasks",
-                "#App\\Http\\Controllers\\Api\\Updater"
+                "#App\\Http\\Controllers\\Api\\Tasks"
             ]
         ],
         "Lsr\\Core\\Controllers\\Controller": [
@@ -3818,7 +3796,6 @@
                 "#App\\Http\\Controllers\\Api\\PriceGroups",
                 "#App\\Http\\Controllers\\Api\\Results",
                 "#App\\Http\\Controllers\\Api\\Tasks",
-                "#App\\Http\\Controllers\\Api\\Updater",
                 "#App\\Http\\Controllers\\GameControl",
                 "#App\\Http\\Controllers\\GameGroups",
                 "#App\\Http\\Controllers\\GamesList",
@@ -4010,7 +3987,6 @@
                 "#App\\Http\\Controllers\\Api\\PriceGroups",
                 "#App\\Http\\Controllers\\Api\\Results",
                 "#App\\Http\\Controllers\\Api\\Tasks",
-                "#App\\Http\\Controllers\\Api\\Updater",
                 "#App\\Http\\Controllers\\GameControl",
                 "#App\\Http\\Controllers\\GameGroups",
                 "#App\\Http\\Controllers\\GamesList",

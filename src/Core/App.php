@@ -26,6 +26,15 @@ class App extends \Lsr\Core\App
         }
     }
 
+    /**
+     * The `?v=` of asset URLs: a new image changes it, and so does the number in `config.ini` that the cache settings
+     * increment.
+     */
+    #[Override]
+    public function getCacheVersion(): int {
+        return parent::getCacheVersion() + (BuildInfo::current()?->cacheVersion() ?? 0);
+    }
+
     public static function getMenu(string $type = 'menu'): array {
         /** @var Cache $cache */
         $cache = self::getService('cache');

@@ -103,7 +103,6 @@ GET     /tournament/{id}/teams -> App\Competition\Controllers\TournamentControll
 GET     /tournament/{id}/teams/auto -> App\Competition\Controllers\TournamentController::autoTeams [] name=tournament-teams-auto
 POST    /api/agent/v0/messages -> App\Http\Controllers\Api\AgentEndpoint::messages [] name=
 POST    /api/agent/v0/results -> App\Http\Controllers\Api\AgentEndpoint::results [] name=
-POST    /api/build -> App\Http\Controllers\Api\Updater::build [] name=
 POST    /api/cache/clear -> App\Http\Controllers\Api\Cache::clearAll [] name=cache-clear
 POST    /api/cache/clear/config -> App\Http\Controllers\Api\Cache::clearConfig [] name=cache-clear-config
 POST    /api/cache/clear/di -> App\Http\Controllers\Api\Cache::clearDi [] name=cache-clear-di
@@ -125,10 +124,6 @@ POST    /api/games/{code}/recalcSkill -> App\Http\Controllers\Api\GameHelpers::r
 POST    /api/games/{code}/sync -> App\Http\Controllers\Api\Games::syncGame [] name=
 POST    /api/gates/start -> App\Http\Controllers\Api\Gates::start [] name=
 POST    /api/gates/stop -> App\Http\Controllers\Api\Gates::stop [] name=
-POST    /api/git/fetch -> App\Http\Controllers\Api\Updater::fetch [] name=
-POST    /api/git/pull -> App\Http\Controllers\Api\Updater::pull [] name=
-POST    /api/git/status -> App\Http\Controllers\Api\Updater::status [] name=
-POST    /api/install -> App\Http\Controllers\Api\Updater::install [] name=
 POST    /api/mount -> App\Http\Controllers\Api\Mount::mount [] name=
 POST    /api/pricegroups -> App\Http\Controllers\Api\PriceGroups::create [] name=api-price-groups-create
 POST    /api/pricegroups/{id} -> App\Http\Controllers\Api\PriceGroups::update [] name=
@@ -140,7 +135,6 @@ POST    /api/tasks/precache -> App\Http\Controllers\Api\Tasks::planGamePrecache 
 POST    /api/tournament/sync -> App\Competition\Controllers\Api\Tournaments::sync [] name=
 POST    /api/tournament/{id}/recalc -> App\Competition\Controllers\Api\Tournaments::recalculatePoints [] name=
 POST    /api/tournament/{id}/sync/games -> App\Competition\Controllers\Api\Tournaments::syncGames [] name=
-POST    /api/update -> App\Http\Controllers\Api\Updater::update [] name=
 POST    /control/cancel -> App\Http\Controllers\GameControl::cancelDownload [] name=cancelDownload
 POST    /control/cancel/{id} -> App\Http\Controllers\GameControl::cancelDownload [] name=
 POST    /control/load -> App\Http\Controllers\GameControl::load [] name=loadGame

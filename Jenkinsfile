@@ -50,6 +50,15 @@ lsrPipeline(
         'Production image amd64': { imageCheck('amd64') },
         'Production image arm64': { imageCheck('arm64') },
     ],
+    // The image checks take minutes on two builders: a pull request runs them only when it touches the images, the
+    // dependencies, the frontend build or what the start of a container runs. A branch build always does.
+    changeFilter: [
+        areas : [image: [add: [
+            'composer.json', 'composer.lock', 'package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', 'esbuild.mjs', 'vite.config.ts',
+            'psr-worker.php', 'bin/**', 'include/**', 'config/**', 'src/Install/**', 'src/Core/**',
+        ]]],
+        stages: ['Production image amd64': ['image'], 'Production image arm64': ['image']],
+    ],
     deploy: [],
 )
 

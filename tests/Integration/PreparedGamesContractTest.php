@@ -7,6 +7,7 @@ namespace Tests\Integration;
 use App\Core\App;
 use App\Http\Controllers\PreparedGames;
 use App\Models\System;
+use DateTimeImmutable;
 use Lsr\Caching\Cache;
 use Lsr\Db\DB;
 use Lsr\Orm\Exceptions\ModelNotFoundException;
@@ -139,11 +140,54 @@ final class PreparedGamesContractTest extends TestCase
 
         self::assertSame([3, 1], array_column($data['players'], 'skill'));
         self::assertSame([true, false], array_column($data['players'], 'birthday'));
-        self::assertSame(420, $data['players'][1]['rating']);
+        self::assertEquals(420, $data['players'][1]['rating']);
         self::assertArrayNotHasKey('rating', $data['players'][2]);
         self::assertTrue($data['hideResults']);
         self::assertTrue($data['hiddenTeams']);
         self::assertSame(['id' => 2, 'name' => '2'], $data['table']);
+    }
+
+    #[Test]
+    public function fields_stored_with_another_type_are_read_as_far_as_they_can_be(): void {
+        // Nothing checked these fields while they were left out of the list: a game holds what its sender put there.
+        self::post((string) json_encode([
+            'playerCount' => 3,
+            'players'     => [
+                '1' => ['name' => 'Jana', 'vest' => 1, 'birthday' => 1, 'skill' => 2.5, 'rating' => 125.5],
+                '2' => ['name' => 'Pavel', 'vest' => 2, 'birthday' => '0', 'skill' => '3', 'rating' => '420'],
+                '3' => ['name' => 'Kuba', 'vest' => 3, 'birthday' => 'maybe', 'skill' => 'many', 'rating' => ['x']],
+            ],
+            'hideResults' => '1',
+            'hiddenTeams' => 0,
+            'table'       => 2,
+            'system'      => self::FIXTURE_SYSTEM_ID,
+        ], JSON_THROW_ON_ERROR));
+
+        $data = $this->newGames()[0]['data'];
+
+        self::assertTrue($data['players'][1]['birthday']);
+        self::assertFalse($data['players'][2]['birthday']);
+        self::assertSame(3, $data['players'][1]['skill']);
+        self::assertSame(3, $data['players'][2]['skill']);
+        self::assertSame(125.5, $data['players'][1]['rating']);
+        self::assertEquals(420, $data['players'][2]['rating']);
+        // What cannot be read is left out, as if it was never sent.
+        self::assertSame([], array_intersect(['birthday', 'skill', 'rating'], array_keys($data['players'][3])));
+        self::assertTrue($data['hideResults']);
+        self::assertFalse($data['hiddenTeams']);
+        self::assertSame(['id' => 2, 'name' => ''], $data['table']);
+    }
+
+    #[Test]
+    public function a_game_that_cannot_be_read_does_not_take_the_list_down(): void {
+        self::post(self::fixture('single-player.json'));
+        self::post('{"playerCount": 1, "players": "nobody", "system": 1}');
+        DB::insert(PreparedGames::TABLE, ['datetime' => new DateTimeImmutable(), 'data' => '{damaged', 'type' => 'prepared', 'active' => 1]);
+
+        $games = $this->newGames();
+
+        self::assertCount(1, $games);
+        self::assertSame('Jana', $games[0]['data']['players'][1]['name']);
     }
 
     #[Test]

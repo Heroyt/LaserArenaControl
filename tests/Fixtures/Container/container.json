@@ -804,6 +804,10 @@
             "type": "App\\Agent\\Timeline\\GameTimelines",
             "tags": []
         },
+        "assets.registry": {
+            "type": "Nette\\Assets\\Registry",
+            "tags": []
+        },
         "cache": {
             "type": "Lsr\\Caching\\Cache",
             "tags": []
@@ -1246,6 +1250,25 @@
         },
         "image": {
             "type": "App\\Services\\ImageService",
+            "tags": []
+        },
+        "inertia.factory": {
+            "type": "App\\Http\\Inertia\\VersionedInertiaFactory",
+            "tags": {
+                "inertia": true,
+                "lsr": true
+            }
+        },
+        "inertia.middleware": {
+            "type": "Lsr\\Inertia\\Middleware\\InertiaMiddleware",
+            "tags": {
+                "inertia": true,
+                "lsr": true,
+                "middleware": true
+            }
+        },
+        "inertia.options": {
+            "type": "Lsr\\Inertia\\Services\\InertiaOptions",
             "tags": []
         },
         "lasermaxx.regression": {
@@ -2042,6 +2065,10 @@
         },
         "telemetry.logStorage": {
             "type": "Lsr\\Logging\\Storage\\FilteredStorage",
+            "tags": []
+        },
+        "templating.latte.assets": {
+            "type": "Nette\\Bridges\\AssetsLatte\\LatteExtension",
             "tags": []
         },
         "templating.latte.lac": {
@@ -3258,6 +3285,11 @@
                 "#App\\Http\\Controllers\\System\\System"
             ]
         ],
+        "App\\Http\\Inertia\\VersionedInertiaFactory": [
+            [
+                "inertia.factory"
+            ]
+        ],
         "App\\Latte\\LacExtension": [
             [
                 "templating.latte.lac"
@@ -3630,6 +3662,7 @@
                 "lsr.latte.extension.cache",
                 "lsr.latte.extension.lsr",
                 "lsr.latte.extension.translator",
+                "templating.latte.assets",
                 "templating.latte.lac"
             ]
         ],
@@ -3906,6 +3939,26 @@
                 "lsr.csrf.helper"
             ]
         ],
+        "Lsr\\Inertia\\Factory\\InertiaFactory": [
+            [
+                "inertia.factory"
+            ]
+        ],
+        "Lsr\\Inertia\\Factory\\InertiaFactoryInterface": [
+            [
+                "inertia.factory"
+            ]
+        ],
+        "Lsr\\Inertia\\Middleware\\InertiaMiddleware": [
+            [
+                "inertia.middleware"
+            ]
+        ],
+        "Lsr\\Inertia\\Services\\InertiaOptions": {
+            "2": [
+                "inertia.options"
+            ]
+        },
         "Lsr\\Interfaces\\ControllerInterface": [
             [
                 "#App\\Arena\\Tables\\Controllers\\SettingsController",
@@ -4377,6 +4430,16 @@
                 "symfony.normalizer.dibiRow"
             ]
         ],
+        "Nette\\Assets\\Registry": [
+            [
+                "assets.registry"
+            ]
+        ],
+        "Nette\\Bridges\\AssetsLatte\\LatteExtension": [
+            [
+                "templating.latte.assets"
+            ]
+        ],
         "Nette\\Bridges\\CacheLatte\\CacheExtension": [
             [
                 "lsr.latte.extension.cache"
@@ -4497,6 +4560,11 @@
         "Psr\\Http\\Message\\StreamFactoryInterface": [
             [
                 "request.streamFactory"
+            ]
+        ],
+        "Psr\\Http\\Server\\MiddlewareInterface": [
+            [
+                "inertia.middleware"
             ]
         ],
         "Psr\\Http\\Server\\RequestHandlerInterface": [

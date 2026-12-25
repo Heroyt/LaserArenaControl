@@ -1,0 +1,9 @@
+extensions:
+	inertia: Lsr\Inertia\DI\InertiaExtension
+inertia:
+	rootId: app
+
+services:
+	# Every Inertia instance carries the version of the Vue build.
+	inertia.factory:
+		create: App\Http\Inertia\VersionedInertiaFactory(normalizer: @symfony.serializer, manifest: %constants.appDir%dist/vite/.vite/manifest.json)

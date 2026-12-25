@@ -1,0 +1,11 @@
+extensions:
+	assets: Nette\Bridges\AssetsDI\DIExtension
+assets:
+	basePath: %constants.appDir%
+	baseUrl: /
+	mapping:
+		# The Vite build of the Vue pages (vite.config.ts); nginx serves only assets/, dist/ and upload/.
+		default:
+			type: vite
+			path: %constants.appDir%dist/vite/
+			url: /dist/vite/

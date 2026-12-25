@@ -37,7 +37,7 @@
     "cs": "./vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php --dry-run --diff"
   },
   "require": {
-    "php": "^8.4",
+    "php": "^8.5",
     "ext-curl": "*",
     "ext-fileinfo": "*",
     "ext-gettext": "*",
@@ -97,7 +97,10 @@
     "lsr/scheduler": "^0.1.4",
     "symfony/process": "^7",
     "nette/neon": "^3.4",
-    "lsr/otel": "^0.1.9"
+    "lsr/otel": "^0.1.9",
+    "lsr/inertia": "^0.1.9",
+    "lsr/text-catalog": "^0.5",
+    "nette/assets": "^1.0"
   },
   "require-dev": {
     "roave/security-advisories": "dev-latest",

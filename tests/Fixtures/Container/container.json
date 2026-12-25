@@ -1253,7 +1253,7 @@
             "tags": []
         },
         "inertia.factory": {
-            "type": "App\\Http\\Inertia\\VersionedInertiaFactory",
+            "type": "Lsr\\Inertia\\Factory\\InertiaFactoryInterface",
             "tags": {
                 "inertia": true,
                 "lsr": true
@@ -1273,6 +1273,14 @@
         },
         "inertia.sharedProps": {
             "type": "App\\Http\\Inertia\\SharedProps",
+            "tags": []
+        },
+        "inertia.versionedFactory": {
+            "type": "App\\Http\\Inertia\\VersionedInertiaFactory",
+            "tags": []
+        },
+        "inertia.viteBuild": {
+            "type": "App\\Http\\Inertia\\ViteBuild",
             "tags": []
         },
         "lasermaxx.regression": {
@@ -3296,7 +3304,12 @@
         ],
         "App\\Http\\Inertia\\VersionedInertiaFactory": [
             [
-                "inertia.factory"
+                "inertia.versionedFactory"
+            ]
+        ],
+        "App\\Http\\Inertia\\ViteBuild": [
+            [
+                "inertia.viteBuild"
             ]
         ],
         "App\\Latte\\LacExtension": [
@@ -3948,16 +3961,14 @@
                 "lsr.csrf.helper"
             ]
         ],
-        "Lsr\\Inertia\\Factory\\InertiaFactory": [
-            [
+        "Lsr\\Inertia\\Factory\\InertiaFactoryInterface": {
+            "0": [
+                "inertia.versionedFactory"
+            ],
+            "2": [
                 "inertia.factory"
             ]
-        ],
-        "Lsr\\Inertia\\Factory\\InertiaFactoryInterface": [
-            [
-                "inertia.factory"
-            ]
-        ],
+        },
         "Lsr\\Inertia\\Middleware\\InertiaMiddleware": [
             [
                 "inertia.middleware"

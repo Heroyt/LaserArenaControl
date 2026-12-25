@@ -22,12 +22,12 @@
           href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap">
     <link rel="stylesheet" href="/dist/fontawesome.css?v={\App\Core\App::getInstance()->getCacheVersion()}">
     <link rel="stylesheet" href="/dist/theme.css?v={\App\DataObjects\Theme::getCssVersion()}">
-    {asset 'assets/css/app.css'}
+    {asset viteAsset('assets/css/app.css')}
     <title data-inertia="">{$shell['appName']}</title>
     {$inertiaHead|noescape}
 </head>
 <body>
     {$inertiaBody|noescape}
-    {asset 'assets/js/app.ts'}
+    {asset viteAsset('assets/js/app.ts')}
 </body>
 </html>

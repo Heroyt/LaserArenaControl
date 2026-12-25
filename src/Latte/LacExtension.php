@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Latte;
 
+use App\Http\Inertia\ViteBuild;
 use App\Latte\Nodes\IconNode;
 use App\Services\FontAwesomeManager;
 use Generator;
@@ -23,6 +24,7 @@ class LacExtension extends Extension
     public function __construct(
         private readonly SerializerInterface $serializer,
         private readonly FontAwesomeManager  $fontAwesomeManager,
+        private readonly ViteBuild           $viteBuild,
     ) {
     }
 
@@ -93,6 +95,8 @@ class LacExtension extends Extension
             'faRegular' => [$this->fontAwesomeManager, 'regular'],
             'faBrands' => [$this->fontAwesomeManager, 'brands'],
             'fa'       => [$this->fontAwesomeManager, 'icon'],
+            // A file of the Vue build, for {asset} in templates/inertia.latte.
+            'viteAsset' => $this->viteBuild->asset(...),
         ];
     }
 

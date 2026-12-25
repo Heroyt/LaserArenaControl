@@ -4,34 +4,26 @@ declare(strict_types=1);
 
 namespace App\Http\Inertia;
 
-use Lsr\Inertia\Factory\InertiaFactory;
+use Lsr\Inertia\Factory\InertiaFactoryInterface;
 use Lsr\Inertia\Services\Inertia;
-use Lsr\Interfaces\ViewFactoryInterface;
-use Psr\Http\Message\ResponseFactoryInterface;
 use Psr\Http\Message\ServerRequestInterface;
-use Psr\Http\Message\StreamFactoryInterface;
-use Symfony\Component\Serializer\Normalizer\NormalizerInterface;
 
 /**
  * Stamps every Inertia instance with the version of the Vue build, so a page open since before an update is loaded
- * again (409) instead of asking for files that are gone.
+ * again (409) instead of asking for files that are gone. The instances themselves come from the factory of
+ * `lsr/inertia`, built with everything its `inertia:` configuration says (options, SSR).
  */
-final readonly class VersionedInertiaFactory extends InertiaFactory
+final readonly class VersionedInertiaFactory implements InertiaFactoryInterface
 {
     public function __construct(
-        ResponseFactoryInterface $responseFactory,
-        StreamFactoryInterface   $streamFactory,
-        ViewFactoryInterface     $viewFactory,
-        NormalizerInterface      $normalizer,
-        private string           $manifest,
+        private InertiaFactoryInterface $factory,
+        private ViteBuild               $build,
     ) {
-        parent::__construct($responseFactory, $streamFactory, $viewFactory, $normalizer);
     }
 
     public function fromRequest(ServerRequestInterface $request): Inertia {
-        $inertia = parent::fromRequest($request);
-        $hash = is_file($this->manifest) ? hash_file('xxh128', $this->manifest) : false;
-        $inertia->version = $hash === false ? null : $hash;
+        $inertia = $this->factory->fromRequest($request);
+        $inertia->version = $this->build->refresh();
         return $inertia;
     }
 }

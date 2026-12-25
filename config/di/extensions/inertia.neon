@@ -6,6 +6,11 @@ inertia:
 services:
 	# The `shell` prop of the Vue pages.
 	inertia.sharedProps: App\Http\Inertia\SharedProps
-	# Every Inertia instance carries the version of the Vue build.
+	# Every Inertia instance carries the version of the Vue build. The extension's factory builds the instances, so the
+	# options above reach them.
+	inertia.viteBuild: App\Http\Inertia\ViteBuild
 	inertia.factory:
-		create: App\Http\Inertia\VersionedInertiaFactory(normalizer: @symfony.serializer, manifest: %constants.appDir%dist/vite/.vite/manifest.json)
+		autowired: false
+		# Several normalizers exist: the one of the whole serializer. Merged with the extension's own arguments.
+		arguments: [normalizer: @symfony.serializer]
+	inertia.versionedFactory: App\Http\Inertia\VersionedInertiaFactory(@inertia.factory)

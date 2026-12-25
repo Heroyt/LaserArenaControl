@@ -8,6 +8,16 @@
 	}
 }
 
+// Room for the sign beside the number, and for the staff's own marker when a row has both. Every row widens, so the
+// names stay aligned.
+#new-game-content:has(.pack-sign-button) .vest-num {
+	width: 5.75em;
+}
+
+#new-game-content:has(.pack-sign .vest-status-icon) .vest-num {
+	width: 6.75em;
+}
+
 // Its own light ground: the vest number takes the team's colour, which may be the sign's (red on red).
 .pack-sign-button {
 	background: var(--bs-body-bg);

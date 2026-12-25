@@ -58,14 +58,17 @@ sql() { dc exec -T db mysql --user=root --password=lac-ci --batch --skip-column-
 # Page of the web container; wget fails on a status that is not 2xx.
 page() { dc exec -T web wget -q -O - "http://127.0.0.1$1"; }
 
-# One line per base table: name, checksum of its content, number of rows.
+# One line per base table: name, checksum of its content, number of rows. A query that fails ends the test: two empty
+# snapshots would compare as equal.
 snapshot() {
-  sql "SELECT table_name FROM information_schema.tables WHERE table_schema = 'lac' AND table_type = 'BASE TABLE' ORDER BY table_name" |
-    while read -r table; do
-      printf '%s %s %s\n' "$table" \
-        "$(sql "CHECKSUM TABLE \`$table\`" </dev/null | cut -f2)" \
-        "$(sql "SELECT COUNT(*) FROM \`$table\`" </dev/null)"
-    done >"$1"
+  sql "SELECT table_name FROM information_schema.tables WHERE table_schema = 'lac' AND table_type = 'BASE TABLE' ORDER BY table_name" >"$WORK/tables" ||
+    fail "the tables cannot be listed"
+  [ -s "$WORK/tables" ] || fail "the database has no table"
+  while read -r table; do
+    checksum="$(sql "CHECKSUM TABLE \`$table\`" </dev/null)" && rows="$(sql "SELECT COUNT(*) FROM \`$table\`" </dev/null)" ||
+      fail "the table $table cannot be read"
+    printf '%s %s %s\n' "$table" "$(echo "$checksum" | cut -f2)" "$rows"
+  done <"$WORK/tables" >"$1"
 }
 
 # Names of the tables that differ between two snapshots, with the row counts.
@@ -77,26 +80,41 @@ changed() {
        END { for (table in sum) print "  table gone: " table }' "$1" "$2"
 }
 
-start_stack() {
-  begin=$(date +%s)
-  dc up -d --wait --wait-timeout 900 >"$WORK/up.log" 2>&1 || { tail -20 "$WORK/up.log"; fail "the stack did not become healthy"; }
-  echo "   healthy after $(($(date +%s) - begin)) s"
+# Errors of the start and fatal errors of PHP since the containers were created end the test.
+check_start_errors() { # $1 = the start's name
+  dc logs --no-color php >"$WORK/php.log" 2>&1 || fail "the log of the application cannot be read"
+  grep -qF '[lac-start]' "$WORK/php.log" || fail "the log of the application holds nothing of its start"
+  if grep -E '\[lac-start\] ERROR|PHP Fatal|Fatal error' "$WORK/php.log" >"$WORK/errors"; then
+    # A copy of real data: nothing of its log is printed.
+    [ -n "$DUMP" ] || cat "$WORK/errors"
+    fail "$1 logged an error"
+  fi
 }
 
-# Errors of the start and fatal errors of PHP since the containers were created.
-start_errors() { dc logs --no-color php 2>&1 | grep -E '\[lac-start\] ERROR|PHP Fatal|Fatal error'; }
+start_stack() { # $1 = the start's name, then further arguments of `up`
+  name="$1"
+  shift
+  begin=$(date +%s)
+  dc up -d --wait --wait-timeout 900 "$@" >"$WORK/up.log" 2>&1 || { tail -20 "$WORK/up.log"; fail "$name did not become healthy"; }
+  echo "   healthy after $(($(date +%s) - begin)) s"
+  check_start_errors "$name"
+}
 
 # Result files of the repository that import cleanly (its broken and empty ones are left out).
 results() { ls "$GOLDEN"/evo5-*.game | grep -v -e _error -e payload; }
 
 imported() { sql "SELECT COUNT(*) FROM result_file_imports WHERE status = 'imported' AND path LIKE '%/smoke-%'"; }
+games() { sql "SELECT COUNT(*) FROM evo5_games"; }
 
 wait_for_imports() { # $1 = expected number of result files
   end=$(($(date +%s) + 240))
-  while [ "$(imported)" -lt "$1" ]; do
+  while :; do
+    count="$(imported)" || fail "the imports cannot be read from the database"
+    # Only a number that is high enough ends the wait, never an answer that is no number.
+    [ "$count" -ge "$1" ] && break
     if [ "$(date +%s)" -ge "$end" ]; then
       sql "SELECT SUBSTRING_INDEX(path, '/', -1), status FROM result_file_imports WHERE path LIKE '%/smoke-%' AND status <> 'imported'"
-      fail "only $(imported) of $1 result files were imported within 240 s"
+      fail "only $count of $1 result files were imported within 240 s"
     fi
     sleep 3
   done
@@ -110,6 +128,8 @@ copy_results() { # $1 = first, $2 = last file of results()
 
 if [ -n "$DUMP" ]; then
   say "loading the copy of a real database"
+  # The pipe below would hide that gzip stopped at a cut off end.
+  gzip -t "$DUMP" || fail "the copy of the database is not a whole gzip file"
   dc up -d --wait db >"$WORK/up.log" 2>&1
   gzip -dc "$DUMP" | dc exec -T db mysql --user=root --password=lac-ci lac
   snapshot "$WORK/loaded"
@@ -117,8 +137,7 @@ if [ -n "$DUMP" ]; then
 fi
 
 say "first start"
-start_stack
-start_errors >"$WORK/errors" && { [ -n "$DUMP" ] || cat "$WORK/errors"; fail "the first start logged an error"; }
+start_stack "the first start"
 [ "$(dc exec -T php ps -o user,comm | awk '$2 == "rr" { print $1; exit }')" = www-data ] || fail "RoadRunner does not run as www-data"
 if [ -n "$DUMP" ]; then
   snapshot "$WORK/migrated"
@@ -132,11 +151,13 @@ page / >"$WORK/new-game.html" || fail "the Latte page /"
 grep -qF "Laser Arena Control $VERSION" "$WORK/new-game.html" || fail "the page does not show the version $VERSION"
 page /settings >/dev/null || fail "/settings"
 entry="$(dc exec -T php php -r 'echo json_decode(file_get_contents("dist/vite/.vite/manifest.json"), true)["assets/js/app.ts"]["file"];')"
+[ -n "$entry" ] || fail "the Vite manifest names no file of the application"
 for path in "/dist/vite/$entry" /dist/main.js /dist/main.css /dist/theme.css /assets/images/logo.svg; do
   page "$path" >/dev/null || fail "$path"
 done
 
 say "import of a result file and print"
+games_before="$(games)"
 copy_results 1 1
 wait_for_imports 1
 code="$(sql "SELECT code FROM evo5_games ORDER BY id_game DESC LIMIT 1")"
@@ -155,7 +176,7 @@ PHP
 sql "UPDATE gate_screens SET \`order\` = 42 ORDER BY id_screen LIMIT 1"
 dc stop php >/dev/null 2>&1
 snapshot "$WORK/before"
-dc up -d --force-recreate --wait --wait-timeout 900 php >"$WORK/up.log" 2>&1 || fail "the second start did not become healthy"
+start_stack "the second start" --force-recreate php
 # Long enough for every job of the scheduler that runs within a minute.
 sleep 65
 dc stop php >/dev/null 2>&1
@@ -164,36 +185,46 @@ difference="$(changed "$WORK/before" "$WORK/after")"
 [ -z "$difference" ] || fail "the second start changed the database:
 $difference"
 [ "$(sql "SELECT COUNT(*) FROM gate_screens WHERE \`order\` = 42")" -ge 1 ] || fail "the changed gate screen was reset"
-start_errors >"$WORK/errors" && { [ -n "$DUMP" ] || cat "$WORK/errors"; fail "the second start logged an error"; }
-start_stack
+check_start_errors "the second start"
+start_stack "the start after the comparison"
 
 say "stop and power cut in the middle of the import"
 copy_results 2 7
 sleep 4
 dc restart -t 40 php >/dev/null 2>&1
-start_stack
+start_stack "the start after a stop"
 copy_results 8 13
 sleep 4
 dc kill php >/dev/null 2>&1
-start_stack
+start_stack "the start after a power cut"
 wait_for_imports 13
-[ "$(sql "SELECT COUNT(*) FROM (SELECT code FROM evo5_games GROUP BY code HAVING COUNT(*) > 1) d")" = 0 ] || fail "a game was imported twice"
+# One game for every result file: none lost, none twice.
+games_after="$(games)"
+[ "$games_after" = "$((games_before + 13))" ] || fail "13 result files made $((games_after - games_before)) games"
 page /health >/dev/null || fail "/health after the restarts"
 
 say "restart button"
-started="$(docker inspect -f '{{.State.StartedAt}}' "$(dc ps -q php)")"
+# The container is named before the restart: a list of the running ones would not hold one that stayed down.
+container="$(dc ps -q php)"
+[ -n "$container" ] || fail "the application is not running"
+started="$(docker inspect -f '{{.State.StartedAt}}' "$container")"
 page /system/restart >/dev/null
 end=$(($(date +%s) + 120))
-while [ "$(docker inspect -f '{{.State.StartedAt}}' "$(dc ps -q php)")" = "$started" ]; do
-  [ "$(date +%s)" -lt "$end" ] || fail "the container did not restart"
+while :; do
+  state="$(docker inspect -f '{{.State.Running}} {{.State.StartedAt}}' "$container")" || fail "the state of the application cannot be read"
+  case "$state" in
+    "true $started") ;;
+    "true "*) break ;;
+  esac
+  [ "$(date +%s)" -lt "$end" ] || fail "the container did not restart (running: ${state%% *})"
   sleep 3
 done
-start_stack
+start_stack "the start after the restart button"
 
 say "start without the console share"
 LAC_CI_SHARE_MODE=ro
 export LAC_CI_SHARE_MODE
-start_stack
+start_stack "the start without the console share"
 dc logs --no-color --since 5m php | grep -q 'WARNING: lmx is not writable' || fail "the start did not report the unusable share"
 page /health >/dev/null || fail "/health without the console share"
 

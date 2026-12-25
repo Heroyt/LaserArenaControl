@@ -16,6 +16,9 @@ SHARE_WAIT=15
 
 log() { echo "[lac-start] $*"; }
 
+# Asks the system, not the mode of the directory as the shell's `test -w` does: that one calls a read-only mount writable.
+WRITABLE_CHECK='exit(is_writable($argv[1]) ? 0 : 1);'
+
 # The folders the console and LAC exchange files in are made as an installation has had them.
 mkdir -p temp/latte temp/di temp/models temp/cache logs/tracy upload private 2>/dev/null || true
 timeout "$SHARE_WAIT" mkdir -p lmx/results lmx/games lmx6 2>/dev/null || true
@@ -31,7 +34,7 @@ if [ "$(id -u)" = 0 ] && [ "$RUN_AS" != root ]; then
   for dir in $WRITABLE; do
     # A mounted directory may refuse a new owner; the check below decides whether that is enough.
     find "$dir" ! -user "$RUN_AS" -exec chown "$RUN_AS:$group" {} + 2>/dev/null || true
-    if ! su-exec "$RUN_AS" test -w "$dir"; then
+    if ! su-exec "$RUN_AS" php -n -r "$WRITABLE_CHECK" "$dir"; then
       log "ERROR: $dir is not writable by $RUN_AS. Change the owner or mode of the mounted directory, or set LAC_RUN_AS=root."
       exit 1
     fi
@@ -48,7 +51,7 @@ log "Laser Arena Control $(cat build.json), running as $(id -un)"
 trap 'exit 143' TERM INT
 
 for dir in $SHARES; do
-  if ! timeout "$SHARE_WAIT" test -w "$dir"; then
+  if ! timeout "$SHARE_WAIT" php -n -r "$WRITABLE_CHECK" "$dir"; then
     log "WARNING: $dir is not writable by $(id -un) or does not answer. LAC starts without it: files cannot be exchanged with the console there until it is."
   fi
 done

@@ -1,0 +1,89 @@
+# The production images with their services, for the smoke test (docker/smoke-test.sh) and for trying them locally:
+#
+#   APP_IMAGE=... WEB_IMAGE=... docker compose -f docker-compose.ci.yml up -d --wait
+#   docker compose -f docker-compose.ci.yml port web 80
+#
+# Everything lives in named volumes of this project; `down -v` removes it all. No value here is used by an arena.
+services:
+  db:
+    image: mariadb:10.6.9
+    environment:
+      MARIADB_ROOT_PASSWORD: lac-ci
+      MARIADB_DATABASE: lac
+    volumes:
+      - db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "--host=127.0.0.1", "--user=root", "--password=lac-ci"]
+      interval: 3s
+      retries: 60
+
+  redis:
+    image: eqalpha/keydb:latest@sha256:6537505c42355ca1f571276bddf83f5b750f760f07b2a185a676481791e388ac
+
+  mercure:
+    image: dunglas/mercure:v1.1.9
+    environment:
+      SERVER_NAME: ":80"
+      MERCURE_PUBLISHER_JWT_KEY: lac-ci-publisher-key-not-for-arenas-0000
+      MERCURE_SUBSCRIBER_JWT_KEY: lac-ci-subscriber-key-not-for-arenas-000
+      MERCURE_TRUSTED_ISSUERS: "urn:laser-arena-control"
+      MERCURE_EXTRA_DIRECTIVES: |
+        anonymous
+        resource_identifier https://laser-arena-control.invalid/mercure
+        transport local
+
+  gotenberg:
+    image: gotenberg/gotenberg:8.40.0-chromium@sha256:a03fb9f9a7db6e1ff9b798137f3d9f60601ded73fe626b10fa72c920360b0efd
+
+  # Named as in the arena stacks: the web image passes requests to `php:9000`
+  php:
+    image: ${APP_IMAGE:?set APP_IMAGE to the production image}
+    environment:
+      DB_PASSWORD: lac-ci
+      # Never the live LaserLiga, also with a copy of an arena's database
+      LIGA_API_URL: "http://127.0.0.1:9/"
+      MERCURE_URL: "http://mercure/.well-known/mercure"
+      MERCURE_PUBLISHER_JWT_KEY: lac-ci-publisher-key-not-for-arenas-0000
+      FEATURE_EVENT_SERVER: "true"
+      FEATURE_LEAGUE: "true"
+      FEATURE_GROUPS: "true"
+      FEATURE_TABLES: "true"
+    volumes:
+      - upload:/var/www/upload
+      - private:/var/www/private
+      - logs:/var/www/logs
+      # `ro` stands for a console share that LAC cannot use (docker/smoke-test.sh)
+      - lmx:/var/www/lmx:${LAC_CI_SHARE_MODE:-rw}
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      mercure:
+        condition: service_started
+      gotenberg:
+        condition: service_started
+    stop_grace_period: 40s
+    restart: unless-stopped
+
+  web:
+    image: ${WEB_IMAGE:?set WEB_IMAGE to the web image}
+    volumes:
+      - upload:/var/www/upload:ro
+    ports:
+      - "127.0.0.1::80"
+    depends_on:
+      php:
+        condition: service_healthy
+
+networks:
+  default:
+    # true with a copy of real data: nothing in the stack can reach the outside (published ports then do not work)
+    internal: ${LAC_CI_INTERNAL:-false}
+
+volumes:
+  db:
+  upload:
+  private:
+  logs:
+  lmx:

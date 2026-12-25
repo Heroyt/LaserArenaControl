@@ -20,3 +20,4 @@ An ADR records a decision. Its existence does not prove that the behaviour is im
 | [0007](0007-arenas-are-self-contained-installations.md) | An arena is a self-contained installation | accepted | 2026-12-25 |
 | [0008](0008-the-database-keeps-local-time.md) | The database keeps local time (Europe/Prague) | accepted | 2026-12-25 |
 | [0009](0009-vue-pages-follow-the-browser-rule.md) | Vue pages support Chrome and iPad, as the guidelines say | accepted | 2026-12-25 |
+| [0010](0010-the-image-holds-the-application.md) | The image holds the application, and an arena updates by changing its image | accepted | 2026-12-25 |

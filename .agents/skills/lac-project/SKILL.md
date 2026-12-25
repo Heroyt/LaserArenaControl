@@ -22,7 +22,7 @@ commands, console commands, modules, Docker/RoadRunner runtime, validation, and 
 - Console: `src/Cli/Commands/`, entrypoint `bin/console`.
 - Scheduled/background: `src/Cron/`, `src/Tasks/`, `config/di/extensions/scheduler.neon`, `config/di/configs/jobs.neon`.
 - Feature areas: `src/Arena/Tables/`, `src/Competition/` (tournaments), extension contracts `src/Core/Extensions/`.
-- Runtime: `.rr.yaml`, `config/di/extensions/roadrunner.neon`, `docker-compose-dev.yml`, `start.sh`.
+- Runtime: `.rr.yaml`, `config/di/extensions/roadrunner.neon`, `docker-compose-dev.yml`, `start.sh`; production images: `docker/README.md`.
 
 ## Implementation Rules
 

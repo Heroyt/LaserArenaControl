@@ -1,0 +1,104 @@
+# An arena on the published images. Save this file as `docker-compose.yml` in a directory of its own, beside a `.env`
+# (from .env.example); the same `.env` sets the values below and configures the application. Steps: docker/README.md.
+#
+# LAC_IMAGE and LAC_WEB_IMAGE name one release by its version and digest, never by a moving tag, for example
+#   LAC_IMAGE=rg.fr-par.scw.cloud/laser-arena/laser-arena-control:1.0.0@sha256:<digest>
+
+# A fixed name, whatever the directory is called: never the project of the old stack.
+name: laser-arena
+
+services:
+  db:
+    image: mariadb:10.6.9
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+      MARIADB_DATABASE: lac
+    volumes:
+      - db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping --host=127.0.0.1 --user=root --password=\"$$MARIADB_ROOT_PASSWORD\""]
+      interval: 5s
+      retries: 60
+
+  redis:
+    # Pinned like the others, so that going back to earlier lines of .env brings back the same services.
+    image: eqalpha/keydb:latest@sha256:6537505c42355ca1f571276bddf83f5b750f760f07b2a185a676481791e388ac
+    restart: unless-stopped
+    volumes:
+      - redis:/data
+
+  mercure:
+    image: dunglas/mercure:v1.1.9
+    restart: unless-stopped
+    environment:
+      SERVER_NAME: ":80"
+      MERCURE_PUBLISHER_JWT_KEY: ${MERCURE_PUBLISHER_JWT_KEY:?set MERCURE_PUBLISHER_JWT_KEY in .env}
+      MERCURE_SUBSCRIBER_JWT_KEY: ${MERCURE_SUBSCRIBER_JWT_KEY:?set MERCURE_SUBSCRIBER_JWT_KEY in .env}
+      MERCURE_TRUSTED_ISSUERS: "urn:laser-arena-control"
+      MERCURE_EXTRA_DIRECTIVES: |
+        anonymous
+        resource_identifier https://laser-arena-control.invalid/mercure
+        transport local
+
+  gotenberg:
+    image: gotenberg/gotenberg:8.40.0-chromium@sha256:a03fb9f9a7db6e1ff9b798137f3d9f60601ded73fe626b10fa72c920360b0efd
+    restart: unless-stopped
+
+  # Named `php`: the web server's configuration passes requests to `php:9000`.
+  php:
+    image: ${LAC_IMAGE:?set LAC_IMAGE to name:version@sha256:digest}
+    restart: unless-stopped
+    environment:
+      DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+      MERCURE_URL: "http://mercure/.well-known/mercure"
+      # The start of the container reads it before the application reads .env.
+      LAC_RUN_AS: ${LAC_RUN_AS:-www-data}
+    volumes:
+      - ./.env:/var/www/.env:ro
+      - ${LAC_PRIVATE_DIR:-/home/lac/private}:/var/www/private
+      - ${LAC_UPLOAD_DIR:-/home/lac/uploads}:/var/www/upload
+      - ${LAC_LOGS_DIR:-/home/lac/logs}:/var/www/logs
+      # The console's share: the named volumes below, or what the old stack mounted here. lmx6 is the EVO-6 console's.
+      - lmx:/var/www/lmx
+      - lmx6:/var/www/lmx6
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      mercure:
+        condition: service_started
+      gotenberg:
+        condition: service_started
+    stop_grace_period: 40s
+
+  web:
+    image: ${LAC_WEB_IMAGE:?set LAC_WEB_IMAGE to name:version@sha256:digest}
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ${LAC_UPLOAD_DIR:-/home/lac/uploads}:/var/www/upload:ro
+      # The arena's own nginx configuration, as before, if it has one:
+      # - /home/lac/nginx:/etc/nginx:ro
+      # or only TLS for the image's configuration: listen.conf and the certificate in one directory
+      # - /home/lac/nginx/ssl:/etc/nginx/ssl:ro
+    depends_on:
+      # Not `service_healthy`: a long update of the database must not keep the web server from starting.
+      php:
+        condition: service_started
+
+volumes:
+  db:
+  redis:
+  lmx:
+    # A console share over CIFS instead. Docker mounts it when the container starts: while the console's computer does
+    # not answer, the container does not start at all (docker/README.md, "The console share").
+    # driver: local
+    # driver_opts:
+    #   type: cifs
+    #   device: "//console.local/lasermaxx/shared"
+    #   o: username=xxxx,password=xxxx,rw,file_mode=0777,dir_mode=0777
+  lmx6:

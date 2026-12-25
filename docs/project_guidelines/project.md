@@ -41,7 +41,7 @@ Rules of this repository that add to the managed guidelines. Recorded exceptions
 ## Data at every start
 
 - **Target.** The guidelines get a rule for software installed at the customer's site. Today [security-and-data.md](security-and-data.md#production-access), which no ADR can except, expects a person to run a seeder by hand, and the start adds basic data by itself (No issue).
-- **Target.** The start changes no existing rows. The code does not do this yet: `src/Install/Seeder.php` sets the system of vests that have none, and `src/Arena/Tables/Services/TableGameLinkSync.php` rewrites and removes the links between tables and games (No issue).
+- **Target.** The start changes no existing rows. The code does not do this yet: `src/Install/Seeder.php` sets the system of vests that have none when it first adds the system, `src/Arena/Tables/Services/TableGameLinkSync.php` rewrites and removes the links between tables and games, and `cache:clean -i` in the start scripts forgets the loaded game (No issue).
 
 ## Data migration at the cutover
 
@@ -54,7 +54,7 @@ Rules of this repository that add to the managed guidelines. Recorded exceptions
 
 ## Delivery
 
-- **Target.** An arena gets the application as an image built and published by the pipeline ([deployment.md](deployment.md#how-an-application-reaches-production)). The code does not do this yet: `start.sh` fetches the code from Git when the container starts (No issue).
+- **Target.** An arena gets the application as an image built and published by the pipeline ([ADR-0010](../adr/0010-the-image-holds-the-application.md)). The code does not do this yet: the images are built and tested, publication is switched off and the arenas still fetch the code with `start.sh` (No issue).
 
 ## Tests that need a database
 

@@ -44,6 +44,7 @@ RUN mkdir -p /var/www &&  \
 
 COPY nginx/fastcgi_params.conf /etc/nginx/fastcgi_params.conf
 COPY nginx/mime-types.conf /etc/nginx/mime-types.conf
+COPY nginx/locations.conf /etc/nginx/locations.conf
 COPY nginx/nginx.conf /etc/nginx/nginx.conf
 
 EXPOSE 80

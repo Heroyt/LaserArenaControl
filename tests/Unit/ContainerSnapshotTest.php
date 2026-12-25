@@ -92,46 +92,50 @@ final class ContainerSnapshotTest extends TestCase
     }
 
     /**
-     * The compose files set DB_* (never read by the app) and FEATURE_*: with their environment the container must
-     * stay the one the defaults produce, i.e. the committed snapshot.
+     * With the environment of the compose files the container stays the one the defaults produce, but for the database
+     * password, which has no default.
      */
     #[Test]
     #[DataProvider('composeFiles')]
-    public function the_environment_of_the_shipped_compose_files_changes_nothing(string $file): void {
+    public function the_environment_of_the_shipped_compose_files_only_names_the_database_password(string $file): void {
         $compose = Yaml::parseFile($file);
         self::assertIsArray($compose);
         $environment = $compose['services']['php']['environment'] ?? null;
         self::assertIsArray($environment);
-        self::assertArrayHasKey('DB_HOST', $environment, 'The app service of ' . basename($file) . ' no longer sets DB_*');
 
-        $names = [];
         foreach ($environment as $name => $value) {
             $name = (string) $name;
-            $names[] = $name;
             $this->environment[$name] ??= getenv($name) === false ? null : (string) getenv($name);
             $this->setEnvironment($name, is_bool($value) ? ($value ? 'true' : 'false') : (string) $value);
         }
 
-        $actual = json_encode(
-            ContainerSnapshot::describe(ContainerSnapshot::compile(ContainerSnapshot::configFiles(true))),
-            JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR,
-        ) . "\n";
+        // Through JSON, as the snapshot was written (a whole float reads back as an integer)
+        $actual = json_decode(
+            json_encode(ContainerSnapshot::describe(ContainerSnapshot::compile(ContainerSnapshot::configFiles(true))), JSON_THROW_ON_ERROR),
+            true,
+            flags: JSON_THROW_ON_ERROR,
+        );
 
-        self::assertStringEqualsFile(self::SNAPSHOT, $actual);
+        $expected = json_decode((string) file_get_contents(self::SNAPSHOT), true, flags: JSON_THROW_ON_ERROR);
+        self::assertIsArray($expected);
+        self::assertSame('', $expected['parameters']['db']['password']);
+        $expected['parameters']['db']['password'] = $environment['DB_PASSWORD'];
+        self::assertSame($expected, $actual);
     }
 
     #[Test]
-    public function the_database_variables_of_the_compose_files_stay_ignored_whatever_their_value(): void {
-        foreach (['DB_HOST' => 'elsewhere', 'DB_PORT' => '3307', 'DB_DATABASE' => 'other', 'DB_USER' => 'someone', 'DB_PASSWORD' => 'secret', 'DB_CHARSET' => 'latin1'] as $name => $value) {
+    public function the_database_variables_name_the_connection(): void {
+        foreach (['DB_HOST' => 'elsewhere', 'DB_PORT' => '3307', 'DB_DATABASE' => 'other', 'DB_NAME' => 'named', 'DB_USER' => 'someone', 'DB_PASSWORD' => 'secret'] as $name => $value) {
             $this->environment[$name] ??= getenv($name) === false ? null : (string) getenv($name);
             $this->setEnvironment($name, $value);
         }
 
-        $parameters = ContainerSnapshot::describe(ContainerSnapshot::compile(ContainerSnapshot::configFiles(true)))['parameters'];
+        $db = ContainerSnapshot::describe(ContainerSnapshot::compile(ContainerSnapshot::configFiles(true)))['parameters']['db'];
 
-        $expected = json_decode((string) file_get_contents(self::SNAPSHOT), true, flags: JSON_THROW_ON_ERROR);
-        self::assertIsArray($expected);
-        self::assertSame($expected['parameters']['db'], $parameters['db']);
+        self::assertEquals(
+            ['host' => 'elsewhere', 'port' => 3307, 'database' => 'named', 'user' => 'someone', 'password' => 'secret'],
+            array_intersect_key($db, ['host' => 0, 'port' => 0, 'database' => 0, 'user' => 0, 'password' => 0]),
+        );
     }
 
     #[Test]

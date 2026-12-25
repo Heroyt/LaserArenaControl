@@ -5292,7 +5292,7 @@
             "driver": "pdo",
             "host": "db",
             "lazy": true,
-            "password": "laser-arena-control",
+            "password": "",
             "port": 3306,
             "user": "root"
         },

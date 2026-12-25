@@ -11,6 +11,9 @@ Vojík Tomáš <xvojik00@stud.vutbr.cz>, <vojik@wboy.cz>
 | `next` | Integration branch of the přestavba programme (PHP 8.6, new LSR, game rework, the new deploy). It becomes the main branch after the release; releases are then tagged on it | All programme work, by pull request |
 | `master` | Unused: nothing builds or deploys from it. To be removed | — |
 
+`LAC_VERSION` may also name a release: `0.6.0` runs the tag `v0.6.0` at every start, and `LAC_MODELS_VERSION`, when
+set, the models' tag of that number. The in-app update does not work on a fixed version.
+
 The image of `next` runs PHP 8.6 and is published as `heroyt/laser-arena-control:php8.6`. `latest`, `roadrunner` and
 `roadrunner-latest` stay on PHP 8.4, for the code on `stable`, until the last installation has been moved
 ([ADR 0006](docs/adr/0006-php-8-6.md)).

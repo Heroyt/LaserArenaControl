@@ -33,6 +33,34 @@ ensure_submodules() {
   git submodule update --init --recursive
 }
 
+# Whether this image's PHP and extensions can run the version at a git ref, as its composer.lock asks.
+image_runs() {
+  check_dir="$(mktemp -d)" || return 0
+  check_status=0
+  if git show "$1:composer.json" >"$check_dir/composer.json" &&
+    git show "$1:composer.lock" >"$check_dir/composer.lock"; then
+    check_report="$(composer check-platform-reqs --lock --no-plugins --working-dir="$check_dir" 2>&1)" || {
+      check_status=1
+      echo "$check_report" | grep -v ' success'
+    }
+  fi
+  rm -rf "$check_dir"
+  return "$check_status"
+}
+
+# Moves the checkout to origin/<branch>, unless this image cannot run what is there: then the installed version keeps
+# running. The image is updated apart from the code (docs/adr/0006-php-8-6.md), and installing code that needs another
+# PHP leaves the container restarting for ever.
+update_to() {
+  if git rev-parse --quiet --verify HEAD >/dev/null && ! image_runs "origin/$1"; then
+    echo "NOT UPDATING: origin/$1 does not run on this image. Keeping the installed version: pull the new image and recreate the container."
+    return 0
+  fi
+  git switch "$1"
+  git reset --hard "origin/$1"
+  git pull --recurse-submodules origin "$1"
+}
+
 if [ "$LAC_VERSION" != "dev" ]; then
   if [ -n "$SSH_KEY" ] && [ -f "$SSH_KEY" ]; then
     eval "$(ssh-agent -s)" >/dev/null 2>&1
@@ -59,15 +87,8 @@ echo "Versions: LAC_VERSION=${LAC_VERSION}, LAC_MODELS_VERSION=${LAC_MODELS_VERS
     ensure_submodules
   else
     git fetch --all --tags
-    if [ "$LAC_VERSION" = "stable" ]; then
-      git switch stable
-      git reset --hard origin/stable
-      git pull --recurse-submodules origin stable
-      ensure_submodules
-    elif [ "$LAC_VERSION" = "staging" ]; then
-      git switch staging
-      git reset --hard origin/staging
-      git pull --recurse-submodules origin staging
+    if [ "$LAC_VERSION" = "stable" ] || [ "$LAC_VERSION" = "staging" ]; then
+      update_to "$LAC_VERSION"
       ensure_submodules
     else
       git checkout "v${LAC_VERSION}" -b "stable"

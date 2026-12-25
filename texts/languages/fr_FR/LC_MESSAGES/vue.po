@@ -62,5 +62,5 @@ msgstr "Passer en mode sombre"
 #: texts/catalog/shell.neon
 msgctxt "shell.theme.toLight"
 msgid "Přepnout na světlý režim"
-msgstr "Passage en mode lumière"
+msgstr "Passer en mode clair"
 

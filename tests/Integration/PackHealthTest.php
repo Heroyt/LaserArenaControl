@@ -84,7 +84,7 @@ final class PackHealthTest extends TestCase
     }
 
     private function forget(): void {
-        foreach ([PackRepository::BATTERIES, PackRepository::GAMES, PackRepository::SERVICE] as $table) {
+        foreach ([PackRepository::BATTERIES, PackRepository::CONSOLE, PackRepository::GAMES, PackRepository::SERVICE] as $table) {
             DB::delete($table, ['id_system = %i', self::SYSTEM_ID]);
         }
         DB::delete('live_events', ['system_id = %i', self::SYSTEM_ID]);
@@ -140,12 +140,16 @@ final class PackHealthTest extends TestCase
         // The pack was charged: the battery reason goes.
         self::assertSame(200, $this->post('/settings/packs/' . $this->vests[2] . '/charged')->getStatusCode());
         self::assertSame([], $this->signs()['vests']);
+        // The same level read again is a newer reading: the sign is back.
+        $this->send(['type' => 'packs', 'at' => gmdate('Y-m-d\TH:i:s.000\Z', time() + 5), 'warnAt' => 3, 'packs' => [['vest' => 2, 'battery' => 7]]]);
+        self::assertTrue($this->signs()['vests'][2]['battery'] ?? false);
+        self::assertSame(200, $this->post('/settings/packs/' . $this->vests[2] . '/charged')->getStatusCode());
 
         // A game whose file has no results of the loaded vest 3: its level is the last known one.
         $body = (string) file_get_contents(self::PLAYED);
         $body = (string) preg_replace($leftOut ? '/^(PACK|PACKX|PACKY|HITS)\{3,.*\R/m' : '/^(PACKX|PACKY)\{3,.*\R/m', '', $body);
         if ($leftOut) {
-            $note = new LasermaxxLoadData(meta: ['vests' => [2, 3]])->encodeMeta();
+            $note = self::note('2-SOLO-Dubstep', $started, [2, 3]);
             $body = (string) preg_replace('/^GROUP\{,[^}]*\}/m', 'GROUP{,' . $note . '}', $body);
         }
         $body = (string) preg_replace('/20\d{12}/', date('YmdHis', $started), $body);
@@ -176,6 +180,11 @@ final class PackHealthTest extends TestCase
         // A later reading without contacts (the database) does not make the old contact news: not silent since the game.
         $this->send(['type' => 'packs', 'at' => gmdate('Y-m-d\TH:i:s.000\Z'), 'packs' => [['vest' => 2, 'battery' => 7]]]);
         self::assertStringContainsString('Naposledy načteno: ' . date('j. n. Y G:i', $started - 600), $this->page('/settings/packs'));
+        // An agent that reconnects sends its last reading again: no contact is newer, so nothing was read since.
+        $this->send(['type' => 'packs', 'at' => gmdate('Y-m-d\TH:i:s.000\Z'), 'source' => 'system-use', 'packs' => [
+            ['vest' => 2, 'battery' => 7, 'lastContact' => gmdate('Y-m-d\TH:i:s\Z', $started - 600)],
+        ]]);
+        self::assertStringContainsString('Naposledy načteno: ' . date('j. n. Y G:i', $started - 600), $this->page('/settings/packs'));
 
         // What the staff's open System Use says shows on the overview.
         $this->send(['type' => 'packs', 'at' => gmdate('Y-m-d\TH:i:s.000\Z'), 'source' => 'system-use', 'packs' => [
@@ -195,7 +204,19 @@ final class PackHealthTest extends TestCase
         $overview = $this->page('/settings/packs');
         self::assertStringContainsString('Neposlala výsledky (baterie naposledy 9 z 9).', $overview);
         self::assertStringContainsString('neposlala výsledky', $this->signs()['notice']['items'][0]['text'] ?? '');
-        // Its battery was good (9): the result is lost, and the cable is the thing to check.
+        // One lost result is not yet "again and again", however good the battery was.
+        self::assertSame(
+            'Výsledky z této hry jsou ztracené. Před další hrou ji nabijte.',
+            $this->signs()['notice']['items'][0]['hint'] ?? '',
+        );
+        // The third within 30 days, and the level read since: the cable.
+        foreach ([1, 2] as $day) {
+            DB::insert(PackRepository::GAMES, [
+                'id_system' => self::SYSTEM_ID, 'game_code' => 'pack-earlier-' . $day, 'vest_num' => 3, 'results_file' => 'a.game',
+                'started_at' => new \DateTimeImmutable('@' . ($started - $day * 86400)), 'played_at' => new \DateTimeImmutable('@' . ($started - $day * 86400)), 'lost' => 1,
+            ]);
+        }
+        $this->send(['type' => 'packs', 'at' => gmdate('Y-m-d\TH:i:s.000\Z', time() + 10), 'packs' => [['vest' => 3, 'battery' => 9]]]);
         self::assertSame(
             'Výsledky z této hry jsou ztracené. Zkontrolujte kabel a kontakty baterie.',
             $this->signs()['notice']['items'][0]['hint'] ?? '',
@@ -208,6 +229,41 @@ final class PackHealthTest extends TestCase
         self::assertLessThan(strpos($repaired, 'pack-badge pack-ok'), strpos($repaired, 'pack-badge pack-check'));
         // A repaired pack keeps its service column on a narrow screen: only a row with nothing to say is folded.
         self::assertSame(0, preg_match('/<tr class="pack-ok pack-quiet">(?:(?!<\/tr>).)*nova/s', $repaired));
+    }
+
+    /** The console keeps the note of the game loaded before it: its vests were not in this game. */
+    #[Test]
+    public function a_note_left_from_another_game_names_no_vests_of_this_one(): void {
+        $started = time() - 120;
+        $body = (string) file_get_contents(self::PLAYED);
+        $body = (string) preg_replace('/^GROUP\{,[^}]*\}/m', 'GROUP{,' . self::note('9-T-DM13BM', $started - 1500, [2, 3, 4]) . '}', $body);
+        $body = (string) preg_replace('/20\d{12}/', date('YmdHis', $started), $body);
+        $this->file = 'agent://' . self::SYSTEM_ID . '/0615.game';
+        $response = InProcessClient::send(
+            'POST',
+            '/api/agent/v0/results?process=sync',
+            $body,
+            $this->auth() + ['X-Result-File' => '0615.game', 'Content-Type' => 'application/octet-stream'],
+        );
+        self::assertSame(201, $response->getStatusCode(), (string) $response->getBody());
+        $result = json_decode((string) $response->getBody(), true, flags: JSON_THROW_ON_ERROR);
+        self::assertIsArray($result);
+        $this->codes[] = $result['game'];
+
+        $vests = DB::select(PackRepository::GAMES, '[vest_num], [lost]')
+            ->where('[id_system] = %i AND [game_code] = %s', self::SYSTEM_ID, $result['game'])
+            ->fetchPairs('vest_num', 'lost');
+        self::assertSame([2, 3], array_map(intval(...), array_keys($vests)));
+    }
+
+    /**
+     * The group note as LAC's loader writes it, of a game loaded a minute before `$started`; the console has changed the
+     * players since, so the hash does not match.
+     *
+     * @param list<int> $vests
+     */
+    private static function note(string $mode, int $started, array $vests): string {
+        return new LasermaxxLoadData(meta: ['hash' => 'changed', 'mode' => $mode, 'loadTime' => $started - 60, 'vests' => $vests])->encodeMeta();
     }
 
     /**

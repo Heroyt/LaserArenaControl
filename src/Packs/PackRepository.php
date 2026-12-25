@@ -30,7 +30,7 @@ class PackRepository
     }
 
     /**
-     * Keep the levels that changed since the last reading.
+     * Keep the levels that changed since the last reading, and when each was last read.
      *
      * @param array<int, int> $levels By vest number
      */
@@ -38,17 +38,22 @@ class PackRepository
         $latest = $this->latestLevels($systemId);
         foreach ($levels as $vest => $level) {
             if (($latest[$vest]['level'] ?? null) !== $level) {
-                DB::insert(self::BATTERIES, ['id_system' => $systemId, 'vest_num' => $vest, 'level' => $level, 'read_at' => $readAt]);
+                DB::insert(
+                    self::BATTERIES,
+                    ['id_system' => $systemId, 'vest_num' => $vest, 'level' => $level, 'read_at' => $readAt, 'checked_at' => $readAt],
+                );
+            } else {
+                DB::update(self::BATTERIES, ['checked_at' => $readAt], ['[id] = %i', $latest[$vest]['id']]);
             }
         }
     }
 
     /**
-     * @return array<int, array{level: int, at: DateTimeImmutable}> By vest number
+     * @return array<int, array{id: int, level: int, at: DateTimeImmutable}> By vest number; `at` of the last reading
      */
     private function latestLevels(int $systemId): array {
         $levels = [];
-        $rows = DB::select(self::BATTERIES, '[vest_num], [level], [read_at]')
+        $rows = DB::select(self::BATTERIES, '[id], [vest_num], [level], [checked_at]')
             ->where(
                 '[id] IN (SELECT MAX([id]) FROM %n WHERE [id_system] = %i GROUP BY [vest_num])',
                 self::BATTERIES,
@@ -56,7 +61,7 @@ class PackRepository
             )
             ->fetchAll(cache: false);
         foreach ($rows as $row) {
-            $levels[(int) $row->vest_num] = ['level' => (int) $row->level, 'at' => $this->time($row->read_at)];
+            $levels[(int) $row->vest_num] = ['id' => (int) $row->id, 'level' => (int) $row->level, 'at' => $this->time($row->checked_at)];
         }
         return $levels;
     }

@@ -13,7 +13,7 @@ final readonly class PackFacts
 {
     /**
      * @param int|null $level The charge level (0 to 9) the console has for the pack, the last one it reported
-     * @param DateTimeImmutable|null $readAt When LAC first saw that level
+     * @param DateTimeImmutable|null $readAt When the level was last read
      * @param DateTimeImmutable|null $resultsAt End of the last game whose results the pack sent
      * @param DateTimeImmutable|null $lostAt End of the last game whose results it did not send
      * @param DateTimeImmutable|null $startedAt Start of the last imported game the pack was in
@@ -43,8 +43,8 @@ final readonly class PackFacts
     ) {
     }
 
-    /** The last moment the level is known to have been right: when it was read, or a later game it was sent with. */
+    /** The last moment the level is known to have been right: when it was read. A game alone reads nothing. */
     public function levelAt(): ?DateTimeImmutable {
-        return $this->level === null ? null : max($this->readAt, $this->resultsAt);
+        return $this->level === null ? null : $this->readAt;
     }
 }

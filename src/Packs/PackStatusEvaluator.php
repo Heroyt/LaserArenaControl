@@ -75,7 +75,9 @@ final readonly class PackStatusEvaluator
         if ($facts->level > $thresholds->charge && ! $empty) {
             return null;
         }
-        $source = $facts->resultsAt !== null && $facts->resultsAt >= $facts->readAt?->modify('-15 minutes')
+        // Read just after a game the pack sent results of: the level of that game.
+        $source = $facts->resultsAt !== null && $facts->readAt >= $facts->resultsAt
+            && $facts->resultsAt >= $facts->readAt?->modify('-15 minutes')
             ? sprintf(lang('po hře %s', context: 'packs'), $this->when($facts->resultsAt, $now))
             : $this->when($knownAt, $now);
         return new PackReason(

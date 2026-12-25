@@ -55,11 +55,30 @@ final class PackStatusEvaluatorTest extends TestCase
 
     #[Test]
     public function charged_hides_the_battery_until_a_newer_value(): void {
-        $facts = new PackFacts(level: 2, readAt: $this->at('21:40'), resultsAt: $this->at('21:40'), chargedAt: $this->at('22:00'));
-        self::assertSame(PackSeverity::OK, $this->evaluate($facts)->severity);
+        $charged = new PackFacts(level: 2, readAt: $this->at('20:00'), resultsAt: $this->at('22:00'), chargedAt: $this->at('21:00'));
+        // A later game with results is no reading of the level: the pack stays as charged.
+        self::assertSame(PackSeverity::OK, $this->evaluate($charged)->severity);
 
-        $next = new PackFacts(level: 2, readAt: $this->at('21:40'), resultsAt: $this->at('22:30'), chargedAt: $this->at('22:00'));
+        $next = new PackFacts(level: 2, readAt: $this->at('22:10'), resultsAt: $this->at('22:00'), chargedAt: $this->at('21:00'));
         self::assertSame(PackReason::EMPTY, $this->evaluate($next)->reasons[0]->kind);
+    }
+
+    #[Test]
+    public function a_later_reading_of_the_level_does_not_clear_a_lost_result(): void {
+        // The pack that did not answer keeps its old level in the console: reading it proves nothing.
+        $read = new PackFacts(level: 8, readAt: $this->at('22:00'), resultsAt: $this->at('20:00'), lostAt: $this->at('21:40'));
+        self::assertSame(PackReason::LOST, $this->evaluate($read)->reasons[0]->kind);
+        $heard = new PackFacts(level: 8, readAt: $this->at('22:00'), lostAt: $this->at('21:40'), lastContact: $this->at('21:50'));
+        self::assertSame(PackSeverity::OK, $this->evaluate($heard)->severity);
+        // Without a level, later results answer it as well.
+        $later = new PackFacts(resultsAt: $this->at('22:00'), lostAt: $this->at('21:00'));
+        self::assertSame(PackSeverity::OK, $this->evaluate($later)->severity);
+    }
+
+    #[Test]
+    public function a_reading_older_than_the_last_loss_does_not_call_the_battery_good(): void {
+        $stale = new PackFacts(level: 9, readAt: $this->at('20:00'), lostAt: $this->at('21:40'), lostCount: 3);
+        self::assertSame(PackReason::LOST, $this->evaluate($stale)->reasons[0]->kind);
     }
 
     #[Test]

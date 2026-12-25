@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 /** Parity: the same operator actions on today's page and on the new form give the same export and load request. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { catalog, json, memoryStorage, newForm, seedRandom } from './testing/catalog';
+import { catalog, json, memoryStorage, newForm, seedRandom, withoutRatings } from './testing/catalog';
 import { openToday, type TodayPage } from './testing/todayPage';
 import type { GameForm } from './useGameForm';
 import { useRandomTeams } from './useRandomTeams';
@@ -17,7 +17,7 @@ function expectSame(today: TodayPage, form: GameForm) {
     seedRandom(7);
     const exported = today.export();
     seedRandom(7);
-    expect(json(form.toExport())).toEqual(exported);
+    expect(withoutRatings(form.toExport())).toEqual(exported);
     expect(json(form.toLoadBody('load'))).toEqual(today.loadBody('load'));
 }
 
@@ -116,7 +116,7 @@ describe('export and load request (POST /api/game/load/{system}, POST /prepared)
             seedRandom(11);
             const exported = today.export();
             seedRandom(11);
-            expect(json(form.toExport()), step).toEqual(exported);
+            expect(withoutRatings(form.toExport()), step).toEqual(exported);
             const sent = today.loadBody();
             // F-37: today "New group" (the option's text) went as the name of a group that has none yet.
             if (sent.groupSelect === 'new') sent.groupName = '';

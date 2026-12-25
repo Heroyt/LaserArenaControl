@@ -16,6 +16,7 @@ export interface FormSnapshot {
     /** The chosen group; null without one, and without the feature. */
     group: { choice: Exclude<GroupChoice, null>; name: string } | null;
     hideResults: boolean;
+    hiddenTeams: boolean;
 }
 
 export function buildExport(
@@ -53,6 +54,7 @@ export function buildExport(
         };
         const link = extra.links[vest];
         if (link) data.players[vest].linkHash = link.hash;
+        if (!player.handSkill && player.realSkill !== player.skill) data.players[vest].rating = player.realSkill;
     }
     if (mode.type === 'TEAM') {
         for (const key of form.teamKeys) {
@@ -60,6 +62,7 @@ export function buildExport(
             if (playerCount > 0) data.teams[key] = { name: form.teamNames[key]!, color: key, playerCount };
         }
     }
+    if (form.hiddenTeams) data.hiddenTeams = true;
     if (extra.playlistId !== null) data.playlist = extra.playlistId;
     if (group && group.choice !== 'new') {
         data.group = { id: group.choice === 'new-custom' ? -1 : group.choice, name: group.name, active: true };

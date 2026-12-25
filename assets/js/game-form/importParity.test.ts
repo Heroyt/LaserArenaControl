@@ -1,9 +1,9 @@
 // @vitest-environment happy-dom
 /** Parity: the same game put into today's page and into the new form gives the same export and load request. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { catalog, json, newForm, seedRandom } from './testing/catalog';
+import { catalog, json, newForm, seedRandom, withoutRatings } from './testing/catalog';
 import { openToday, type TodayPage } from './testing/todayPage';
-import type { GameImport } from './types';
+import type { FormCatalog, GameImport } from './types';
 import type { GameForm } from './useGameForm';
 
 beforeEach(() => {
@@ -18,15 +18,15 @@ afterEach(() => {
 function expectSame(today: TodayPage, form: GameForm, label?: string) {
     seedRandom(7);
     const exported = today.export();
-    // A game without variations leaves today's memory a list (`[]`, `[null, "", null, ""]` once defaults are added);
-    // PHP reads an object of the same choices.
-    const { variations } = exported.mode;
-    if (Array.isArray(variations)) {
-        exported.mode.variations = Object.fromEntries([...variations.entries()].filter(([, value]) => value !== null && value !== undefined));
-    }
     seedRandom(7);
-    expect(json(form.toExport()), label).toEqual(exported);
+    const now = withoutRatings(form.toExport());
     const sent = today.loadBody();
+    const { variations, ...mode } = exported.mode;
+    const { variations: kept, ...nowMode } = now.mode;
+    expect({ ...now, mode: nowMode }, label).toEqual({ ...exported, mode });
+    // A game without variations, and a form saved after one, leave today's memory a list, which its export carries
+    // as it is (`[null, "-BM", null, "-L5"]`). What that list means is what today's form sends.
+    expect(kept, label).toEqual(Array.isArray(variations) ? (sent.variation ?? {}) : variations);
     // F-37: today "No group" (the option's text) goes as the name.
     if (sent.groupSelect === '') sent.groupName = '';
     expect(json(form.toLoadBody('load')), label).toEqual(sent);
@@ -82,9 +82,22 @@ const saved = (): GameImport => ({
     table: { id: 2, name: '2' },
 });
 
-const fixtures = import.meta.glob<GameImport>('../../../../tests/Fixtures/PreparedGames/*.json', { eager: true, import: 'default' });
+const fixtures = import.meta.glob<GameImport>('../../../tests/Fixtures/PreparedGames/*.json', { eager: true, import: 'default' });
 
-const games: [string, () => GameImport, 'stars' | 'rating'][] = [
+/** What `GET /prepared` answers for a stored body: `GameLoadData`'s defaults for what was not sent. */
+function listed(sent: GameImport): GameImport {
+    const game = structuredClone(sent);
+    return { teams: [], music: null, playlist: null, group: null, ...game, mode: { id: 0, name: '', variations: [], ...game.mode } };
+}
+
+/** The arena the fixtures are from: its mode 5 is a plain team deathmatch, under the name they send. */
+function fixtureArena(): FormCatalog {
+    const offer = catalog();
+    const modes = offer.modes.map((mode) => (mode.id === 5 ? { ...mode, name: 'Team deathmatch', script: '' as const } : mode));
+    return { ...offer, modes };
+}
+
+const games: [string, () => GameImport, 'stars' | 'rating', (() => FormCatalog)?][] = [
     ['a finished game', finished, 'rating'],
     ['a finished game of a group no longer listed', () => ({ ...finished(), group: { id: 99, name: 'Gone' } }), 'rating'],
     ['a finished game without variations', () => ({ ...finished(), mode: { id: 1, variations: [] } }), 'rating'],
@@ -116,18 +129,25 @@ const games: [string, () => GameImport, 'stars' | 'rating'][] = [
     ['a finished game with a music the arena removed', () => ({ ...finished(), music: { id: 999 } }), 'rating'],
     ['a prepared game', prepared, 'stars'],
     ['a saved form of the old page', saved, 'stars'],
-    ...Object.entries(fixtures).map(([file, data]): [string, () => GameImport, 'stars'] => [
-        `the fixture ${file.split('/').at(-1)}`,
-        () => structuredClone(data),
+    ['a saved form with the choices in a list', () => ({ ...saved(), mode: { id: 1, variations: [null, '-BM', null, '-L5'] } }), 'stars'],
+    ...Object.entries(fixtures).map(([file, data]): [string, () => GameImport, 'stars', () => FormCatalog] => [
+        `the fixture ${file.split('/').at(-1)}, as it is listed`,
+        () => listed(data),
         'stars',
+        fixtureArena,
     ]),
 ];
 
 describe('import()', () => {
-    for (const [label, game, skills] of games) {
+    it('is compared on the prepared games of the fixtures', () => {
+        expect(Object.keys(fixtures)).toHaveLength(9);
+    });
+
+    for (const [label, game, skills, arena = catalog] of games) {
         it(`of ${label} ends as today`, () => {
-            const today = openToday(catalog());
-            const form = newForm();
+            const offer = arena();
+            const today = openToday(offer);
+            const form = newForm(offer);
             today.game.import(game());
             form.import(game(), skills);
             expectSame(today, form);

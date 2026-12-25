@@ -1,5 +1,15 @@
 import type { PlayerEntry, SkillLevel, TeamDef, TeamKey } from '@/design-system';
-import { computed, reactive, shallowRef, toValue, type ComputedRef, type MaybeRefOrGetter, type ShallowRef, type WritableComputedRef } from 'vue';
+import {
+    computed,
+    reactive,
+    shallowRef,
+    toValue,
+    watch,
+    type ComputedRef,
+    type MaybeRefOrGetter,
+    type ShallowRef,
+    type WritableComputedRef,
+} from 'vue';
 import { buildExport, buildLoadBody, type FormSnapshot } from './export';
 import { groupGame, type GroupSelection } from './groupGame';
 import { asSkill, blankPlayer, isActive, isBirthday, starScale } from './players';
@@ -108,14 +118,14 @@ const noProblems = (): FormProblems => ({ rows: null, missingTeam: [], colours: 
 /**
  * The state of the new game form and everything that can be done with it.
  *
- * @param catalog What the page offers; the vests and teams are read once, the lists may change.
+ * @param catalog What the page offers; its lists may change while the page is open.
  */
 export function useGameForm(catalog: MaybeRefOrGetter<FormCatalog>, storage: Pick<Storage, 'getItem' | 'setItem'> = localStorage): GameForm {
     const offer = () => toValue(catalog);
     const firstMode = offer().modes[0]!;
     const state = reactive({
-        players: Object.fromEntries(offer().vests.map((vest) => [vest.num, blankPlayer()])) as Record<number, FormPlayer>,
-        teamNames: Object.fromEntries(offer().teams.map((team) => [team.key, team.defaultName])) as Record<number, string>,
+        players: {} as Record<number, FormPlayer>,
+        teamNames: {} as Record<number, string>,
         modeId: firstMode.id,
         hiddenTeams: false,
         hideResults: false,
@@ -128,6 +138,8 @@ export function useGameForm(catalog: MaybeRefOrGetter<FormCatalog>, storage: Pic
     const { players } = state;
     const problems = shallowRef<FormProblems>(noProblems());
     const changed = () => (problems.value = noProblems());
+    // One object per row, new only when that row changes: a key typed in one row redraws no other.
+    const rows = new Map<number, ComputedRef<PlayerEntry>>();
 
     const order = computed(() => offer().vests.map((vest) => vest.num));
     const teamKeys = computed(() => offer().teams.map((team) => team.key));
@@ -142,6 +154,40 @@ export function useGameForm(catalog: MaybeRefOrGetter<FormCatalog>, storage: Pic
     const findMode = (id: number) => offer().modes.find((mode) => mode.id === id);
     const mode = computed(() => findMode(state.modeId) ?? offer().modes[0]!);
     memory.ensure(mode.value);
+
+    const allowedTeams = computed(() => teamKeys.value.filter((key) => mode.value.teams.includes(key)));
+
+    // The lists of an open page can change (a vest added in the settings): the rows and team names follow, what is
+    // typed stays.
+    watch(
+        () => offer().vests.map((vest) => vest.num),
+        (vests) => {
+            for (const vest of Object.keys(players).map(Number)) {
+                if (vests.includes(vest)) continue;
+                delete players[vest];
+                rows.delete(vest);
+            }
+            for (const vest of vests) players[vest] ??= blankPlayer();
+            changed();
+        },
+        { immediate: true, flush: 'sync' },
+    );
+    watch(
+        () => offer().teams.map((team) => team.key),
+        (keys) => {
+            for (const team of offer().teams) state.teamNames[team.key] ??= team.defaultName;
+            for (const key of Object.keys(state.teamNames).map(Number)) {
+                if (!keys.includes(key as TeamKey)) delete state.teamNames[key];
+            }
+            for (const [vest, player] of Object.entries(players)) {
+                if (player.team === null || keys.includes(player.team)) continue;
+                player.team = null;
+                normalize(Number(vest));
+            }
+            changed();
+        },
+        { immediate: true, flush: 'sync' },
+    );
 
     const activeVests = computed(() => order.value.filter((vest) => isActive(players[vest]!)));
     const teamCounts = computed(() => {
@@ -158,11 +204,22 @@ export function useGameForm(catalog: MaybeRefOrGetter<FormCatalog>, storage: Pic
         const listed = offer().groups ?? [];
         return [...listed, ...state.addedGroups.filter((added) => !listed.some((group) => group.id === added.id))];
     });
+    // A group disabled while it is chosen is no longer chosen; one a game brought was never listed and stays.
+    watch(
+        () => offer().groups?.map((group) => group.id) ?? [],
+        (listed, before) => {
+            const gone = before.filter((id) => !listed.includes(id));
+            if (gone.length === 0) return;
+            state.addedGroups = state.addedGroups.filter((group) => !gone.includes(group.id));
+            if (typeof state.group === 'number' && gone.includes(state.group)) state.group = null;
+        },
+        { flush: 'sync' },
+    );
     const table = () => offer().tables?.find((item) => item.id === state.tableId) ?? null;
 
     /** A mode of one colour gives it to every named player and to nobody else. */
     function normalize(vest: number): void {
-        const allowed = mode.value.teams;
+        const allowed = allowedTeams.value;
         const player = players[vest]!;
         if (allowed.length === 1) player.team = isActive(player) ? allowed[0]! : null;
     }
@@ -182,7 +239,7 @@ export function useGameForm(catalog: MaybeRefOrGetter<FormCatalog>, storage: Pic
     }
 
     function putTeam(vests: readonly number[], team: TeamKey | null): void {
-        if (team !== null && !mode.value.teams.includes(team)) return;
+        if (team !== null && !allowedTeams.value.includes(team)) return;
         for (const vest of vests) players[vest]!.team = team;
         for (const vest of vests) normalize(vest);
         changed();
@@ -262,8 +319,6 @@ export function useGameForm(catalog: MaybeRefOrGetter<FormCatalog>, storage: Pic
         const first = { ...players[a]! };
         Object.assign(players[a]!, players[b]!);
         Object.assign(players[b]!, first);
-        normalize(a);
-        normalize(b);
         changed();
     }
 
@@ -323,16 +378,25 @@ export function useGameForm(catalog: MaybeRefOrGetter<FormCatalog>, storage: Pic
             const player = players[vest];
             if (!player) continue;
             player.name = entry.name;
-            if (typeof entry.color === 'number' && mode.value.teams.includes(entry.color as TeamKey)) player.team = entry.color as TeamKey;
+            if (typeof entry.color === 'number' && allowedTeams.value.includes(entry.color as TeamKey)) player.team = entry.color as TeamKey;
             normalize(vest);
-            const skill = skills === 'rating' ? scale(entry.skill!) : asSkill(entry.skill);
-            for (const linked of groupOf(vest)) players[linked]!.skill = skill;
-            player.realSkill = skills === 'rating' ? entry.skill! : skill;
-            player.handSkill = skills === 'stars';
+            if (skills === 'rating') {
+                // Linked rows are one person: the last of them decides, as on the old page.
+                const skill = scale(entry.skill!);
+                for (const linked of groupOf(vest)) players[linked]!.skill = skill;
+                player.realSkill = entry.skill!;
+                player.handSkill = false;
+            } else {
+                // Saved stars are each row's own. A saved rating is what a registered player's stars are scaled from.
+                player.skill = asSkill(entry.skill);
+                player.realSkill = entry.rating ?? player.skill;
+                player.handSkill = (entry.rating ?? null) === null;
+            }
             if (entry.vip) player.vip = true;
             if (entry.birthday) {
                 player.birthday = true;
-                player.birthdayOfRecord = skills === 'rating';
+                // A mark saved with a registered player came with that player.
+                player.birthdayOfRecord = skills === 'rating' || Boolean(entry.code);
             }
             if (entry.code) player.code = entry.code;
         }
@@ -355,9 +419,10 @@ export function useGameForm(catalog: MaybeRefOrGetter<FormCatalog>, storage: Pic
             memory.replace(known.id, sent!.variations);
             setMode(known.id);
         }
+        if (data.hiddenTeams && mode.value.script === 'barvicky') state.hiddenTeams = true;
         importPlayers(data, skills);
         if (data.music?.id) music.choose(data.music.id);
-        if (data.hideResults !== undefined) state.hideResults = data.hideResults;
+        state.hideResults = data.hideResults ?? false;
         if (data.playlist) music.choosePlaylist(data.playlist);
         if (offer().groups) importGroup(data.group);
         if (offer().tables) {
@@ -406,27 +471,34 @@ export function useGameForm(catalog: MaybeRefOrGetter<FormCatalog>, storage: Pic
                                   : state.customGroupName,
                       },
             hideResults: state.hideResults,
+            hiddenTeams: mode.value.script === 'barvicky' && state.hiddenTeams,
         };
+    }
+
+    function row(vest: number): PlayerEntry {
+        let entry = rows.get(vest);
+        if (!entry) {
+            entry = computed(() => {
+                // A removed vest's row is asked once more before the list of rows is made again.
+                const { name, team, skill, vip, birthday, code } = players[vest] ?? blankPlayer();
+                return { name, team, skill, vip, birthday, registered: code !== '' };
+            });
+            rows.set(vest, entry);
+        }
+        return entry.value;
     }
 
     return {
         players,
         order,
         activeVests,
-        entries: computed(() => {
-            const entries: Record<number, PlayerEntry> = {};
-            for (const vest of order.value) {
-                const { name, team, skill, vip, birthday, code } = players[vest]!;
-                entries[vest] = { name, team, skill, vip, birthday, registered: code !== '' };
-            }
-            return entries;
-        }),
+        entries: computed(() => Object.fromEntries(order.value.map((vest) => [vest, row(vest)]))),
         links,
         music,
         mode,
         modeId: computed({ get: () => state.modeId, set: setMode }),
         variations: computed(() => memory.chosen(mode.value)),
-        allowedTeams: computed(() => teamKeys.value.filter((key) => mode.value.teams.includes(key))),
+        allowedTeams,
         showTeams,
         showVip: computed(() => mode.value.script !== 'gladiator'),
         teams: computed(() => {

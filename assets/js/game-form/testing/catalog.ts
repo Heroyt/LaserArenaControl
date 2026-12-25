@@ -1,5 +1,5 @@
 import { vi } from 'vitest';
-import type { FormCatalog } from '../types';
+import type { FormCatalog, GameExport } from '../types';
 import { useGameForm, type GameForm } from '../useGameForm';
 
 /** An arena: LaserMaxx colours, the seeded game modes with variations, music groups, a playlist, groups, tables. */
@@ -39,6 +39,16 @@ export const catalog = (): FormCatalog => ({
         { id: 2, name: 'Deathmatch', label: 'Deathmatch', description: '', type: 'SOLO', teams: [2], variations: [], script: '' },
         { id: 4, name: 'Zakladny', label: 'Základny', description: '', type: 'TEAM', teams: [1, 2], variations: [], script: '' },
         { id: 5, name: 'Barvičky', label: 'Barvičky', description: '', type: 'TEAM', teams: [0, 1, 2, 3, 4, 5], variations: [], script: 'barvicky' },
+        {
+            id: 11,
+            name: 'Gladiator',
+            label: 'Gladiator',
+            description: '',
+            type: 'TEAM',
+            teams: [0, 1, 2, 3, 4, 5],
+            variations: [],
+            script: 'gladiator',
+        },
     ],
     music: [
         { id: 9, name: 'Silence', group: null },
@@ -87,3 +97,10 @@ export function seedRandom(seed: number): void {
 
 /** As sent: through JSON. */
 export const json = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
+
+/** The export without the ratings behind the stars, which the old page did not keep (`reload.test.ts`). */
+export function withoutRatings(exported: GameExport): GameExport {
+    const copy = json(exported);
+    for (const player of Object.values(copy.players)) delete player.rating;
+    return copy;
+}

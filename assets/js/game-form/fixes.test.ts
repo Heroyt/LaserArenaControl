@@ -412,7 +412,7 @@ describe('music overview (F-23)', () => {
 describe('system select (F-24)', () => {
     it('shows the page’s system and opens another one with a single parameter (NG-003)', () => {
         const visit = vi.fn();
-        const selected = useSystemChoice(() => 2, visit);
+        const selected = useSystemChoice(2, visit);
         // Today no option is marked: the first system shows while the page is another one.
         expect(selected.value).toBe(2);
         selected.value = 2;
@@ -420,6 +420,6 @@ describe('system select (F-24)', () => {
         selected.value = 1;
         expect(visit).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('?system=1'));
         // Today each change appends one more `system`.
-        expect(systemHref('http://lac/?system=1&game=g1&system=2', 3)).toBe('http://lac/?system=3&game=g1');
+        expect(systemHref('http://lac/?system=1&tab=a&system=2', 3)).toBe('http://lac/?system=3&tab=a');
     });
 });

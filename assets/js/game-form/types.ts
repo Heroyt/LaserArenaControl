@@ -115,6 +115,8 @@ export interface ImportedPlayer {
     vip?: boolean;
     birthday?: boolean;
     code?: string | null;
+    /** What the stars are scaled from, where the export saved it. */
+    rating?: number | null;
 }
 
 export interface GameImport {
@@ -124,7 +126,8 @@ export interface GameImport {
     teams?: Record<string, { name: string; color?: number | null }> | { name: string; color?: number | null }[];
     music?: { id?: number | null } | null;
     playlist?: number | null;
-    hideResults?: boolean;
+    hideResults?: boolean | null;
+    hiddenTeams?: boolean | null;
     group?: { id?: number | null; name: string; active?: boolean } | null;
     table?: { id: number; name?: string } | null;
 }
@@ -137,6 +140,8 @@ export interface GameExport {
     players: Record<number, ExportedPlayer>;
     teams: Record<number, { name: string; color: TeamKey; playerCount: number }>;
     hideResults: boolean;
+    /** "Hidden random teams" of the mode "Barvičky", when it is on. */
+    hiddenTeams?: true;
     playlist?: number;
     group?: { id: number; name: string; active: true };
     table?: { id: number; name: string };
@@ -152,6 +157,8 @@ export interface ExportedPlayer {
     skill: SkillLevel;
     code: string;
     linkHash?: number;
+    /** What the stars are scaled from, when that is not the stars themselves. */
+    rating?: number;
 }
 
 /**

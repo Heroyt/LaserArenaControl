@@ -53,18 +53,25 @@ export function useModeVariationMemory(storage: Pick<Storage, 'getItem' | 'setIt
 
     function replace(modeId: number, values: Values | unknown[] | undefined): void {
         if (values === undefined) delete memory[modeId];
-        // PHP writes no choices as an empty list.
-        else memory[modeId] = Array.isArray(values) ? {} : { ...values };
+        else memory[modeId] = choices(values);
         persist();
     }
 
     return { memory, valuesFor, ensure, chosen, set, replace };
 }
 
+/**
+ * The chosen suffixes by variation id. PHP writes no choices as an empty list, and the old page put its choices into
+ * that list: `[null, "-BM", null, "-L5"]`.
+ */
+const choices = (values: object): Values =>
+    Object.fromEntries(Object.entries(values).filter((entry): entry is [string, string] => typeof entry[1] === 'string'));
+
 function read(saved: string | null): Record<string, Values> {
     if (saved === null) return {};
     try {
-        return (JSON.parse(saved) as Record<string, Values> | null) ?? {};
+        const modes = (JSON.parse(saved) as Record<string, object> | null) ?? {};
+        return Object.fromEntries(Object.entries(modes).map(([mode, values]) => [mode, choices(values ?? {})]));
     } catch (error) {
         console.error('The remembered variations are damaged', error);
         return {};

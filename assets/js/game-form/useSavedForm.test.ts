@@ -1,13 +1,19 @@
+import { router } from '@inertiajs/vue3';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { effectScope, nextTick, type EffectScope } from 'vue';
 import { catalog, json, memoryStorage, newForm } from './testing/catalog';
 import type { GameImport } from './types';
 import { useSavedForm } from './useSavedForm';
+import { systemHref } from './useSystemChoice';
+
+vi.mock('@inertiajs/vue3', () => ({ router: { replace: vi.fn() } }));
 
 const scopes: EffectScope[] = [];
 afterEach(() => {
     scopes.splice(0).forEach((scope) => scope.stop());
+    vi.clearAllMocks();
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
 });
 
 /** The page opening in a browser that remembers `entries`. */
@@ -15,14 +21,15 @@ function open(entries: Record<string, string> = {}, serverGame?: GameImport) {
     const storage = memoryStorage(entries);
     const scope = effectScope();
     scopes.push(scope);
+    const leaveGame = vi.fn();
     const page = scope.run(() => {
         const form = newForm(catalog(), storage);
-        const saved = useSavedForm(form, storage);
+        const saved = useSavedForm(form, storage, leaveGame);
         saved.restore(serverGame);
         return { form, saved };
     })!;
     const stored = () => JSON.parse(storage.getItem('new-game-data') ?? 'null');
-    return { ...page, storage, stored };
+    return { ...page, storage, stored, leaveGame };
 }
 
 const serverGame = (): GameImport => ({
@@ -66,6 +73,28 @@ describe('the saved form', () => {
         expect(page.form.players[1]!.skill).toBe(6);
         await nextTick();
         expect(page.stored().players[1].name).toBe('Server A');
+    });
+
+    it('takes `game` out of the address once the server’s game is in, so a reload keeps later edits', async () => {
+        const page = open({}, serverGame());
+        expect(page.leaveGame).toHaveBeenCalledOnce();
+        expect(open().leaveGame).not.toHaveBeenCalled();
+
+        vi.stubGlobal('location', { href: 'http://lac/?system=2&game=g1#top' });
+        scopes.push(effectScope());
+        scopes.at(-1)!.run(() => {
+            const storage = memoryStorage();
+            useSavedForm(newForm(catalog(), storage), storage).restore(serverGame());
+        });
+        expect(router.replace).toHaveBeenCalledOnce();
+        const [visit] = vi.mocked(router.replace).mock.calls[0]!;
+        expect(visit).toMatchObject({ url: '/?system=2#top', preserveState: true, preserveScroll: true });
+        // Going back in the history must not bring the game again.
+        const props = visit.props as (current: Record<string, unknown>) => Record<string, unknown>;
+        expect(props({ game: serverGame(), system: 2 })).toEqual({ game: null, system: 2 });
+
+        // Another system must not take the game along.
+        expect(systemHref('http://lac/?system=1&game=g1', 3)).toBe('http://lac/?system=3');
     });
 
     it.each([

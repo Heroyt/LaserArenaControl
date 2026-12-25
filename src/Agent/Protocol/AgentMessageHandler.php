@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Agent\Protocol;
 
+use Throwable;
+use Psr\Log\LoggerInterface;
+use App\Core\Telemetry\Telemetry;
 use App\Agent\AgentSystems;
 use App\Agent\Commands\AgentCommandQueue;
 use App\Agent\Commands\AgentReply;
@@ -51,6 +54,7 @@ readonly class AgentMessageHandler
         private LiveEventIntake $live,
         private int             $heartbeatSeconds = 15,
         private ?PackIntake     $packs = null,
+        private ?LoggerInterface $logger = null,
     ) {
     }
 
@@ -190,7 +194,12 @@ readonly class AgentMessageHandler
             case 'liveEvent':
                 return $this->handleLiveEvents($device, [$message]);
             case 'packs':
-                $this->packs?->packs((int) $device->systemId, $message);
+                try {
+                    $this->packs?->packs((int) $device->systemId, $message);
+                } catch (Throwable $e) {
+                    // The packs are extra: the rest of the agent's batch and its replies must not be lost with them.
+                    ($this->logger ?? Telemetry::logger(LOG_DIR, 'agent'))->error('Failed to record the packs.', ['exception' => $e]);
+                }
                 $this->store->saveConnection($device->id, $connection->withSeen($now));
                 return [];
             case 'error':

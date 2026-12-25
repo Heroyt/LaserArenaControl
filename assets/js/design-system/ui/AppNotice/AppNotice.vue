@@ -14,8 +14,9 @@ let said = '';
 // Each line of the body is a sentence of its own: the text of the elements would run together. Said again when the tone,
 // the title or the slot's content changes.
 const say = () => {
-    const lines = [...(body.value?.children ?? [])].map((line) => line.textContent ?? '');
-    const text = sentences([props.title, ...(lines.length ? lines : [body.value?.textContent ?? ''])]);
+    // Elements and plain text between them; not the comments Vue leaves as anchors.
+    const lines = [...(body.value?.childNodes ?? [])].filter((node) => node.nodeType !== Node.COMMENT_NODE).map((node) => node.textContent ?? '');
+    const text = sentences([props.title, ...lines]);
     if (`${props.tone} ${text}` === said) return;
     said = `${props.tone} ${text}`;
     announce(text, props.tone === 'bad');

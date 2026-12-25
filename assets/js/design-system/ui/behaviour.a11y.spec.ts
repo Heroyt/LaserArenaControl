@@ -360,3 +360,8 @@ test.describe('AppPlayerRow › the team picker of a narrow row', () => {
         });
     });
 });
+
+test('AppNotice › plain text of its body is announced with the elements', async ({ page }) => {
+    await openStory(page, 'lac-chování--upozorneni-s-textem');
+    await expect(page.locator('#app-announcer')).toHaveText('Sada 3. Baterie klesá rychle. Nechte ji nabít. Pak ji zkontrolujte.');
+});

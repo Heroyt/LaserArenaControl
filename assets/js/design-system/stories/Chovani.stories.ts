@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from '@storybook/vue3';
 import { h, ref } from 'vue';
 import AppGameControls from '../ui/AppGameControls/AppGameControls.vue';
 import AppModal from '../ui/AppModal/AppModal.vue';
+import AppNotice from '../ui/AppNotice/AppNotice.vue';
 import AppPlayerRow from '../ui/AppPlayerRow/AppPlayerRow.vue';
 import AppThresholdForm from '../ui/AppThresholdForm/AppThresholdForm.vue';
 import AppToast from '../ui/AppToast/AppToast.vue';
@@ -104,3 +105,11 @@ const chosen = {
     },
 };
 export const VyberTymu: Story = { name: 'Výběr týmu v řádku', render: () => chosen };
+
+export const UpozorneniSTextem: Story = {
+    name: 'Upozornění s textem',
+    render: () => ({
+        setup: () => () =>
+            stack([h(AppNotice, { title: 'Sada 3' }, () => ['Baterie klesá rychle. ', h('p', 'Nechte ji nabít.'), 'Pak ji zkontrolujte.'])]),
+    }),
+};

@@ -60,8 +60,11 @@ a:not([class]) {
     text-underline-offset: 0.2em;
 }
 
-a:not([class]):hover {
-    text-decoration-thickness: 0.125rem;
+/* Hover only where a pointer hovers: on a touch screen a tap would leave it behind. */
+@media (hover: hover) {
+    a:not([class]):hover {
+        text-decoration-thickness: 0.125rem;
+    }
 }
 
 hr {
@@ -81,4 +84,9 @@ hr {
 /* A modal dialog locks the scroll of the page behind it: scrollLock.ts sets the attribute (a `html:has(dialog:modal)` is re-evaluated after every DOM change). */
 html[data-scroll-lock] {
     overflow: hidden;
+}
+
+/* A classic scrollbar (scrollLock.ts measures it) keeps its place while the page is locked: no sideways shift. */
+html[data-scroll-lock='gutter'] {
+    scrollbar-gutter: stable;
 }

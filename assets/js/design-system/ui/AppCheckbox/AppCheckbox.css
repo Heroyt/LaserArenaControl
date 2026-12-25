@@ -32,6 +32,17 @@
         cursor: pointer;
     }
 
+    /* A touch screen: a 44px target (WCAG 2.5.5). The label takes the tap; the box keeps to the label's first line (1.5rem + 2 × 0.625rem). */
+    @media (pointer: coarse) {
+        .app-checkbox__label {
+            padding-block: 0.625rem;
+        }
+
+        .app-checkbox__control {
+            margin-block-start: 0.625rem;
+        }
+    }
+
     .app-checkbox:has(:disabled) :is(.app-checkbox__label, .app-checkbox__control) {
         opacity: 0.55;
         cursor: not-allowed;

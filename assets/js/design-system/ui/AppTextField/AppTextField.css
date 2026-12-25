@@ -45,8 +45,11 @@
         color: var(--text-muted);
     }
 
-    .app-text-field__control:hover:not(:disabled) {
-        border-color: var(--text);
+    /* Hover only where a pointer hovers: on a touch screen a tap would leave it behind. */
+    @media (hover: hover) {
+        .app-text-field__control:hover:not(:disabled) {
+            border-color: var(--text);
+        }
     }
 
     .app-text-field__control[aria-invalid='true'] {

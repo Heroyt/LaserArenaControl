@@ -25,8 +25,19 @@
         cursor: pointer;
     }
 
-    .app-button:hover {
-        background: color-mix(in oklab, var(--_background) 85%, var(--text));
+    /* Hover only where a pointer hovers: on a touch screen a tap would leave the style behind until the next tap elsewhere. */
+    @media (hover: hover) {
+        .app-button:hover {
+            background: color-mix(in oklab, var(--_background) 85%, var(--text));
+        }
+
+        .app-button[data-variant='ghost']:hover {
+            background: var(--surface-raised);
+        }
+
+        .app-button:is(:disabled, [aria-disabled='true']):hover {
+            background: var(--_background);
+        }
     }
 
     .app-button:active {
@@ -43,10 +54,6 @@
         --_background: transparent;
         --_foreground: var(--text);
         --_border: transparent;
-    }
-
-    .app-button[data-variant='ghost']:hover {
-        background: var(--surface-raised);
     }
 
     .app-button[data-variant='danger'] {
@@ -70,10 +77,6 @@
     .app-button:is(:disabled, [aria-disabled='true']) {
         opacity: 0.55;
         cursor: not-allowed;
-    }
-
-    .app-button:is(:disabled, [aria-disabled='true']):hover {
-        background: var(--_background);
     }
 
     .app-button[data-state='loading'] {

@@ -41,10 +41,16 @@ const generatedId = useId();
 const inputId = computed(() => props.id ?? generatedId);
 const hintId = computed(() => `${inputId.value}-hint`);
 const errorId = computed(() => `${inputId.value}-error`);
-const describedBy = computed(() => [props.hint ? hintId.value : '', props.error ? errorId.value : ''].filter(Boolean).join(' ') || undefined);
+// The caller's own `aria-describedby` comes first, then the hint and the error; the caller's `aria-invalid` holds unless there is an error.
+const describedBy = computed(
+    () => [attrs['aria-describedby'], props.hint ? hintId.value : '', props.error ? errorId.value : ''].filter(Boolean).join(' ') || undefined,
+);
+const invalid = computed(() => (props.error ? 'true' : (attrs['aria-invalid'] as 'true' | 'false' | boolean | undefined)));
+
+const OWN = new Set(['class', 'aria-describedby', 'aria-invalid']);
 
 function inputAttributes() {
-    return Object.fromEntries(Object.entries(attrs).filter(([name]) => name !== 'class'));
+    return Object.fromEntries(Object.entries(attrs).filter(([name]) => !OWN.has(name)));
 }
 </script>
 
@@ -59,7 +65,7 @@ function inputAttributes() {
             :name="name"
             :required="required"
             :disabled="disabled"
-            :aria-invalid="error ? 'true' : undefined"
+            :aria-invalid="invalid"
             :aria-describedby="describedBy"
         />
         <label class="app-checkbox__label" :for="inputId">

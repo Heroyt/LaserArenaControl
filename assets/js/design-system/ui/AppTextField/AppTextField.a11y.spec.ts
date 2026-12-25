@@ -86,4 +86,43 @@ test.describe('AppTextField', () => {
         await page.keyboard.type('secret');
         await expect(input).toHaveValue('secret');
     });
+
+    test("keeps the caller's aria-describedby and aria-invalid, joined with the hint and the error", async ({ page }) => {
+        await openStory(page, 'components-apptextfield--caller-described-by');
+        const input = page.getByLabel('Email address');
+        await expect(input).toHaveAttribute('aria-describedby', 'story-note');
+        await expect(input).toHaveAccessibleDescription('The address is shared with the courier.');
+
+        await openStory(page, 'components-apptextfield--caller-described-by-with-hint-and-error');
+        const described = (await input.getAttribute('aria-describedby'))?.split(' ') ?? [];
+        expect(described[0]).toBe('story-note');
+        expect(described).toHaveLength(3);
+        await expect(input).toHaveAccessibleDescription(
+            /The address is shared with the courier\. We only use it to send the receipt\. Enter an email address\./,
+        );
+        await expect(input).toHaveAttribute('aria-invalid', 'true');
+    });
+
+    test('type="number" gives the text of the input, as the model is declared', async ({ page }) => {
+        await openStory(page, 'components-apptextfield--number-type');
+        await page.getByLabel('Quantity').fill('42');
+        await expect(page.getByTestId('model-type')).toHaveText('string');
+    });
+
+    test('an IME composition reaches the model when it ends, as with v-model', async ({ page }) => {
+        await openStory(page, 'components-apptextfield--model-echo');
+        const input = page.getByLabel('Name');
+        // The browser's IME is not scriptable: these are the events it sends while composing and at the end.
+        await input.evaluate((element: HTMLInputElement) => {
+            element.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true }));
+            element.value = 'か';
+            element.dispatchEvent(new InputEvent('input', { bubbles: true, isComposing: true, data: 'か' }));
+        });
+        await expect(page.getByTestId('model')).toHaveText('');
+        await input.evaluate((element: HTMLInputElement) => {
+            element.value = '漢';
+            element.dispatchEvent(new CompositionEvent('compositionend', { bubbles: true, data: '漢' }));
+        });
+        await expect(page.getByTestId('model')).toHaveText('漢');
+    });
 });

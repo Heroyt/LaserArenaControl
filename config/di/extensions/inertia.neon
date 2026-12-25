@@ -17,3 +17,6 @@ services:
 		# Several normalizers exist: the one of the whole serializer. Merged with the extension's own arguments.
 		arguments: [normalizer: @symfony.serializer]
 	inertia.versionedFactory: App\Http\Inertia\VersionedInertiaFactory(@inertia.factory)
+	# The same as the extension's, which checks the version before the controller runs.
+	inertia.middleware:
+		create: App\Http\Inertia\VuePageMiddleware

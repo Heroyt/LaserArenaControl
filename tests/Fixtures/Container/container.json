@@ -1260,7 +1260,7 @@
             }
         },
         "inertia.middleware": {
-            "type": "Lsr\\Inertia\\Middleware\\InertiaMiddleware",
+            "type": "App\\Http\\Inertia\\VuePageMiddleware",
             "tags": {
                 "inertia": true,
                 "lsr": true,
@@ -3310,6 +3310,11 @@
         "App\\Http\\Inertia\\ViteBuild": [
             [
                 "inertia.viteBuild"
+            ]
+        ],
+        "App\\Http\\Inertia\\VuePageMiddleware": [
+            [
+                "inertia.middleware"
             ]
         ],
         "App\\Latte\\LacExtension": [

@@ -47,7 +47,9 @@ const submit = () => emit('save', { charge: Number(form.charge), empty: String(f
             />
             <AppField
                 v-model="form.empty"
-                type="number"
+                type="text"
+                inputmode="numeric"
+                pattern="[0-9]"
                 min="0"
                 max="9"
                 :placeholder="String(consoleLevel)"

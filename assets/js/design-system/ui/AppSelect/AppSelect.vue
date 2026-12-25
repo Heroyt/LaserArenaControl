@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, useId } from 'vue';
+import { computed, nextTick, useId } from 'vue';
 import './AppSelect.css';
 
 /**
@@ -33,6 +33,14 @@ const groups = computed(() => {
     }
     return [...result];
 });
+
+// The page may not take the choice (a refused save): the control then shows the model again, not what was picked.
+async function restore(event: Event) {
+    const select = event.target as HTMLSelectElement;
+    await nextTick();
+    if (model.value === null) select.selectedIndex = -1;
+    else select.value = String(model.value);
+}
 </script>
 
 <template>
@@ -42,6 +50,7 @@ const groups = computed(() => {
             <select
                 :id="id"
                 v-model="model"
+                @change="restore"
                 class="app-select__control"
                 :disabled="disabled"
                 :aria-disabled="loading || undefined"

@@ -21,10 +21,11 @@ const props = withDefaults(
 );
 const emit = defineEmits<{ load: []; start: []; stop: []; prepare: [] }>();
 
+// UNKNOWN allows all, as today's page does: the server decides, and a console that cannot be read must not lock the staff out.
 const allowed = computed(() => ({
-    load: props.status === 'STANDBY' || props.status === 'ARMED',
-    start: props.status === 'STANDBY' || props.status === 'ARMED',
-    stop: props.status === 'ARMED' || props.status === 'PLAYING',
+    load: ['STANDBY', 'ARMED', 'UNKNOWN'].includes(props.status ?? ''),
+    start: ['STANDBY', 'ARMED', 'UNKNOWN'].includes(props.status ?? ''),
+    stop: ['ARMED', 'PLAYING', 'UNKNOWN'].includes(props.status ?? ''),
 }));
 /** A button that cannot be used now stays focusable (`aria-disabled`): disabling the pressed one would drop the focus. */
 const blocked = (command: 'load' | 'start' | 'stop') => !!props.busy || !allowed.value[command];

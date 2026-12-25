@@ -56,6 +56,7 @@
         box-shadow: 0 0 0 0.09375rem var(--color-black);
     }
 
+    /* Collapsed: the picker keeps the width of one segment, open or not; open, the other segments lie over the neighbours. */
     .app-team-picker[data-collapsed] {
         max-inline-size: var(--team-segment-inline-size);
     }
@@ -64,29 +65,16 @@
         translate: calc(-1 * var(--team-index) * var(--team-segment-inline-size)) 0;
     }
 
-    .app-team-picker[data-collapsed]:is([data-open], :focus-within) {
-        max-inline-size: calc(var(--team-count) * var(--team-segment-inline-size));
+    .app-team-picker[data-collapsed][data-open] {
+        position: relative;
+        z-index: 2;
+        overflow: visible;
     }
 
-    .app-team-picker[data-collapsed]:is([data-open], :focus-within) .app-team-picker__track {
-        translate: 0 0;
-    }
-
-    /* Hover only where there is one: on touch screens a tap opens it. */
-    @media (hover: hover) {
-        .app-team-picker[data-collapsed]:hover {
-            max-inline-size: calc(var(--team-count) * var(--team-segment-inline-size));
-        }
-
-        .app-team-picker[data-collapsed]:hover .app-team-picker__track {
-            translate: 0 0;
-        }
-    }
-
-    @media (prefers-reduced-motion: no-preference) {
-        .app-team-picker[data-collapsed] {
-            transition: max-inline-size 100ms ease;
-        }
+    /* --team-lead: the segments to the left of the picker's place; the chosen one stays put unless its container says otherwise. */
+    .app-team-picker[data-collapsed][data-open] .app-team-picker__track {
+        translate: calc(-1 * var(--team-lead, var(--team-index)) * var(--team-segment-inline-size)) 0;
+        box-shadow: var(--shadow-overlay);
     }
 
     /* The team colours are the content: Windows' contrast themes must not repaint them. */

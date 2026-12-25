@@ -96,3 +96,135 @@ test('AppPlayerRow › the name is never shorter than today, and targets reach 4
     expect(widest.birthday).toBeGreaterThanOrEqual(44);
     expect(widest.team).toBeGreaterThanOrEqual(44);
 });
+
+test.describe('a narrow player row by touch', () => {
+    test.use({ viewport: { width: 810, height: 1080 }, hasTouch: true, isMobile: true });
+
+    // The open team picker lies over its neighbours: nothing moves under the finger and a tap does only what it aims at.
+    test('AppPlayerRow › an open team picker moves nothing and a tap reaches only its target', async ({ page }) => {
+        await openStory(page, 'lac-hra-appplayerrow--sirky-sekce');
+        const section = page.locator('[data-section="459"]');
+        await page.evaluate(() => {
+            document.addEventListener(
+                'click',
+                (event) => {
+                    const hit = (event.target as Element).closest('button, input, .app-team-picker__team');
+                    (window as unknown as { hit: string }).hit = hit?.className || hit?.tagName || '';
+                },
+                true,
+            );
+        });
+        const hit = () => page.evaluate(() => (window as unknown as { hit: string }).hit);
+        const targets = ['name', 'birthday', 'vip', 'clear'].map((part) => section.locator(`.app-player-row__${part}`));
+        const picker = section.locator('.app-player-row__teams');
+        const boxes = () => Promise.all(targets.map((target) => target.boundingBox()));
+        const before = await boxes();
+        const at = (await picker.boundingBox())!;
+        const open = async () => {
+            await page.touchscreen.tap(at.x + at.width / 2, at.y + at.height / 2);
+            // A frame: the reduced-motion reset moves everything through a 0.01 ms transition.
+            await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+        };
+        const chosen = picker.getByRole('radio').first();
+
+        await open();
+        await expect(picker).toHaveAttribute('data-open', 'true');
+        expect(await boxes()).toEqual(before);
+        expect(await section.evaluate((element) => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(0);
+        // A double tap must not change or clear the team.
+        await open();
+        await expect(chosen).toBeChecked();
+
+        for (const [index, box] of before.entries()) {
+            if ((await picker.getAttribute('data-open')) === null) await open();
+            if (index === 0) {
+                // The open picker covers most of the name: its far end stays. A mouse click, for a finger so near the picker's
+                // edge would be moved onto it by the browser's touch adjustment.
+                await page.mouse.click(box!.x + 8, box!.y + box!.height / 2);
+            } else {
+                await page.touchscreen.tap(box!.x + box!.width / 2, box!.y + box!.height / 2);
+            }
+            // Polled: WebKit may deliver the click after the tap has returned.
+            await expect
+                .poll(hit)
+                .toContain(['app-player-row__name', 'app-player-row__birthday', 'app-player-row__vip', 'app-player-row__clear'][index]);
+            await expect(chosen).toBeChecked();
+        }
+    });
+});
+
+test('AppTeamPicker › the keyboard clears the chosen team', async ({ page }) => {
+    await openStory(page, 'lac-hra-appteampicker--stavy');
+    const picker = page.locator('.app-team-picker').first();
+    for (const key of ['Space', 'Delete', 'Backspace']) {
+        const chosen = picker.getByRole('radio', { checked: true });
+        const radio = (await chosen.count()) ? chosen : picker.getByRole('radio').nth(1);
+        if (!(await chosen.count())) await picker.locator('label').nth(1).click();
+        const value = await radio.getAttribute('value');
+        await picker.locator(`input[value="${value}"]`).press(key);
+        await expect(picker.getByRole('radio', { checked: true }), key).toHaveCount(0);
+    }
+});
+
+test('AppGameControls › only the commands the console allows are sent, by click and by keyboard', async ({ page }) => {
+    // What today's page leaves enabled; an unreadable console must not lock the staff out.
+    const allowed: Record<string, string[]> = {
+        '': [],
+        STANDBY: ['load', 'start'],
+        ARMED: ['load', 'start', 'stop'],
+        PLAYING: ['stop'],
+        DOWNLOAD: [],
+        DOWNLOADING: [],
+        UNKNOWN: ['load', 'start', 'stop'],
+    };
+    const names = { load: 'Nahrát hru', start: 'Spustit hru', stop: 'Ukončit hru' };
+    for (const [status, commands] of Object.entries(allowed)) {
+        for (const busy of ['', 'load']) {
+            await openStory(page, 'lac-chování--povely', { ...(status && { status }), ...(busy && { busy }) });
+            for (const [command, name] of Object.entries(names)) {
+                const button = page.getByRole('button', { name });
+                // Forced: Playwright would wait for an aria-disabled button to be enabled; a finger does not.
+                await button.click({ force: true });
+                await button.press('Enter');
+                await button.press('Space');
+                const sent = (await page.locator('[data-log]').textContent())!.split(' ').filter((one) => one === command);
+                expect(sent.length, `${status || 'no answer'} ${busy} ${command}`).toBe(!busy && commands.includes(command) ? 3 : 0);
+            }
+        }
+    }
+});
+
+test('AppThresholdForm › a half-written level is not saved as "as on the console"', async ({ page, browserName }) => {
+    await openStory(page, 'lac-chování--meze');
+    const empty = page.getByLabel('Vybitá při úrovni nejvýše');
+    await empty.fill('');
+    // A number input reports such text as an empty value.
+    await empty.pressSequentially(browserName === 'webkit' ? '1.' : '1e');
+    await page.getByRole('button', { name: 'Uložit' }).click();
+    await expect(page.locator('[data-log]')).toBeEmpty();
+    await empty.fill('');
+    await page.getByRole('button', { name: 'Uložit' }).click();
+    await expect(page.locator('[data-log]')).toHaveText('{"charge":4,"empty":null}');
+});
+
+test('AppPackTable › the select shows the saved state until the page saves another', async ({ page }) => {
+    await openStory(page, 'lac-vesty-apppacktable--stavy');
+    const select = page.getByRole('combobox').first();
+    const saved = await select.inputValue();
+    await select.selectOption(saved === 'broken' ? 'ok' : 'broken');
+    await expect(select).toHaveValue(saved);
+});
+
+test('AppToast › the announcement is a sentence, said again when the tone changes', async ({ page }) => {
+    await openStory(page, 'lac-chování--hlaseni');
+    await page.getByRole('button', { name: 'Zpráva' }).click();
+    await expect(page.locator('#app-announcer')).toHaveText('Informace. Spojení se ztratilo.');
+    await page.getByRole('button', { name: 'Chyba', exact: true }).click();
+    await expect(page.locator('#app-announcer-alert')).toHaveText('Chyba. Spojení se ztratilo.');
+});
+
+test('AppToast › over an open dialog the announcement is inside it', async ({ page }) => {
+    await openStory(page, 'lac-chování--hlaseni-v-dialogu');
+    await page.getByRole('button', { name: 'Chyba', exact: true }).click();
+    await expect(page.locator('dialog[open] [role="alert"]')).toContainText('Spojení se ztratilo.');
+});

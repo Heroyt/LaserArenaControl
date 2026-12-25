@@ -24,6 +24,19 @@ A component's code is one folder, `ui/<Name>/`: `<Name>.vue` and/or `<Name>.astr
 | VestRow | `AppPlayerRow` | `vest`, `player`, `solo`, `maxSkill`, `hideVip`, `pack`, `error` | own |
 | GameControlButtons | `AppGameControls` | `status`, `controlEnabled`, `preparedEnabled`, `busy` | own |
 | game timer (live panel, header, idle screen) | `AppGameTimer` | `size` bar, panel, screen | own |
+| pack badge | `AppBadge` | `tone` ok, check, bad, out | own |
+| battery level | `AppBattery` | `level`, `empty`, `history` | own |
+| pack table of Stav vest | `AppPackTable` | `rows`, `levels`, `contacts` | own |
+| RepairDialog | `AppRepairDialog` | `name`, `today`, `busy`, `errors` | own |
+| RepairForm | `AppRepairForm` | `today`, `busy`, `errors` | own |
+| battery thresholds form | `AppThresholdForm` | `charge`, `empty`, `consoleLevel`, `busy`, `errors` | own |
+| AppTextField with `LacField` look | `AppField` | `label`, `type`, `hint`, `error` | own |
+| checkbox chips of the repair | `AppToggleChips` | `label`, `options`, model | own |
+| header navigation | `AppNavBar` | `brand`, `items`, slot `actions` | own |
+| theme switch | `AppThemeSwitch` | `theme` | own |
+| language menu | `AppLanguageMenu` | `languages` | own |
+| side panel | `AppDrawer` | `title`, `side`, `size`, model `open` | own |
+| side tabs | `AppDrawerTab` | `label`, `icon`, `color` | own |
 
 ## Stories of own components
 

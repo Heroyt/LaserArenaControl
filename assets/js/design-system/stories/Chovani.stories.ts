@@ -1,0 +1,78 @@
+/** Scenarios for the behaviour tests (ui/behaviour.a11y.spec.ts): what was done shows below the component. */
+import type { Meta, StoryObj } from '@storybook/vue3';
+import { h, ref } from 'vue';
+import AppGameControls from '../ui/AppGameControls/AppGameControls.vue';
+import AppModal from '../ui/AppModal/AppModal.vue';
+import AppThresholdForm from '../ui/AppThresholdForm/AppThresholdForm.vue';
+import AppToast from '../ui/AppToast/AppToast.vue';
+import type { ConsoleStatus } from '../ui/gameTypes';
+import { stack } from './lac'; // also loads the catalog's texts
+
+// Declared, or Storybook drops them from the URL.
+const meta = {
+    title: 'LAC/Chování',
+    argTypes: { status: { control: 'text' }, busy: { control: 'text' } },
+} satisfies Meta;
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+const log = (text: string) => h('output', { 'data-log': '' }, text);
+
+/** `args=status:PLAYING;busy:load`; without a status the console has not answered. */
+export const Povely: Story = {
+    render: (args: Record<string, unknown>) => ({
+        setup() {
+            const sent = ref<string[]>([]);
+            const add = (command: string) => () => sent.value.push(command);
+            return () =>
+                stack([
+                    h(AppGameControls, {
+                        status: (args.status as ConsoleStatus) ?? null,
+                        busy: args.busy as 'load' | undefined,
+                        onLoad: add('load'),
+                        onStart: add('start'),
+                        onStop: add('stop'),
+                    }),
+                    log(sent.value.join(' ')),
+                ]);
+        },
+    }),
+};
+
+export const Meze: Story = {
+    render: () => ({
+        setup() {
+            const saved = ref('');
+            return () =>
+                stack([
+                    h(AppThresholdForm, {
+                        charge: 4,
+                        empty: 3,
+                        consoleLevel: 2,
+                        onSave: (levels: object) => (saved.value = JSON.stringify(levels)),
+                    }),
+                    log(saved.value),
+                ]);
+        },
+    }),
+};
+
+const button = (label: string, onClick: () => void) => h('button', { type: 'button', onClick }, label);
+
+const toasts = {
+    setup() {
+        const shown = ref<'none' | 'error' | 'info'>('none');
+        return () =>
+            stack([
+                button('Chyba', () => (shown.value = 'error')),
+                button('Zpráva', () => (shown.value = 'info')),
+                ...(shown.value === 'none' ? [] : [h(AppToast, { tone: shown.value, message: 'Spojení se ztratilo.' })]),
+            ]);
+    },
+};
+export const Hlaseni: Story = { name: 'Hlášení', render: () => toasts };
+
+export const HlaseniVDialogu: Story = {
+    name: 'Hlášení v dialogu',
+    render: () => ({ setup: () => () => h(AppModal, { open: true, title: 'Oprava' }, () => h(toasts)) }),
+};

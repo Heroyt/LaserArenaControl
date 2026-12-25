@@ -6,7 +6,8 @@ import './AppTeamPicker.css';
 
 /**
  * The team of one player: a native radio per team, in the team's colour; a click on the chosen one clears it.
- * `collapsed` shows only the chosen team (narrow rows). It opens on a tap or click, and also on hover or keyboard focus. Team colours and
+ * `collapsed` shows only the chosen team (narrow rows). It opens on a tap or click, and also on hover or keyboard focus, over its
+ * neighbours. Team colours and
  * names come from the server.
  */
 const props = withDefaults(defineProps<{ teams: TeamDef[]; allowed?: TeamKey[]; collapsed?: boolean; label?: string }>(), {
@@ -27,15 +28,33 @@ const index = computed(() =>
 
 const root = ref<HTMLElement>();
 const open = ref(false);
+/** When a tap opened it: a second tap of a double tap must not choose (or clear) a team. */
+let tapped = -Infinity;
+
+const collapsedNow = () => root.value!.querySelector<HTMLElement>('.app-team-picker__track')!.offsetWidth > root.value!.clientWidth + 1;
 
 // The first tap on a collapsed picker (collapsed by the prop or by a narrow row) only opens it: a finger cannot hover, and the
 // visible team is the chosen one, which a click would clear. Keyboard clicks (detail 0) choose as usual.
 function onClickCapture(event: MouseEvent) {
-    const element = root.value!;
-    if (open.value || event.detail === 0 || element.scrollWidth <= element.clientWidth + 1) return;
+    if (event.detail === 0) return;
+    const opens = !open.value && collapsedNow();
+    if (!opens && !(open.value && event.timeStamp - tapped < 350)) return;
     event.preventDefault();
     event.stopPropagation();
-    open.value = true;
+    if (opens) {
+        open.value = true;
+        tapped = event.timeStamp;
+    }
+}
+// Hover and keyboard focus open it too; the open segments lie over the neighbours, nothing moves.
+function onPointer(event: PointerEvent, inside: boolean) {
+    if (event.pointerType === 'mouse') open.value = inside;
+}
+function onFocusin(event: FocusEvent) {
+    if ((event.target as Element).matches(':focus-visible')) open.value = true;
+}
+function onFocusout(event: FocusEvent) {
+    if (!root.value!.contains(event.relatedTarget as Node | null)) open.value = false;
 }
 const onOutside = (event: Event) => {
     if (!root.value?.contains(event.target as Node)) open.value = false;
@@ -46,6 +65,15 @@ watch(open, (value) => {
 });
 watch(model, () => (open.value = false));
 onBeforeUnmount(() => document.removeEventListener('pointerdown', onOutside));
+
+// A click on the chosen radio clears it; a checked radio gets no click from the keyboard, so Space, Delete and Backspace do.
+// Space acts on release, as it does natively.
+function onClear(event: KeyboardEvent, key: TeamKey) {
+    if (model.value !== key) return;
+    event.preventDefault();
+    // After the browser's own activation: a radio unchecked before it would be checked again.
+    setTimeout(() => (model.value = null));
+}
 
 function toggle(key: TeamKey) {
     if (model.value === key) model.value = null;
@@ -62,6 +90,10 @@ function toggle(key: TeamKey) {
         :data-collapsed="collapsed || undefined"
         :data-open="open || undefined"
         @click.capture="onClickCapture"
+        @pointerenter="onPointer($event, true)"
+        @pointerleave="onPointer($event, false)"
+        @focusin="onFocusin"
+        @focusout="onFocusout"
         :style="{ '--team-index': index, '--team-count': shown.length }"
     >
         <span :id="`${id}-clear`" class="visually-hidden">{{ langText('game.row.teamClear') }}</span>
@@ -82,6 +114,9 @@ function toggle(key: TeamKey) {
                     :aria-label="team.defaultName"
                     @click="toggle(team.key)"
                     @change="model = team.key"
+                    @keyup.space="onClear($event, team.key)"
+                    @keydown.delete="onClear($event, team.key)"
+                    @keydown.backspace="onClear($event, team.key)"
                 />
                 <span class="app-team-picker__mark" aria-hidden="true"></span>
             </label>

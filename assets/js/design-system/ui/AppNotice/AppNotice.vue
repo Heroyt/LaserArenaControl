@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { onMounted, ref, watch } from 'vue';
-import { announce } from '../announce';
+import { onMounted, onUpdated, ref } from 'vue';
+import { announce, sentences } from '../announce';
 import './AppNotice.css';
 
 /**
@@ -9,17 +9,26 @@ import './AppNotice.css';
  */
 const props = withDefaults(defineProps<{ title: string; tone?: 'check' | 'bad' }>(), { tone: 'check' });
 
-const root = ref<HTMLElement>();
-const say = () => announce(root.value?.querySelector('.app-notice__text')?.textContent?.trim() ?? props.title, props.tone === 'bad');
+const body = ref<HTMLElement>();
+let said = '';
+// Each line of the body is a sentence of its own: the text of the elements would run together. Said again when the tone,
+// the title or the slot's content changes.
+const say = () => {
+    const lines = [...(body.value?.children ?? [])].map((line) => line.textContent ?? '');
+    const text = sentences([props.title, ...(lines.length ? lines : [body.value?.textContent ?? ''])]);
+    if (`${props.tone} ${text}` === said) return;
+    said = `${props.tone} ${text}`;
+    announce(text, props.tone === 'bad');
+};
 onMounted(say);
-watch(() => [props.title, props.tone], say, { flush: 'post' });
+onUpdated(say);
 </script>
 
 <template>
-    <div class="app-notice" :data-tone="tone" ref="root">
+    <div class="app-notice" :data-tone="tone">
         <div class="app-notice__text">
             <p class="app-notice__title">{{ title }}</p>
-            <div v-if="$slots.default" class="app-notice__body"><slot /></div>
+            <div v-if="$slots.default" ref="body" class="app-notice__body"><slot /></div>
         </div>
         <div v-if="$slots.actions" class="app-notice__actions"><slot name="actions" /></div>
     </div>

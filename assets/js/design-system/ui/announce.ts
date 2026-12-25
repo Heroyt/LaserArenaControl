@@ -3,16 +3,17 @@
  * (templates/inertia.latte) has the two regions; where they are missing, as in the Storybook, they are made as soon as a component
  * that announces is loaded.
  */
-function region(urgent: boolean): HTMLElement {
+function region(urgent: boolean, modal?: HTMLDialogElement): HTMLElement {
     const id = urgent ? 'app-announcer-alert' : 'app-announcer';
-    let element = document.getElementById(id);
+    let element = modal ? modal.querySelector<HTMLElement>(`[data-announcer="${id}"]`) : document.getElementById(id);
     if (!element) {
         element = document.createElement('div');
-        element.id = id;
+        if (modal) element.dataset.announcer = id;
+        else element.id = id;
         element.className = 'visually-hidden';
         element.setAttribute('role', urgent ? 'alert' : 'status');
         element.setAttribute('aria-atomic', 'false');
-        document.body.append(element);
+        (modal ?? document.body).append(element);
     }
     return element;
 }
@@ -20,12 +21,23 @@ function region(urgent: boolean): HTMLElement {
 region(false);
 region(true);
 
+/** A modal dialog makes the rest of the page inert, the page's live regions with it. */
+const openModal = () => [...document.querySelectorAll<HTMLDialogElement>('dialog:modal')].at(-1);
+
+/** The parts as sentences one after another, the empty ones left out. */
+export const sentences = (parts: string[]): string =>
+    parts
+        .map((part) => part.trim().replace(/[.:]$/, ''))
+        .filter(Boolean)
+        .join('. ') + '.';
+
 export function announce(text: string, urgent = false): void {
     const line = document.createElement('p');
+    region(urgent, openModal());
     // After a moment: a region made just now must be in the accessibility tree before its content changes.
     setTimeout(() => {
         line.textContent = text;
-        region(urgent).append(line);
+        region(urgent, openModal()).append(line);
         setTimeout(() => line.remove(), 10_000);
     }, 100);
 }

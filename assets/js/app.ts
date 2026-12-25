@@ -8,7 +8,7 @@ import { createApp, h, type DefineComponent } from 'vue';
 const pages = import.meta.glob<DefineComponent>('./pages/**/*.vue', { import: 'default' });
 
 // The polyfills of the features that are not yet everywhere, before anything renders (they import nothing where the browser has them).
-await loadPolyfills();
+await loadPolyfills().catch((error: unknown) => console.error(error));
 
 createInertiaApp({
     id: 'app',

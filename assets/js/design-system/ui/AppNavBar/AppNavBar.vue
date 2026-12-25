@@ -48,6 +48,7 @@ onBeforeUnmount(() => media?.removeEventListener('change', sync));
                         <button
                             type="button"
                             class="app-nav-bar__link"
+                            :id="`${id}-${index}-button`"
                             :popovertarget="wide ? `${id}-${index}` : undefined"
                             :aria-expanded="wide ? undefined : expanded === index"
                             :aria-controls="`${id}-${index}`"
@@ -61,6 +62,7 @@ onBeforeUnmount(() => media?.removeEventListener('change', sync));
                             :id="`${id}-${index}`"
                             class="app-nav-bar__sub"
                             :popover="wide ? 'auto' : undefined"
+                            :data-anchor="`${id}-${index}-button`"
                             :hidden="!wide && expanded !== index"
                         >
                             <li v-for="child in item.children" :key="child.href">

@@ -1,0 +1,91 @@
+/* AppVestStatus: three joined outline choices (the chosen one filled) over a note. data-value: ok, playable, broken. */
+@layer reset, tokens, base, layout, components, utilities;
+
+@layer components {
+    .app-vest-status {
+        display: grid;
+        gap: var(--space-m);
+        justify-items: stretch;
+        /* Today's panel is 345 px wide. */
+        inline-size: 19.5rem;
+        max-inline-size: 100%;
+    }
+
+    .app-vest-status__choice {
+        display: flex;
+        justify-self: start;
+        border-radius: var(--radius-control);
+        box-shadow: var(--shadow-overlay);
+    }
+
+    .app-vest-status__option {
+        --_color: var(--success);
+        --_contrast: var(--lac-success-contrast);
+        --_text: var(--success-text);
+
+        display: flex;
+        align-items: center;
+        min-block-size: var(--control-min-block-size);
+        padding-inline: var(--space-s);
+        border: thin solid var(--_color);
+        white-space: nowrap;
+        color: var(--_text);
+        cursor: pointer;
+    }
+
+    .app-vest-status__option[data-value='playable'] {
+        --_color: var(--lac-warning);
+        --_contrast: var(--lac-warning-contrast);
+        --_text: var(--lac-warning-text);
+    }
+
+    .app-vest-status__option[data-value='broken'] {
+        --_color: var(--danger);
+        --_contrast: var(--danger-contrast);
+        --_text: var(--danger-text);
+    }
+
+    .app-vest-status__option:first-child {
+        border-radius: var(--radius-control) 0 0 var(--radius-control);
+    }
+
+    .app-vest-status__option:last-child {
+        border-radius: 0 var(--radius-control) var(--radius-control) 0;
+    }
+
+    .app-vest-status__option:has(:checked) {
+        background: var(--_color);
+        color: var(--_contrast);
+    }
+
+    .app-vest-status__option:has(:focus-visible) {
+        position: relative;
+        outline: 0.125rem solid var(--focus-ring);
+        outline-offset: 0.125rem;
+    }
+
+    .app-vest-status__note {
+        inline-size: 100%;
+        min-block-size: 6.875rem;
+        padding: var(--space-xs) var(--space-s);
+        border: thin solid var(--border);
+        border-radius: var(--radius-control);
+        background: var(--surface);
+        color: var(--text);
+        resize: vertical;
+    }
+
+    @media (pointer: coarse) {
+        .app-vest-status__option {
+            min-block-size: 2.75rem;
+        }
+    }
+
+    @media (forced-colors: active) {
+        .app-vest-status__option:has(:checked) {
+            background: var(--system-highlight);
+            color: var(--system-highlight-text);
+            forced-color-adjust: none;
+        }
+    }
+}

@@ -394,6 +394,96 @@ msgctxt "packs.vest"
 msgid "Vesta"
 msgstr "Gilet"
 
+#: texts/catalog/setup.neon
+msgctxt "setup.error.missingTeam"
+msgid "Hráč nemá tým, do hry se nenahraje."
+msgstr "Le joueur n’a pas d’équipe et ne sera pas chargé."
+
+#: texts/catalog/setup.neon
+msgctxt "setup.error.noPlayers"
+msgid "Vyplňte alespoň dva hráče."
+msgstr "Saisissez au moins deux joueurs."
+
+#: texts/catalog/setup.neon
+msgctxt "setup.error.oneTeam"
+msgid "Vyberte alespoň dva týmy."
+msgstr "Choisissez au moins deux équipes."
+
+#: texts/catalog/setup.neon
+msgctxt "setup.linkedHint"
+msgid "Propojení hráči (sloučené výsledky)"
+msgstr "Joueurs liés (résultats fusionnés)"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.move.cancelled"
+msgid "Přesun zrušen."
+msgstr "Déplacement annulé."
+
+#: texts/catalog/setup.neon
+msgctxt "setup.move.done"
+msgid "Vesty %{from} a %{to} prohozeny."
+msgstr "Gilets %{from} et %{to} échangés."
+
+#: texts/catalog/setup.neon
+msgctxt "setup.move.grabbed"
+msgid "Hráč z vesty %{vest} je zvednutý. Šipkami vyberte vestu, mezerníkem nebo Enterem je prohodíte, Esc zruší."
+msgstr "Le joueur du gilet %{vest} est saisi. Choisissez un gilet avec les flèches, Espace ou Entrée les échange, Échap annule."
+
+#: texts/catalog/setup.neon
+msgctxt "setup.move.hint"
+msgid "↑ ↓ vybrat vestu, Enter prohodit, Esc zrušit"
+msgstr "↑ ↓ choisir un gilet, Entrée échange, Échap annule"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.move.target"
+msgid "Cíl: vesta %{vest}"
+msgstr "Cible : gilet %{vest}"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.pack.charged"
+msgid "Nabitá"
+msgstr "Chargée"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.pack.overview"
+msgid "Stav všech vest"
+msgstr "Tous les gilets"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.suggestions"
+msgid "Registrovaní hráči"
+msgstr "Joueurs inscrits"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.vest.broken"
+msgid "Nefunkční"
+msgstr "En panne"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.vest.note"
+msgid "Poznámka"
+msgstr "Note"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.vest.ok"
+msgid "V pořádku"
+msgstr "En ordre"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.vest.playable"
+msgid "Hratelná"
+msgstr "Jouable"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.vest.title"
+msgid "Stav vesty"
+msgstr "État du gilet"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.vests"
+msgid "Vesty"
+msgstr "Gilets"
+
 #: texts/catalog/shell.neon
 msgctxt "shell.close"
 msgid "Zavřít"

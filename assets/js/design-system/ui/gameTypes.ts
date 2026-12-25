@@ -33,3 +33,8 @@ export interface PlayerEntry {
     birthday: boolean;
     registered: boolean;
 }
+/** A registered player offered under the name field. */
+export interface PlayerSuggestion {
+    code: string;
+    name: string;
+}

@@ -64,7 +64,7 @@ test('AppRepairForm › a repair without a date is not saved', async ({ page }) 
 test('AppPlayerRow › rows and their controls are told apart, names are typed as given', async ({ page }) => {
     await openStory(page, 'lac-hra-appplayerrow--mnoho-radku');
     const row = page.getByRole('group', { name: 'Vesta 3', exact: true });
-    const name = row.getByRole('textbox');
+    const name = row.getByRole('combobox');
     await expect(name).toHaveAttribute('autocorrect', 'off');
     await expect(name).toHaveAttribute('autocapitalize', 'none');
     await expect(name).toHaveAttribute('spellcheck', 'false');

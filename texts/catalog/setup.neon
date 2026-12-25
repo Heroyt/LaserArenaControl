@@ -1,0 +1,24 @@
+# Texts of the components of the new game page (assets/js/design-system/ui). Czech is the source language.
+setup:
+	vests: 'Vesty'
+	suggestions: 'Registrovaní hráči'
+	linkedHint: 'Propojení hráči (sloučené výsledky)'
+	error:
+		missingTeam: 'Hráč nemá tým, do hry se nenahraje.'
+		noPlayers: 'Vyplňte alespoň dva hráče.'
+		oneTeam: 'Vyberte alespoň dva týmy.'
+	move:
+		grabbed: 'Hráč z vesty %{vest} je zvednutý. Šipkami vyberte vestu, mezerníkem nebo Enterem je prohodíte, Esc zruší.'
+		target: 'Cíl: vesta %{vest}'
+		done: 'Vesty %{from} a %{to} prohozeny.'
+		cancelled: 'Přesun zrušen.'
+		hint: '↑ ↓ vybrat vestu, Enter prohodit, Esc zrušit'
+	vest:
+		title: 'Stav vesty'
+		ok: 'V pořádku'
+		playable: 'Hratelná'
+		broken: 'Nefunkční'
+		note: 'Poznámka'
+	pack:
+		charged: 'Nabitá'
+		overview: 'Stav všech vest'

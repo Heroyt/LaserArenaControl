@@ -43,26 +43,9 @@
         cursor: grab;
     }
 
-    .app-player-row__line .app-player-row__move {
-        cursor: grab;
-    }
-
-    .app-player-row__name {
+    .app-player-row .app-player-row__name {
         flex: 1;
         inline-size: 0;
-        min-inline-size: 5rem;
-        padding-inline: var(--field-padding-inline);
-        border: thin solid var(--border);
-        background: var(--surface);
-        color: var(--text);
-    }
-
-    .app-player-row__name[data-registered] {
-        font-weight: 700;
-    }
-
-    .app-player-row__name[aria-invalid='true'] {
-        border-color: var(--danger);
     }
 
     .app-player-row .app-player-row__link {
@@ -186,19 +169,45 @@
         font-size: var(--step--1);
     }
 
-    .app-player-row__error {
-        position: absolute;
-        inset-block-end: calc(100% + var(--space-2xs));
-        inset-inline-end: 8rem;
-        z-index: 1;
-        max-inline-size: 14rem;
-        margin: 0;
-        padding: var(--space-2xs) var(--space-xs);
-        border-radius: var(--radius-control);
-        background: var(--danger);
-        color: var(--danger-contrast);
+    /* Above the team cells, as today. */
+    .app-player-row .app-player-row__bubble {
+        inset-inline-start: auto;
+        inset-inline-end: 7rem;
+        translate: none;
+    }
+
+    /* A list of suggestions or a bubble lies over the neighbouring rows. */
+    .app-player-row:has([data-open], .app-player-row__bubble > *) {
+        z-index: 2;
+    }
+
+    .app-player-row__line .app-player-row__move {
+        touch-action: none;
+        user-select: none;
+        -webkit-touch-callout: none;
+    }
+
+    /* The picked up row, lifted while it follows the pointer or waits for its target. */
+    .app-player-row[data-grabbed] {
+        z-index: 3;
+        box-shadow: var(--shadow-overlay);
+    }
+
+    /* With two groups and more the sign carries the group's number, on a chip so that both are read. */
+    .app-player-row .app-player-row__link-group {
+        margin-inline-start: var(--space-3xs);
+        font-family: var(--font-body);
         font-size: var(--step--1);
-        text-align: center;
+        font-weight: 700;
+        line-height: 1;
+        color: var(--text);
+    }
+
+    .app-player-row .app-player-row__link:has(.app-player-row__link-group) {
+        padding: var(--space-3xs);
+        border-radius: var(--radius-small);
+        background: var(--surface);
+        box-shadow: var(--shadow-raised);
     }
 
     @container app-player-row (width < 37.5rem) {

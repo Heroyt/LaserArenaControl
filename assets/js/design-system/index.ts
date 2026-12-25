@@ -13,8 +13,11 @@ export { default as AppSkipLink } from './ui/AppSkipLink/AppSkipLink.vue';
 export { default as AppTextField } from './ui/AppTextField/AppTextField.vue';
 
 // LAC's own components.
+export { default as AppActionMenu } from './ui/AppActionMenu/AppActionMenu.vue';
 export { default as AppBadge } from './ui/AppBadge/AppBadge.vue';
 export { default as AppBattery } from './ui/AppBattery/AppBattery.vue';
+export { default as AppBubble } from './ui/AppBubble/AppBubble.vue';
+export { default as AppBusy } from './ui/AppBusy/AppBusy.vue';
 export { default as AppColorButton } from './ui/AppColorButton/AppColorButton.vue';
 export { default as AppDrawer } from './ui/AppDrawer/AppDrawer.vue';
 export { default as AppDrawerTab } from './ui/AppDrawerTab/AppDrawerTab.vue';
@@ -26,9 +29,12 @@ export { default as AppModal } from './ui/AppModal/AppModal.vue';
 export { default as AppNavBar } from './ui/AppNavBar/AppNavBar.vue';
 export type { NavItem } from './ui/AppNavBar/types';
 export { default as AppNotice } from './ui/AppNotice/AppNotice.vue';
+export { default as AppPackReasons } from './ui/AppPackReasons/AppPackReasons.vue';
 export { default as AppPackTable } from './ui/AppPackTable/AppPackTable.vue';
 export type { PackRow } from './ui/AppPackTable/types';
+export { default as AppPlayerName } from './ui/AppPlayerName/AppPlayerName.vue';
 export { default as AppPlayerRow } from './ui/AppPlayerRow/AppPlayerRow.vue';
+export { default as AppPopover } from './ui/AppPopover/AppPopover.vue';
 export { default as AppRepairDialog } from './ui/AppRepairDialog/AppRepairDialog.vue';
 export { default as AppRepairForm } from './ui/AppRepairForm/AppRepairForm.vue';
 export type { Repair } from './ui/AppRepairForm/types';
@@ -38,5 +44,9 @@ export { default as AppThemeSwitch } from './ui/AppThemeSwitch/AppThemeSwitch.vu
 export { default as AppThresholdForm } from './ui/AppThresholdForm/AppThresholdForm.vue';
 export { default as AppToast } from './ui/AppToast/AppToast.vue';
 export { default as AppToggleChips } from './ui/AppToggleChips/AppToggleChips.vue';
+export { default as AppTooltip } from './ui/AppTooltip/AppTooltip.vue';
+export { default as AppVestList } from './ui/AppVestList/AppVestList.vue';
+export type { VestRowError } from './ui/AppVestList/AppVestList.vue';
 export { default as AppVestNumber } from './ui/AppVestNumber/AppVestNumber.vue';
+export { default as AppVestStatus } from './ui/AppVestStatus/AppVestStatus.vue';
 export type { ConsoleStatus, PackSign, PlayerEntry, SkillLevel, TeamDef, TeamKey, Vest } from './ui/gameTypes';

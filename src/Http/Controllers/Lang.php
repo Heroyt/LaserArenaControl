@@ -15,6 +15,6 @@ class Lang extends Controller
         $redirect = $request->getGet('redirect', []);
         return $this->app
             ->redirect($redirect)
-            ->withAddedHeader('Set-Cookie', 'lang="' . $lang . '"; Max-Age=2592000');
+            ->withAddedHeader('Set-Cookie', 'lang="' . $lang . '"; Max-Age=2592000; Path=/');
     }
 }

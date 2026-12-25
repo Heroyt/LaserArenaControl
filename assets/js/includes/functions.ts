@@ -197,6 +197,12 @@ export function shuffle(array: any[]): any[] {
 export function setCookie(name: string, value: string, expireDays: number = 30) {
 	const d = new Date();
 	d.setTime(d.getTime() + (expireDays * 24 * 60 * 60 * 1000));
-	let expires = 'expires=' + d.toUTCString();
-	document.cookie = name + '=' + value + ';' + expires;
+	// A cookie of a deeper path would win over this one: remove those set before cookies had `path=/`.
+	for (const segments = window.location.pathname.split('/'); segments.length > 1; segments.pop()) {
+		const path = segments.join('/');
+		if (path !== '') {
+			document.cookie = name + '=; max-age=0; path=' + path;
+		}
+	}
+	document.cookie = name + '=' + value + '; expires=' + d.toUTCString() + '; path=/';
 }

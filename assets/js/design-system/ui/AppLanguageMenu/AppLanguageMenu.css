@@ -41,8 +41,13 @@
         cursor: pointer;
     }
 
-    .app-language-menu__item:hover,
     .app-language-menu__item[aria-current='true'] {
         background: var(--surface-raised);
+    }
+
+    @media (hover: hover) {
+        .app-language-menu__item:hover {
+            background: var(--surface-raised);
+        }
     }
 }

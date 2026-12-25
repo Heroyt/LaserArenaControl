@@ -131,4 +131,12 @@
             block-size: 100%;
         }
     }
+
+    /* Drawn shapes are backgrounds, which contrast themes repaint: give them the text's system colour. */
+    @media (forced-colors: active) {
+        .app-vest-number__icon {
+            forced-color-adjust: none;
+            background-color: var(--system-text);
+        }
+    }
 }

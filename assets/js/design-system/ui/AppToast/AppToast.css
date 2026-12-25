@@ -63,8 +63,10 @@
         cursor: pointer;
     }
 
-    .app-toast__close:hover {
-        opacity: 0.75;
+    @media (hover: hover) {
+        .app-toast__close:hover {
+            opacity: 0.75;
+        }
     }
 
     .app-toast__message {
@@ -78,6 +80,14 @@
         .app-toast__close {
             inline-size: var(--control-min-block-size);
             block-size: var(--control-min-block-size);
+        }
+    }
+
+    /* Drawn shapes are backgrounds, which contrast themes repaint: give them the text's system colour. */
+    @media (forced-colors: active) {
+        .app-toast__mark {
+            forced-color-adjust: none;
+            background-color: var(--system-text);
         }
     }
 }

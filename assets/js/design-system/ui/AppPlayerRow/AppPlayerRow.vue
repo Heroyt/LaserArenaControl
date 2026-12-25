@@ -34,11 +34,12 @@ const emit = defineEmits<{ update: [patch: Partial<PlayerEntry>]; search: []; cl
 
 const team = computed(() => props.teams.find((item) => item.key === props.player.team));
 const why = computed(() => (props.pack?.severity === 'bad' ? props.pack.reasons[0] : undefined));
+const vestName = computed(() => langText(props.vest.type === 'gun' ? 'game.row.groupGun' : 'game.row.group', { vest: String(props.vest.num) }));
 const nextSkill = () => emit('update', { skill: ((props.player.skill % props.maxSkill) + 1) as SkillLevel });
 </script>
 
 <template>
-    <div class="app-player-row" :data-target="target || undefined" :data-notice="why ? true : undefined">
+    <div class="app-player-row" role="group" :aria-label="vestName" :data-target="target || undefined" :data-notice="why ? true : undefined">
         <div class="app-player-row__line">
             <AppVestNumber
                 :vest="vest"
@@ -54,6 +55,9 @@ const nextSkill = () => emit('update', { skill: ((props.player.skill % props.max
                 type="text"
                 class="app-player-row__name"
                 autocomplete="off"
+                autocorrect="off"
+                autocapitalize="none"
+                spellcheck="false"
                 maxlength="12"
                 :data-registered="player.registered || undefined"
                 :aria-label="langText('game.row.name', { vest: String(vest.num) })"
@@ -62,6 +66,7 @@ const nextSkill = () => emit('update', { skill: ((props.player.skill % props.max
                 @input="emit('update', { name: ($event.target as HTMLInputElement).value })"
             />
             <i v-if="linkColor" class="fa-solid fa-link app-player-row__link" :style="{ '--link-color': linkColor }" aria-hidden="true"></i>
+            <span v-if="linkColor" class="visually-hidden">{{ langText('game.row.linked') }}</span>
             <button
                 type="button"
                 class="app-player-row__search"

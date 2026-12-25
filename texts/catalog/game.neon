@@ -3,6 +3,11 @@ game:
 	ui:
 		close: 'Zavřít'
 		error: 'Chyba'
+		tone:
+			info: 'Informace'
+			success: 'Hotovo'
+			warning: 'Upozornění'
+			error: 'Chyba'
 	control:
 		label: 'Ovládání hry'
 		load: 'Nahrát hru'
@@ -18,6 +23,10 @@ game:
 		vip: 'VIP'
 		skill: 'Herní schopnost hráče: %{level}'
 		team: 'Tým hráče'
+		teamClear: 'Opětovným výběrem se tým zruší.'
+		linked: 'Propojený hráč'
+		group: 'Vesta %{vest}'
+		groupGun: 'Zbraň %{vest}'
 		vest: 'Stav vesty %{vest}'
 		gun: 'Stav zbraně %{vest}'
 		playable: 'hratelná'

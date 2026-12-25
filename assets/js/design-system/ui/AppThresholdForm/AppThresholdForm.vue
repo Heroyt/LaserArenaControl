@@ -6,7 +6,17 @@ import AppField from '../AppField/AppField.vue';
 import './AppThresholdForm.css';
 
 /** The battery levels (0–9) at which "Stav vest" warns; an empty "empty" level follows the console. */
-const props = withDefaults(defineProps<{ charge: number; empty: number | null; consoleLevel: number; busy?: boolean }>(), { busy: false });
+const props = withDefaults(
+    defineProps<{
+        charge: number;
+        empty: number | null;
+        consoleLevel: number;
+        busy?: boolean;
+        /** What the server refused, shown at the fields. */
+        errors?: { charge?: string; empty?: string };
+    }>(),
+    { busy: false, errors: () => ({}) },
+);
 const emit = defineEmits<{ save: [levels: { charge: number; empty: number | null }] }>();
 
 const form = reactive({ charge: '', empty: '' });
@@ -26,7 +36,15 @@ const submit = () => emit('save', { charge: Number(form.charge), empty: String(f
     <form class="app-threshold-form" @submit.prevent="submit">
         <h3 class="app-threshold-form__title">{{ langText('packs.thresholds.heading') }}</h3>
         <div class="app-threshold-form__fields">
-            <AppField v-model="form.charge" type="number" min="0" max="9" required :label="langText('packs.thresholds.charge')" />
+            <AppField
+                v-model="form.charge"
+                type="number"
+                min="0"
+                max="9"
+                required
+                :error="errors.charge"
+                :label="langText('packs.thresholds.charge')"
+            />
             <AppField
                 v-model="form.empty"
                 type="number"
@@ -35,6 +53,7 @@ const submit = () => emit('save', { charge: Number(form.charge), empty: String(f
                 :placeholder="String(consoleLevel)"
                 :label="langText('packs.thresholds.empty')"
                 :hint="langText('packs.thresholds.emptyHint')"
+                :error="errors.empty"
             />
             <AppColorButton type="submit" class="app-threshold-form__save" :loading="busy">{{ langText('packs.thresholds.save') }}</AppColorButton>
         </div>

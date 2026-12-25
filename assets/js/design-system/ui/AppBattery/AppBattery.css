@@ -67,4 +67,13 @@
     .app-battery__history circle {
         fill: currentcolor;
     }
+
+    /* Drawn shapes are backgrounds, which contrast themes repaint: give them the text's system colour. */
+    @media (forced-colors: active) {
+        .app-battery__gauge i::before,
+        .app-battery__gauge i::after {
+            forced-color-adjust: none;
+            background-color: var(--system-text);
+        }
+    }
 }

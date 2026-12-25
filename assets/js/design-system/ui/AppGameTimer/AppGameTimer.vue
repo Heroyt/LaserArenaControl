@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, useId } from 'vue';
 import { langText } from '../../../copy';
 import './AppGameTimer.css';
 
@@ -9,6 +9,7 @@ const props = withDefaults(defineProps<{ seconds: number | null; size?: 'bar' | 
     label: undefined,
 });
 
+const id = useId();
 const time = computed(() => {
     if (props.seconds === null) return '--:--';
     const total = Math.max(0, Math.floor(props.seconds));
@@ -17,8 +18,14 @@ const time = computed(() => {
 </script>
 
 <template>
-    <div class="app-game-timer" :data-size="size" role="timer" :aria-label="label ?? langText('game.timer.label')">
-        <span v-if="label" class="app-game-timer__label">{{ label }}</span>
+    <div
+        class="app-game-timer"
+        :data-size="size"
+        role="timer"
+        :aria-labelledby="label ? id : undefined"
+        :aria-label="label ? undefined : langText('game.timer.label')"
+    >
+        <span v-if="label" :id="id" class="app-game-timer__label">{{ label }}</span>
         <span class="app-game-timer__time">{{ time }}</span>
     </div>
 </template>

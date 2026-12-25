@@ -17,7 +17,8 @@
     .app-select__control {
         flex: 1;
         min-inline-size: 0;
-        min-block-size: var(--control-min-block-size);
+        /* A height, not only a minimum: WebKit's own select ignores the minimum and padding. */
+        block-size: var(--control-min-block-size);
         padding-inline: var(--field-padding-inline) var(--space-xs);
         border: thin solid var(--border);
         border-radius: var(--radius-control);
@@ -60,12 +61,12 @@
     }
 
     .app-select[data-floating] .app-select__control {
-        min-block-size: var(--control-large-block-size);
+        block-size: var(--control-large-block-size);
         padding-block-start: 1.625rem;
     }
 
     .app-select[data-size='s'] .app-select__control {
-        min-block-size: 1.9375rem;
+        block-size: 1.9375rem;
         padding-inline: var(--space-xs);
         border-radius: var(--radius-small);
         font-size: var(--step--1);
@@ -79,7 +80,7 @@
 
     @media (pointer: coarse) {
         .app-select[data-size='s'] .app-select__control {
-            min-block-size: var(--control-min-block-size);
+            block-size: var(--control-min-block-size);
         }
     }
 }

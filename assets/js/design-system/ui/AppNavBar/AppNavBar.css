@@ -60,9 +60,14 @@
         cursor: pointer;
     }
 
-    .app-nav-bar__link:hover,
     .app-nav-bar__link[aria-current='page'] {
         color: var(--text);
+    }
+
+    @media (hover: hover) {
+        .app-nav-bar__link:hover {
+            color: var(--text);
+        }
     }
 
     .app-nav-bar__list[popover]:popover-open,

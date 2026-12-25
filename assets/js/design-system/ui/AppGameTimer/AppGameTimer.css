@@ -33,7 +33,7 @@
     }
 
     .app-game-timer[data-size='screen'] .app-game-timer__time {
-        font-size: min(19rem, 28vw);
+        font-size: min(19rem, 1rem + 25vw);
         font-weight: 700;
     }
 }

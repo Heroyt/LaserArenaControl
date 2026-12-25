@@ -21,8 +21,19 @@ const props = withDefaults(
 );
 const emit = defineEmits<{ load: []; start: []; stop: []; prepare: [] }>();
 
-const canSetUp = computed(() => (props.status === 'STANDBY' || props.status === 'ARMED') && !props.busy);
-const canStop = computed(() => (props.status === 'ARMED' || props.status === 'PLAYING') && !props.busy);
+const allowed = computed(() => ({
+    load: props.status === 'STANDBY' || props.status === 'ARMED',
+    start: props.status === 'STANDBY' || props.status === 'ARMED',
+    stop: props.status === 'ARMED' || props.status === 'PLAYING',
+}));
+/** A button that cannot be used now stays focusable (`aria-disabled`): disabling the pressed one would drop the focus. */
+const blocked = (command: 'load' | 'start' | 'stop') => !!props.busy || !allowed.value[command];
+function send(command: 'load' | 'start' | 'stop') {
+    if (blocked(command)) return;
+    if (command === 'load') emit('load');
+    else if (command === 'start') emit('start');
+    else emit('stop');
+}
 </script>
 
 <template>
@@ -32,10 +43,10 @@ const canStop = computed(() => (props.status === 'ARMED' || props.status === 'PL
                 color="warning"
                 size="l"
                 icon="circle-chevron-up"
-                :disabled="!canSetUp"
+                :aria-disabled="blocked('load') ? 'true' : undefined"
                 :loading="busy === 'load'"
                 :aria-label="langText('game.control.load')"
-                @click="emit('load')"
+                @click="send('load')"
             >
                 <span class="app-game-controls__text">{{ langText('game.control.load') }}</span>
             </AppColorButton>
@@ -43,10 +54,10 @@ const canStop = computed(() => (props.status === 'ARMED' || props.status === 'PL
                 color="success"
                 size="l"
                 icon="circle-play"
-                :disabled="!canSetUp"
+                :aria-disabled="blocked('start') ? 'true' : undefined"
                 :loading="busy === 'start'"
                 :aria-label="langText('game.control.start')"
-                @click="emit('start')"
+                @click="send('start')"
             >
                 <span class="app-game-controls__text">{{ langText('game.control.start') }}</span>
             </AppColorButton>
@@ -54,10 +65,10 @@ const canStop = computed(() => (props.status === 'ARMED' || props.status === 'PL
                 color="danger"
                 size="l"
                 icon="circle-stop"
-                :disabled="!canStop"
+                :aria-disabled="blocked('stop') ? 'true' : undefined"
                 :loading="busy === 'stop'"
                 :aria-label="langText('game.control.stop')"
-                @click="emit('stop')"
+                @click="send('stop')"
             >
                 <span class="app-game-controls__text">{{ langText('game.control.stop') }}</span>
             </AppColorButton>

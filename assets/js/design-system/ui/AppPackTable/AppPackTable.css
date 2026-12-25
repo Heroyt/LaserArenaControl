@@ -15,7 +15,7 @@
         text-align: start;
     }
 
-    .app-pack-table th {
+    .app-pack-table thead th {
         padding: 0 0.7rem;
         color: var(--text-muted);
         font-size: 0.75rem;
@@ -23,6 +23,10 @@
         text-align: start;
         text-transform: uppercase;
         vertical-align: bottom;
+    }
+
+    .app-pack-table tbody th {
+        text-align: start;
     }
 
     .app-pack-table tbody tr {
@@ -38,14 +42,14 @@
         --_severity: var(--danger);
     }
 
-    .app-pack-table td {
+    .app-pack-table :is(td, tbody th) {
         padding: 0.55rem 0.7rem;
         border-block: thin solid var(--border);
         background: var(--surface);
         vertical-align: middle;
     }
 
-    .app-pack-table td:first-child {
+    .app-pack-table tbody th:first-child {
         border-inline-start: 0.45rem solid var(--_severity);
         border-radius: var(--radius-surface) 0 0 var(--radius-surface);
     }
@@ -138,8 +142,8 @@
             background: var(--surface);
         }
 
-        .app-pack-table tbody td,
-        .app-pack-table tbody td:first-child,
+        .app-pack-table tbody :is(td, th),
+        .app-pack-table tbody th:first-child,
         .app-pack-table tbody td:last-child {
             padding: 0.3rem 0.5rem;
             border: 0;
@@ -165,6 +169,14 @@
 
         .app-pack-table tr[data-quiet] td:not(.app-pack-table__num, .app-pack-table__state, .app-pack-table__actions) {
             display: none;
+        }
+    }
+
+    /* Drawn shapes are backgrounds, which contrast themes repaint: give them the text's system colour. */
+    @media (forced-colors: active) {
+        .app-pack-table__icon {
+            forced-color-adjust: none;
+            background-color: var(--system-text);
         }
     }
 }

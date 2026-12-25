@@ -45,9 +45,24 @@ msgid "Smazat"
 msgstr "Видалити"
 
 #: texts/catalog/game.neon
+msgctxt "game.row.group"
+msgid "Vesta %{vest}"
+msgstr "Жилет %{vest}"
+
+#: texts/catalog/game.neon
+msgctxt "game.row.groupGun"
+msgid "Zbraň %{vest}"
+msgstr "Зброя %{vest}"
+
+#: texts/catalog/game.neon
 msgctxt "game.row.gun"
 msgid "Stav zbraně %{vest}"
 msgstr "Стан зброї %{vest}"
+
+#: texts/catalog/game.neon
+msgctxt "game.row.linked"
+msgid "Propojený hráč"
+msgstr "Пов’язаний гравець"
 
 #: texts/catalog/game.neon
 msgctxt "game.row.move"
@@ -85,6 +100,11 @@ msgid "Tým hráče"
 msgstr "Команда гравця"
 
 #: texts/catalog/game.neon
+msgctxt "game.row.teamClear"
+msgid "Opětovným výběrem se tým zruší."
+msgstr "Повторний вибір скасовує команду."
+
+#: texts/catalog/game.neon
 msgctxt "game.row.vest"
 msgid "Stav vesty %{vest}"
 msgstr "Стан жилета %{vest}"
@@ -108,6 +128,26 @@ msgstr "Закрити"
 msgctxt "game.ui.error"
 msgid "Chyba"
 msgstr "Помилка"
+
+#: texts/catalog/game.neon
+msgctxt "game.ui.tone.error"
+msgid "Chyba"
+msgstr "Помилка"
+
+#: texts/catalog/game.neon
+msgctxt "game.ui.tone.info"
+msgid "Informace"
+msgstr "Інформація"
+
+#: texts/catalog/game.neon
+msgctxt "game.ui.tone.success"
+msgid "Hotovo"
+msgstr "Готово"
+
+#: texts/catalog/game.neon
+msgctxt "game.ui.tone.warning"
+msgid "Upozornění"
+msgstr "Попередження"
 
 #: texts/catalog/packs.neon
 msgctxt "packs.batteryHistory"
@@ -193,6 +233,11 @@ msgstr "Кабель %{date}"
 msgctxt "packs.date.repaired"
 msgid "Opraveno %{date}"
 msgstr "Відремонтовано %{date}"
+
+#: texts/catalog/packs.neon
+msgctxt "packs.gun"
+msgid "Zbraň"
+msgstr "Зброя"
 
 #: texts/catalog/packs.neon
 msgctxt "packs.manual.broken"
@@ -318,6 +363,11 @@ msgstr "Зберегти"
 msgctxt "packs.title"
 msgid "Stav vest"
 msgstr "Стан жилетів"
+
+#: texts/catalog/packs.neon
+msgctxt "packs.vest"
+msgid "Vesta"
+msgstr "Жилет"
 
 #: texts/catalog/shell.neon
 msgctxt "shell.close"

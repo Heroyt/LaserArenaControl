@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useId } from 'vue';
 import { langText } from '../../../copy';
 import AppBadge from '../AppBadge/AppBadge.vue';
 import AppBattery from '../AppBattery/AppBattery.vue';
@@ -14,33 +15,35 @@ import type { PackRow } from './types';
 defineProps<{ rows: PackRow[]; levels?: boolean; contacts?: boolean }>();
 const emit = defineEmits<{ manual: [id: number, status: PackRow['status']]; charged: [id: number]; repair: [id: number] }>();
 
+const id = useId();
 const quiet = (row: PackRow) => row.severity === 'ok' && row.lost === 0 && row.dropouts === 0 && row.repair === null;
 const statuses = () => (['ok', 'playable', 'broken'] as const).map((value) => ({ value, label: langText(`packs.manual.${value}`) }));
 </script>
 
 <template>
     <div class="app-pack-table">
-        <table class="app-pack-table__table">
+        <table class="app-pack-table__table" :aria-label="langText('packs.title')">
             <thead>
                 <tr>
-                    <th>{{ langText('packs.column.vest') }}</th>
-                    <th>{{ langText('packs.column.state') }}</th>
-                    <th v-if="levels">{{ langText('packs.column.battery') }}</th>
-                    <th>{{ langText('packs.column.lost') }}</th>
-                    <th>{{ langText('packs.column.dropouts') }}</th>
-                    <th v-if="contacts">{{ langText('packs.column.lastContact') }}</th>
-                    <th>{{ langText('packs.column.service') }}</th>
-                    <th>
+                    <th scope="col">{{ langText('packs.column.vest') }}</th>
+                    <th scope="col">{{ langText('packs.column.state') }}</th>
+                    <th scope="col" v-if="levels">{{ langText('packs.column.battery') }}</th>
+                    <th scope="col">{{ langText('packs.column.lost') }}</th>
+                    <th scope="col">{{ langText('packs.column.dropouts') }}</th>
+                    <th scope="col" v-if="contacts">{{ langText('packs.column.lastContact') }}</th>
+                    <th scope="col">{{ langText('packs.column.service') }}</th>
+                    <th scope="col">
                         <span class="visually-hidden">{{ langText('packs.column.actions') }}</span>
                     </th>
                 </tr>
             </thead>
             <tbody>
                 <tr v-for="row in rows" :key="row.id" :data-severity="row.severity" :data-quiet="quiet(row) || undefined">
-                    <td class="app-pack-table__num">
+                    <th :id="`${id}-${row.id}`" scope="row" class="app-pack-table__num">
                         <span class="app-pack-table__icon" :data-type="row.type" aria-hidden="true"></span>
+                        <span class="visually-hidden">{{ langText(row.type === 'gun' ? 'packs.gun' : 'packs.vest') }}</span>
                         {{ row.num }}
-                    </td>
+                    </th>
                     <td class="app-pack-table__state">
                         <AppBadge :tone="row.severity">{{ row.severityLabel }}</AppBadge>
                         <template v-for="reason in row.reasons" :key="reason.text">
@@ -82,10 +85,18 @@ const statuses = () => (['ok', 'playable', 'broken'] as const).map((value) => ({
                                 :model-value="row.status"
                                 @update:model-value="emit('manual', row.id, $event as PackRow['status'])"
                             />
-                            <AppColorButton v-if="row.chargeable" color="success" outline size="s" icon="bolt" @click="emit('charged', row.id)">
+                            <AppColorButton
+                                v-if="row.chargeable"
+                                color="success"
+                                outline
+                                size="s"
+                                icon="bolt"
+                                :aria-describedby="`${id}-${row.id}`"
+                                @click="emit('charged', row.id)"
+                            >
                                 {{ langText('packs.charged') }}
                             </AppColorButton>
-                            <AppColorButton outline size="s" icon="wrench" @click="emit('repair', row.id)">{{
+                            <AppColorButton outline size="s" icon="wrench" :aria-describedby="`${id}-${row.id}`" @click="emit('repair', row.id)">{{
                                 langText('packs.repaired')
                             }}</AppColorButton>
                         </div>

@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/vue3';
-import { h } from 'vue';
+import { h, ref } from 'vue';
 import { compare, inLanguage, stack, themes } from '../../stories/lac';
 import toast from '../../stories/today/toast.png';
+import AppColorButton from '../AppColorButton/AppColorButton.vue';
 import AppToast from './AppToast.vue';
 
 const offline = {
@@ -34,3 +35,15 @@ export const DnesNove: Story = {
     name: 'Dnes | nově',
     render: () => ({ setup: () => () => compare('Toast', [{ src: toast, scale: 2 }], () => one(offline)) }),
 };
+
+const appearing = {
+    setup() {
+        const shown = ref(false);
+        return () =>
+            stack([
+                h(AppColorButton, { onClick: () => (shown.value = true) }, () => 'Ukázat hlášení'),
+                shown.value ? h(AppToast, { tone: 'error', message: 'PC agent LaserMaxx je offline.' }) : null,
+            ]);
+    },
+};
+export const Objeveni: Story = { name: 'Objevení hlášení', render: () => appearing };

@@ -239,4 +239,13 @@
         inline-size: 2.875rem;
         border: thin solid var(--danger);
     }
+
+    /* Drawn shapes are backgrounds, which contrast themes repaint: give them the text's system colour. */
+    @media (forced-colors: active) {
+        .app-player-row__cake,
+        .app-player-row__stars {
+            forced-color-adjust: none;
+            background-color: var(--system-text);
+        }
+    }
 }

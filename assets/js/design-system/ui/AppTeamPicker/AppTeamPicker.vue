@@ -58,11 +58,13 @@ function toggle(key: TeamKey) {
         class="app-team-picker"
         role="radiogroup"
         :aria-label="label ?? langText('game.row.team')"
+        :aria-describedby="`${id}-clear`"
         :data-collapsed="collapsed || undefined"
         :data-open="open || undefined"
         @click.capture="onClickCapture"
         :style="{ '--team-index': index, '--team-count': shown.length }"
     >
+        <span :id="`${id}-clear`" class="visually-hidden">{{ langText('game.row.teamClear') }}</span>
         <div class="app-team-picker__track">
             <label
                 v-for="team in shown"

@@ -45,9 +45,24 @@ msgid "Smazat"
 msgstr "Delete"
 
 #: texts/catalog/game.neon
+msgctxt "game.row.group"
+msgid "Vesta %{vest}"
+msgstr "Vest %{vest}"
+
+#: texts/catalog/game.neon
+msgctxt "game.row.groupGun"
+msgid "Zbraň %{vest}"
+msgstr "Gun %{vest}"
+
+#: texts/catalog/game.neon
 msgctxt "game.row.gun"
 msgid "Stav zbraně %{vest}"
 msgstr "Status of gun %{vest}"
+
+#: texts/catalog/game.neon
+msgctxt "game.row.linked"
+msgid "Propojený hráč"
+msgstr "Linked player"
 
 #: texts/catalog/game.neon
 msgctxt "game.row.move"
@@ -85,6 +100,11 @@ msgid "Tým hráče"
 msgstr "Player’s team"
 
 #: texts/catalog/game.neon
+msgctxt "game.row.teamClear"
+msgid "Opětovným výběrem se tým zruší."
+msgstr "Choosing it again clears the team."
+
+#: texts/catalog/game.neon
 msgctxt "game.row.vest"
 msgid "Stav vesty %{vest}"
 msgstr "Status of vest %{vest}"
@@ -108,6 +128,26 @@ msgstr "Close"
 msgctxt "game.ui.error"
 msgid "Chyba"
 msgstr "Error"
+
+#: texts/catalog/game.neon
+msgctxt "game.ui.tone.error"
+msgid "Chyba"
+msgstr "Error"
+
+#: texts/catalog/game.neon
+msgctxt "game.ui.tone.info"
+msgid "Informace"
+msgstr "Information"
+
+#: texts/catalog/game.neon
+msgctxt "game.ui.tone.success"
+msgid "Hotovo"
+msgstr "Done"
+
+#: texts/catalog/game.neon
+msgctxt "game.ui.tone.warning"
+msgid "Upozornění"
+msgstr "Warning"
 
 #: texts/catalog/packs.neon
 msgctxt "packs.batteryHistory"
@@ -193,6 +233,11 @@ msgstr "Cable %{date}"
 msgctxt "packs.date.repaired"
 msgid "Opraveno %{date}"
 msgstr "Repaired %{date}"
+
+#: texts/catalog/packs.neon
+msgctxt "packs.gun"
+msgid "Zbraň"
+msgstr "Gun"
 
 #: texts/catalog/packs.neon
 msgctxt "packs.manual.broken"
@@ -318,6 +363,11 @@ msgstr "Save"
 msgctxt "packs.title"
 msgid "Stav vest"
 msgstr "Vest status"
+
+#: texts/catalog/packs.neon
+msgctxt "packs.vest"
+msgid "Vesta"
+msgstr "Vest"
 
 #: texts/catalog/shell.neon
 msgctxt "shell.close"

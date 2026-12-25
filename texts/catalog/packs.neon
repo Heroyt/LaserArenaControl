@@ -1,6 +1,8 @@
 # Texts of the page "Stav vest" (/settings/packs). The status reasons come from the server.
 packs:
 	title: 'Stav vest'
+	vest: 'Vesta'
+	gun: 'Zbraň'
 	noAgent: 'Stav vest se ukáže u systému s agentem.'
 	contacts:
 		hint: 'Kontakt a servisní data vest: otevřete v konzoli System > System Use.'

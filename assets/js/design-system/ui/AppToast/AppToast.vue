@@ -1,19 +1,28 @@
 <script setup lang="ts">
+import { onMounted, ref, watch } from 'vue';
 import { langText } from '../../../copy';
+import { announce } from '../announce';
 import './AppToast.css';
 
 /** One notification of the toast stack (today's Bootstrap toast): a coloured mark, a title, a message and a close button. */
-withDefaults(defineProps<{ message: string; title?: string; tone?: 'info' | 'success' | 'warning' | 'error' }>(), {
+const props = withDefaults(defineProps<{ message: string; title?: string; tone?: 'info' | 'success' | 'warning' | 'error' }>(), {
     title: undefined,
     tone: 'info',
 });
+
+const root = ref<HTMLElement>();
+const say = () =>
+    announce(`${root.value?.querySelector('.app-toast__header')?.textContent?.trim() ?? ''} ${props.message}`.trim(), props.tone === 'error');
+onMounted(say);
+watch(() => props.message, say, { flush: 'post' });
 defineEmits<{ close: [] }>();
 </script>
 
 <template>
-    <div class="app-toast" :data-tone="tone" :role="tone === 'error' ? 'alert' : 'status'">
+    <div class="app-toast" :data-tone="tone" ref="root">
         <div class="app-toast__header">
             <span class="app-toast__mark" aria-hidden="true"></span>
+            <span class="visually-hidden">{{ langText(`game.ui.tone.${tone}`) }}</span>
             <strong class="app-toast__title">{{ title ?? (tone === 'error' ? langText('game.ui.error') : '') }}</strong>
             <button type="button" class="app-toast__close" :aria-label="langText('game.ui.close')" @click="$emit('close')">
                 <i class="fa-solid fa-xmark" aria-hidden="true"></i>

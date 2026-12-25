@@ -67,6 +67,10 @@
         --lac-lime: var(--color-lime-500);
         --lac-muted: var(--color-grey-500);
         --lac-shade: var(--color-black);
+        /* The colours of Windows contrast themes (forced colors), for shapes that are drawn as backgrounds. */
+        --system-text: CanvasText;
+        --system-highlight: Highlight;
+        --system-highlight-text: HighlightText;
         /* The side panels' tabs (today's darker blue and purple, white letters). */
         --lac-tab-blue: #2578ce;
         --lac-tab-purple: #7125cf;

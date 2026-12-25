@@ -60,9 +60,17 @@
         --_foreground: var(--_text);
     }
 
+    /* The kit's button darkens on hover also on touch, where the style sticks: here only a pointer that hovers changes it. */
     .app-color-button.app-button:hover {
-        background: color-mix(in srgb, var(--_color) 85%, var(--_shade));
-        color: var(--_contrast);
+        background: var(--_background);
+        color: var(--_foreground);
+    }
+
+    @media (hover: hover) {
+        .app-color-button.app-button:hover {
+            background: color-mix(in srgb, var(--_color) 85%, var(--_shade));
+            color: var(--_contrast);
+        }
     }
 
     .app-color-button.app-button:active {
@@ -110,6 +118,13 @@
     @media (pointer: coarse) {
         .app-color-button.app-button[data-size='s'] {
             min-block-size: var(--control-min-block-size);
+        }
+    }
+
+    /* Slower, not stopped: a stopped spinner looks stuck (the kit's reset would run it once, in 0.01 ms). */
+    @media (prefers-reduced-motion: reduce) {
+        .app-color-button .app-color-button__spinner {
+            animation: app-color-button-spin 4s linear infinite;
         }
     }
 }

@@ -104,7 +104,9 @@ final class PackHealthTest extends TestCase
         $registry->revoke($this->agent->device->id);
 
         self::assertStringNotContainsString('data-pack-system', $this->page('/'));
-        self::assertStringContainsString('Stav vest se ukáže u systému s agentem.', $this->page('/settings/packs'));
+        // The page then says that a system with an agent is needed.
+        self::assertNull($this->overview()['system']);
+        self::assertSame([], $this->overview()['rows']);
     }
 
     /**
@@ -181,31 +183,30 @@ final class PackHealthTest extends TestCase
 
         // A later reading without contacts (the database) does not make the old contact news: not silent since the game.
         $this->send(['type' => 'packs', 'at' => gmdate('Y-m-d\TH:i:s.000\Z'), 'packs' => [['vest' => 2, 'battery' => 7]]]);
-        self::assertStringContainsString('Naposledy načteno: ' . date('j. n. Y G:i', $started - 600), $this->page('/settings/packs'));
+        self::assertSame(date('j. n. Y G:i', $started - 600), $this->overview()['contactsReadAt']);
         // An agent that reconnects sends its last reading again: no contact is newer, so nothing was read since.
         $this->send(['type' => 'packs', 'at' => gmdate('Y-m-d\TH:i:s.000\Z'), 'source' => 'system-use', 'packs' => [
             ['vest' => 2, 'battery' => 7, 'lastContact' => gmdate('Y-m-d\TH:i:s\Z', $started - 600)],
         ]]);
-        self::assertStringContainsString('Naposledy načteno: ' . date('j. n. Y G:i', $started - 600), $this->page('/settings/packs'));
+        self::assertSame(date('j. n. Y G:i', $started - 600), $this->overview()['contactsReadAt']);
 
         // What the staff's open System Use says shows on the overview.
         $this->send(['type' => 'packs', 'at' => gmdate('Y-m-d\TH:i:s.000\Z'), 'source' => 'system-use', 'packs' => [
             ['vest' => 2, 'battery' => 7, 'lastContact' => gmdate('Y-m-d\TH:i:s\Z'), 'cableDate' => '2025-03-04'],
         ]]);
-        $used = $this->page('/settings/packs');
-        self::assertStringContainsString('Naposledy načteno:', $used);
-        self::assertStringContainsString('Kabel 4. 3. 2025', $used);
+        self::assertNotNull($this->overview()['contactsReadAt']);
+        self::assertContains('Kabel 4. 3. 2025', $this->row(2)['service']);
         // A vest the staff marked as broken is out of service, not fine.
         DB::update('system_vests', ['status' => 'broken'], ['id_vest = %i', $this->vests[2]]);
         Vest::clearModelCache();
-        self::assertStringContainsString('Ručně označená jako nefunkční.', $this->page('/settings/packs'));
+        self::assertSame('out', $this->row(2)['severity']);
+        self::assertContains('Ručně označená jako nefunkční.', array_column($this->row(2)['reasons'], 'text'));
         self::assertArrayNotHasKey(2, $this->signs()['vests']);
         DB::update('system_vests', ['status' => 'ok'], ['id_vest = %i', $this->vests[2]]);
         Vest::clearModelCache();
 
         // The overview names both, and a repair takes the pack's history off.
-        $overview = $this->page('/settings/packs');
-        self::assertStringContainsString('Neposlala výsledky (baterie naposledy 9 z 9).', $overview);
+        self::assertContains('Neposlala výsledky (baterie naposledy 9 z 9).', array_column($this->row(3)['reasons'], 'text'));
         self::assertStringContainsString('neposlala výsledky', $this->signs()['notice']['items'][0]['text'] ?? '');
         // One lost result is not yet "again and again", however good the battery was.
         self::assertSame(
@@ -225,13 +226,36 @@ final class PackHealthTest extends TestCase
             $this->signs()['notice']['items'][0]['hint'] ?? '',
         );
         self::assertSame(302, $this->post('/settings/packs/' . $this->vests[3] . '/repaired', '{"parts":["battery"],"note":"nova"}')->getStatusCode());
-        self::assertStringNotContainsString('Neposlala výsledky (', $this->page('/settings/packs'));
-        $repaired = $this->page('/settings/packs');
-        self::assertStringContainsString('nova', $repaired);
-        // The counts above the table run worst first, as its rows.
-        self::assertLessThan(strpos($repaired, 'pack-badge pack-ok'), strpos($repaired, 'pack-badge pack-check'));
-        // A repaired pack keeps its service column on a narrow screen: only a row with nothing to say is folded.
-        self::assertSame(0, preg_match('/<tr class="pack-ok pack-quiet">(?:(?!<\/tr>).)*nova/s', $repaired));
+        self::assertStringNotContainsString('Neposlala výsledky (', implode(' ', array_column($this->row(3)['reasons'], 'text')));
+        self::assertSame('nova', $this->row(3)['repair']['note'] ?? null);
+        self::assertSame('Baterie', $this->row(3)['repair']['parts'] ?? null);
+        // Worst first: what needs a look stands above what is fine.
+        $severities = array_column($this->overview()['rows'], 'severity');
+        self::assertLessThan(array_search('ok', $severities, true), array_search('check', $severities, true));
+    }
+
+    /** What the page saves in place: the answer is data, not a redirect, and the overview shows it. */
+    #[Test]
+    public function the_page_saves_the_levels_and_the_manual_state(): void {
+        $this->send(
+            ['type' => 'hello', 'v' => 0, 'system' => (string) self::SYSTEM_ID, 'run' => 'page-' . bin2hex(random_bytes(4)), 'capabilities' => ['packs']],
+            ['type' => 'packs', 'at' => gmdate('Y-m-d\TH:i:s.000\Z'), 'warnAt' => 3, 'packs' => [['vest' => 2, 'battery' => 8]]],
+        );
+        self::assertSame(8, $this->row(2)['level']);
+        $ajax = static fn (string $path, string $json): int => InProcessClient::send('POST', $path, $json)->getStatusCode();
+
+        self::assertSame(200, $ajax('/settings/packs/levels', '{"charge":8,"empty":2}'));
+        self::assertSame([8, 2], [$this->overview()['thresholds']['charge'], $this->overview()['thresholds']['empty']]);
+        self::assertSame('check', $this->row(2)['severity']);
+        // An empty field: as on the console.
+        self::assertSame(200, $ajax('/settings/packs/levels', '{"charge":7,"empty":null}'));
+        self::assertSame([7, null], [$this->overview()['thresholds']['charge'], $this->overview()['thresholds']['empty']]);
+        self::assertSame('ok', $this->row(2)['severity']);
+
+        self::assertSame(200, $ajax('/settings/vests', '{"vest":{"' . $this->vests[2] . '":{"status":"broken"}}}'));
+        self::assertSame('broken', $this->row(2)['status']);
+        self::assertSame(200, $ajax('/settings/vests', '{"vest":{"' . $this->vests[2] . '":{"status":"ok"}}}'));
+        self::assertSame('ok', $this->row(2)['status']);
     }
 
     /** "Not heard from since the last game" (D-176): only a reading made after the game can say it. */
@@ -349,6 +373,28 @@ final class PackHealthTest extends TestCase
         $data = json_decode((string) InProcessClient::send('GET', '/api/packs/' . self::SYSTEM_ID)->getBody(), true, flags: JSON_THROW_ON_ERROR);
         self::assertIsArray($data);
         return $data;
+    }
+
+    /**
+     * The props of the Vue page "Stav vest", as a first visit carries them.
+     *
+     * @return array<string, mixed>
+     */
+    private function overview(): array {
+        preg_match('~type="application/json">(.*?)</script>~s', $this->page('/settings/packs'), $script);
+        $data = json_decode($script[1] ?? '', true, flags: JSON_THROW_ON_ERROR);
+        self::assertIsArray($data);
+        self::assertSame('settings/Packs', $data['component']);
+        return $data['props'];
+    }
+
+    /**
+     * @return array<string, mixed> The overview's row of the vest with this number
+     */
+    private function row(int $number): array {
+        $rows = array_column($this->overview()['rows'], null, 'num');
+        self::assertArrayHasKey($number, $rows);
+        return $rows[$number];
     }
 
     private function page(string $path): string {

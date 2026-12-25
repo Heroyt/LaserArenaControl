@@ -69,5 +69,5 @@ const meta = { title: 'LAC/Vesty/AppPackTable' } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Stavy: Story = { render: () => ({ setup: () => () => themes(all) }) };
-export const Citelnejsi: Story = { name: 'Stavy, čitelnější', render: () => ({ setup: () => () => themes(() => readable(all())) }) };
+export const Stavy: Story = { render: () => ({ setup: () => () => themes(all, '74rem') }) };
+export const Citelnejsi: Story = { name: 'Stavy, čitelnější', render: () => ({ setup: () => () => themes(() => readable(all()), '74rem') }) };

@@ -17,10 +17,10 @@ export const row = (children: VNodeChild[], gap = '0.75rem') =>
 export const caption = (text: string) => h('div', { style: { fontSize: 'var(--step--1)', color: 'var(--text-muted)' } }, text);
 
 /** The content twice: light and dark. */
-export function themes(content: () => VNodeChild) {
+export function themes(content: () => VNodeChild, column = '46rem') {
     return h(
         'div',
-        { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 46rem), 1fr))', gap: '1rem' } },
+        { style: { display: 'grid', gridTemplateColumns: `repeat(auto-fit, minmax(min(100%, ${column}), 1fr))`, gap: '1rem' } },
         (['light', 'dark'] as const).map((scheme) =>
             h('section', { 'data-theme': scheme, style: { background: 'var(--surface)', color: 'var(--text)', padding: '1rem', minWidth: 0 } }, [
                 content(),

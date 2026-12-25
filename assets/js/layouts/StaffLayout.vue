@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { clock, useGameTimer } from '@/composables/useGameTimer';
+import { useNotifications } from '@/composables/useNotifications';
 import { langText } from '@/copy';
-import { AppGameTimer, AppLanguageMenu, AppNavBar, AppSkipLink, AppThemeSwitch, AppToast } from '@/design-system';
+import { AppGameTimer, AppLanguageMenu, AppNavBar, AppSkipLink, AppThemeSwitch } from '@/design-system';
 import type { MenuItemProps, ShellProps } from '@/payload/types';
 import { request } from '@/utils/http';
 import { usePage } from '@inertiajs/vue3';
 import { computed, ref, watch } from 'vue';
 import IdleScreen from './IdleScreen.vue';
+import NotificationStack from './NotificationStack.vue';
 import './StaffLayout.css';
 
 /**
@@ -30,6 +32,11 @@ const idleSeconds = computed(() => clock(left.value, shell.value.timer.idleShowA
 
 const theme = ref(shell.value.theme);
 const remember = (name: string, value: string) => {
+    // A cookie of a narrower path (set before these had `path=/`) would win over this one, as on the Latte pages.
+    for (const segments = window.location.pathname.split('/'); segments.length > 1; segments.pop()) {
+        const path = segments.join('/');
+        if (path !== '') document.cookie = `${name}=; max-age=0; path=${path}`;
+    }
     document.cookie = `${name}=${value}; path=/; max-age=31536000; samesite=lax`;
 };
 const setTheme = (next: 'light' | 'dark') => {
@@ -43,15 +50,11 @@ const setLanguage = (id: string) => {
     window.location.reload();
 };
 
-type Notice = { id: number; message: string; title?: string; tone: 'info' | 'success' | 'warning' | 'error' };
-const notices = ref<Notice[]>([]);
-let next = 0;
-const notify = (notice: Omit<Notice, 'id'>) => notices.value.push({ id: next++, ...notice });
-const close = (id: number) => (notices.value = notices.value.filter((notice) => notice.id !== id));
+// One stack with the messages of the composables (a console command's error): see NotificationStack.
+const { notify, notifyError } = useNotifications();
 watch(
     () => shell.value.notices,
-    (list) =>
-        list.forEach(({ type, content, title }) => notify({ message: content, title: title || undefined, tone: type === 'danger' ? 'error' : type })),
+    (list) => list.forEach(({ type, content, title }) => notify({ type, content, title, autohide: false })),
     { immediate: true },
 );
 
@@ -62,10 +65,10 @@ const restart = async (event: MouseEvent) => {
     event.preventDefault();
     try {
         if ((await request<string>(href, { method: 'POST' })) === 'Restarting...') {
-            notify({ tone: 'info', title: langText('shell.restart.title'), message: langText('shell.restart.content') });
+            notify({ title: langText('shell.restart.title'), content: langText('shell.restart.content'), autohide: false });
         }
-    } catch {
-        notify({ tone: 'error', title: langText('shell.error.title'), message: langText('shell.error.network') });
+    } catch (error) {
+        notifyError(error);
     }
 };
 </script>
@@ -85,14 +88,7 @@ const restart = async (event: MouseEvent) => {
         <slot />
     </main>
     <div class="staff-layout__toasts">
-        <AppToast
-            v-for="notice in notices"
-            :key="notice.id"
-            :tone="notice.tone"
-            :title="notice.title"
-            :message="notice.message"
-            @close="close(notice.id)"
-        />
+        <NotificationStack />
         <slot name="toasts" />
     </div>
     <IdleScreen :game="game" :seconds="idleSeconds" />

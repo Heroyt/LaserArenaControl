@@ -507,3 +507,40 @@ test.describe('AppPlayerRow › a shifted team picker', () => {
         });
     });
 });
+
+test('NotificationStack › an error of a console command is shown and read out', async ({ page }) => {
+    await page.route('**/control/**', (route) =>
+        route.request().url().includes('/loadSafe/')
+            ? route.fulfill({ status: 500, json: { title: 'Konzole neodpovídá' } })
+            : route.fulfill({ json: { values: { status: 'STANDBY' } } }),
+    );
+    await openStory(page, 'lac-chování--chyba-konzole');
+    await page.getByRole('button', { name: 'Nahrát' }).click();
+    await expect(page.locator('.app-toast')).toContainText('Konzole neodpovídá');
+    await expect(page.locator('#app-announcer-alert')).toContainText('Konzole neodpovídá');
+});
+
+test('AppTeamPicker › after the keyboard opened it, a first click anywhere on the collapsed place leaves the team', async ({ page }) => {
+    await openStory(page, 'lac-chování--vyber-tymu');
+    const frame = () => page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+    for (const id of ['459-0', '459-none', '459-5', '550-0']) {
+        const picker = page.locator(`[data-row="${id}"] .app-team-picker`);
+        const chosen = () => picker.evaluate((element) => element.querySelector<HTMLInputElement>('input:checked')?.value ?? 'none');
+        const before = await chosen();
+        // The place from one edge to the other: where the row's edge shifted the overlay, another team lies on part of it.
+        for (const part of [0.05, 0.5, 0.95]) {
+            await page.getByRole('button', { name: 'Znovu' }).click();
+            await page.mouse.move(0, 0);
+            await picker.scrollIntoViewIfNeeded();
+            const spot = (await picker.boundingBox())!;
+            await page.locator(`[data-row="${id}"] .app-player-row__search`).focus();
+            await pressTab(page);
+            await expect(picker).toHaveAttribute('data-open', 'true');
+            await frame();
+            await page.mouse.click(spot.x + spot.width * part, spot.y + spot.height / 2);
+            await frame();
+            expect(await chosen(), `${id} at ${part}`).toBe(before);
+            await page.locator('body').click({ position: { x: 1, y: 1 } });
+        }
+    }
+});

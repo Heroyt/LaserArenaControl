@@ -12,11 +12,18 @@ defineProps<{ game: ActiveGame | null; seconds: number | null }>();
 
 const idle = ref(false);
 let timer: number | undefined;
-const show = () => (idle.value = !document.querySelector('dialog[open]'));
-const reset = () => {
-    idle.value = false;
+const show = () => {
+    // Never over a dialog; one that closes by itself brings no key or touch, so look again later.
+    if (document.querySelector('dialog[open]')) later();
+    else idle.value = true;
+};
+const later = () => {
     window.clearTimeout(timer);
     timer = window.setTimeout(show, 15_000);
+};
+const reset = () => {
+    idle.value = false;
+    later();
 };
 const onKey = (event: KeyboardEvent) => {
     if (event.ctrlKey && event.key === 'x') show();

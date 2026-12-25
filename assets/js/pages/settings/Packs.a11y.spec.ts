@@ -32,7 +32,10 @@ const pack = (num: number, status: Status = 'ok') => ({
 });
 
 /** Serves the page and its endpoints; returns what the page sent. */
-async function serve(page: Page, game: object | null = null, idleShowAfter = 30) {
+/** What a test can make the mocked server do: hold the reloads and saves back, refuse a state. */
+type Server = { holdReload?: Promise<void>; holdPost?: Promise<void>; refuse?: Status };
+
+async function serve(page: Page, game: object | null = null, idleShowAfter = 30, server: Server = {}) {
     const manifest = JSON.parse(readFileSync(path.join(root, 'dist/vite/.vite/manifest.json'), 'utf8')) as Record<string, { file: string }>;
     const sent: { url: string; body: unknown }[] = [];
     const rows = [pack(1), pack(2)];
@@ -79,6 +82,10 @@ async function serve(page: Page, game: object | null = null, idleShowAfter = 30)
         if (request.method() === 'POST') {
             const body = request.postDataJSON() as { vest?: Record<string, { status: Status }> } | null;
             sent.push({ url: url.pathname, body });
+            await server.holdPost;
+            if (Object.values(body?.vest ?? {}).some((change) => change.status === server.refuse)) {
+                return route.fulfill({ status: 400, json: { success: false, errors: ['Nejde uložit.'] } });
+            }
             for (const [id, change] of Object.entries(body?.vest ?? {})) {
                 const index = rows.findIndex((row) => row.id === Number(id));
                 rows[index] = pack(rows[index]!.num, change.status);
@@ -86,7 +93,10 @@ async function serve(page: Page, game: object | null = null, idleShowAfter = 30)
             return route.fulfill({ json: { success: true, errors: [] } });
         }
         if (url.pathname === '/settings/packs') {
-            if (request.headers()['x-inertia']) return route.fulfill({ json: data(), headers: { 'X-Inertia': 'true' } });
+            if (request.headers()['x-inertia']) {
+                await server.holdReload;
+                return route.fulfill({ json: data(), headers: { 'X-Inertia': 'true' } });
+            }
             return route.fulfill({ contentType: 'text/html', body: html });
         }
         return route.fulfill({ status: 404, body: '' });
@@ -220,3 +230,76 @@ test('Stav vest › no header clock while more than half an hour is left', async
     await page.clock.runFor(1_000);
     await expect(page.locator('header').getByRole('timer')).toHaveCount(0);
 });
+
+const stateOf = (page: Page, num: number) => page.getByRole('combobox', { name: `Ruční stav ${num}` });
+const undo = (page: Page) => page.getByRole('button', { name: 'Vrátit' });
+
+test('Stav vest › after two quick changes "Vrátit" leads to the state before the last one', async ({ page }) => {
+    let release = () => {};
+    const server: Server = {};
+    const sent = await serve(page, null, 30, server);
+    server.holdReload = new Promise((resolve) => (release = resolve));
+    const state = stateOf(page, 2);
+    await state.selectOption('playable');
+    // The overview has not come back yet: the row already shows what was chosen.
+    await expect(state).toHaveValue('playable');
+    await state.selectOption('broken');
+    await expect.poll(() => sent.length).toBe(2);
+    await undo(page).click();
+    await expect.poll(() => sent.length).toBe(3);
+    expect(sent[2]!.body).toEqual({ vest: { '102': { status: 'playable' } } });
+    release();
+    await expect(state).toHaveValue('playable');
+});
+
+test('Stav vest › a refused change keeps "Vrátit" of the one before, a refused undo can be tried again', async ({ page }) => {
+    const server: Server = {};
+    const sent = await serve(page, null, 30, server);
+    const state = stateOf(page, 2);
+    await state.selectOption('playable');
+    await expect(undo(page)).toBeVisible();
+
+    server.refuse = 'broken';
+    await state.selectOption('broken');
+    await expect(page.getByText('Stav vesty se nepodařilo uložit.')).toBeVisible();
+    await expect(state).toHaveValue('playable');
+
+    server.refuse = 'ok';
+    await undo(page).click();
+    await expect.poll(() => sent.length).toBe(3);
+    await expect(undo(page)).toBeVisible();
+    server.refuse = undefined;
+    await undo(page).click();
+    await expect(state).toHaveValue('ok');
+    expect(sent.at(-1)!.body).toEqual({ vest: { '102': { status: 'ok' } } });
+});
+
+test('Stav vest › the idle screen comes after a dialog that closed without anyone touching it', async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-01-15T12:00:00') });
+    await serve(page, running(new Date('2026-01-15T12:00:00').getTime() / 1000, 600));
+    await page.getByRole('row').filter({ has: stateOf(page, 2) }).getByRole('button', { name: 'Opraveno' }).click();
+    await page.clock.runFor(16_000);
+    await expect(page.locator('.idle-screen')).not.toHaveAttribute('data-shown');
+    // As after a slow save: closed by the page, not by a person.
+    await page.evaluate(() => document.querySelector('dialog')!.close());
+    await page.clock.runFor(16_000);
+    await expect(page.locator('.idle-screen')).toHaveAttribute('data-shown', 'true');
+});
+
+test('Stav vest › a theme cookie left on a narrower path does not win over the switch', async ({ page, context }) => {
+    await context.addCookies([{ name: 'mode', value: 'light', domain: 'lac.test', path: '/settings' }]);
+    await serve(page);
+    await page.getByRole('button', { name: 'Přepnout na tmavý režim' }).click();
+    const cookies = await context.cookies(`${origin}/settings/packs`);
+    expect(cookies.filter((cookie) => cookie.name === 'mode').map((cookie) => cookie.value)).toEqual(['dark']);
+});
+
+test('Stav vest › in forced colours the logo, the way home, stays visible', async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', 'forced colours are a Windows mode');
+    await page.emulateMedia({ forcedColors: 'active' });
+    await page.setViewportSize({ width: 834, height: 1112 });
+    await serve(page);
+    const color = (selector: string) => page.locator(selector).evaluate((element) => getComputedStyle(element).backgroundColor);
+    expect(await color('.app-nav-bar__logo')).not.toBe(await color('.app-nav-bar'));
+});
+

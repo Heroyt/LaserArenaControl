@@ -32,8 +32,9 @@ const open = ref(false);
 let tapped = -Infinity;
 /** Hover or the keyboard opened it and the pointer has not left the collapsed segment's place: the first click there does nothing. */
 let fresh = false;
-/** The segment that lay under the pointer when it opened (with the row's edge near, not always the chosen one). */
-let opened = -1;
+/** The segment that lay under the pointer when it opened (with the row's edge near, not always the chosen one); null when
+ *  the keyboard opened it: where the pointer is then says nothing, so the whole place is left alone. */
+let opened: number | null = null;
 /** Open, the track moves by this: the chosen team (or the first) stays where it was, unless the row's edge is nearer. */
 const shift = ref(0);
 
@@ -68,7 +69,10 @@ function onClickCapture(event: MouseEvent) {
     // Without moving, on the collapsed place: nothing. On another team than the one first under the pointer, the pointer (or the
     // finger) has moved there, and that is a choice however soon it comes.
     const ignored =
-        open.value && onSpot(event) && (fresh || event.timeStamp - tapped < 350) && [index.value, opened].includes(segmentAt(event.clientX));
+        open.value &&
+        onSpot(event) &&
+        (fresh || event.timeStamp - tapped < 350) &&
+        (opened === null || [index.value, opened].includes(segmentAt(event.clientX)));
     fresh = false;
     if (!opens && !ignored) return;
     event.preventDefault();
@@ -96,7 +100,7 @@ function onFocusin(event: FocusEvent) {
     if (open.value || !(event.target as Element).matches(':focus-visible')) return;
     show();
     fresh = true;
-    opened = -1;
+    opened = null;
 }
 // Only when the focus went to another element: a press on a segment's label blurs the focused radio first, and closing then
 // would move the segment away from under the pointer. A press elsewhere closes it through onOutside.

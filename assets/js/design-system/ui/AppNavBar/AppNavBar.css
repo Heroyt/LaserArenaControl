@@ -28,6 +28,14 @@
         mask: url('../../../../icons/Vesta.svg') center / contain no-repeat;
     }
 
+    /* A drawn shape is a background, which contrast themes repaint: give it the text's system colour. */
+    @media (forced-colors: active) {
+        .app-nav-bar__logo {
+            forced-color-adjust: none;
+            background-color: var(--system-text);
+        }
+    }
+
     .app-nav-bar__nav {
         flex: 1;
         min-inline-size: 0;

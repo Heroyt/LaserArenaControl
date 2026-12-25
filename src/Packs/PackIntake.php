@@ -73,7 +73,7 @@ readonly class PackIntake
         if (is_int($warnAt) && $warnAt >= 0 && $warnAt <= 9) {
             $this->settings->saveConsoleLevel($systemId, $warnAt);
         }
-        $this->events?->trigger('packs-changed', '');
+        $this->announce();
     }
 
     /**
@@ -108,6 +108,13 @@ readonly class PackIntake
             $lost[(int) $vest] = ! isset($sent[(int) $vest]);
         }
         $this->repository->saveGame($systemId, $gameCode, basename($path), $startedAt, $playedAt, $lost);
+    }
+
+    /**
+     * Tells the open overviews that what they show has changed. After an import this comes last, when the game's timeline
+     * (its drop-outs) is stored too.
+     */
+    public function announce(): void {
         $this->events?->trigger('packs-changed', '');
     }
 

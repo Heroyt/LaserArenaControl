@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+use App\Agent\Timeline\GameTimelines;
+use App\Packs\PackIntake;
 use App\CQRS\CommandHandlers\ImportResultFileCommandHandler;
 use App\CQRS\Commands\ImportResultFileCommand;
 use App\DataObjects\Import\ResultFileImportResult;
@@ -118,10 +120,22 @@ class ResultImportFlowTest extends TestCase
                 ->with($this->identicalTo([$game]), $this->isInstanceOf(Logger::class));
             $finalizer->expects($this->never())->method('triggerUnfinished');
 
-            $result = $this->createHandler($stateRepository, $importer, $finalizer)
+            // The overviews are told only once everything they read is stored, the game's timeline last.
+            $order = [];
+            $timelines = $this->createMock(GameTimelines::class);
+            $timelines->expects($this->once())->method('attach')->willReturnCallback(static function () use (&$order): void {
+                $order[] = 'timeline';
+            });
+            $packs = $this->createMock(PackIntake::class);
+            $packs->expects($this->once())->method('announce')->willReturnCallback(static function () use (&$order): void {
+                $order[] = 'announced';
+            });
+
+            $result = $this->createHandler($stateRepository, $importer, $finalizer, $timelines, $packs)
                 ->handle(ImportResultFileCommand::fromQueuedFile($scanResult->queuedFiles[0]));
 
             $this->assertSame(ResultFileImportStatus::IMPORTED, $result->status);
+            $this->assertSame(['timeline', 'announced'], $order);
             $this->assertSame('imported', $result->event);
             $this->assertSame('FLOW-001', $result->gameCode);
             $this->assertSame(ResultFileImportStatus::IMPORTED, $state->status);
@@ -408,6 +422,8 @@ class ResultImportFlowTest extends TestCase
         ResultFileImportStateRepository $stateRepository,
         ResultFileImporter $importer,
         ResultFileImportFinalizer $finalizer,
+        ?GameTimelines $timelines = null,
+        ?PackIntake $packs = null,
     ): ImportResultFileCommandHandler {
         return new ImportResultFileCommandHandler(
             $stateRepository,
@@ -419,6 +435,8 @@ class ResultImportFlowTest extends TestCase
             $this->createStub(Metrics::class),
             new MockClock('now'),
             $this->createConfig(),
+            timelines: $timelines,
+            packs: $packs,
         );
     }
 

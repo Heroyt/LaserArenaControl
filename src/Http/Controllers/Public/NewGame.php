@@ -67,6 +67,7 @@ class NewGame extends Controller
         }
 
         return $this->view('pages/public/new-game')
-            ->withAddedHeader('Expires', date('D, d M Y H:i:s T', strtotime('+ 1 minutes')));
+            // An HTTP date is GMT: a local time zone's name is read as GMT, and the page stays cached hours longer.
+            ->withAddedHeader('Expires', gmdate('D, d M Y H:i:s', time() + 60) . ' GMT');
     }
 }

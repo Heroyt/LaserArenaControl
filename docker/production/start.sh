@@ -8,6 +8,11 @@ RUN_AS="${LAC_RUN_AS:-www-data}"
 HEALTH_URL="${RR_HEALTHCHECK_URL:-http://localhost:2114/health}"
 HEALTH_INTERVAL="${RR_HEALTHCHECK_INTERVAL:-5}"
 HEALTH_MAX_FAILURES="${RR_HEALTHCHECK_MAX_FAILURES:-3}"
+# A health check without an answer counts as failed after this long.
+HEALTH_TIMEOUT=5
+# How long RoadRunner gets after a TERM before it is killed. It may take up to 30 s by itself, also with no job running,
+# and the compose files give the container 40 s (stop_grace_period).
+STOP_WAIT=35
 WRITABLE="temp logs upload private"
 # The folders shared with the console's computer. It may be off or unreachable when LAC starts, so nothing here waits for
 # them long or needs them: games can also come through the agent, and the share is used again once it is back.
@@ -89,51 +94,71 @@ log "starting RoadRunner"
 rr serve -c .rr.yaml &
 RR_PID=$!
 
-stopping=0
-stop_server() {
-  stopping=1
+# One TERM only: RoadRunner takes a second one as the order to quit without finishing its jobs.
+termed=0
+term_server() {
+  [ "$termed" = 1 ] && return
+  termed=1
   kill -TERM "$RR_PID" 2>/dev/null || true
 }
-trap stop_server TERM INT
+
+# Ends RoadRunner: it may finish its requests and jobs; one that does not end is killed.
+end_server() {
+  term_server
+  waited=0
+  while kill -0 "$RR_PID" 2>/dev/null && [ "$waited" -lt "$STOP_WAIT" ]; do
+    sleep 1 &
+    wait $! || true
+    waited=$((waited + 1))
+  done
+  if kill -0 "$RR_PID" 2>/dev/null; then
+    log "ERROR: RoadRunner did not end within $STOP_WAIT s: killing it"
+    kill -KILL "$RR_PID" 2>/dev/null || true
+  fi
+}
+
+stopping=0
+trap 'stopping=1; term_server' TERM INT
 
 failures=0
 while kill -0 "$RR_PID" 2>/dev/null; do
   sleep "$HEALTH_INTERVAL" &
   wait $! || true
-  if [ "$stopping" = 1 ]; then
-    break
-  fi
+  [ "$stopping" = 0 ] || break
 
   # The restart button of the application: end the container, Docker starts it again (restart: unless-stopped).
   if [ -f temp/restart.txt ]; then
     log "restart requested"
-    stop_server
+    stopping=1
     break
   fi
 
-  if wget -q -O /dev/null "$HEALTH_URL"; then
+  # With a time limit and in the background: a server that accepts and never answers must neither pass as healthy nor
+  # keep a TERM waiting.
+  timeout "$HEALTH_TIMEOUT" wget -q -O /dev/null "$HEALTH_URL" &
+  check=0
+  # The shell's own notice of a check ended by the time limit is left out; the failure is logged below.
+  wait $! 2>/dev/null || check=$?
+  [ "$stopping" = 0 ] || break
+  if [ "$check" = 0 ]; then
     failures=0
-  else
-    failures=$((failures + 1))
-    log "RoadRunner health check failed ($failures/$HEALTH_MAX_FAILURES)"
-    if [ "$failures" -ge "$HEALTH_MAX_FAILURES" ]; then
-      log "ERROR: RoadRunner does not answer: ending the container"
-      kill -TERM "$RR_PID" 2>/dev/null || true
-      wait "$RR_PID" || true
-      exit 1
-    fi
+    continue
+  fi
+  failures=$((failures + 1))
+  log "RoadRunner health check failed ($failures/$HEALTH_MAX_FAILURES)"
+  if [ "$failures" -ge "$HEALTH_MAX_FAILURES" ]; then
+    log "ERROR: RoadRunner does not answer: ending the container"
+    end_server
+    exit 1
   fi
 done
 
-status=0
-# A signal interrupts wait: go on waiting until RoadRunner has finished its requests and jobs.
-while kill -0 "$RR_PID" 2>/dev/null; do
-  wait "$RR_PID" || true
-done
-wait "$RR_PID" || status=$?
 if [ "$stopping" = 1 ]; then
+  end_server
   log "stopped"
   exit 0
 fi
+status=0
+wait "$RR_PID" || status=$?
 log "ERROR: RoadRunner ended with status $status"
 exit 1

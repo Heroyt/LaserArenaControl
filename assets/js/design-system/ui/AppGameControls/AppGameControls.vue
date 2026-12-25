@@ -8,7 +8,8 @@ import './AppGameControls.css';
 /** Load, start, stop and prepare a game. Which of them work follows the console's status, as on today's page. */
 const props = withDefaults(
     defineProps<{
-        status: ConsoleStatus;
+        /** Null until the console answers: nothing but preparing works then. */
+        status: ConsoleStatus | null;
         /** The console takes commands. */
         controlEnabled?: boolean;
         /** Feature of prepared games. */

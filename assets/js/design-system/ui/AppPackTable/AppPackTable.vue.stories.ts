@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/vue3';
 import { h } from 'vue';
-import { inLanguage, readable, stack, themes } from '../../stories/lac';
+import { inLanguage, stack, themes } from '../../stories/lac';
 import AppPackTable from './AppPackTable.vue';
 import type { PackRow } from './types';
 
@@ -61,13 +61,28 @@ const rows: PackRow[] = [
     }),
     pack(9, { status: 'playable', info: 'Poškrábaný kryt' }),
 ];
+/** The server writes these texts in the arena's language; the sample has them in German. */
+const german: PackRow[] = [
+    {
+        ...rows[0]!,
+        severityLabel: 'Sofort lösen',
+        reasons: [{ text: 'Akku 2 von 9 (nach dem Spiel um 12:54).', hint: 'Vor dem Spiel aufladen oder eine andere nehmen.' }],
+        service: ['Akku 1. 3. 2026'],
+    },
+    {
+        ...rows[1]!,
+        severityLabel: 'Prüfen',
+        reasons: [{ text: 'Schaltete sich im Spiel wiederholt ab (2×).', hint: 'Akkukontakte, Kabel und Netzteil prüfen.' }],
+        repair: { date: '20. 12. 2026', parts: 'Akku, Kabel / Laden', note: 'Kabel und Akku getauscht' },
+        service: [],
+    },
+];
 const table = (items: PackRow[], width = '72rem') =>
     h('div', { style: { inlineSize: width, maxInlineSize: '100%' } }, [h(AppPackTable, { rows: items, levels: true, contacts: true })]);
-const all = () => stack([table(rows), table(rows.slice(0, 2), '26rem'), inLanguage('de_DE', () => table(rows.slice(0, 1)))]);
+const all = () => stack([table(rows), table(rows.slice(0, 2), '26rem'), inLanguage('de_DE', () => table(german))]);
 
 const meta = { title: 'LAC/Vesty/AppPackTable' } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Stavy: Story = { render: () => ({ setup: () => () => themes(all, '74rem') }) };
-export const Citelnejsi: Story = { name: 'Stavy, čitelnější', render: () => ({ setup: () => () => themes(() => readable(all()), '74rem') }) };

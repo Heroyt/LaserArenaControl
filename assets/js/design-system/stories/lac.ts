@@ -49,9 +49,6 @@ const TodayImage = defineComponent({
         }),
 });
 
-/** Today's white on the red state badge fails the contrast check (3.3 : 1); black passes. The owner decides. */
-export const readable = (content: VNodeChild) => h('div', { style: { '--color-white': '#000', display: 'contents' } }, [content]);
-
 /** "Dnes | nově": today's picture left, the live component right, both at page scale. */
 export function compare(title: string, today: Today[], now: () => VNodeChild) {
     const column = (heading: string, content: VNodeChild) =>

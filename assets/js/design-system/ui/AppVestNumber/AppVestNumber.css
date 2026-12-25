@@ -30,7 +30,7 @@
         flex: 1;
         align-items: center;
         min-inline-size: 0;
-        padding: 0 0 0 var(--space-xs);
+        padding: 0 0 0 var(--space-2xs);
         border: 0;
         background: transparent;
         color: inherit;
@@ -84,23 +84,29 @@
 
     /* A 24 px target (the smallest a finger needs) around a small chip with its own light ground: the cell may have the sign's colour. */
     .app-vest-number__sign {
+        justify-content: flex-end;
         inset-inline-end: 0;
         inline-size: 1.5rem;
         block-size: 1.5rem;
-        padding: 0;
+        padding: 0 var(--space-3xs) 0 0;
         border: 0;
         background: transparent;
         color: var(--warning);
-        font-size: var(--step--1);
         cursor: pointer;
     }
 
+    /* The battery glyph is 1.25 em wide: the chip is wider than it, with the same room on both sides. */
     .app-vest-number__sign i {
-        --fa-width: 1em;
+        /* Font Awesome sizes its box through these; its own rules are not in a layer and would win over properties. */
+        --fa-width: 1.125rem;
+        --fa-display: inline-flex;
 
-        padding: var(--space-3xs);
+        align-items: center;
+        justify-content: center;
+        block-size: 1rem;
         border-radius: var(--space-2xs);
         background: var(--surface);
+        font-size: 0.7rem;
     }
 
     .app-vest-number[data-sign='bad'] .app-vest-number__sign {
@@ -108,12 +114,14 @@
     }
 
     .app-vest-number[data-both] .app-vest-number__marker {
-        inset-block-start: 0;
+        inset-block-start: var(--space-3xs);
         translate: none;
     }
 
     .app-vest-number[data-both] .app-vest-number__sign {
+        align-items: flex-end;
         inset-block: auto 0;
+        padding-block-end: var(--space-3xs);
         translate: none;
     }
 }

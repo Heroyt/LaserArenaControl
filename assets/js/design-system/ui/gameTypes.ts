@@ -1,5 +1,6 @@
 /** Shared shapes of the game components. Team colours and names come from the arena's settings, never from CSS. */
-export type ConsoleStatus = 'STANDBY' | 'ARMED' | 'PLAYING' | 'DOWNLOAD' | 'DOWNLOADING';
+/** What the console of a system says; null while it has not answered yet. */
+export type ConsoleStatus = 'STANDBY' | 'ARMED' | 'PLAYING' | 'DOWNLOAD' | 'DOWNLOADING' | 'UNKNOWN';
 export type TeamKey = 0 | 1 | 2 | 3 | 4 | 5;
 export type SkillLevel = 1 | 2 | 3 | 4 | 5 | 6;
 

@@ -22,6 +22,6 @@
     .app-badge[data-tone='bad'],
     .app-badge[data-tone='out'] {
         background: var(--danger);
-        color: var(--color-white);
+        color: var(--danger-contrast);
     }
 }

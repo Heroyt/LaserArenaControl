@@ -1,0 +1,179 @@
+#!/bin/sh
+# Smoke test of the production images with their services (docker-compose.ci.yml).
+#
+#   docker/smoke-test.sh APP_IMAGE WEB_IMAGE                       # an empty database
+#   docker/smoke-test.sh APP_IMAGE WEB_IMAGE copy-of-arena.sql.gz  # a copy of a real database
+#
+# Checks: first start, /health, a Latte page, the files of the Vue entry, the import of result files, a print through
+# Gotenberg, a second start that changes nothing in the database, a stop and a power cut in the middle of the import,
+# and the restart button. A copy of real data runs without a route to the outside, and only table names and counts of
+# it are ever printed. Run from the repository root.
+set -eu
+
+[ $# -ge 2 ] || { sed -n '2,11p' "$0"; exit 2; }
+APP_IMAGE="$1"
+WEB_IMAGE="$2"
+DUMP="${3:-}"
+export APP_IMAGE WEB_IMAGE
+[ -z "$DUMP" ] || export LAC_CI_INTERNAL=true
+
+PROJECT="lac-smoke-$$"
+WORK="$(mktemp -d)"
+VERSION="$(docker image inspect -f '{{index .Config.Labels "org.opencontainers.image.version"}}' "$APP_IMAGE")"
+GOLDEN="tests/Golden/games"
+
+dc() { docker compose -p "$PROJECT" -f docker-compose.ci.yml "$@"; }
+say() { echo "== $*"; }
+fail() { echo "FAIL: $*" >&2; exit 1; }
+
+cleanup() {
+  status=$?
+  if [ "$status" != 0 ]; then
+    echo "--- logs of the failed run (last lines)"
+    # A copy of real data: its logs may hold names, so none are printed.
+    if [ -z "$DUMP" ]; then dc logs --no-color --tail 80 php web || true; fi
+  fi
+  dc down --volumes --remove-orphans >/dev/null 2>&1 || true
+  rm -rf "$WORK"
+  exit "$status"
+}
+trap cleanup EXIT
+trap 'exit 130' INT TERM
+
+sql() { dc exec -T db mysql --user=root --password=lac-ci --batch --skip-column-names lac -e "$1"; }
+# Page of the web container; wget fails on a status that is not 2xx.
+page() { dc exec -T web wget -q -O - "http://127.0.0.1$1"; }
+
+# One line per base table: name, checksum of its content, number of rows.
+snapshot() {
+  sql "SELECT table_name FROM information_schema.tables WHERE table_schema = 'lac' AND table_type = 'BASE TABLE' ORDER BY table_name" |
+    while read -r table; do
+      printf '%s %s %s\n' "$table" \
+        "$(sql "CHECKSUM TABLE \`$table\`" </dev/null | cut -f2)" \
+        "$(sql "SELECT COUNT(*) FROM \`$table\`" </dev/null)"
+    done >"$1"
+}
+
+# Names of the tables that differ between two snapshots, with the row counts.
+changed() {
+  awk 'NR == FNR { sum[$1] = $2; rows[$1] = $3; next }
+       !($1 in sum) { print "  new table " $1 " (" $3 " rows)"; next }
+       sum[$1] != $2 { print "  " $1 ": " rows[$1] " -> " $3 " rows" }
+       { delete sum[$1] }
+       END { for (table in sum) print "  table gone: " table }' "$1" "$2"
+}
+
+start_stack() {
+  begin=$(date +%s)
+  dc up -d --wait --wait-timeout 900 >"$WORK/up.log" 2>&1 || { tail -20 "$WORK/up.log"; fail "the stack did not become healthy"; }
+  echo "   healthy after $(($(date +%s) - begin)) s"
+}
+
+# Errors of the start and fatal errors of PHP since the containers were created.
+start_errors() { dc logs --no-color php 2>&1 | grep -E '\[lac-start\] ERROR|PHP Fatal|Fatal error'; }
+
+# Result files of the repository that import cleanly (its broken and empty ones are left out).
+results() { ls "$GOLDEN"/evo5-*.game | grep -v -e _error -e payload; }
+
+imported() { sql "SELECT COUNT(*) FROM result_file_imports WHERE status = 'imported' AND path LIKE '%/smoke-%'"; }
+
+wait_for_imports() { # $1 = expected number of result files
+  end=$(($(date +%s) + 240))
+  while [ "$(imported)" -lt "$1" ]; do
+    if [ "$(date +%s)" -ge "$end" ]; then
+      sql "SELECT SUBSTRING_INDEX(path, '/', -1), status FROM result_file_imports WHERE path LIKE '%/smoke-%' AND status <> 'imported'"
+      fail "only $(imported) of $1 result files were imported within 240 s"
+    fi
+    sleep 3
+  done
+}
+
+copy_results() { # $1 = first, $2 = last file of results()
+  results | sed -n "$1,$2p" | while read -r file; do
+    dc cp "$file" "php:/var/www/lmx/results/smoke-$(basename "$file")" >/dev/null 2>&1 </dev/null
+  done
+}
+
+if [ -n "$DUMP" ]; then
+  say "loading the copy of a real database"
+  dc up -d --wait db >"$WORK/up.log" 2>&1
+  gzip -dc "$DUMP" | dc exec -T db mysql --user=root --password=lac-ci lac
+  snapshot "$WORK/loaded"
+  echo "   $(wc -l <"$WORK/loaded" | tr -d ' ') tables"
+fi
+
+say "first start"
+start_stack
+start_errors >"$WORK/errors" && { [ -n "$DUMP" ] || cat "$WORK/errors"; fail "the first start logged an error"; }
+[ "$(dc exec -T php ps -o user,comm | awk '$2 == "rr" { print $1; exit }')" = www-data ] || fail "RoadRunner does not run as www-data"
+if [ -n "$DUMP" ]; then
+  snapshot "$WORK/migrated"
+  echo "   tables the first start changed:"
+  changed "$WORK/loaded" "$WORK/migrated"
+fi
+
+say "pages"
+page /health >/dev/null || fail "/health"
+page / >"$WORK/new-game.html" || fail "the Latte page /"
+grep -qF "Laser Arena Control $VERSION" "$WORK/new-game.html" || fail "the page does not show the version $VERSION"
+page /settings >/dev/null || fail "/settings"
+entry="$(dc exec -T php php -r 'echo json_decode(file_get_contents("dist/vite/.vite/manifest.json"), true)["assets/js/app.ts"]["file"];')"
+for path in "/dist/vite/$entry" /dist/main.js /dist/main.css /dist/theme.css /assets/images/logo.svg; do
+  page "$path" >/dev/null || fail "$path"
+done
+
+say "import of a result file and print"
+copy_results 1 1
+wait_for_imports 1
+code="$(sql "SELECT code FROM evo5_games ORDER BY id_game DESC LIMIT 1")"
+style="$(sql "SELECT id_style FROM print_styles ORDER BY id_style LIMIT 1")"
+# The address the results page prints with: language, copies, style, template.
+[ "$(page "/results/$code/print/cs_CZ/1/$style/graphical" | head -c 4)" = "%PDF" ] || fail "the print of game $code is not a PDF"
+
+say "second start: the database must stay as it is"
+# What an arena sets and the start must keep.
+dc exec -T -u www-data php php <<'PHP'
+<?php
+const ROOT = '/var/www/';
+require ROOT . 'include/load.php';
+App\Core\Info::set('default_print_template', 'erwins-choice');
+PHP
+sql "UPDATE gate_screens SET \`order\` = 42 ORDER BY id_screen LIMIT 1"
+dc stop php >/dev/null 2>&1
+snapshot "$WORK/before"
+dc up -d --force-recreate --wait --wait-timeout 900 php >"$WORK/up.log" 2>&1 || fail "the second start did not become healthy"
+# Long enough for every job of the scheduler that runs within a minute.
+sleep 65
+dc stop php >/dev/null 2>&1
+snapshot "$WORK/after"
+difference="$(changed "$WORK/before" "$WORK/after")"
+[ -z "$difference" ] || fail "the second start changed the database:
+$difference"
+[ "$(sql "SELECT COUNT(*) FROM gate_screens WHERE \`order\` = 42")" -ge 1 ] || fail "the changed gate screen was reset"
+start_errors >"$WORK/errors" && { [ -n "$DUMP" ] || cat "$WORK/errors"; fail "the second start logged an error"; }
+start_stack
+
+say "stop and power cut in the middle of the import"
+copy_results 2 7
+sleep 4
+dc restart -t 40 php >/dev/null 2>&1
+start_stack
+copy_results 8 13
+sleep 4
+dc kill php >/dev/null 2>&1
+start_stack
+wait_for_imports 13
+[ "$(sql "SELECT COUNT(*) FROM (SELECT code FROM evo5_games GROUP BY code HAVING COUNT(*) > 1) d")" = 0 ] || fail "a game was imported twice"
+page /health >/dev/null || fail "/health after the restarts"
+
+say "restart button"
+started="$(docker inspect -f '{{.State.StartedAt}}' "$(dc ps -q php)")"
+page /system/restart >/dev/null
+end=$(($(date +%s) + 120))
+while [ "$(docker inspect -f '{{.State.StartedAt}}' "$(dc ps -q php)")" = "$started" ]; do
+  [ "$(date +%s)" -lt "$end" ] || fail "the container did not restart"
+  sleep 3
+done
+start_stack
+
+say "PASSED (version $VERSION)"

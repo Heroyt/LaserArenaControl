@@ -100,7 +100,7 @@
 
     .app-nav-bar__list[popover]:popover-open {
         margin: 0;
-        position-area: block-end span-inline-end;
+        position-area: block-end span-inline-start;
     }
 
     .app-nav-bar:not([data-wide]) .app-nav-bar__sub {
@@ -117,9 +117,18 @@
         cursor: pointer;
     }
 
+    /* Narrow, as today: the logo alone on the left, the menu button at the right end. */
     .app-nav-bar:not([data-wide]) .app-nav-bar__nav {
-        order: -1;
-        flex: 0;
+        order: 1;
+        flex: none;
+    }
+
+    .app-nav-bar:not([data-wide]) .app-nav-bar__name {
+        position: absolute;
+        inline-size: 0.0625rem;
+        block-size: 0.0625rem;
+        overflow: hidden;
+        clip-path: inset(50%);
     }
 
     .app-nav-bar__actions {

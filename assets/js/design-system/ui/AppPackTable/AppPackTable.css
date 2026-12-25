@@ -165,6 +165,11 @@
             grid-column: 1 / -1;
         }
 
+        /* A card has the width: the state and the button side by side, as today. */
+        .app-pack-table .app-pack-table__actions .app-select {
+            flex-basis: auto;
+        }
+
         .app-pack-table__label {
             display: block;
             color: var(--text-muted);

@@ -4,6 +4,14 @@ msgstr ""
 "Plural-Forms: nplurals=3; plural=(n == 1) ? 0 : ((n >= 2 && n <= 4) ? 1 : 2);\n"
 "X-Domain: vue\n"
 
+#: texts/catalog/dialogs.neon
+msgctxt "dialogs.search.found"
+msgid "Nalezen %{count} hráč"
+msgid_plural "Nalezeno hráčů: %{count}"
+msgstr[0] "Nalezen %{count} hráč"
+msgstr[1] "Nalezeno hráčů: %{count}"
+msgstr[2] "Nalezeno hráčů: %{count}"
+
 #: texts/catalog/setup.neon
 msgctxt "setup.players"
 msgid "%{count} hráč"
@@ -19,6 +27,381 @@ msgid_plural "%{count} týmů"
 msgstr[0] "%{count} tým"
 msgstr[1] "%{count} týmy"
 msgstr[2] "%{count} týmů"
+
+#: texts/catalog/dialogs.neon
+msgctxt "dialogs.download.cancel"
+msgid "Zrušit"
+msgstr "Zrušit"
+
+#: texts/catalog/dialogs.neon
+msgctxt "dialogs.download.cancelText"
+msgid "Při kliknutí na „Zrušit“ se výsledky z vest nestáhnou."
+msgstr "Při kliknutí na „Zrušit“ se výsledky z vest nestáhnou."
+
+#: texts/catalog/dialogs.neon
+msgctxt "dialogs.download.retry"
+msgid "Opakovat"
+msgstr "Opakovat"
+
+#: texts/catalog/dialogs.neon
+msgctxt "dialogs.download.text"
+msgid "Systém detekoval nedokončené stahování z výsledků. Zkontrolujte vesty a případně klikněte na „Opakovat“."
+msgstr "Systém detekoval nedokončené stahování z výsledků. Zkontrolujte vesty a případně klikněte na „Opakovat“."
+
+#: texts/catalog/dialogs.neon
+msgctxt "dialogs.download.title"
+msgid "Stahují se výsledky"
+msgstr "Stahují se výsledky"
+
+#: texts/catalog/dialogs.neon
+msgctxt "dialogs.download.unlocked"
+msgid "Tlačítka jsou odemčená."
+msgstr "Tlačítka jsou odemčená."
+
+#: texts/catalog/dialogs.neon
+msgctxt "dialogs.download.wait"
+msgid "Tlačítka se odemknou za %{seconds} s."
+msgstr "Tlačítka se odemknou za %{seconds} s."
+
+#: texts/catalog/dialogs.neon
+msgctxt "dialogs.music.empty"
+msgid "Žádná veřejná hudba."
+msgstr "Žádná veřejná hudba."
+
+#: texts/catalog/dialogs.neon
+msgctxt "dialogs.music.title"
+msgid "Hudební módy"
+msgstr "Hudební módy"
+
+#: texts/catalog/dialogs.neon
+msgctxt "dialogs.pack.hide"
+msgid "Skrýt"
+msgstr "Skrýt"
+
+#: texts/catalog/dialogs.neon
+msgctxt "dialogs.pack.status"
+msgid "Stav vest"
+msgstr "Stav vest"
+
+#: texts/catalog/dialogs.neon
+msgctxt "dialogs.search.label"
+msgid "Hledat..."
+msgstr "Hledat..."
+
+#: texts/catalog/dialogs.neon
+msgctxt "dialogs.search.none"
+msgid "Žádný hráč nenalezen."
+msgstr "Žádný hráč nenalezen."
+
+#: texts/catalog/dialogs.neon
+msgctxt "dialogs.search.placeholder"
+msgid "Jméno, e-mail, kód hráče"
+msgstr "Jméno, e-mail, kód hráče"
+
+#: texts/catalog/dialogs.neon
+msgctxt "dialogs.search.results"
+msgid "Registrovaní hráči"
+msgstr "Registrovaní hráči"
+
+#: texts/catalog/dialogs.neon
+msgctxt "dialogs.search.searching"
+msgid "Hledá se..."
+msgstr "Hledá se..."
+
+#: texts/catalog/dialogs.neon
+msgctxt "dialogs.search.title"
+msgid "Vyhledat hráče"
+msgstr "Vyhledat hráče"
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.game.confirmKeep"
+msgid "Ponechat"
+msgstr "Ponechat"
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.game.confirmText"
+msgid "Smažou se všechny připravené hry všech systémů, i ty z tabletů a poslední nahraná na vestách."
+msgstr "Smažou se všechny připravené hry všech systémů, i ty z tabletů a poslední nahraná na vestách."
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.game.confirmTitle"
+msgid "Smazat všechny připravené hry?"
+msgstr "Smazat všechny připravené hry?"
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.game.delete"
+msgid "Smazat"
+msgstr "Smazat"
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.game.deleteAll"
+msgid "Smazat vše"
+msgstr "Smazat vše"
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.game.empty"
+msgid "Žádné připravené hry."
+msgstr "Žádné připravené hry."
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.game.load"
+msgid "Nahrát"
+msgstr "Nahrát"
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.game.title"
+msgid "Připravené hry"
+msgstr "Připravené hry"
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.game.type.loaded"
+msgid "Poslední nahraná na vestách"
+msgstr "Poslední nahraná na vestách"
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.game.type.local"
+msgid "Z tabletu"
+msgstr "Z tabletu"
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.game.type.prepared"
+msgid "Připravená"
+msgstr "Připravená"
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.game.type.public"
+msgid "Z webu"
+msgstr "Z webu"
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.group.create"
+msgid "Vytvořit"
+msgstr "Vytvořit"
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.group.detail"
+msgid "Zobrazit detail skupiny"
+msgstr "Zobrazit detail skupiny"
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.group.disable"
+msgid "Deaktivovat"
+msgstr "Deaktivovat"
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.group.empty"
+msgid "Žádné aktivní skupiny."
+msgstr "Žádné aktivní skupiny."
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.group.load"
+msgid "Nahrát na vesty"
+msgstr "Nahrát na vesty"
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.group.name"
+msgid "Název"
+msgstr "Název"
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.group.nameRequired"
+msgid "Vyplňte název"
+msgstr "Vyplňte název"
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.group.newName"
+msgid "Nová skupina"
+msgstr "Nová skupina"
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.group.noPlayers"
+msgid "Skupina zatím nemá hráče."
+msgstr "Skupina zatím nemá hráče."
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.group.noTeams"
+msgid "Skupina ještě nehrála v týmech."
+msgstr "Skupina ještě nehrála v týmech."
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.group.pickPlayers"
+msgid "Vyberte hráče, které chcete nahrát."
+msgstr "Vyberte hráče, které chcete nahrát."
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.group.players"
+msgid "Zobrazit hráče skupiny"
+msgstr "Zobrazit hráče skupiny"
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.group.showPlayers"
+msgid "Zobrazit hráče"
+msgstr "Zobrazit hráče"
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.group.showTeams"
+msgid "Zobrazit týmy"
+msgstr "Zobrazit týmy"
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.group.skill"
+msgid "hodnocení %{skill}"
+msgstr "hodnocení %{skill}"
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.group.team"
+msgid "Vybrat tým %{team}"
+msgstr "Vybrat tým %{team}"
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.group.tooMany"
+msgid "Vybráno hráčů: %{count}, vest: %{vests}. Zbylí se nenahrají."
+msgstr "Vybráno hráčů: %{count}, vest: %{vests}. Zbylí se nenahrají."
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.group.vest"
+msgid "vesta %{vest}"
+msgstr "vesta %{vest}"
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.groups"
+msgid "Skupiny"
+msgstr "Skupiny"
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.help.action"
+msgid "Co udělají"
+msgstr "Co udělají"
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.help.clearForm"
+msgid "Smaže celý formulář."
+msgstr "Smaže celý formulář."
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.help.clearPlayer"
+msgid "Smaže hráče."
+msgstr "Smaže hráče."
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.help.global"
+msgid "Globální"
+msgstr "Globální"
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.help.help"
+msgid "Skryje / Zobrazí nápovědu."
+msgstr "Skryje / Zobrazí nápovědu."
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.help.keys"
+msgid "Klávesy"
+msgstr "Klávesy"
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.help.next"
+msgid "Přepne na dalšího hráče."
+msgstr "Přepne na dalšího hráče."
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.help.player"
+msgid "Zadávání hráče"
+msgstr "Zadávání hráče"
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.help.playerNote"
+msgid "Aktivní pouze při zadávání jména hráče."
+msgstr "Aktivní pouze při zadávání jména hráče."
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.help.previous"
+msgid "Přepne na předchozího hráče."
+msgstr "Přepne na předchozího hráče."
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.help.send"
+msgid "Odeslat formulář. Nahraje / Spustí hru."
+msgstr "Odeslat formulář. Nahraje / Spustí hru."
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.help.sendNote"
+msgid "Jen když není vybrané žádné pole ani tlačítko."
+msgstr "Jen když není vybrané žádné pole ani tlačítko."
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.help.shortcuts"
+msgid "Klávesové zkratky"
+msgstr "Klávesové zkratky"
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.help.skillDown"
+msgid "Sníží herní úroveň hráče."
+msgstr "Sníží herní úroveň hráče."
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.help.skillUp"
+msgid "Zvýší herní úroveň hráče."
+msgstr "Zvýší herní úroveň hráče."
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.help.space"
+msgid "Mezerník"
+msgstr "Mezerník"
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.help.team"
+msgid "Nastaví tým hráče."
+msgstr "Nastaví tým hráče."
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.help.title"
+msgid "Nápověda"
+msgstr "Nápověda"
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.help.variations"
+msgid "Skryje / Zobrazí variace."
+msgstr "Skryje / Zobrazí variace."
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.help.vip"
+msgid "Přepne nastavení VIP hráče."
+msgstr "Přepne nastavení VIP hráče."
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.prepared"
+msgid "Připravené"
+msgstr "Připravené"
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.table.clean"
+msgid "Uvolnit"
+msgstr "Uvolnit"
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.table.empty"
+msgid "Nejsou nastavené žádné stoly."
+msgstr "Nejsou nastavené žádné stoly."
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.table.load"
+msgid "Nahrát"
+msgstr "Nahrát"
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.table.occupied"
+msgid "Obsazený"
+msgstr "Obsazený"
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.table.plan"
+msgid "Plánek stolů"
+msgstr "Plánek stolů"
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.tables"
+msgid "Stoly"
+msgstr "Stoly"
 
 #: texts/catalog/game.neon
 msgctxt "game.control.label"
@@ -164,6 +547,161 @@ msgstr "Hotovo"
 msgctxt "game.ui.tone.warning"
 msgid "Upozornění"
 msgstr "Upozornění"
+
+#: texts/catalog/live.neon
+msgctxt "live.agent.failed"
+msgid "Živá data nejsou dostupná"
+msgstr "Živá data nejsou dostupná"
+
+#: texts/catalog/live.neon
+msgctxt "live.agent.none"
+msgid "Bez agenta"
+msgstr "Bez agenta"
+
+#: texts/catalog/live.neon
+msgctxt "live.agent.offline"
+msgid "Odpojen"
+msgstr "Odpojen"
+
+#: texts/catalog/live.neon
+msgctxt "live.agent.online"
+msgid "Připojen"
+msgstr "Připojen"
+
+#: texts/catalog/live.neon
+msgctxt "live.approx"
+msgid "Živé údaje jsou orientační, ne všechny zásahy dorazí. Platí výsledky po hře."
+msgstr "Živé údaje jsou orientační, ne všechny zásahy dorazí. Platí výsledky po hře."
+
+#: texts/catalog/live.neon
+msgctxt "live.deathsColumn"
+msgid "Zasažen"
+msgstr "Zasažen"
+
+#: texts/catalog/live.neon
+msgctxt "live.dropped"
+msgid "Zahozené události"
+msgstr "Zahozené události"
+
+#: texts/catalog/live.neon
+msgctxt "live.droppedHint"
+msgid "Události, které agent zahodil neodeslané (zásahy ztracené jen tímto způsobem)"
+msgstr "Události, které agent zahodil neodeslané (zásahy ztracené jen tímto způsobem)"
+
+#: texts/catalog/live.neon
+msgctxt "live.hitCount"
+msgid "Zásahy v přenosu"
+msgstr "Zásahy v přenosu"
+
+#: texts/catalog/live.neon
+msgctxt "live.hitsColumn"
+msgid "Zásahy"
+msgstr "Zásahy"
+
+#: texts/catalog/live.neon
+msgctxt "live.incomplete"
+msgid "Neúplné údaje od %{since}"
+msgstr "Neúplné údaje od %{since}"
+
+#: texts/catalog/live.neon
+msgctxt "live.interrupted"
+msgid "Přenos přerušen, agent neodpovídá"
+msgstr "Přenos přerušen, agent neodpovídá"
+
+#: texts/catalog/live.neon
+msgctxt "live.lost"
+msgid "Ztracené události"
+msgstr "Ztracené události"
+
+#: texts/catalog/live.neon
+msgctxt "live.lostHint"
+msgid "Události, které agent očísloval, ale nedorazily"
+msgstr "Události, které agent očísloval, ale nedorazily"
+
+#: texts/catalog/live.neon
+msgctxt "live.merged"
+msgid "Sloučené snímky"
+msgstr "Sloučené snímky"
+
+#: texts/catalog/live.neon
+msgctxt "live.mergedHint"
+msgid "Snímky nahrazené novějším před odesláním (neškodné)"
+msgstr "Snímky nahrazené novějším před odesláním (neškodné)"
+
+#: texts/catalog/live.neon
+msgctxt "live.noRanking"
+msgid "Pořadí zatím není k dispozici"
+msgstr "Pořadí zatím není k dispozici"
+
+#: texts/catalog/live.neon
+msgctxt "live.phase.entry"
+msgid "Vstup do arény"
+msgstr "Vstup do arény"
+
+#: texts/catalog/live.neon
+msgctxt "live.phase.idle"
+msgid "Konzole je volná"
+msgstr "Konzole je volná"
+
+#: texts/catalog/live.neon
+msgctxt "live.phase.none"
+msgid "Žádná hra neběží"
+msgstr "Žádná hra neběží"
+
+#: texts/catalog/live.neon
+msgctxt "live.phase.over"
+msgid "Hra skončila"
+msgstr "Hra skončila"
+
+#: texts/catalog/live.neon
+msgctxt "live.phase.playing"
+msgid "Hra běží"
+msgstr "Hra běží"
+
+#: texts/catalog/live.neon
+msgctxt "live.phase.results"
+msgid "Čekání na výsledky"
+msgstr "Čekání na výsledky"
+
+#: texts/catalog/live.neon
+msgctxt "live.phase.setup"
+msgid "Příprava hry"
+msgstr "Příprava hry"
+
+#: texts/catalog/live.neon
+msgctxt "live.ranking"
+msgid "Pořadí"
+msgstr "Pořadí"
+
+#: texts/catalog/live.neon
+msgctxt "live.remaining"
+msgid "Zbývá"
+msgstr "Zbývá"
+
+#: texts/catalog/live.neon
+msgctxt "live.scoreColumn"
+msgid "Body"
+msgstr "Body"
+
+#: texts/catalog/live.neon
+msgctxt "live.startsIn"
+msgid "Start za"
+msgstr "Start za"
+
+#: texts/catalog/live.neon
+msgctxt "live.teamHits"
+msgid "Zásahy: %{count}"
+msgstr "Zásahy: %{count}"
+
+#: texts/catalog/live.neon
+msgctxt "live.title"
+msgid "Živý přenos hry"
+msgstr "Živý přenos hry"
+
+#: texts/catalog/live.neon
+msgctxt "live.unscored"
+msgid "U této hry se body živě nepočítají"
+msgstr "U této hry se body živě nepočítají"
 
 #: texts/catalog/packs.neon
 msgctxt "packs.batteryHistory"
@@ -409,6 +947,91 @@ msgstr "Vrátit"
 msgctxt "packs.vest"
 msgid "Vesta"
 msgstr "Vesta"
+
+#: texts/catalog/payments.neon
+msgctxt "payments.cancel"
+msgid "Zrušit"
+msgstr "Zrušit"
+
+#: texts/catalog/payments.neon
+msgctxt "payments.counts"
+msgid "Zaplaceno/Odehráno"
+msgstr "Zaplaceno/Odehráno"
+
+#: texts/catalog/payments.neon
+msgctxt "payments.empty"
+msgid "Skupina zatím nemá hráče."
+msgstr "Skupina zatím nemá hráče."
+
+#: texts/catalog/payments.neon
+msgctxt "payments.paid"
+msgid "Zaplaceno"
+msgstr "Zaplaceno"
+
+#: texts/catalog/payments.neon
+msgctxt "payments.played"
+msgid "Odehráno:"
+msgstr "Odehráno:"
+
+#: texts/catalog/payments.neon
+msgctxt "payments.player"
+msgid "Hráč"
+msgstr "Hráč"
+
+#: texts/catalog/payments.neon
+msgctxt "payments.priceGroup"
+msgid "Cenová kategorie"
+msgstr "Cenová kategorie"
+
+#: texts/catalog/payments.neon
+msgctxt "payments.priceOf"
+msgid "Cenová kategorie hráče %{name}"
+msgstr "Cenová kategorie hráče %{name}"
+
+#: texts/catalog/payments.neon
+msgctxt "payments.print"
+msgid "Tisknout"
+msgstr "Tisknout"
+
+#: texts/catalog/payments.neon
+msgctxt "payments.select"
+msgid "Vybrat hráče %{name}"
+msgstr "Vybrat hráče %{name}"
+
+#: texts/catalog/payments.neon
+msgctxt "payments.selectAll"
+msgid "Vybrat všechny"
+msgstr "Vybrat všechny"
+
+#: texts/catalog/payments.neon
+msgctxt "payments.setAll"
+msgid "Nastavit všem"
+msgstr "Nastavit všem"
+
+#: texts/catalog/payments.neon
+msgctxt "payments.settled"
+msgid "zaplaceno"
+msgstr "zaplaceno"
+
+#: texts/catalog/payments.neon
+msgctxt "payments.title"
+msgid "Detail skupiny - %{name}"
+msgstr "Detail skupiny - %{name}"
+
+#: texts/catalog/payments.neon
+msgctxt "payments.toPay"
+msgid "Zbývá zaplatit:"
+msgstr "Zbývá zaplatit:"
+
+#: texts/catalog/payments.neon
+msgctxt "payments.total"
+msgid "Celkem:"
+msgstr "Celkem:"
+
+#: texts/catalog/payments.neon
+msgctxt "payments.unpaid"
+msgid "Nezaplaceno:"
+msgstr "Nezaplaceno:"
 
 #: texts/catalog/setup.neon
 msgctxt "setup.clearAll"

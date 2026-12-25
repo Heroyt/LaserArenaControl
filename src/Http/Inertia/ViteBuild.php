@@ -6,6 +6,7 @@ namespace App\Http\Inertia;
 
 use Exception;
 use Nette\Assets\Asset;
+use Nette\Assets\ScriptAsset;
 use Nette\Assets\Registry;
 use Nette\Assets\ViteMapper;
 
@@ -57,6 +58,52 @@ final class ViteBuild
             $version = $this->hash(); // Replaced while it was read: once more
         }
         return $this->version;
+    }
+
+    /**
+     * What a page needs besides the app, to be fetched with the shell instead of after the app has run: the page's chunk
+     * and what it imports, their styles, and the texts of the language. Empty without a built manifest (the dev server).
+     *
+     * @return array{modules: list<string>, styles: list<string>}
+     */
+    public function preloads(string $component, string $locale): array {
+        $preloads = ['modules' => [], 'styles' => []];
+        $file = $this->unread->getBasePath() . '/.vite/manifest.json';
+        if ( ! is_file($file)) {
+            return $preloads;
+        }
+        /** @var array<string, array{file: string, imports?: list<string>, css?: list<string>}>|null $manifest */
+        $manifest = json_decode((string) file_get_contents($file), true);
+        $app = $this->asset(self::ENTRY);
+        assert($app instanceof ScriptAsset);
+        $url = $app->url;
+        $entry = $manifest[self::ENTRY]['file'] ?? null;
+        if ($manifest === null || $entry === null || ! str_ends_with(strtok($url, '?') ?: '', $entry)) {
+            return $preloads;
+        }
+        $base = substr($url, 0, (int) strrpos($url, $entry));
+
+        $queue = ['assets/js/pages/' . $component . '.vue'];
+        foreach (array_keys($manifest) as $key) {
+            if (str_ends_with($key, '.' . $locale . '.ts')) {
+                $queue[] = $key;
+            }
+        }
+        // The app's own chunks are in the shell already (nette/assets).
+        $seen = [self::ENTRY => true] + array_fill_keys($manifest[self::ENTRY]['imports'] ?? [], true);
+        while (($key = array_shift($queue)) !== null) {
+            if (isset($seen[$key]) || ! isset($manifest[$key])) {
+                continue;
+            }
+            $seen[$key] = true;
+            $chunk = $manifest[$key];
+            $preloads['modules'][] = $base . $chunk['file'];
+            foreach ($chunk['css'] ?? [] as $style) {
+                $preloads['styles'][] = $base . $style;
+            }
+            array_push($queue, ...$chunk['imports'] ?? []);
+        }
+        return $preloads;
     }
 
     public function asset(string $reference): Asset {

@@ -97,6 +97,7 @@ class LacExtension extends Extension
             'fa'       => [$this->fontAwesomeManager, 'icon'],
             // A file of the Vue build, for {asset} in templates/inertia.latte.
             'viteAsset' => $this->viteBuild->asset(...),
+            'vitePreloads' => $this->viteBuild->preloads(...),
         ];
     }
 

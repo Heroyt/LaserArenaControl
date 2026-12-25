@@ -7,10 +7,12 @@
 
         display: inline-flex;
         flex-direction: column;
+        align-items: flex-start;
         font-variant-numeric: tabular-nums;
     }
 
-    .app-battery[data-empty] {
+    /* The history line keeps the text colour, as today: only the reading turns red. */
+    .app-battery[data-empty] .app-battery__gauge {
         color: var(--danger-text);
         font-weight: 700;
     }
@@ -52,6 +54,7 @@
 
     .app-battery__history {
         inline-size: 5.5rem;
+        max-inline-size: none;
         block-size: 1.5rem;
     }
 

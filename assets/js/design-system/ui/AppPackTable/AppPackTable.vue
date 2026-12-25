@@ -77,6 +77,7 @@ const statuses = () => (['ok', 'playable', 'broken'] as const).map((value) => ({
                             <AppSelect
                                 :label="langText('packs.manual.label', { number: String(row.num) })"
                                 hide-label
+                                size="s"
                                 :options="statuses()"
                                 :model-value="row.status"
                                 @update:model-value="emit('manual', row.id, $event as PackRow['status'])"

@@ -5,7 +5,7 @@
     .app-badge {
         display: inline-block;
         padding: 0.35em 0.65em;
-        border-radius: 10rem;
+        border-radius: 50rem;
         background: var(--success);
         color: var(--lac-success-contrast);
         font-size: 0.75rem;

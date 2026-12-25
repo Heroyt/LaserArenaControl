@@ -11,12 +11,14 @@ const props = withDefaults(
         label: string;
         options: { value: string | number; label: string; group?: string; disabled?: boolean }[];
         floating?: boolean;
+        /** `s` is the small select of table rows. */
+        size?: 's' | 'm';
         hideLabel?: boolean;
         disabled?: boolean;
         loading?: boolean;
         error?: string;
     }>(),
-    { floating: false, hideLabel: false, disabled: false, loading: false, error: undefined },
+    { size: 'm', floating: false, hideLabel: false, disabled: false, loading: false, error: undefined },
 );
 const model = defineModel<string | number | null>({ default: null });
 
@@ -34,7 +36,7 @@ const groups = computed(() => {
 </script>
 
 <template>
-    <div class="app-select" :data-floating="floating || undefined">
+    <div class="app-select" :data-floating="floating || undefined" :data-size="size">
         <label :for="id" class="app-select__label" :class="{ 'visually-hidden': hideLabel }">{{ label }}</label>
         <div class="app-select__row">
             <select

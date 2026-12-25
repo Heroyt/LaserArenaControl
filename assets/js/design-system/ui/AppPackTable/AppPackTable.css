@@ -63,7 +63,8 @@
 
     .app-pack-table__icon {
         display: inline-block;
-        inline-size: 1.1em;
+        /* As today: the same height, each drawing in its own proportions. */
+        inline-size: 0.955em;
         block-size: 1.1em;
         vertical-align: -0.15em;
         background: currentcolor;
@@ -71,6 +72,7 @@
     }
 
     .app-pack-table__icon[data-type='gun'] {
+        inline-size: 1.97em;
         mask-image: url('../../../../icons/gun.svg');
     }
 
@@ -102,6 +104,13 @@
         justify-content: flex-end;
         align-items: center;
         gap: var(--space-xs);
+        min-inline-size: 12.5rem;
+    }
+
+    /* The manual state on a line of its own, the buttons under it. */
+    .app-pack-table__actions .app-select {
+        flex-basis: 100%;
+        align-items: flex-end;
     }
 
     .app-pack-table__label {

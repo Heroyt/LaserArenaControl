@@ -14,9 +14,13 @@ export { default as AppTextField } from './ui/AppTextField/AppTextField.vue';
 
 // LAC's own components.
 export { default as AppColorButton } from './ui/AppColorButton/AppColorButton.vue';
+export { default as AppGameControls } from './ui/AppGameControls/AppGameControls.vue';
+export { default as AppGameTimer } from './ui/AppGameTimer/AppGameTimer.vue';
 export { default as AppModal } from './ui/AppModal/AppModal.vue';
 export { default as AppNotice } from './ui/AppNotice/AppNotice.vue';
+export { default as AppPlayerRow } from './ui/AppPlayerRow/AppPlayerRow.vue';
 export { default as AppSelect } from './ui/AppSelect/AppSelect.vue';
+export { default as AppTeamPicker } from './ui/AppTeamPicker/AppTeamPicker.vue';
 export { default as AppToast } from './ui/AppToast/AppToast.vue';
 export { default as AppVestNumber } from './ui/AppVestNumber/AppVestNumber.vue';
 export type { ConsoleStatus, PackSign, PlayerEntry, SkillLevel, TeamDef, TeamKey, Vest } from './ui/gameTypes';

@@ -1,0 +1,39 @@
+/* AppGameTimer: an optional small label over the time. data-size bar | panel | screen. */
+@layer reset, tokens, base, layout, components, utilities;
+
+@layer components {
+    .app-game-timer {
+        display: inline-flex;
+        flex-direction: column;
+        align-items: flex-end;
+        font-variant-numeric: tabular-nums;
+        line-height: 1.2;
+    }
+
+    .app-game-timer__label {
+        font-size: var(--step--1);
+        color: var(--text-muted);
+    }
+
+    .app-game-timer__time {
+        font-size: var(--step-2);
+    }
+
+    .app-game-timer[data-size='panel'] .app-game-timer__time {
+        font-size: var(--step-4);
+        font-weight: 700;
+    }
+
+    .app-game-timer[data-size='screen'] {
+        align-items: center;
+    }
+
+    .app-game-timer[data-size='screen'] .app-game-timer__label {
+        font-size: var(--step-3);
+    }
+
+    .app-game-timer[data-size='screen'] .app-game-timer__time {
+        font-size: min(19rem, 28vw);
+        font-weight: 700;
+    }
+}

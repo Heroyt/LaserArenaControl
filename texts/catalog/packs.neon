@@ -56,3 +56,4 @@ packs:
 	saved:
 		title: 'Stav uložen'
 		message: '%{name}: nový stav je uložený.'
+	playableReason: 'Ručně označená jako hratelná.'

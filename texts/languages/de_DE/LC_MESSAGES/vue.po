@@ -300,6 +300,11 @@ msgid "Senzory"
 msgstr "Sensoren"
 
 #: texts/catalog/packs.neon
+msgctxt "packs.playableReason"
+msgid "Ručně označená jako hratelná."
+msgstr "Manuell als spielbar markiert."
+
+#: texts/catalog/packs.neon
 msgctxt "packs.repair.at"
 msgid "Kdy"
 msgstr "Wann"

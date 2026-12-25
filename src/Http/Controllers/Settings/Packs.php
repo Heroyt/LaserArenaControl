@@ -13,6 +13,7 @@ use App\Packs\PackReason;
 use App\Packs\PackRepository;
 use App\Packs\PackRow;
 use App\Packs\PackSettings;
+use App\Packs\PackSeverity;
 use App\Packs\PackThresholds;
 use App\Services\EventService;
 use DateTimeImmutable;
@@ -20,6 +21,7 @@ use Exception;
 use Lsr\Core\Requests\Dto\SuccessResponse;
 use Lsr\Core\Requests\Request;
 use Lsr\Exceptions\TemplateDoesNotExistException;
+use Lsr\LaserLiga\Enums\VestStatus;
 use Psr\Clock\ClockInterface;
 use Psr\Http\Message\ResponseInterface;
 use Symfony\Component\Serializer\Exception\ExceptionInterface;
@@ -29,6 +31,9 @@ use Symfony\Component\Serializer\Exception\ExceptionInterface;
  */
 class Packs extends VuePageController
 {
+    /** The order of the overview's rows. */
+    private const array RANK = ['bad' => 0, 'check' => 1, 'out' => 2, 'playable' => 3, 'ok' => 4];
+
     /** What a repair can have been about. */
     public const array PARTS = ['battery', 'cable', 'radio', 'sensors', 'gun', 'other'];
 
@@ -61,13 +66,20 @@ class Packs extends VuePageController
         $id = $system === null ? null : (int) $system->id;
         $thresholds = $id === null ? null : $this->settings->thresholds($id);
         $rows = $id === null ? [] : $this->board->rows($id);
+        $packs = array_map(fn (PackRow $row): PackRowProps => $this->row($row, (int) $thresholds?->empty), $rows);
+        // Worst first, as the board gives them; "playable" is this overview's own state, between what needs a look and
+        // what is fine.
+        usort(
+            $packs,
+            static fn (PackRowProps $a, PackRowProps $b): int => [self::RANK[$a->severity], $a->num] <=> [self::RANK[$b->severity], $b->num],
+        );
         return $this->vuePage('settings/Packs', [
             'systems'        => array_values(array_map(
                 static fn (System $s): array => ['id' => (int) $s->id, 'name' => $s->name],
                 $reporting,
             )),
             'system'         => $id,
-            'rows'           => array_map(fn (PackRow $row): PackRowProps => $this->row($row, (int) $thresholds?->empty), $rows),
+            'rows'           => $packs,
             'contacts'       => array_any($rows, static fn (PackRow $row): bool => ($row->console['lastContact'] ?? null) !== null),
             'contactsReadAt' => $id === null ? null : $this->settings->contactsReadAt($id)?->format('j. n. Y G:i'),
             'thresholds'     => $thresholds === null ? null : [
@@ -92,12 +104,15 @@ class Packs extends VuePageController
                 $service[] = $label . ' ' . $date->format('j. n. Y');
             }
         }
+        // The staff's "playable" shows where the pack itself has nothing to say; a finding leads over it.
+        $playable = $row->vest->status === VestStatus::PLAYABLE && $row->status->severity === PackSeverity::OK;
         return new PackRowProps(
             id           : (int) $row->vest->id,
             num          : (int) $row->vest->vestNum,
             type         : $row->vest->type->value,
-            severity     : $row->status->severity->value,
-            severityLabel: $row->status->severity->label(),
+            severity     : $playable ? 'playable' : $row->status->severity->value,
+            // The page's own catalog names "playable".
+            severityLabel: $playable ? '' : $row->status->severity->label(),
             reasons      : array_map(
                 static fn (PackReason $r): array => ['text' => $r->text, 'hint' => $r->hint],
                 $row->status->reasons,

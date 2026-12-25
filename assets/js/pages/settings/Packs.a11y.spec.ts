@@ -15,10 +15,10 @@ const pack = (num: number, status: Status = 'ok') => ({
     id: 100 + num,
     num,
     type: 'vest',
-    severity: status === 'broken' ? 'out' : 'ok',
-    severityLabel: status === 'broken' ? 'Mimo provoz' : 'V pořádku',
+    severity: status === 'broken' ? 'out' : status === 'playable' ? 'playable' : 'ok',
+    severityLabel: status === 'broken' ? 'Mimo provoz' : status === 'playable' ? '' : 'V pořádku',
     reasons: [],
-    info: '',
+    info: status === 'ok' ? '' : 'Uvolněný řemínek',
     status,
     level: 8,
     empty: false,
@@ -32,7 +32,7 @@ const pack = (num: number, status: Status = 'ok') => ({
 });
 
 /** Serves the page and its endpoints; returns what the page sent. */
-async function serve(page: Page, game: object | null = null) {
+async function serve(page: Page, game: object | null = null, idleShowAfter = 30) {
     const manifest = JSON.parse(readFileSync(path.join(root, 'dist/vite/.vite/manifest.json'), 'utf8')) as Record<string, { file: string }>;
     const sent: { url: string; body: unknown }[] = [];
     const rows = [pack(1), pack(2)];
@@ -57,7 +57,7 @@ async function serve(page: Page, game: object | null = null) {
                 menu: [],
                 notices: [],
                 eventsUrl: '',
-                timer: { offset: 0, idleShowAfter: 30 },
+                timer: { offset: 0, idleShowAfter },
             },
         },
     });
@@ -156,4 +156,67 @@ test('Stav vest › with a game running and nobody at the page, the idle screen 
     await expect(screen.getByText(/^0?9:[0-9]{2}$/)).toBeVisible();
     await page.keyboard.press('Shift');
     await expect(screen).not.toHaveAttribute('data-shown');
+});
+
+test('Stav vest › every manual state shows in its row and the summary, there, back and with "Vrátit"', async ({ page }) => {
+    await serve(page);
+    const row = page.getByRole('row').filter({ has: page.getByRole('combobox', { name: 'Ruční stav 2' }) });
+    const state = row.getByRole('combobox');
+    const shows = async (status: Status) => {
+        const badge = { ok: 'V pořádku', playable: 'Hratelná', broken: 'Mimo provoz' }[status];
+        await expect(state).toHaveValue(status);
+        await expect(row.locator('.app-badge')).toHaveText(badge);
+        await expect(row).toHaveAttribute('data-severity', { ok: 'ok', playable: 'playable', broken: 'out' }[status]);
+        await expect(row.getByText('Ručně označená jako hratelná.')).toHaveCount(status === 'playable' ? 1 : 0);
+        await expect(row.getByText('Uvolněný řemínek')).toHaveCount(status === 'ok' ? 0 : 1);
+        await expect(page.locator('.packs-page__summary')).toContainText(`${status === 'ok' ? 2 : 1} × ${badge}`);
+    };
+    for (const [from, to] of [
+        ['ok', 'playable'],
+        ['playable', 'broken'],
+        ['broken', 'playable'],
+        ['playable', 'ok'],
+        ['ok', 'broken'],
+        ['broken', 'ok'],
+    ] as const) {
+        await state.selectOption(to);
+        await shows(to);
+        await page.getByRole('button', { name: 'Vrátit' }).click();
+        await shows(from);
+        await state.selectOption(to);
+        await shows(to);
+    }
+});
+
+const running = (start: number, length: number) => ({
+    started: true,
+    ended: false,
+    finished: false,
+    startTime: start,
+    gameLength: length,
+    game: { system: 'evo5', players: { '1': { name: 'Alpha', teamNum: 0 } } },
+});
+
+// The Latte header's rule: the clock from 30 minutes left, staying at 00:00; the idle screen has its own setting.
+test('Stav vest › the header clock keeps its own rule, not the idle screen setting', async ({ page }) => {
+    const start = new Date('2026-01-15T12:00:00').getTime() / 1000;
+    await page.clock.install({ time: new Date('2026-01-15T12:00:00') });
+    await serve(page, running(start, 600), 5);
+    const header = page.locator('header').getByRole('timer');
+    await expect(header).toHaveText(/^(10:00|09:[45]\d)$/);
+    await page.clock.runFor(16_000);
+    // Five minutes not reached: the idle screen has no clock yet.
+    await expect(page.locator('.idle-screen')).toHaveAttribute('data-shown', 'true');
+    await expect(page.locator('.idle-screen .app-game-timer')).toHaveCount(0);
+    await page.clock.fastForward('10:00');
+    await expect(header).toHaveText('00:00');
+    await expect(page.locator('.idle-screen .app-game-timer')).toHaveText('00:00');
+});
+
+test('Stav vest › no header clock while more than half an hour is left', async ({ page }) => {
+    const start = new Date('2026-01-15T12:00:00').getTime() / 1000;
+    await page.clock.install({ time: new Date('2026-01-15T12:00:00') });
+    await serve(page, running(start, 40 * 60), 60);
+    await page.clock.runFor(1_000);
+    await expect(page.locator('header').getByRole('timer')).toHaveCount(0);
 });

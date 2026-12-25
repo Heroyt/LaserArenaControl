@@ -39,7 +39,8 @@
         --_severity: var(--success);
     }
 
-    .app-pack-table tbody tr[data-severity='check'] {
+    .app-pack-table tbody tr[data-severity='check'],
+    .app-pack-table tbody tr[data-severity='playable'] {
         --_severity: var(--warning);
     }
 

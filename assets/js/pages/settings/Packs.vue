@@ -7,7 +7,7 @@ import StaffLayout from '@/layouts/StaffLayout.vue';
 import type { ShellProps } from '@/payload/types';
 import { request } from '@/utils/http';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
-import { computed, ref } from 'vue';
+import { computed, onBeforeUnmount, ref } from 'vue';
 import './Packs.css';
 
 /** "Stav vest" (/settings/packs): every pack of a system, what the staff did about one, and the battery levels that warn. */
@@ -25,14 +25,21 @@ const props = defineProps<{
 const levels = computed(() => props.rows.some((row) => row.level !== null));
 // Worst first, as the rows.
 const summary = computed(() =>
-    (['bad', 'check', 'out', 'ok'] as const).flatMap((severity) => {
+    (['bad', 'check', 'out', 'playable', 'ok'] as const).flatMap((severity) => {
         const rows = props.rows.filter((row) => row.severity === severity);
-        return rows.length ? [{ severity, count: rows.length, label: rows[0]!.severityLabel }] : [];
+        const label = severity === 'playable' ? langText('packs.manual.playable') : rows[0]?.severityLabel;
+        return rows.length ? [{ severity, count: rows.length, label }] : [];
     }),
 );
 const name = (row: PackRow) => `${row.type === 'gun' ? langText('packs.gun') : langText('packs.vest')} ${row.num}`;
 
-const reload = () => router.reload();
+// Once for an own change, which asks for it and also hears of it from the hub a moment apart.
+let pending: number | undefined;
+const reload = () => {
+    window.clearTimeout(pending);
+    pending = window.setTimeout(() => router.reload(), 100);
+};
+onBeforeUnmount(() => window.clearTimeout(pending));
 const events = useLacEvents((usePage().props.shell as ShellProps).eventsUrl);
 events.on('packs-changed', reload);
 events.onReconnect(reload);

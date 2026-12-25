@@ -258,6 +258,36 @@ final class PackHealthTest extends TestCase
         self::assertSame('ok', $this->row(2)['status']);
     }
 
+    /** "Hratelná" is the staff's word, shown on this overview; a finding of the pack itself leads over it. */
+    #[Test]
+    public function a_playable_vest_is_marked_on_the_overview(): void {
+        $this->send(
+            ['type' => 'hello', 'v' => 0, 'system' => (string) self::SYSTEM_ID, 'run' => 'play-' . bin2hex(random_bytes(4)), 'capabilities' => ['packs']],
+            ['type' => 'packs', 'at' => gmdate('Y-m-d\TH:i:s.000\Z'), 'packs' => [['vest' => 2, 'battery' => 9], ['vest' => 3, 'battery' => 1]]],
+        );
+        foreach ([2, 3] as $number) {
+            self::assertSame(200, InProcessClient::send('POST', '/settings/vests', '{"vest":{"' . $this->vests[$number] . '":{"status":"playable"}}}')->getStatusCode());
+        }
+
+        self::assertSame('playable', $this->row(2)['severity']);
+        // Its battery is flat: that leads.
+        self::assertNotSame('playable', $this->row(3)['severity']);
+        self::assertSame('playable', $this->row(3)['status']);
+        $severities = array_column($this->overview()['rows'], 'severity');
+        $playable = array_search('playable', $severities, true);
+        self::assertLessThan($playable, array_search($this->row(3)['severity'], $severities, true));
+        if (in_array('ok', $severities, true)) {
+            self::assertLessThan(array_search('ok', $severities, true), $playable);
+        }
+        // The new game page is not told anything new.
+        self::assertArrayNotHasKey(2, $this->signs()['vests']);
+
+        foreach ([2, 3] as $number) {
+            InProcessClient::send('POST', '/settings/vests', '{"vest":{"' . $this->vests[$number] . '":{"status":"ok"}}}');
+        }
+        self::assertSame('ok', $this->row(2)['severity']);
+    }
+
     /** "Not heard from since the last game" (D-176): only a reading made after the game can say it. */
     #[Test]
     public function a_pack_is_silent_only_by_a_reading_made_after_its_game(): void {

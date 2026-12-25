@@ -50,11 +50,15 @@ const statuses = () => [
                         {{ row.num }}
                     </th>
                     <td class="app-pack-table__state">
-                        <AppBadge :tone="row.severity">{{ row.severityLabel }}</AppBadge>
+                        <AppBadge :tone="row.severity">
+                            {{ row.severity === 'playable' ? langText('packs.manual.playable') : row.severityLabel }}
+                        </AppBadge>
                         <template v-for="reason in row.reasons" :key="reason.text">
                             <div class="app-pack-table__reason">{{ reason.text }}</div>
                             <div class="app-pack-table__muted">{{ reason.hint }}</div>
                         </template>
+                        <!-- After the pack's own findings: they lead. -->
+                        <div v-if="row.status === 'playable'" class="app-pack-table__reason">{{ langText('packs.playableReason') }}</div>
                         <div v-if="row.status !== 'ok'" class="app-pack-table__small">{{ row.info }}</div>
                     </td>
                     <td v-if="levels">

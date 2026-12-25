@@ -16,6 +16,7 @@ use App\Models\GameGroup;
 use App\Models\PriceGroup;
 use App\Models\System;
 use App\Packs\PackBoard;
+use App\Services\EventService;
 use App\Services\FeatureConfig;
 use App\Services\LaserLiga\Outbox\LaserLigaOutbox;
 use Dibi\Exception;
@@ -39,6 +40,7 @@ class Settings extends Controller
         private readonly FeatureConfig   $featureConfig,
         private readonly LaserLigaOutbox $outbox,
         private readonly PackBoard       $packs,
+        private readonly EventService    $events,
     ) {
     }
 
@@ -151,6 +153,10 @@ class Settings extends Controller
                 $vest->gridRow = (int) ($info['row'] ?? $vest->gridRow);
                 $vest->save();
                 $vest->clearCache();
+            }
+            if ($post !== []) {
+                // A vest's state: the overviews of the other screens follow it.
+                $this->events->trigger('packs-changed', '');
             }
         } catch (Exception $e) {
             $request->passErrors[] = lang('Failed to save settings.', context: 'errors');

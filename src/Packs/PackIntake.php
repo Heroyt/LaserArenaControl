@@ -6,6 +6,7 @@ namespace App\Packs;
 
 use App\Models\System;
 use App\Models\SystemType;
+use App\Services\EventService;
 use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
@@ -25,6 +26,7 @@ readonly class PackIntake
         private PackRepository $repository,
         private PackSettings   $settings,
         private ClockInterface $clock,
+        private ?EventService  $events = null,
     ) {
     }
 
@@ -71,6 +73,7 @@ readonly class PackIntake
         if (is_int($warnAt) && $warnAt >= 0 && $warnAt <= 9) {
             $this->settings->saveConsoleLevel($systemId, $warnAt);
         }
+        $this->events?->trigger('packs-changed', '');
     }
 
     /**

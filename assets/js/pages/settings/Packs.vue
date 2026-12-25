@@ -1,0 +1,144 @@
+<script setup lang="ts">
+import { useLacEvents } from '@/composables/useLacEvents';
+import { langText } from '@/copy';
+import type { PackRow, Repair } from '@/design-system';
+import { AppBadge, AppColorButton, AppPackTable, AppRepairDialog, AppThresholdForm, AppToast } from '@/design-system';
+import StaffLayout from '@/layouts/StaffLayout.vue';
+import type { ShellProps } from '@/payload/types';
+import { request } from '@/utils/http';
+import { Head, Link, router, usePage } from '@inertiajs/vue3';
+import { computed, ref } from 'vue';
+import './Packs.css';
+
+/** "Stav vest" (/settings/packs): every pack of a system, what the staff did about one, and the battery levels that warn. */
+const props = defineProps<{
+    systems: { id: number; name: string }[];
+    system: number | null;
+    rows: PackRow[];
+    /** The console's last contacts are known: show their column. */
+    contacts: boolean;
+    contactsReadAt: string | null;
+    thresholds: { charge: number; empty: number | null; console: number } | null;
+    today: string;
+}>();
+
+const levels = computed(() => props.rows.some((row) => row.level !== null));
+// Worst first, as the rows.
+const summary = computed(() =>
+    (['bad', 'check', 'out', 'ok'] as const).flatMap((severity) => {
+        const rows = props.rows.filter((row) => row.severity === severity);
+        return rows.length ? [{ severity, count: rows.length, label: rows[0]!.severityLabel }] : [];
+    }),
+);
+const name = (row: PackRow) => `${row.type === 'gun' ? langText('packs.gun') : langText('packs.vest')} ${row.num}`;
+
+const reload = () => router.reload();
+const events = useLacEvents((usePage().props.shell as ShellProps).eventsUrl);
+events.on('packs-changed', reload);
+events.onReconnect(reload);
+
+const busy = ref(false);
+const failure = ref<string | null>(null);
+/** The manual state saved last, with the one to return to. */
+const saved = ref<{ id: number; name: string; previous: PackRow['status'] } | null>(null);
+
+/** Sends one change and reloads the rows; returns whether it was saved. */
+async function send(url: string, body: Record<string, unknown> = {}, failed = langText('shell.error.network')): Promise<boolean> {
+    busy.value = true;
+    failure.value = null;
+    try {
+        const answer = await request<{ errors?: string[] } | string>(url, { method: 'POST', body });
+        if (typeof answer === 'object' && answer.errors?.length) throw new Error(answer.errors.join(' '));
+        reload();
+        return true;
+    } catch {
+        failure.value = failed;
+        reload();
+        return false;
+    } finally {
+        busy.value = false;
+    }
+}
+
+// Only the state: the vest's note stays as it is.
+const saveStatus = (id: number, status: PackRow['status']) =>
+    send('/settings/vests', { vest: { [id]: { status } } }, langText('packs.manual.failed'));
+
+async function manual(id: number, status: PackRow['status']) {
+    const row = props.rows.find((one) => one.id === id)!;
+    const change = { id, name: name(row), previous: row.status };
+    saved.value = null;
+    if (await saveStatus(id, status)) saved.value = change;
+}
+async function undo() {
+    const change = saved.value!;
+    saved.value = null;
+    await saveStatus(change.id, change.previous);
+}
+
+const charged = (id: number) => send(`/settings/packs/${id}/charged`);
+
+const repairing = ref<PackRow | null>(null);
+const repairOpen = ref(false);
+function repair(id: number) {
+    repairing.value = props.rows.find((row) => row.id === id) ?? null;
+    repairOpen.value = true;
+}
+async function saveRepair(value: Repair) {
+    if (await send(`/settings/packs/${repairing.value!.id}/repaired`, { ...value })) repairOpen.value = false;
+}
+</script>
+
+<template>
+    <Head :title="langText('packs.title')" />
+    <StaffLayout>
+        <h1 class="packs-page__title">{{ langText('packs.title') }}</h1>
+        <p v-if="system === null" class="packs-page__hint">{{ langText('packs.noAgent') }}</p>
+        <template v-else>
+            <nav v-if="systems.length > 1" class="packs-page__systems" :aria-label="langText('packs.systems')">
+                <Link
+                    v-for="one in systems"
+                    :key="one.id"
+                    class="packs-page__system"
+                    :href="`/settings/packs?system=${one.id}`"
+                    :aria-current="one.id === system ? 'page' : undefined"
+                >
+                    {{ one.name }}
+                </Link>
+            </nav>
+            <p class="packs-page__hint">
+                {{ langText('packs.contacts.hint') }}
+                {{ contactsReadAt === null ? langText('packs.contacts.never') : langText('packs.contacts.readAt', { at: contactsReadAt }) }}
+            </p>
+            <div class="packs-page__summary">
+                <AppBadge v-for="one in summary" :key="one.severity" :tone="one.severity">{{ one.count }} × {{ one.label }}</AppBadge>
+            </div>
+            <AppPackTable :rows="rows" :levels="levels" :contacts="contacts" @manual="manual" @charged="charged" @repair="repair" />
+            <AppThresholdForm
+                v-if="levels && thresholds"
+                :key="system"
+                :charge="thresholds.charge"
+                :empty="thresholds.empty"
+                :console-level="thresholds.console"
+                :busy="busy"
+                @save="send('/settings/packs/levels', { ...$event })"
+            />
+            <AppRepairDialog v-model:open="repairOpen" :name="repairing ? name(repairing) : ''" :today="today" :busy="busy" @save="saveRepair" />
+        </template>
+        <template #toasts>
+            <AppToast v-if="failure" tone="error" :title="langText('shell.error.title')" :message="failure" @close="failure = null" />
+            <AppToast
+                v-if="saved"
+                :key="saved.id"
+                tone="success"
+                :title="langText('packs.saved.title')"
+                :message="langText('packs.saved.message', { name: saved.name })"
+                @close="saved = null"
+            >
+                <template #actions>
+                    <AppColorButton outline icon="rotate-left" @click="undo">{{ langText('packs.undo') }}</AppColorButton>
+                </template>
+            </AppToast>
+        </template>
+    </StaffLayout>
+</template>

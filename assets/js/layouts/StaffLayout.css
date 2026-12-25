@@ -1,0 +1,16 @@
+@layer layout {
+    .staff-layout__main {
+        padding: var(--space-m) var(--space-m) var(--space-2xl);
+        max-inline-size: 82.5rem;
+        margin-inline: auto;
+    }
+
+    .staff-layout__toasts {
+        position: fixed;
+        inset-block-end: var(--space-m);
+        inset-inline-end: var(--space-m);
+        z-index: 10;
+        display: grid;
+        gap: var(--space-xs);
+    }
+}

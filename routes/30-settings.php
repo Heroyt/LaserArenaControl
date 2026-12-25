@@ -13,6 +13,7 @@ use App\Http\Controllers\Settings\SystemsSettings;
 use App\Http\Controllers\Settings\TipsSettings;
 use App\Services\FeatureConfig;
 use Lsr\Core\Routing\Router;
+use Lsr\Inertia\Middleware\InertiaMiddleware;
 
 /** @var Router $this */
 
@@ -33,7 +34,7 @@ $settings->post('vests', [Settings::class, 'saveVests']);
 $settings->delete('vests/{id}', [SystemsSettings::class, 'deleteVest']);
 
 $packs = $settings->group('packs');
-$packs->get('', [Packs::class, 'show'])->name('settings-packs');
+$packs->get('', [Packs::class, 'show'])->middleware($this->serviceRef(InertiaMiddleware::class))->name('settings-packs');
 $packs->post('levels', [Packs::class, 'levels']);
 $packs->post('{id}/repaired', [Packs::class, 'repaired']);
 $packs->post('{id}/charged', [Packs::class, 'charged']);

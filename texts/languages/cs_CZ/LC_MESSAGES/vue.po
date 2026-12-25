@@ -335,6 +335,21 @@ msgid "Opraveno"
 msgstr "Opraveno"
 
 #: texts/catalog/packs.neon
+msgctxt "packs.saved.message"
+msgid "%{name}: nový stav je uložený."
+msgstr "%{name}: nový stav je uložený."
+
+#: texts/catalog/packs.neon
+msgctxt "packs.saved.title"
+msgid "Stav uložen"
+msgstr "Stav uložen"
+
+#: texts/catalog/packs.neon
+msgctxt "packs.systems"
+msgid "Systém"
+msgstr "Systém"
+
+#: texts/catalog/packs.neon
 msgctxt "packs.thresholds.charge"
 msgid "Nabít před hrou při úrovni nejvýše"
 msgstr "Nabít před hrou při úrovni nejvýše"
@@ -363,6 +378,11 @@ msgstr "Uložit"
 msgctxt "packs.title"
 msgid "Stav vest"
 msgstr "Stav vest"
+
+#: texts/catalog/packs.neon
+msgctxt "packs.undo"
+msgid "Vrátit"
+msgstr "Vrátit"
 
 #: texts/catalog/packs.neon
 msgctxt "packs.vest"
@@ -423,6 +443,11 @@ msgstr "Restart může chvíli trvat."
 msgctxt "shell.restart.title"
 msgid "Systém se restartuje"
 msgstr "Systém se restartuje"
+
+#: texts/catalog/shell.neon
+msgctxt "shell.skip"
+msgid "Přejít na obsah"
+msgstr "Přejít na obsah"
 
 #: texts/catalog/shell.neon
 msgctxt "shell.theme.toDark"

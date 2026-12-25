@@ -335,6 +335,21 @@ msgid "Opraveno"
 msgstr "Reparado"
 
 #: texts/catalog/packs.neon
+msgctxt "packs.saved.message"
+msgid "%{name}: nový stav je uložený."
+msgstr "%{name}: el nuevo estado está guardado."
+
+#: texts/catalog/packs.neon
+msgctxt "packs.saved.title"
+msgid "Stav uložen"
+msgstr "Estado guardado"
+
+#: texts/catalog/packs.neon
+msgctxt "packs.systems"
+msgid "Systém"
+msgstr "Sistema"
+
+#: texts/catalog/packs.neon
 msgctxt "packs.thresholds.charge"
 msgid "Nabít před hrou při úrovni nejvýše"
 msgstr "Cargar antes de jugar con nivel máximo de"
@@ -363,6 +378,11 @@ msgstr "Guardar"
 msgctxt "packs.title"
 msgid "Stav vest"
 msgstr "Estado de los chalecos"
+
+#: texts/catalog/packs.neon
+msgctxt "packs.undo"
+msgid "Vrátit"
+msgstr "Deshacer"
 
 #: texts/catalog/packs.neon
 msgctxt "packs.vest"
@@ -423,6 +443,11 @@ msgstr "El reinicio puede tardar algún tiempo."
 msgctxt "shell.restart.title"
 msgid "Systém se restartuje"
 msgstr "Reinicio del sistema"
+
+#: texts/catalog/shell.neon
+msgctxt "shell.skip"
+msgid "Přejít na obsah"
+msgstr "Saltar al contenido"
 
 #: texts/catalog/shell.neon
 msgctxt "shell.theme.toDark"

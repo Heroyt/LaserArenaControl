@@ -7,6 +7,8 @@
         justify-content: center;
         align-items: flex-start;
         background: color-mix(in srgb, var(--color-black) 60%, transparent);
+        /* Safari before 18 (older iPads) knows only the prefixed one. */
+        -webkit-backdrop-filter: blur(0.625rem);
         backdrop-filter: blur(0.625rem);
         visibility: hidden;
         opacity: 0;

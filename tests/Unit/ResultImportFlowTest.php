@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Unit;
 
 use App\Agent\Timeline\GameTimelines;
-use App\Packs\PackIntake;
 use App\CQRS\CommandHandlers\ImportResultFileCommandHandler;
 use App\CQRS\Commands\ImportResultFileCommand;
 use App\DataObjects\Import\ResultFileImportResult;
@@ -16,6 +15,7 @@ use App\GameModels\Factory\GameFactory;
 use App\GameModels\Game\Game;
 use App\GameModels\Game\Lasermaxx\Evo6\Player;
 use App\GameModels\Game\Lasermaxx\Evo6\Team;
+use App\Packs\PackIntake;
 use App\Services\ResultFileImporter;
 use App\Services\ResultFileImportFinalizer;
 use App\Services\ResultFileImportStateRepository;

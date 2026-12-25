@@ -114,7 +114,7 @@ test('Stav vest › a manual state is saved at once and "Vrátit" puts the last 
     const sent = await serve(page);
     const state = page.getByRole('combobox', { name: 'Ruční stav 2' });
     await state.selectOption('broken');
-    await expect(page.getByText('Vesta 2: nový stav je uložený.')).toBeVisible();
+    await expect(page.locator('.app-toast').getByText('Vesta 2: nový stav je uložený.')).toBeVisible();
     await expect(page.getByText('1 × Mimo provoz')).toBeVisible();
     await page.getByRole('button', { name: 'Vrátit' }).click();
     await expect(state).toHaveValue('ok');
@@ -265,7 +265,7 @@ test('Stav vest › a refused change keeps "Vrátit" of the one before, a refuse
 
     server.refuse = 'broken';
     await state.selectOption('broken');
-    await expect(page.getByText('Stav vesty se nepodařilo uložit.')).toBeVisible();
+    await expect(page.locator('.app-toast').getByText('Stav vesty se nepodařilo uložit.')).toBeVisible();
     await expect(state).toHaveValue('playable');
 
     server.refuse = 'ok';
@@ -338,7 +338,7 @@ test('Stav vest › in English, nothing that happens after the first rendering i
     expect(await czech()).toEqual([]);
 
     await state.selectOption('playable');
-    await expect(page.getByText('the new status is saved')).toBeVisible();
+    await expect(page.locator('.app-toast').getByText('the new status is saved')).toBeVisible();
     await expect(page.locator('.packs-page__summary')).toContainText('1 × Playable');
     expect(await czech()).toEqual([]);
 
@@ -358,7 +358,7 @@ test('Stav vest › in English, nothing that happens after the first rendering i
     await page.getByRole('dialog').getByRole('button', { name: 'Save' }).click();
     await expect.poll(() => sent.length).toBe(4);
     await page.locator('header').getByRole('link', { name: 'Restart' }).click();
-    await expect(page.getByText('System is restarting')).toBeVisible();
+    await expect(page.locator('.app-toast').getByText('System is restarting')).toBeVisible();
     expect(await czech()).toEqual([]);
 });
 

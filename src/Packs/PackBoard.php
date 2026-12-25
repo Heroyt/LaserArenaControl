@@ -90,7 +90,7 @@ readonly class PackBoard
      *
      * @return array{
      *     vests: array<int, array{severity: string, label: string, battery: bool, reasons: list<array{text: string, hint: string}>}>,
-     *     notice: array{id: string, items: list<array{kind: string, severity: string, text: string, hint: string}>}|null
+     *     notice: array{id: string, items: list<array{severity: string, text: string, hint: string}>}|null
      * }
      */
     public function signs(int $systemId): array {
@@ -121,7 +121,7 @@ readonly class PackBoard
     /**
      * @param array<int, PackFacts> $facts
      * @param array<int, string> $names
-     * @return array{id: string, items: list<array{kind: string, severity: string, text: string, hint: string}>}|null
+     * @return array{id: string, items: list<array{severity: string, text: string, hint: string}>}|null
      */
     private function notice(
         int               $systemId,
@@ -137,17 +137,16 @@ readonly class PackBoard
         if ($game !== null && $game['playedAt'] >= $since) {
             $id[] = $game['code'];
             foreach ($game['lost'] as $vest) {
-                $repeated = array_any(
-                    $this->evaluator->evaluate($facts[$vest] ?? new PackFacts(), $thresholds, $now)->reasons,
-                    static fn (PackReason $r): bool => $r->kind === PackReason::REPEATED,
-                );
+                $level = ($facts[$vest] ?? null)?->level;
                 $items[] = [
-                    'kind'     => PackReason::LOST,
                     'severity' => PackSeverity::BAD->value,
                     'text'     => sprintf(lang('%s neposlala výsledky.', context: 'packs'), $names[$vest] ?? $this->name(null, $vest)),
-                    'hint'     => $repeated
-                        ? lang('Stává se to i s nabitou baterií: zkontrolujte kabel a kontakty.', context: 'packs')
-                        : lang('Jsou-li ještě ve vestě, stáhněte je znovu. Jinak jsou ztracené; před další hrou ji nabijte.', context: 'packs'),
+                    // A good battery is not why: then it is the cable or a contact.
+                    'hint'     => lang('Výsledky z této hry jsou ztracené.', context: 'packs') . ' ' . (
+                        $level !== null && $level > $thresholds->charge
+                            ? lang('Zkontrolujte kabel a kontakty baterie.', context: 'packs')
+                            : lang('Před další hrou ji nabijte.', context: 'packs')
+                    ),
                 ];
             }
         }
@@ -161,7 +160,6 @@ readonly class PackBoard
                 $id[] = $vest . '@' . $at->getTimestamp();
                 $name = $names[$vest] ?? $this->name(null, $vest);
                 $items[] = [
-                    'kind'     => PackReason::DROPOUTS,
                     'severity' => PackSeverity::CHECK->value,
                     'text'     => $pack->dropouts === 1
                         ? sprintf(lang('%s se během hry vypnula (1×).', context: 'packs'), $name)

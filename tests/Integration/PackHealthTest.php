@@ -195,6 +195,11 @@ final class PackHealthTest extends TestCase
         $overview = $this->page('/settings/packs');
         self::assertStringContainsString('Neposlala výsledky (baterie naposledy 9 z 9).', $overview);
         self::assertStringContainsString('neposlala výsledky', $this->signs()['notice']['items'][0]['text'] ?? '');
+        // Its battery was good (9): the result is lost, and the cable is the thing to check.
+        self::assertSame(
+            'Výsledky z této hry jsou ztracené. Zkontrolujte kabel a kontakty baterie.',
+            $this->signs()['notice']['items'][0]['hint'] ?? '',
+        );
         self::assertSame(302, $this->post('/settings/packs/' . $this->vests[3] . '/repaired', '{"parts":["battery"],"note":"nova"}')->getStatusCode());
         self::assertStringNotContainsString('Neposlala výsledky (', $this->page('/settings/packs'));
         $repaired = $this->page('/settings/packs');

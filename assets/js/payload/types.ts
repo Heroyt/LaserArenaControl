@@ -1,7 +1,7 @@
 /** The backend contracts of the Vue pages (src/Http/Templates/Inertia). */
 import type { Locale } from '@/copy';
 
-export type AppProps = {
+export type ShellProps = {
     appName: string;
     locale: Locale;
     theme: 'light' | 'dark';

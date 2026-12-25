@@ -1271,6 +1271,10 @@
             "type": "Lsr\\Inertia\\Services\\InertiaOptions",
             "tags": []
         },
+        "inertia.sharedProps": {
+            "type": "App\\Http\\Inertia\\SharedProps",
+            "tags": []
+        },
         "lasermaxx.regression": {
             "type": "App\\GameModels\\Tools\\Lasermaxx\\RegressionStatCalculator",
             "tags": []
@@ -3283,6 +3287,11 @@
         "App\\Http\\Controllers\\System\\System": [
             [
                 "#App\\Http\\Controllers\\System\\System"
+            ]
+        ],
+        "App\\Http\\Inertia\\SharedProps": [
+            [
+                "inertia.sharedProps"
             ]
         ],
         "App\\Http\\Inertia\\VersionedInertiaFactory": [

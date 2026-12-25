@@ -12,7 +12,7 @@ use Psr\Http\Message\ResponseInterface;
 use Symfony\Component\Serializer\Exception\ExceptionInterface;
 
 /**
- * The base of controllers of Vue pages: renders `assets/js/pages/<component>.vue` with the shared `app` prop, in the
+ * The base of controllers of Vue pages: renders `assets/js/pages/<component>.vue` with the shared `shell` prop, in the
  * shell templates/inertia.latte. Their routes need `Lsr\Inertia\Middleware\InertiaMiddleware`.
  */
 abstract class VuePageController extends Controller
@@ -34,7 +34,7 @@ abstract class VuePageController extends Controller
         $params = $this->params;
         $uri = $this->request->getUri();
         $query = $uri->getQuery();
-        $props['app'] = $this->sharedProps->create(
+        $props['shell'] = $this->sharedProps->create(
             $this->request,
             (array) ($params['errors'] ?? []),
             (array) ($params['notices'] ?? []),

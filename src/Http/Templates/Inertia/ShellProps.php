@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace App\Http\Templates\Inertia;
 
 /**
- * What every Vue page gets as its `app` prop (assets/js/payload/types.ts mirrors it): only what the page shell needs.
+ * What every Vue page gets as its `shell` prop (assets/js/payload/types.ts mirrors it): only what the page shell needs.
+ * (Inertia drops props named `app`, `page` or `request`.)
  */
-final readonly class AppProps
+final readonly class ShellProps
 {
     /**
      * @param 'light'|'dark' $theme

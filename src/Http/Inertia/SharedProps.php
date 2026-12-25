@@ -6,10 +6,10 @@ namespace App\Http\Inertia;
 
 use App\Core\App;
 use App\Core\Info;
-use App\Http\Templates\Inertia\AppProps;
 use App\Http\Templates\Inertia\LanguageProps;
 use App\Http\Templates\Inertia\MenuItemProps;
 use App\Http\Templates\Inertia\NoticeProps;
+use App\Http\Templates\Inertia\ShellProps;
 use App\Http\Templates\Inertia\TimerProps;
 use App\Services\EventService;
 use App\Services\Mercure\MercureHub;
@@ -35,10 +35,10 @@ final readonly class SharedProps
      * @param array<mixed> $notices Its notices, strings or `{type?, title?, content}`
      * @param array<mixed> $flash The session's flash messages ({@see Notice})
      */
-    public function create(RequestInterface $request, array $errors, array $notices, array $flash): AppProps {
+    public function create(RequestInterface $request, array $errors, array $notices, array $flash): ShellProps {
         $cookies = $request->getCookieParams();
         $translations = $this->app->translations;
-        $current = $translations->getLang();
+        $current = $translations->getLangId();
         $languages = [];
         foreach ($translations->supportedLanguages as $id => $country) {
             $name = Constants::COUNTRIES[$country] ?? $country;
@@ -50,9 +50,9 @@ final readonly class SharedProps
         /** @var int|string $offset */
         $offset = Info::get('timer-offset', 0);
 
-        return new AppProps(
+        return new ShellProps(
             appName  : $this->app->getAppName(),
-            locale   : $translations->getLangId(),
+            locale   : $translations->getLang(),
             theme    : ($cookies['mode'] ?? '') === 'dark' ? 'dark' : 'light',
             languages: $languages,
             menu     : array_map(self::menuItem(...), array_values(App::getMenu())),

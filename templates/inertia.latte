@@ -1,10 +1,10 @@
-{* The page shell of the Vue pages (App\Http\Inertia\RendersVuePage). *}
+{* The page shell of the Vue pages (App\Http\Inertia\VuePageController). *}
 {varType array $inertiaPage}
 {varType string $inertiaHead}
 {varType string $inertiaBody}
-{var array $app = (array) $inertiaPage['props']['app']}
+{var array $shell = (array) $inertiaPage['props']['shell']}
 <!DOCTYPE html>
-<html lang="{str_replace('_', '-', $app['locale'])}" data-theme="{$app['theme']}">
+<html lang="{str_replace('_', '-', $shell['locale'])}" data-theme="{$shell['theme']}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, minimum-scale=0.5">
@@ -23,11 +23,11 @@
     <link rel="stylesheet" href="/dist/fontawesome.css?v={\App\Core\App::getInstance()->getCacheVersion()}">
     <link rel="stylesheet" href="/dist/theme.css?v={\App\DataObjects\Theme::getCssVersion()}">
     {asset 'assets/css/app.css'}
-    <title data-inertia="">{$app['appName']}</title>
+    <title data-inertia="">{$shell['appName']}</title>
     {$inertiaHead|noescape}
 </head>
 <body>
     {$inertiaBody|noescape}
-    <script n:asset="assets/js/app.ts" type="module"></script>
+    {asset 'assets/js/app.ts'}
 </body>
 </html>

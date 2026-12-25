@@ -24,7 +24,7 @@ export const currentConsoleStatus = readonly(consoleStatus);
  * the console did it.
  *
  * @param systemId The system, or null for the default one.
- * @param eventsUrl The `app.eventsUrl` prop.
+ * @param eventsUrl The `shell.eventsUrl` prop.
  */
 export function useConsoleControl(systemId: MaybeRefOrGetter<number | null>, eventsUrl: string) {
     const busy = useBusy();

@@ -1,5 +1,5 @@
 import { createCatalog, installCatalog, loadLocale } from '@/copy';
-import type { AppProps } from '@/payload/types';
+import type { ShellProps } from '@/payload/types';
 import { createInertiaApp } from '@inertiajs/vue3';
 import { createApp, h, type DefineComponent } from 'vue';
 
@@ -12,12 +12,12 @@ createInertiaApp({
         const load = pages[`./pages/${name}.vue`];
         if (!load) throw new Error(`Unknown Inertia page: ${name}`);
         // A page's texts load with it: the language must be chosen first.
-        await loadLocale((page?.props.app as AppProps).locale);
+        await loadLocale((page?.props.shell as ShellProps).locale);
         return load();
     },
     setup({ el, App, props, plugin }) {
         const app = createApp({ render: () => h(App, props) }).use(plugin);
-        installCatalog(app, createCatalog({ locale: (props.initialPage.props.app as AppProps).locale }));
+        installCatalog(app, createCatalog({ locale: (props.initialPage.props.shell as ShellProps).locale }));
         app.mount(el);
     },
 });

@@ -4,6 +4,8 @@ inertia:
 	rootId: app
 
 services:
+	# The `shell` prop of the Vue pages.
+	inertia.sharedProps: App\Http\Inertia\SharedProps
 	# Every Inertia instance carries the version of the Vue build.
 	inertia.factory:
 		create: App\Http\Inertia\VersionedInertiaFactory(normalizer: @symfony.serializer, manifest: %constants.appDir%dist/vite/.vite/manifest.json)

@@ -16,7 +16,7 @@ const reconnectListeners = new Set<() => void>();
 /**
  * Listen to the arena's events. A listener added inside a component or effect scope is removed with it.
  *
- * @param url The subscribe address (the `app.eventsUrl` prop); empty without a hub.
+ * @param url The subscribe address (the `shell.eventsUrl` prop); empty without a hub.
  */
 export function useLacEvents(url: string) {
     function connect(): void {

@@ -1,7 +1,22 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { expectNoAxeViolations, openStory } from '../a11y-harness';
 
 // The APG dialog (modal) pattern: https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/
+
+// The browsers of this suite know `closedby`: without the property the loader takes the polyfill, as an older browser does. The engine still
+// light-dismisses by the attribute, so its own (trusted) `cancel` is refused: only the polyfill, whose `cancel` is synthetic, can close the dialog.
+async function forceClosedbyPolyfill(page: Page) {
+    await page.addInitScript(() => {
+        delete (HTMLDialogElement.prototype as { closedBy?: string }).closedBy;
+        document.addEventListener(
+            'cancel',
+            (event) => {
+                if (event.isTrusted) event.preventDefault();
+            },
+            true,
+        );
+    });
+}
 
 test.describe('AppDialog', () => {
     test('has no axe violations: closed and open, in light and dark', async ({ page }) => {
@@ -126,15 +141,43 @@ test.describe('AppDialog', () => {
     });
 
     test('a click outside asks first also where the polyfill provides closedby', async ({ page }) => {
-        // The browsers of this suite know `closedby`: without the property the loader takes the polyfill, as an older browser does.
-        await page.addInitScript(() => {
-            delete (HTMLDialogElement.prototype as { closedBy?: string }).closedBy;
-        });
+        await forceClosedbyPolyfill(page);
         await openStory(page, 'components-appdialog--cancel-keeps-open');
         const dialog = page.getByRole('dialog', { name: 'Delete the draft?' });
         await page.getByRole('button', { name: 'Delete the draft' }).click();
         await expect(dialog).toBeVisible();
         await page.mouse.click(2, 2);
         await expect(dialog).toBeVisible();
+    });
+
+    test('autofocus on a control of the dialog starts the focus there, each time it opens', async ({ page }) => {
+        await openStory(page, 'components-appdialog--initial-focus');
+        const opener = page.getByRole('button', { name: 'Delete the draft' });
+        const dialog = page.getByRole('dialog', { name: 'Delete the draft?' });
+        for (let round = 0; round < 2; round++) {
+            await opener.click();
+            await expect(dialog.getByRole('button', { name: 'Keep it' })).toBeFocused();
+            await page.keyboard.press('Escape');
+            await expect(dialog).toBeHidden();
+        }
+    });
+
+    test('the closedby polyfill closes on a press and a release outside, not on a text selection that ends there', async ({ page }) => {
+        await forceClosedbyPolyfill(page);
+        await openStory(page, 'components-appdialog--closed');
+        const dialog = page.getByRole('dialog', { name: 'Delete the draft?' });
+        await page.getByRole('button', { name: 'Delete the draft' }).click();
+        await expect(dialog).toBeVisible();
+
+        const text = await dialog.getByText('The draft and its attachments').boundingBox();
+        expect(text).not.toBeNull();
+        await page.mouse.move((text?.x ?? 0) + 4, (text?.y ?? 0) + 4);
+        await page.mouse.down();
+        await page.mouse.move(2, 2, { steps: 5 });
+        await page.mouse.up();
+        await expect(dialog).toBeVisible();
+
+        await page.mouse.click(2, 2);
+        await expect(dialog).toBeHidden();
     });
 });

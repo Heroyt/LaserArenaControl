@@ -102,7 +102,7 @@ The polyfill loader's date test (`polyfills.test.ts`) and the lint tests (`lint/
 **Polyfills.** `polyfills.ts` feature-detects popover, invoker commands, anchor positioning and `<dialog closedby>` and loads a polyfill only where the browser lacks the feature; each entry carries `removeAfter`, the date it goes away.
 Call `loadPolyfills()` once, early, in the application's entry. No page or component imports a polyfill package itself.
 
-**Scroll lock.** A modal `<dialog>` locks the scroll of the page through `html[data-scroll-lock]` (`base.css`), which script sets: `AppDialog` does it itself (`ui/scrollLock.ts`, in the folder of the components). A native `<dialog>` that is not an `AppDialog` calls `watchScrollLock()` once, early, next to `loadPolyfills()`. State of the root is an attribute that script sets, never a `:has()` anchored at `html`, `body` or `:root`: the browser re-evaluates such a selector after every change of the DOM, and the stylelint preset refuses it.
+**Scroll lock.** A modal `<dialog>` locks the scroll of the page through `html[data-scroll-lock]` (`base.css`), which script sets: `AppDialog` does it itself (`ui/scrollLock.ts`, in the folder of the components). A native `<dialog>` that is not an `AppDialog` calls `watchScrollLock()` once, early, next to `loadPolyfills()`. Where the page shows a classic scrollbar (one that takes width, as on Windows), the attribute's value is `gutter` and the lock keeps the scrollbar's place, so the page does not shift sideways. State of the root is an attribute that script sets, never a `:has()` anchored at `html`, `body` or `:root`: the browser re-evaluates such a selector after every change of the DOM, and the stylelint preset refuses it.
 
 ## Changing a component
 

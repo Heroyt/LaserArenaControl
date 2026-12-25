@@ -9,8 +9,11 @@
         text-underline-offset: 0.2em;
     }
 
-    .app-link:hover {
-        text-decoration-thickness: 0.125rem;
+    /* Hover only where a pointer hovers: on a touch screen a tap would leave it behind. */
+    @media (hover: hover) {
+        .app-link:hover {
+            text-decoration-thickness: 0.125rem;
+        }
     }
 
     .app-link[aria-current='page'] {

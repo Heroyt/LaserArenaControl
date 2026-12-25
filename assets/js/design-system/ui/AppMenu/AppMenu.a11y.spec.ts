@@ -126,4 +126,20 @@ test.describe('AppMenu (Reka UI)', () => {
         await expect(dialog).toBeVisible();
         await expect(trigger).toBeFocused();
     });
+
+    test('in forced colours the highlighted item has an outline, as its background is replaced by the system colour', async ({ page }) => {
+        await page.emulateMedia({ forcedColors: 'active' });
+        await openStory(page, 'components-appmenu--closed');
+        test.skip(!(await page.evaluate(() => matchMedia('(forced-colors: active)').matches)), 'this engine does not emulate forced colours');
+        await page.getByRole('button', { name: /Actions/ }).click();
+        await page.keyboard.press('ArrowDown');
+        const highlighted = page.locator('.app-menu__item[data-highlighted]');
+        await expect(highlighted).toHaveCount(1);
+        const outline = await highlighted.evaluate((item) => {
+            const style = getComputedStyle(item);
+            return { style: style.outlineStyle, width: parseFloat(style.outlineWidth) };
+        });
+        expect(outline.style).not.toBe('none');
+        expect(outline.width).toBeGreaterThan(0);
+    });
 });

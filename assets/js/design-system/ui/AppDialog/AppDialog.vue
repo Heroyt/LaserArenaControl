@@ -8,6 +8,8 @@ import './AppDialog.css';
  * A modal dialog on the native `<dialog>` element: the browser closes it on Esc, puts the page behind it out of reach and returns
  * the focus to the control that opened it; the component wraps Tab and Shift+Tab inside it. Attributes (an `id`, for a `commandfor` button) go to the `<dialog>`.
  * Bind `v-model:open`, or open it without code with `<button command="show-modal" commandfor="the-id">`.
+ * The focus starts on the first control, the close button, unless a control of the dialog has `autofocus`: put it on the primary control or the
+ * first field, and on the safe action (Cancel, Keep) of a destructive confirmation.
  */
 const props = withDefaults(
     defineProps<{

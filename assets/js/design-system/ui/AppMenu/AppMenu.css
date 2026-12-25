@@ -27,7 +27,9 @@
     .app-menu__item[data-highlighted] {
         background: var(--accent);
         color: var(--accent-contrast);
-        outline: none;
+        /* Transparent in colour; forced colours replace the background and draw this outline in the system colour, so the item stays marked. */
+        outline: 0.125rem solid transparent;
+        outline-offset: -0.125rem;
     }
 
     .app-menu__item[data-variant='danger'] {

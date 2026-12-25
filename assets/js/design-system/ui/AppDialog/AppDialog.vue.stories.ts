@@ -32,6 +32,27 @@ export const Closed: Story = {
     }),
 };
 
+/** The focus starts on the safe action: `autofocus` on a control of the dialog, here "Keep it" of a destructive confirmation. Without it the focus starts on the close button. */
+export const InitialFocus: Story = {
+    render: (args) => ({
+        setup: () => () =>
+            h('div', [
+                h(AppButton, { commandfor: 'story-dialog', command: 'show-modal' }, () => 'Delete the draft'),
+                h(
+                    AppDialog,
+                    { ...args, id: 'story-dialog' },
+                    {
+                        default: body,
+                        footer: () => [
+                            h(AppButton, { variant: 'ghost', commandfor: 'story-dialog', command: 'close', autofocus: true }, () => 'Keep it'),
+                            h(AppButton, { variant: 'danger', commandfor: 'story-dialog', command: 'close' }, () => 'Delete'),
+                        ],
+                    },
+                ),
+            ]),
+    }),
+};
+
 /** Open: bound with `v-model:open`. */
 export const Open: Story = {
     render: (args) => ({

@@ -10,6 +10,7 @@
     .app-game-controls .app-button {
         flex: 1 1 auto;
         min-inline-size: 0;
+        padding-inline: var(--space-xs);
         border-radius: 0;
     }
 

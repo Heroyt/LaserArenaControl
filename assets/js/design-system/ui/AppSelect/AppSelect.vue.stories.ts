@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/vue3';
 import { h } from 'vue';
-import { compare, stack, themes } from '../../stories/lac';
+import { compare, readable, readableThemes, stack, themes } from '../../stories/lac';
 import modeSelect from '../../stories/today/mode-select.png';
 import systemSelect from '../../stories/today/system-select.png';
 import AppColorButton from '../AppColorButton/AppColorButton.vue';
@@ -55,4 +55,17 @@ export const DnesNove: Story = {
                     ]),
             ),
     }),
+};
+
+const failed = () => select({ label: 'Chyba', error: 'Vyberte herní mód.' });
+export const StavyCitelne: Story = {
+    name: 'Stavy, čitelnější',
+    render: () => ({
+        setup: () => () =>
+            readableThemes(() => stack([select({ label: 'Normální' }, true), select({ label: 'Plovoucí popisek', floating: true }), failed()])),
+    }),
+};
+export const Citelnejsi: Story = {
+    name: 'Dnes | nově | čitelnější',
+    render: () => ({ setup: () => () => compare('Chyba u pole', [], failed, () => readable(failed())) }),
 };

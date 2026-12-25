@@ -51,7 +51,7 @@ export const DnesNove: Story = {
     name: 'Dnes | nově',
     render: () => ({
         setup: () => () =>
-            compare('Číslo vesty', [{ src: vestNumbers, scale: 1.25 }], () =>
+            compare('Číslo vesty', [{ src: vestNumbers, scale: 1 }], () =>
                 stack(
                     [
                         cell({ vest: vest(1), team: teams[0], pack: sign('check') }),

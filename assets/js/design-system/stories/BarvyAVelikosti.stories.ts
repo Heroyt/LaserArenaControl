@@ -40,10 +40,26 @@ const boxes: [string, string][] = [
 ];
 
 const swatch = ([token, use, text]: [string, string, string?]) =>
-    h('div', { style: { inlineSize: '12rem', padding: '0.5rem', border: '1px solid var(--border)', borderRadius: 'var(--radius-control)', background: `var(${token})`, color: text ? `var(${text})` : 'inherit' } }, [
-        // Without its own text colour the label sits on a plate, so that it can be read on any colour.
-        h('div', { style: text ? {} : { background: 'var(--surface)', color: 'var(--text)', padding: '0 0.25rem' } }, [h('strong', use), h('div', { style: { fontSize: 'var(--step--1)' } }, token)]),
-    ]);
+    h(
+        'div',
+        {
+            style: {
+                inlineSize: '12rem',
+                padding: '0.5rem',
+                border: '1px solid var(--border)',
+                borderRadius: 'var(--radius-control)',
+                background: `var(${token})`,
+                color: text ? `var(${text})` : 'inherit',
+            },
+        },
+        [
+            // Without its own text colour the label sits on a plate, so that it can be read on any colour.
+            h('div', { style: text ? {} : { background: 'var(--surface)', color: 'var(--text)', padding: '0 0.25rem' } }, [
+                h('strong', use),
+                h('div', { style: { fontSize: 'var(--step--1)' } }, token),
+            ]),
+        ],
+    );
 
 const meta = { title: 'Barvy a velikosti' } satisfies Meta;
 export default meta;
@@ -57,16 +73,40 @@ export const Tokeny: Story = {
                     caption('Barvy (assets/css/tokens.css)'),
                     row(colors.map(swatch)),
                     caption('Barvy týmů dává nastavení arény (tady výchozí LaserMaxx)'),
-                    row(teams.map((team) => h('div', { style: { inlineSize: '8rem', padding: '0.5rem', background: team.color, color: team.textColor } }, team.defaultName))),
+                    row(
+                        teams.map((team) =>
+                            h(
+                                'div',
+                                { style: { inlineSize: '8rem', padding: '0.5rem', background: team.color, color: team.textColor } },
+                                team.defaultName,
+                            ),
+                        ),
+                    ),
                     caption('Velikosti písma: Montserrat, nadpisy Oxanium (když je v počítači), tloušťka nadpisu 500'),
                     ...sizes.map(([token, use]) => h('div', { style: { fontSize: `var(${token})` } }, `${use} ${token}`)),
                     h('h2', { style: { margin: 0, fontFamily: 'var(--font-heading)', fontWeight: 'var(--weight-heading)' } }, 'Nadpis stránky'),
                     caption('Výšky a šířky ovládacích prvků'),
                     ...boxes.map(([token, use]) =>
-                        row([h('div', { style: { blockSize: `var(${token})`, inlineSize: token.includes('inline') ? `var(${token})` : '8rem', background: 'var(--accent)' } }), h('span', `${use} ${token}`)]),
+                        row([
+                            h('div', {
+                                style: {
+                                    blockSize: `var(${token})`,
+                                    inlineSize: token.includes('inline') ? `var(${token})` : '8rem',
+                                    background: 'var(--accent)',
+                                },
+                            }),
+                            h('span', `${use} ${token}`),
+                        ]),
                     ),
                     caption('Mezery --space-3xs až --space-3xl, zaoblení --radius-control a --radius-surface'),
-                    row(['3xs', '2xs', 'xs', 's', 'm', 'l', 'xl', '2xl', '3xl'].map((step) => h('div', { title: step, style: { inlineSize: `var(--space-${step})`, blockSize: '2rem', background: 'var(--text-muted)' } }))),
+                    row(
+                        ['3xs', '2xs', 'xs', 's', 'm', 'l', 'xl', '2xl', '3xl'].map((step) =>
+                            h('div', {
+                                title: step,
+                                style: { inlineSize: `var(--space-${step})`, blockSize: '2rem', background: 'var(--text-muted)' },
+                            }),
+                        ),
+                    ),
                 ]),
             ),
     }),

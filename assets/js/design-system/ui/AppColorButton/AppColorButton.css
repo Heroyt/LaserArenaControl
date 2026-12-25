@@ -7,6 +7,7 @@
         --_contrast: var(--accent-contrast);
         /* Bootstrap: a button with dark text gets lighter on hover, one with light text darker. */
         --_shade: var(--lac-tint);
+        --_text: var(--accent-text);
         --_background: var(--_color);
         --_foreground: var(--_contrast);
         --_border: var(--_color);
@@ -16,33 +17,39 @@
     }
 
     .app-color-button.app-button[data-color='secondary'] {
+        --_text: var(--lac-secondary-text);
         --_color: var(--lac-secondary);
         --_contrast: var(--lac-secondary-contrast);
         --_shade: var(--lac-shade);
     }
 
     .app-color-button.app-button[data-color='success'] {
+        --_text: var(--success-text);
         --_color: var(--success);
         --_contrast: var(--lac-success-contrast);
         --_shade: var(--lac-shade);
     }
 
     .app-color-button.app-button[data-color='danger'] {
+        --_text: var(--danger-text);
         --_color: var(--danger);
         --_contrast: var(--danger-contrast);
     }
 
     .app-color-button.app-button[data-color='warning'] {
+        --_text: var(--lac-warning-text);
         --_color: var(--lac-warning);
         --_contrast: var(--lac-warning-contrast);
     }
 
     .app-color-button.app-button[data-color='info'] {
+        --_text: var(--lac-info-text);
         --_color: var(--lac-info);
         --_contrast: var(--lac-info-contrast);
     }
 
     .app-color-button.app-button[data-color='purple'] {
+        --_text: var(--lac-purple-text);
         --_color: var(--lac-purple);
         --_contrast: var(--lac-purple-contrast);
         --_shade: var(--lac-shade);
@@ -50,7 +57,7 @@
 
     .app-color-button.app-button[data-outline] {
         --_background: transparent;
-        --_foreground: var(--_color);
+        --_foreground: var(--_text);
     }
 
     .app-color-button.app-button:hover {

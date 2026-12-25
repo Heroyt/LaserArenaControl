@@ -5,7 +5,10 @@
  * Colour mode is light-dark() on color-scheme: the application sets data-theme from the `mode` cookie.
  */
 @layer tokens {
-    :root {
+    /* On every themed element, not only the root: a build may rewrite light-dark() into variables, which a subtree with its own
+       data-theme (the Storybook shows both side by side) can then only follow if the tokens are declared on it. */
+    :root,
+    [data-theme] {
         color-scheme: light dark;
 
         /* Primitives */
@@ -64,6 +67,16 @@
         --lac-lime: var(--color-lime-500);
         --lac-muted: var(--color-grey-500);
         --lac-shade: var(--color-black);
+        /* Colours used as text (outline buttons, errors): today the same as the fill. Kept apart, so that they can be made
+           readable without changing any filled button (Storybook "čitelnější", the owner decides). */
+        --accent-text: var(--accent);
+        --danger-text: var(--danger);
+        --success-text: var(--success);
+        --lac-warning-text: var(--lac-warning);
+        --lac-info-text: var(--lac-info);
+        --lac-secondary-text: var(--lac-secondary);
+        --lac-purple-text: var(--lac-purple);
+        --lac-gold-contrast: var(--color-white);
         --lac-tint: var(--color-white);
 
         /* Space and radii */
@@ -104,6 +117,8 @@
         --control-large-block-size: 3.625rem;
         --vest-row-block-size: 2.375rem;
         --team-segment-inline-size: 2rem;
+        /* A list with battery pack signs widens every number cell (5.75em), so that the names stay aligned. */
+        --vest-number-inline-size: 4em;
         --control-min-block-size: 2.375rem;
         --button-padding-block: 0.375rem;
         --button-padding-inline: var(--space-s);
@@ -121,11 +136,11 @@
         --center-gutter: var(--space-s);
     }
 
-    :root[data-theme='light'] {
+    [data-theme='light'] {
         color-scheme: light;
     }
 
-    :root[data-theme='dark'] {
+    [data-theme='dark'] {
         color-scheme: dark;
     }
 

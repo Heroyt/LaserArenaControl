@@ -3,6 +3,8 @@ import { h, ref } from 'vue';
 import { compare, inLanguage } from '../../stories/lac';
 import downloadDialog from '../../stories/today/download-dialog.png';
 import AppColorButton from '../AppColorButton/AppColorButton.vue';
+import '../AppDialog/AppDialog.css';
+import './AppModal.css';
 import AppModal from './AppModal.vue';
 
 const paragraphs = () => [

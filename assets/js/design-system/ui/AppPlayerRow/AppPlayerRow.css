@@ -104,6 +104,7 @@
 
     .app-player-row__vip[aria-pressed='true'] {
         background: var(--lac-gold);
+        color: var(--lac-gold-contrast);
     }
 
     .app-player-row__skill {

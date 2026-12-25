@@ -18,7 +18,7 @@
         flex: 1;
         min-inline-size: 0;
         min-block-size: var(--control-min-block-size);
-        padding-inline: var(--field-padding-inline) var(--space-xl);
+        padding-inline: var(--field-padding-inline) var(--space-xs);
         border: thin solid var(--border);
         border-radius: var(--radius-control);
         background: var(--surface);

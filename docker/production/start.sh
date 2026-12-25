@@ -33,8 +33,9 @@ timeout "$SHARE_WAIT" mkdir -p lmx/results lmx/games lmx6 2>/dev/null || true
 if [ "$(id -u)" = 0 ] && [ "$RUN_AS" != root ]; then
   group="$(id -gn "$RUN_AS")"
   for dir in $SHARES; do
-    # A network share keeps its own owner and refuses.
-    timeout "$SHARE_WAIT" find "$dir" ! -user "$RUN_AS" -exec chown "$RUN_AS:$group" {} + 2>/dev/null || true
+    # Only what root owns, as an older installation left it, and only the owner: whoever else writes to the share
+    # (Samba) keeps the access. A network share keeps its own owner and refuses.
+    timeout "$SHARE_WAIT" find "$dir" -user root -exec chown -h "$RUN_AS" {} + 2>/dev/null || true
   done
   for dir in $WRITABLE; do
     # A mounted directory may refuse a new owner; the check below decides whether that is enough.

@@ -1,0 +1,75 @@
+/* AppToast: header (mark, title, close) over the message. data-tone info | success | warning | error. */
+@layer reset, tokens, base, layout, components, utilities;
+
+@layer components {
+    .app-toast {
+        --_tone: var(--accent);
+
+        inline-size: 21.875rem;
+        max-inline-size: 100%;
+        border: thin solid var(--border);
+        border-radius: var(--radius-control);
+        background: color-mix(in srgb, var(--surface) 95%, transparent);
+        color: var(--text);
+        box-shadow: var(--shadow-overlay);
+        font-size: var(--step--1);
+    }
+
+    .app-toast[data-tone='success'] {
+        --_tone: var(--success);
+    }
+
+    .app-toast[data-tone='warning'] {
+        --_tone: var(--lac-warning);
+    }
+
+    .app-toast[data-tone='error'] {
+        --_tone: var(--danger);
+    }
+
+    .app-toast__header {
+        display: flex;
+        align-items: center;
+        gap: var(--space-xs);
+        padding: var(--space-xs) var(--space-s);
+        border-block-end: thin solid var(--border);
+        color: var(--text-muted);
+    }
+
+    .app-toast__mark {
+        flex: none;
+        inline-size: 0.5rem;
+        block-size: 1.25rem;
+        border-radius: var(--radius-control);
+        background: var(--_tone);
+    }
+
+    .app-toast__title {
+        flex: 1;
+        min-inline-size: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .app-toast__close {
+        flex: none;
+        inline-size: 2rem;
+        block-size: 2rem;
+        border: 0;
+        border-radius: var(--radius-control);
+        background: transparent;
+        color: var(--text-muted);
+        font-size: var(--step-1);
+        cursor: pointer;
+    }
+
+    .app-toast__close:hover {
+        color: var(--text);
+    }
+
+    .app-toast__message {
+        margin: 0;
+        padding: var(--space-s);
+        overflow-wrap: anywhere;
+        font-size: var(--step-0);
+    }
+}

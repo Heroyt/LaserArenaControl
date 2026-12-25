@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import AppDialog from '../AppDialog/AppDialog.vue';
 import { langText } from '../../../copy';
+import AppDialog from '../AppDialog/AppDialog.vue';
 import './AppModal.css';
 
 /**

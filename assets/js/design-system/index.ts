@@ -17,4 +17,6 @@ export { default as AppColorButton } from './ui/AppColorButton/AppColorButton.vu
 export { default as AppModal } from './ui/AppModal/AppModal.vue';
 export { default as AppNotice } from './ui/AppNotice/AppNotice.vue';
 export { default as AppSelect } from './ui/AppSelect/AppSelect.vue';
+export { default as AppToast } from './ui/AppToast/AppToast.vue';
+export { default as AppVestNumber } from './ui/AppVestNumber/AppVestNumber.vue';
 export type { ConsoleStatus, PackSign, PlayerEntry, SkillLevel, TeamDef, TeamKey, Vest } from './ui/gameTypes';

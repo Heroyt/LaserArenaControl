@@ -4,6 +4,111 @@ msgstr ""
 "Plural-Forms: nplurals=3; plural=(n % 10 == 1 && n % 100 != 11) ? 0 : ((n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? 1 : 2);\n"
 "X-Domain: vue\n"
 
+#: texts/catalog/game.neon
+msgctxt "game.control.label"
+msgid "Ovládání hry"
+msgstr "Керування грою"
+
+#: texts/catalog/game.neon
+msgctxt "game.control.load"
+msgid "Nahrát hru"
+msgstr "Завантажити гру"
+
+#: texts/catalog/game.neon
+msgctxt "game.control.prepare"
+msgid "Připravit hru"
+msgstr "Підготувати гру"
+
+#: texts/catalog/game.neon
+msgctxt "game.control.start"
+msgid "Spustit hru"
+msgstr "Почати гру"
+
+#: texts/catalog/game.neon
+msgctxt "game.control.stop"
+msgid "Ukončit hru"
+msgstr "Зупинити гру"
+
+#: texts/catalog/game.neon
+msgctxt "game.row.birthday"
+msgid "Narozeniny"
+msgstr "День народження"
+
+#: texts/catalog/game.neon
+msgctxt "game.row.broken"
+msgid "nefunkční"
+msgstr "несправний"
+
+#: texts/catalog/game.neon
+msgctxt "game.row.clear"
+msgid "Smazat"
+msgstr "Видалити"
+
+#: texts/catalog/game.neon
+msgctxt "game.row.gun"
+msgid "Stav zbraně %{vest}"
+msgstr "Стан зброї %{vest}"
+
+#: texts/catalog/game.neon
+msgctxt "game.row.move"
+msgid "Přesunout hráče na jinou vestu"
+msgstr "Перемістити гравця в інший жилет"
+
+#: texts/catalog/game.neon
+msgctxt "game.row.name"
+msgid "Přezdívka hráče na vestě %{vest}"
+msgstr "Псевдонім гравця у жилеті %{vest}"
+
+#: texts/catalog/game.neon
+msgctxt "game.row.pack"
+msgid "Sada ve vestě %{vest}"
+msgstr "Акумулятор у жилеті %{vest}"
+
+#: texts/catalog/game.neon
+msgctxt "game.row.playable"
+msgid "hratelná"
+msgstr "придатний для гри"
+
+#: texts/catalog/game.neon
+msgctxt "game.row.search"
+msgid "Vyhledat hráče"
+msgstr "Знайти гравця"
+
+#: texts/catalog/game.neon
+msgctxt "game.row.skill"
+msgid "Herní schopnost hráče: %{level}"
+msgstr "Рівень гравця: %{level}"
+
+#: texts/catalog/game.neon
+msgctxt "game.row.team"
+msgid "Tým hráče"
+msgstr "Команда гравця"
+
+#: texts/catalog/game.neon
+msgctxt "game.row.vest"
+msgid "Stav vesty %{vest}"
+msgstr "Стан жилета %{vest}"
+
+#: texts/catalog/game.neon
+msgctxt "game.row.vip"
+msgid "VIP"
+msgstr "VIP"
+
+#: texts/catalog/game.neon
+msgctxt "game.timer.label"
+msgid "Zbývající čas hry"
+msgstr "Залишок часу гри"
+
+#: texts/catalog/game.neon
+msgctxt "game.ui.close"
+msgid "Zavřít"
+msgstr "Закрити"
+
+#: texts/catalog/game.neon
+msgctxt "game.ui.error"
+msgid "Chyba"
+msgstr "Помилка"
+
 #: texts/catalog/shell.neon
 msgctxt "shell.close"
 msgid "Zavřít"
@@ -64,14 +169,3 @@ msgctxt "shell.theme.toLight"
 msgid "Přepnout na světlý režim"
 msgstr "Увімкнути світлий режим"
 
-msgctxt "game.row.birthday"
-msgid "Narozeniny"
-msgstr "День народження"
-
-msgctxt "game.row.clear"
-msgid "Smazat"
-msgstr "Видалити"
-
-msgctxt "game.ui.close"
-msgid "Zavřít"
-msgstr "Закрити"

@@ -1,0 +1,103 @@
+/*
+ * AppVestNumber: the number cell of a vest. data-team takes the team's colour (--team-color, --team-text, set by the component);
+ * data-sign check | bad is the battery pack's sign, data-marked the staff's marker.
+ */
+@layer reset, tokens, base, layout, components, utilities;
+
+@layer components {
+    .app-vest-number {
+        --team-color: transparent;
+        --team-text: var(--text);
+        --_sign: var(--warning);
+        --_background: var(--surface-raised);
+
+        display: flex;
+        align-items: center;
+        flex: none;
+        inline-size: 4em;
+        min-block-size: var(--vest-row-block-size);
+        padding-inline-end: var(--space-2xs);
+        border: thin solid var(--border);
+        background: var(--_background);
+        color: var(--text);
+    }
+
+    .app-vest-number[data-team] {
+        --_background: var(--team-color);
+
+        color: var(--team-text);
+    }
+
+    .app-vest-number[data-sign] {
+        inline-size: 5.75em;
+        border-inline-start: 0.4rem solid var(--_sign);
+    }
+
+    .app-vest-number[data-sign='bad'] {
+        --_sign: var(--danger);
+    }
+
+    .app-vest-number[data-sign]:not([data-team]) {
+        --_background: color-mix(in srgb, var(--_sign) 22%, var(--surface-raised));
+    }
+
+    .app-vest-number[data-sign][data-marked] {
+        inline-size: 6.75em;
+    }
+
+    .app-vest-number__button {
+        display: flex;
+        flex: 1;
+        align-items: center;
+        align-self: stretch;
+        min-inline-size: 0;
+        padding: 0 0 0 var(--space-xs);
+        border: 0;
+        background: transparent;
+        color: inherit;
+        cursor: pointer;
+    }
+
+    .app-vest-number__icon {
+        flex: none;
+        inline-size: 1rem;
+        block-size: 1rem;
+        margin-inline-end: var(--space-2xs);
+        background: currentcolor;
+        mask: url('../../../../icons/Vesta.svg') center / contain no-repeat;
+    }
+
+    .app-vest-number__icon[data-type='gun'] {
+        mask-image: url('../../../../icons/gun.svg');
+    }
+
+    .app-vest-number__num {
+        flex: 1;
+        text-align: start;
+    }
+
+    /* The marker and the sign have their own light ground: the cell may be the same colour (red on red). */
+    .app-vest-number__marker {
+        flex: none;
+        border-radius: 50%;
+        background: var(--lac-tint);
+        color: var(--lac-warning);
+        box-shadow: 0 0 1rem var(--lac-shade);
+    }
+
+    .app-vest-number__marker[data-status='broken'] {
+        color: var(--danger);
+    }
+
+    .app-vest-number__sign {
+        flex: none;
+        margin-inline-start: var(--space-2xs);
+        padding: var(--space-3xs);
+        border: 0;
+        border-radius: var(--space-2xs);
+        background: var(--surface);
+        color: var(--_sign);
+        line-height: 1;
+        cursor: pointer;
+    }
+}

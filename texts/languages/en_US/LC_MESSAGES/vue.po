@@ -4,6 +4,111 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 "X-Domain: vue\n"
 
+#: texts/catalog/game.neon
+msgctxt "game.control.label"
+msgid "Ovládání hry"
+msgstr "Game controls"
+
+#: texts/catalog/game.neon
+msgctxt "game.control.load"
+msgid "Nahrát hru"
+msgstr "Load game"
+
+#: texts/catalog/game.neon
+msgctxt "game.control.prepare"
+msgid "Připravit hru"
+msgstr "Prepare game"
+
+#: texts/catalog/game.neon
+msgctxt "game.control.start"
+msgid "Spustit hru"
+msgstr "Start game"
+
+#: texts/catalog/game.neon
+msgctxt "game.control.stop"
+msgid "Ukončit hru"
+msgstr "Stop game"
+
+#: texts/catalog/game.neon
+msgctxt "game.row.birthday"
+msgid "Narozeniny"
+msgstr "Birthday"
+
+#: texts/catalog/game.neon
+msgctxt "game.row.broken"
+msgid "nefunkční"
+msgstr "broken"
+
+#: texts/catalog/game.neon
+msgctxt "game.row.clear"
+msgid "Smazat"
+msgstr "Delete"
+
+#: texts/catalog/game.neon
+msgctxt "game.row.gun"
+msgid "Stav zbraně %{vest}"
+msgstr "Status of gun %{vest}"
+
+#: texts/catalog/game.neon
+msgctxt "game.row.move"
+msgid "Přesunout hráče na jinou vestu"
+msgstr "Move player to another vest"
+
+#: texts/catalog/game.neon
+msgctxt "game.row.name"
+msgid "Přezdívka hráče na vestě %{vest}"
+msgstr "Name of the player in vest %{vest}"
+
+#: texts/catalog/game.neon
+msgctxt "game.row.pack"
+msgid "Sada ve vestě %{vest}"
+msgstr "Battery pack in vest %{vest}"
+
+#: texts/catalog/game.neon
+msgctxt "game.row.playable"
+msgid "hratelná"
+msgstr "playable"
+
+#: texts/catalog/game.neon
+msgctxt "game.row.search"
+msgid "Vyhledat hráče"
+msgstr "Find player"
+
+#: texts/catalog/game.neon
+msgctxt "game.row.skill"
+msgid "Herní schopnost hráče: %{level}"
+msgstr "Player skill: %{level}"
+
+#: texts/catalog/game.neon
+msgctxt "game.row.team"
+msgid "Tým hráče"
+msgstr "Player’s team"
+
+#: texts/catalog/game.neon
+msgctxt "game.row.vest"
+msgid "Stav vesty %{vest}"
+msgstr "Status of vest %{vest}"
+
+#: texts/catalog/game.neon
+msgctxt "game.row.vip"
+msgid "VIP"
+msgstr "VIP"
+
+#: texts/catalog/game.neon
+msgctxt "game.timer.label"
+msgid "Zbývající čas hry"
+msgstr "Remaining game time"
+
+#: texts/catalog/game.neon
+msgctxt "game.ui.close"
+msgid "Zavřít"
+msgstr "Close"
+
+#: texts/catalog/game.neon
+msgctxt "game.ui.error"
+msgid "Chyba"
+msgstr "Error"
+
 #: texts/catalog/shell.neon
 msgctxt "shell.close"
 msgid "Zavřít"
@@ -64,34 +169,3 @@ msgctxt "shell.theme.toLight"
 msgid "Přepnout na světlý režim"
 msgstr "Switch to light mode"
 
-msgctxt "game.control.load"
-msgid "Nahrát hru"
-msgstr "Load game"
-
-msgctxt "game.control.prepare"
-msgid "Připravit hru"
-msgstr "Prepare game"
-
-msgctxt "game.control.start"
-msgid "Spustit hru"
-msgstr "Start game"
-
-msgctxt "game.control.stop"
-msgid "Ukončit hru"
-msgstr "Stop game"
-
-msgctxt "game.row.birthday"
-msgid "Narozeniny"
-msgstr "Birthday"
-
-msgctxt "game.row.clear"
-msgid "Smazat"
-msgstr "Delete"
-
-msgctxt "game.row.search"
-msgid "Vyhledat hráče"
-msgstr "Find player"
-
-msgctxt "game.ui.close"
-msgid "Zavřít"
-msgstr "Close"

@@ -1,12 +1,14 @@
 import type { Meta, StoryObj } from '@storybook/vue3';
 import { h } from 'vue';
+import { compare, inLanguage, themes } from '../../stories/lac';
 import packNotice from '../../stories/today/pack-notice.png';
-import { compare, inLanguage, stack, themes } from '../../stories/lac';
 import AppColorButton from '../AppColorButton/AppColorButton.vue';
 import AppNotice from './AppNotice.vue';
 
-const actions = (first = 'Stav vest', second = 'Skrýt') => () =>
-    [first, second].map((text) => h(AppColorButton, { color: 'secondary', outline: true, size: 's' }, () => text));
+const actions =
+    (first = 'Stav vest', second = 'Skrýt') =>
+    () =>
+        [first, second].map((text) => h(AppColorButton, { color: 'secondary', outline: true, size: 's' }, () => text));
 const notice = (tone: 'check' | 'bad', title: string, text?: string, buttons = actions()) =>
     h(AppNotice, { tone, title }, { ...(text ? { default: () => text } : {}), actions: buttons });
 const bad = () => notice('bad', 'Vesta 6 neposlala výsledky.', 'Výsledky z této hry jsou ztracené. Před další hrou ji nabijte.');
@@ -45,6 +47,9 @@ export const Stavy: Story = {
 export const DnesNove: Story = {
     name: 'Dnes | nově',
     render: () => ({
-        setup: () => () => compare('Upozornění na sady', [{ src: packNotice, scale: 1 }], () => h('div', { style: { inlineSize: '81rem', maxInlineSize: '90vw' } }, [box([bad(), check()])])),
+        setup: () => () =>
+            compare('Upozornění na sady', [{ src: packNotice, scale: 1 }], () =>
+                h('div', { style: { inlineSize: '81rem', maxInlineSize: '90vw' } }, [box([bad(), check()])]),
+            ),
     }),
 };

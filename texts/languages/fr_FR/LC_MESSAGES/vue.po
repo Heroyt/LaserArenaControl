@@ -4,6 +4,111 @@ msgstr ""
 "Plural-Forms: nplurals=3; plural=(n == 0 || n == 1) ? 0 : ((n != 0 && n % 1000000 == 0) ? 1 : 2);\n"
 "X-Domain: vue\n"
 
+#: texts/catalog/game.neon
+msgctxt "game.control.label"
+msgid "Ovládání hry"
+msgstr "Commandes de la partie"
+
+#: texts/catalog/game.neon
+msgctxt "game.control.load"
+msgid "Nahrát hru"
+msgstr "Charger le jeu"
+
+#: texts/catalog/game.neon
+msgctxt "game.control.prepare"
+msgid "Připravit hru"
+msgstr "Préparer le jeu"
+
+#: texts/catalog/game.neon
+msgctxt "game.control.start"
+msgid "Spustit hru"
+msgstr "Lancer le match"
+
+#: texts/catalog/game.neon
+msgctxt "game.control.stop"
+msgid "Ukončit hru"
+msgstr "Arrêter le match"
+
+#: texts/catalog/game.neon
+msgctxt "game.row.birthday"
+msgid "Narozeniny"
+msgstr "Anniversaire"
+
+#: texts/catalog/game.neon
+msgctxt "game.row.broken"
+msgid "nefunkční"
+msgstr "hors service"
+
+#: texts/catalog/game.neon
+msgctxt "game.row.clear"
+msgid "Smazat"
+msgstr "Supprimer"
+
+#: texts/catalog/game.neon
+msgctxt "game.row.gun"
+msgid "Stav zbraně %{vest}"
+msgstr "État de l’arme %{vest}"
+
+#: texts/catalog/game.neon
+msgctxt "game.row.move"
+msgid "Přesunout hráče na jinou vestu"
+msgstr "Déplacer le joueur sur un autre gilet"
+
+#: texts/catalog/game.neon
+msgctxt "game.row.name"
+msgid "Přezdívka hráče na vestě %{vest}"
+msgstr "Pseudo du joueur sur le gilet %{vest}"
+
+#: texts/catalog/game.neon
+msgctxt "game.row.pack"
+msgid "Sada ve vestě %{vest}"
+msgstr "Batterie du gilet %{vest}"
+
+#: texts/catalog/game.neon
+msgctxt "game.row.playable"
+msgid "hratelná"
+msgstr "jouable"
+
+#: texts/catalog/game.neon
+msgctxt "game.row.search"
+msgid "Vyhledat hráče"
+msgstr "Trouver des joueurs"
+
+#: texts/catalog/game.neon
+msgctxt "game.row.skill"
+msgid "Herní schopnost hráče: %{level}"
+msgstr "Niveau du joueur : %{level}"
+
+#: texts/catalog/game.neon
+msgctxt "game.row.team"
+msgid "Tým hráče"
+msgstr "Équipe du joueur"
+
+#: texts/catalog/game.neon
+msgctxt "game.row.vest"
+msgid "Stav vesty %{vest}"
+msgstr "État du gilet %{vest}"
+
+#: texts/catalog/game.neon
+msgctxt "game.row.vip"
+msgid "VIP"
+msgstr "VIP"
+
+#: texts/catalog/game.neon
+msgctxt "game.timer.label"
+msgid "Zbývající čas hry"
+msgstr "Temps de jeu restant"
+
+#: texts/catalog/game.neon
+msgctxt "game.ui.close"
+msgid "Zavřít"
+msgstr "Fermer"
+
+#: texts/catalog/game.neon
+msgctxt "game.ui.error"
+msgid "Chyba"
+msgstr "Erreur"
+
 #: texts/catalog/shell.neon
 msgctxt "shell.close"
 msgid "Zavřít"
@@ -64,34 +169,3 @@ msgctxt "shell.theme.toLight"
 msgid "Přepnout na světlý režim"
 msgstr "Passer en mode clair"
 
-msgctxt "game.control.load"
-msgid "Nahrát hru"
-msgstr "Charger le jeu"
-
-msgctxt "game.control.prepare"
-msgid "Připravit hru"
-msgstr "Préparer le jeu"
-
-msgctxt "game.control.start"
-msgid "Spustit hru"
-msgstr "Lancer le match"
-
-msgctxt "game.control.stop"
-msgid "Ukončit hru"
-msgstr "Arrêter le match"
-
-msgctxt "game.row.birthday"
-msgid "Narozeniny"
-msgstr "Anniversaire"
-
-msgctxt "game.row.clear"
-msgid "Smazat"
-msgstr "Supprimer"
-
-msgctxt "game.row.search"
-msgid "Vyhledat hráče"
-msgstr "Trouver des joueurs"
-
-msgctxt "game.ui.close"
-msgid "Zavřít"
-msgstr "Fermer"

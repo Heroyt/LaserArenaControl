@@ -5,13 +5,13 @@ set -eu
 
 cd /var/www
 RUN_AS="${LAC_RUN_AS:-www-data}"
-HEALTH_URL="${RR_HEALTHCHECK_URL:-http://localhost:2114/health}"
+HEALTH_URL="${RR_HEALTHCHECK_URL:-http://127.0.0.1:2114/health}"
 HEALTH_INTERVAL="${RR_HEALTHCHECK_INTERVAL:-5}"
 HEALTH_MAX_FAILURES="${RR_HEALTHCHECK_MAX_FAILURES:-3}"
 # A health check without an answer counts as failed after this long.
 HEALTH_TIMEOUT=5
-# How long RoadRunner gets after a TERM before it is killed. It may take up to 30 s by itself, also with no job running,
-# and the compose files give the container 40 s (stop_grace_period).
+# How long RoadRunner gets after a TERM, to finish its requests and jobs, before it is killed. The compose files give the
+# container 40 s (stop_grace_period).
 STOP_WAIT=35
 WRITABLE="temp logs upload private"
 # The folders shared with the console's computer. It may be off or unreachable when LAC starts, so nothing here waits for

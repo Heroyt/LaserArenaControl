@@ -1,4 +1,5 @@
 version: "3"
+# RoadRunner 3 listens on IPv4 only for 0.0.0.0: ask on 127.0.0.1, not on localhost (which may resolve to ::1).
 status:
   address: 0.0.0.0:2114
 server:
@@ -130,9 +131,10 @@ rpc:
 http:
   address: 0.0.0.0:8001
   access_logs: true
+  # RoadRunner 3 runs them from left to right.
   middleware:
-    - headers
     - http_metrics
+    - headers
   pool:
     #debug: true
     num_workers: 5
@@ -161,7 +163,6 @@ http:
   fcgi:
     address: tcp://0.0.0.0:9000
 jobs:
-  num_pollers: 10
   timeout: 120
   pipeline_size: 1000
   pool:

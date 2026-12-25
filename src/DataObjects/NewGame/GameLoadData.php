@@ -16,6 +16,13 @@ class GameLoadData
     public ?MusicLoadData $music = null;
     public ?GroupLoadData $group = null;
 
+    // The fields below have no default: a game that was sent without one is listed without it too.
+
+    public ?bool $hideResults;
+    /** "Hidden random teams" of the mode "Barvičky". */
+    public ?bool $hiddenTeams;
+    public ?TableLoadData $table;
+
     public function addPlayer(PlayerLoadData $player): void {
         $this->players[$player->vest] = $player;
     }

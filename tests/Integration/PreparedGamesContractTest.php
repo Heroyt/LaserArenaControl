@@ -118,6 +118,50 @@ final class PreparedGamesContractTest extends TestCase
     }
 
     #[Test]
+    public function a_game_the_new_game_page_sends_keeps_what_its_form_holds(): void {
+        // The export of the page (and of /public): stars, birthday, hidden results and the table belong to the game.
+        self::post((string) json_encode([
+            'playerCount' => 2,
+            'mode'        => ['id' => 5, 'name' => 'Barvičky', 'type' => 'TEAM', 'variations' => ['1' => '-BM']],
+            'music'       => ['id' => 9],
+            'players'     => [
+                '1' => ['name' => 'Jana', 'vest' => 1, 'vip' => false, 'birthday' => true, 'teamNum' => null, 'color' => null, 'skill' => 3, 'rating' => 420, 'code' => 'a'],
+                '2' => ['name' => 'Pavel', 'vest' => 2, 'vip' => false, 'birthday' => false, 'teamNum' => null, 'color' => null, 'skill' => 1, 'code' => ''],
+            ],
+            'teams'       => [],
+            'hideResults' => true,
+            'hiddenTeams' => true,
+            'table'       => ['id' => 2, 'name' => '2'],
+            'system'      => self::FIXTURE_SYSTEM_ID,
+        ], JSON_THROW_ON_ERROR));
+
+        $data = $this->newGames()[0]['data'];
+
+        self::assertSame([3, 1], array_column($data['players'], 'skill'));
+        self::assertSame([true, false], array_column($data['players'], 'birthday'));
+        self::assertSame(420, $data['players'][1]['rating']);
+        self::assertArrayNotHasKey('rating', $data['players'][2]);
+        self::assertTrue($data['hideResults']);
+        self::assertTrue($data['hiddenTeams']);
+        self::assertSame(['id' => 2, 'name' => '2'], $data['table']);
+    }
+
+    #[Test]
+    public function a_game_the_backend_sends_is_listed_without_the_fields_it_does_not_send(): void {
+        self::post(self::fixture('players-no-group.json'));
+
+        $data = $this->newGames()[0]['data'];
+
+        self::assertSame(
+            [],
+            array_intersect(['hideResults', 'hiddenTeams', 'table'], array_keys($data)),
+        );
+        foreach ($data['players'] as $player) {
+            self::assertSame([], array_intersect(['skill', 'birthday', 'rating'], array_keys($player)));
+        }
+    }
+
+    #[Test]
     public function the_system_is_stored_with_the_game(): void {
         self::post(self::fixture('single-player.json'));
 

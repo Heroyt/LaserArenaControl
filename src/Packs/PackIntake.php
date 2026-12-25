@@ -53,9 +53,16 @@ readonly class PackIntake
                 }
             }
         }
+        // When the contacts were read: a message without any (the database), or with the ones known already (an agent
+        // that sends its last reading again), says nothing new about them.
+        $known = $this->repository->console($systemId);
+        $contacted = array_any(
+            $console,
+            static fn (array $pack, int $vest): bool => $pack['lastContact'] !== null
+                && $pack['lastContact']->getTimestamp() !== ($known[$vest]['lastContact'] ?? null)?->getTimestamp(),
+        );
         $this->repository->saveConsole($systemId, $console);
-        // When the contacts were read: a message without any (the database) says nothing about them.
-        if (array_any($console, static fn (array $pack): bool => $pack['lastContact'] !== null)) {
+        if ($contacted) {
             $this->settings->saveContactsReadAt($systemId, $this->time($message['at'] ?? null));
         }
         if ($levels !== []) {

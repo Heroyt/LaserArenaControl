@@ -21,6 +21,7 @@ use App\Http\Controllers\Api\LaserLiga;
 use App\Http\Controllers\Api\LiveGame;
 use App\Http\Controllers\Api\Logs;
 use App\Http\Controllers\Api\Mount;
+use App\Http\Controllers\Api\Packs;
 use App\Http\Controllers\Api\PriceGroups;
 use App\Http\Controllers\Api\Results;
 use App\Http\Controllers\Api\Tasks;
@@ -35,6 +36,8 @@ $apiGroup = $this->group('api')
     ->post('build', [Updater::class, 'build'])
     ->post('install', [Updater::class, 'install'])
     ->post('events', [Events::class, 'triggerEvent']);
+
+$apiGroup->get('packs/{id}', [Packs::class, 'signs'])->name('api-packs');
 
 $resultGroup = $apiGroup->group('results');
 $resultGroup->post('import', [Results::class, 'import']);

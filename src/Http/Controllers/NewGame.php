@@ -12,10 +12,13 @@ use App\GameModels\Factory\GameModeFactory;
 use App\Gate\Models\GateScreenModel;
 use App\Http\Templates\NewGame\NewGameParams;
 use App\Models\MusicMode;
+use App\Packs\PackBoard;
+use App\Services\FeatureConfig;
 use Lsr\Core\Controllers\Controller;
 use Lsr\Core\Requests\Request;
 use Lsr\Exceptions\TemplateDoesNotExistException;
 use Lsr\Interfaces\RequestInterface;
+use Lsr\Interfaces\SessionInterface;
 use Lsr\ObjectValidation\Exceptions\ValidationException;
 use Psr\Http\Message\ResponseInterface;
 use Throwable;
@@ -25,9 +28,19 @@ use Throwable;
  */
 class NewGame extends Controller
 {
-    use NewGameTrait;
+    use NewGameTrait {
+        __construct as private constructBase;
+    }
 
     protected string $title = 'Nová hra';
+
+    public function __construct(
+        FeatureConfig              $featureConfig,
+        SessionInterface           $session,
+        private readonly PackBoard $packs,
+    ) {
+        $this->constructBase($featureConfig, $session);
+    }
 
     public function init(RequestInterface $request): void {
         parent::init($request);
@@ -44,6 +57,9 @@ class NewGame extends Controller
      */
     public function show(Request $request): ResponseInterface {
         $this->initNewGameParams($request);
+        $systemId = $this->params->system?->id;
+        // The signs of the packs only for a system whose agent reports them: without it the page stays as it is.
+        $this->params->packs = $systemId !== null && $this->packs->isReporting($systemId);
         $this->params->gameModes = $this->params->system ?
           GameModeFactory::getAll(['system' => $this->params->system])
           : [];

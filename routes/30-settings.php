@@ -6,6 +6,7 @@ use App\Core\App;
 use App\Http\Controllers\Settings\Gate;
 use App\Http\Controllers\Settings\Modes;
 use App\Http\Controllers\Settings\Music;
+use App\Http\Controllers\Settings\Packs;
 use App\Http\Controllers\Settings\PrintSettings;
 use App\Http\Controllers\Settings\Settings;
 use App\Http\Controllers\Settings\SystemsSettings;
@@ -30,6 +31,12 @@ $settings->post('systems/{id}/add-vests', [SystemsSettings::class, 'addVests']);
 $settings->get('vests', [Settings::class, 'vests'])->name('settings-vests');
 $settings->post('vests', [Settings::class, 'saveVests']);
 $settings->delete('vests/{id}', [SystemsSettings::class, 'deleteVest']);
+
+$packs = $settings->group('packs');
+$packs->get('', [Packs::class, 'show'])->name('settings-packs');
+$packs->post('levels', [Packs::class, 'levels']);
+$packs->post('{id}/repaired', [Packs::class, 'repaired']);
+$packs->post('{id}/charged', [Packs::class, 'charged']);
 
 $settings->get('print', [PrintSettings::class, 'show'])->name('settings-print');
 $settings->post('print', [PrintSettings::class, 'save']);

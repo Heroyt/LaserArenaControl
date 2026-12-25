@@ -1,0 +1,135 @@
+@import '../components/packs';
+
+.pack-table-wrap {
+	container-type: inline-size;
+}
+
+.pack-table {
+	border-collapse: separate;
+	border-spacing: 0 .45rem;
+	width: 100%;
+
+	th {
+		color: var(--bs-secondary-color);
+		font-size: .75rem;
+		font-weight: 600;
+		padding: 0 .7rem;
+		text-transform: uppercase;
+		vertical-align: bottom;
+	}
+
+	td {
+		background: var(--bs-body-bg);
+		border-block: 1px solid var(--bs-border-color);
+		padding: .55rem .7rem;
+		vertical-align: middle;
+	}
+
+	td:first-child {
+		border-left: .45rem solid var(--pack-color);
+		border-radius: .5rem 0 0 .5rem;
+	}
+
+	td:last-child {
+		border-radius: 0 .5rem .5rem 0;
+		border-right: 1px solid var(--bs-border-color);
+	}
+
+	.pack-num {
+		font-size: 1.35rem;
+		font-weight: 700;
+
+		svg path {
+			fill: currentColor;
+		}
+	}
+
+	.pack-state {
+		min-width: 18rem;
+	}
+}
+
+.pack-label {
+	display: none;
+}
+
+.pack-spark {
+	display: block;
+	height: 1.5rem;
+	width: 5.5rem;
+
+	polyline {
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2;
+	}
+
+	circle {
+		fill: currentColor;
+	}
+}
+
+// A tablet held upright: a card per pack.
+@container (width < 900px) {
+	.pack-table,
+	.pack-table tbody {
+		display: block;
+	}
+
+	.pack-table thead {
+		display: none;
+	}
+
+	.pack-table tr {
+		background: var(--bs-body-bg);
+		border: 1px solid var(--bs-border-color);
+		border-left: .45rem solid var(--pack-color);
+		border-radius: .6rem;
+		display: grid;
+		grid-template-columns: repeat(4, 1fr);
+		margin-bottom: .6rem;
+		padding: .3rem;
+	}
+
+	.pack-table td,
+	.pack-table td:first-child,
+	.pack-table td:last-child {
+		border: 0;
+		border-radius: 0;
+		padding: .3rem .5rem;
+	}
+
+	.pack-table .pack-state {
+		grid-column: 2 / -1;
+		min-width: 0;
+	}
+
+	.pack-table .pack-actions {
+		grid-column: 1 / -1;
+	}
+
+	.pack-label {
+		color: var(--bs-secondary-color);
+		display: block;
+		font-size: .68rem;
+		font-weight: 600;
+		text-transform: uppercase;
+	}
+
+	.pack-table tr.pack-quiet td:not(.pack-num, .pack-state, .pack-actions) {
+		display: none;
+	}
+}
+
+.pack-dialog {
+	background: var(--bs-body-bg);
+	border: 0;
+	border-radius: .75rem;
+	color: var(--bs-body-color);
+	padding: 0;
+	width: min(34rem, 94vw);
+
+	&::backdrop {
+		background: rgb(0 0 0 / 45%);
+	}
+}

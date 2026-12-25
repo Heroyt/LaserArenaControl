@@ -1,0 +1,64 @@
+// The levels of a pack, shared by the overview and the new game page.
+.pack-ok {
+	--pack-color: var(--bs-success);
+}
+
+.pack-check {
+	--pack-color: var(--bs-orange);
+}
+
+.pack-bad,
+.pack-out {
+	--pack-color: var(--bs-danger);
+}
+
+.pack-badge {
+	background: var(--pack-color);
+	color: #000;
+
+	&.pack-bad,
+	&.pack-ok,
+	&.pack-out {
+		color: #fff;
+	}
+}
+
+.pack-battery {
+	align-items: center;
+	display: inline-flex;
+	font-variant-numeric: tabular-nums;
+	gap: .35rem;
+
+	i {
+		border: 2px solid currentColor;
+		border-radius: 3px;
+		display: inline-block;
+		height: .95rem;
+		position: relative;
+		width: 2.1rem;
+
+		&::before {
+			background: currentColor;
+			border-radius: 1px;
+			content: '';
+			inset: 1px auto 1px 1px;
+			position: absolute;
+			width: calc(var(--level) * (100% - 2px) / 9);
+		}
+
+		&::after {
+			background: currentColor;
+			content: '';
+			height: 50%;
+			position: absolute;
+			right: -4px;
+			top: 25%;
+			width: 2px;
+		}
+	}
+
+	&.pack-battery-empty {
+		color: var(--bs-danger);
+		font-weight: 700;
+	}
+}

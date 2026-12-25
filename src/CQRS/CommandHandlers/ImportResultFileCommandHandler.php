@@ -15,6 +15,8 @@ use App\DataObjects\Import\ResultFileImportStatus;
 use App\DataObjects\Import\ResultFileVersion;
 use App\DataObjects\Import\ResultGameStatus;
 use App\GameModels\Game\Game;
+use App\Models\SystemType;
+use App\Packs\PackIntake;
 use App\Services\ResultFileImporter;
 use App\Services\ResultFileImportFinalizer;
 use App\Services\ResultFileImportStateRepository;
@@ -55,6 +57,7 @@ readonly class ImportResultFileCommandHandler implements CommandHandlerInterface
         private ClockInterface $clock,
         Config                                  $config,
         private ?GameTimelines                  $timelines = null,
+        private ?PackIntake                     $packs = null,
     ) {
         $this->gameLoadedTime = (int)($config->getConfig('ENV')['GAME_LOADED_TIME'] ?? 300);
         $this->gameStartedTime = (int)($config->getConfig('ENV')['GAME_STARTED_TIME'] ?? 1800);
@@ -238,6 +241,10 @@ readonly class ImportResultFileCommandHandler implements CommandHandlerInterface
             );
             $this->guardTimeout($startedAt, $command->timeoutSeconds);
 
+            if ($result->imported && $result->game !== null) {
+                $this->recordPacks($command, $result->game, $logger);
+            }
+
             $lock->refresh($this->getImportLockTtl($command->timeoutSeconds));
             return $this->recordMetrics($command, $this->complete($command, $result, $logger), $startedAt);
         } catch (Throwable $e) {
@@ -258,6 +265,39 @@ readonly class ImportResultFileCommandHandler implements CommandHandlerInterface
             );
         } finally {
             $lock->release();
+        }
+    }
+
+    /**
+     * Which packs of the imported game sent no results. A failure here never fails the import.
+     *
+     * @phpstan-ignore missingType.generics
+     */
+    private function recordPacks(ImportResultFileCommand $command, Game $game, Logger $logger): void {
+        $type = SystemType::tryFrom($command->system);
+        $playedAt = $game->end ?? $game->importTime ?? null;
+        if ($this->packs === null || $type === null || $game->start === null || $playedAt === null) {
+            return;
+        }
+        try {
+            $content = $command->content ?? (string) file_get_contents($command->path);
+            // The console may have rewritten the file since it was parsed: that version is imported by itself.
+            if ($command->content === null && hash('sha256', $content) !== $command->contentHash) {
+                return;
+            }
+            $vests = $game->getMeta()['vests'] ?? [];
+            $this->packs->results(
+                $type,
+                $command->path,
+                $content,
+                $game->code,
+                $game->start,
+                $playedAt,
+                is_array($vests) ? $vests : [],
+            );
+        } catch (Throwable $e) {
+            $logger->warning('Failed to record the packs of the game', ['game' => $game->code]);
+            $logger->exception($e);
         }
     }
 

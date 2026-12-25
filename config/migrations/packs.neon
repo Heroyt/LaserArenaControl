@@ -1,0 +1,75 @@
+# The state of the packs (src/Agent/README.md, "Packs"): the charge levels the agent reads from the console, what each game did to
+# each pack, and what the staff did about it. The drop-outs are read from the stored timelines of the games.
+tables:
+	# The drop-outs of the packs are read from the timelines (lg-domain's table, this adds an index to it)
+	game_events:
+		indexes:
+			-
+				name: type_code_game
+				columns: [type, code, game_code, vest]
+	pack_batteries:
+		order: 91
+		definition: '''
+		(
+			`id` int unsigned NOT NULL AUTO_INCREMENT,
+			`id_system` int unsigned NOT NULL,
+			`vest_num` smallint unsigned NOT NULL,
+			`level` tinyint unsigned NOT NULL,
+			`read_at` datetime NOT NULL,
+			`checked_at` datetime NOT NULL,
+			PRIMARY KEY (`id`)
+		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+		'''
+		indexes:
+			-
+				name: system_vest
+				columns: [id_system, vest_num, read_at]
+	pack_games:
+		order: 91
+		definition: '''
+		(
+			`id_system` int unsigned NOT NULL,
+			`game_code` varchar(30) NOT NULL,
+			`vest_num` smallint unsigned NOT NULL,
+			`results_file` varchar(100) NOT NULL,
+			`started_at` datetime NOT NULL,
+			`played_at` datetime NOT NULL,
+			`lost` tinyint unsigned NOT NULL,
+			PRIMARY KEY (`id_system`, `game_code`, `vest_num`)
+		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+		'''
+		indexes:
+			-
+				name: played
+				columns: [id_system, played_at]
+	pack_console:
+		order: 91
+		definition: '''
+		(
+			`id_system` int unsigned NOT NULL,
+			`vest_num` smallint unsigned NOT NULL,
+			`last_contact` datetime NULL,
+			`battery_date` date NULL,
+			`cable_date` date NULL,
+			`assembly_date` date NULL,
+			PRIMARY KEY (`id_system`, `vest_num`)
+		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+		'''
+	pack_service:
+		order: 91
+		definition: '''
+		(
+			`id` int unsigned NOT NULL AUTO_INCREMENT,
+			`id_system` int unsigned NOT NULL,
+			`vest_num` smallint unsigned NOT NULL,
+			`kind` enum('repaired', 'charged') NOT NULL,
+			`parts` varchar(100) NOT NULL DEFAULT '',
+			`note` varchar(500) NOT NULL DEFAULT '',
+			`at` datetime NOT NULL,
+			PRIMARY KEY (`id`)
+		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+		'''
+		indexes:
+			-
+				name: system_vest
+				columns: [id_system, vest_num, at]

@@ -14,6 +14,7 @@ import {triggerNotificationError} from '../../includes/notifications';
 import {System} from '../../interfaces/system';
 import {initLivePanel} from './livePanel';
 import {restoreForm} from './savedForm';
+import initPackSigns from './packSigns';
 
 declare global {
 	const gameData: GameData;
@@ -83,6 +84,7 @@ export default function initNewGamePage() {
 	}
 
 	initLivePanel();
+	initPackSigns();
 
 	// Autosave to local storage
 	form.addEventListener('update', () => {

@@ -15,6 +15,7 @@ use App\GameModels\Vest;
 use App\Models\GameGroup;
 use App\Models\PriceGroup;
 use App\Models\System;
+use App\Packs\PackBoard;
 use App\Services\FeatureConfig;
 use App\Services\LaserLiga\Outbox\LaserLigaOutbox;
 use Dibi\Exception;
@@ -37,6 +38,7 @@ class Settings extends Controller
     public function __construct(
         private readonly FeatureConfig   $featureConfig,
         private readonly LaserLigaOutbox $outbox,
+        private readonly PackBoard       $packs,
     ) {
     }
 
@@ -101,6 +103,10 @@ class Settings extends Controller
 
             $this->params['vestsGrid'][$vest->system->id][$row][$col] = $vest;
         }
+        $this->params['packs'] = array_any(
+            System::getActive(),
+            fn (System $system): bool => $system->id !== null && $this->packs->isReporting($system->id),
+        );
         return $this->view('pages/settings/vests');
     }
 

@@ -11,13 +11,17 @@ use App\Agent\Live\LiveEvent;
 use App\Agent\Live\LiveEventIntake;
 use App\Agent\State\AgentConnection;
 use App\Agent\State\AgentStateStore;
+use App\Core\Telemetry\Telemetry;
 use App\Devices\Device;
 use App\Http\Controllers\Api\AgentEndpoint;
+use App\Packs\PackIntake;
 use DateTimeImmutable;
 use DateTimeZone;
 use JsonException;
 use Psr\Clock\ClockInterface;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\Lock\LockFactory;
+use Throwable;
 
 /**
  * LAC's side of the agent protocol (`docs/protocol.md` of lac-agent, version 0): the messages an agent sends and what
@@ -49,6 +53,8 @@ readonly class AgentMessageHandler
         private AgentCommandQueue $commands,
         private LiveEventIntake $live,
         private int             $heartbeatSeconds = 15,
+        private ?PackIntake     $packs = null,
+        private ?LoggerInterface $logger = null,
     ) {
     }
 
@@ -187,6 +193,15 @@ readonly class AgentMessageHandler
                 return [];
             case 'liveEvent':
                 return $this->handleLiveEvents($device, [$message]);
+            case 'packs':
+                try {
+                    $this->packs?->packs((int) $device->systemId, $message);
+                } catch (Throwable $e) {
+                    // The packs are extra: the rest of the agent's batch and its replies must not be lost with them.
+                    ($this->logger ?? Telemetry::logger(LOG_DIR, 'agent'))->error('Failed to record the packs.', ['exception' => $e]);
+                }
+                $this->store->saveConnection($device->id, $connection->withSeen($now));
+                return [];
             case 'error':
             case 'pong':
                 // Counted as a sign of life.

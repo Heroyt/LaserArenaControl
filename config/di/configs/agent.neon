@@ -26,3 +26,8 @@ services:
 	agent.commands: App\Agent\Commands\AgentCommandService
 	console.gameLoadFile: App\Tools\Console\GameLoadFileReader
 	console.gateways: App\Tools\Console\ConsoleGatewayFactory
+	packs.repository: App\Packs\PackRepository
+	packs.settings: App\Packs\PackSettings
+	packs.intake: App\Packs\PackIntake
+	packs.evaluator: App\Packs\PackStatusEvaluator
+	packs.board: App\Packs\PackBoard

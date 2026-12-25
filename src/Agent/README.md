@@ -214,6 +214,26 @@ is not imported twice. The identity of an upload is its content: the same bytes 
 importer clears `<system>-game-started` and `<system>-game-loaded` when they hold that file, and triggers `game-imported`
 (`count` 0, `empty` true) so the screens reload. Nothing is stored, as before.
 
+## Packs
+
+`src/Packs/` keeps what is known about each pack of a system (`config/migrations/packs.neon`) and shows it on the new
+game page, after a game and on `/settings/packs`:
+
+- **Lost results** come from the result file at import: a loaded vest (`PACK`) without its `PACKX` row. A later version
+  of the file replaces what was recorded.
+- **Drop-outs** are the `status` rows "no shots yet" of the games' stored timelines (above): the console's "pack N fired
+  no shots yet" from a pack that had already hit somebody. So they show once the game is imported (late events rebuild
+  the timeline), and not for a game whose result was never imported.
+- **Battery levels** (0-9) come from the `packs` message. They need the agent to read the console's pack table, which it
+  cannot while the console runs; without them the battery column and signs are simply not there. A pack that sent no
+  results keeps its old level, so LAC shows that level as the last known one.
+- The staff can say a pack was charged (hides the battery sign until a newer value) or repaired (starts its history
+  anew). The warning levels (charge at 7 and below, empty at the console's level) are set on the overview.
+
+Lost results are noted from every imported file, with or without an agent. The pages show them for a system with an
+agent, or one that has battery readings or drop-outs stored from an agent it had; other systems show nothing new. Nothing
+ever blocks a game.
+
 ## Connection state
 
 `GET /api/agents` lists every system with the state of its agent: `none` (no agent registered), `offline` (registered, not

@@ -21,6 +21,7 @@ GET     /api/laserliga/games/{code}/highlights -> App\Http\Controllers\Api\Laser
 GET     /api/live/{id} -> App\Http\Controllers\Api\LiveGame::show [] name=
 GET     /api/logs -> App\Http\Controllers\Api\Logs::show [] name=
 GET     /api/logs/download -> App\Http\Controllers\Api\Logs::download [] name=
+GET     /api/packs/{id} -> App\Http\Controllers\Api\Packs::signs [] name=api-packs
 GET     /api/pricegroups -> App\Http\Controllers\Api\PriceGroups::list [] name=api-price-groups
 GET     /api/pricegroups/{id} -> App\Http\Controllers\Api\PriceGroups::show [] name=api-price-group
 GET     /api/results/last -> App\Http\Controllers\Api\Results::getLastGameFile [] name=
@@ -70,6 +71,7 @@ GET     /settings/modes/{id}/settings -> App\Http\Controllers\Settings\Modes::mo
 GET     /settings/modes/{id}/variations -> App\Http\Controllers\Settings\Modes::modeVariations [] name=
 GET     /settings/modes/{system} -> App\Http\Controllers\Settings\Modes::modes [] name=settings-modes-system
 GET     /settings/music -> App\Http\Controllers\Settings\Music::show [] name=settings-music
+GET     /settings/packs -> App\Http\Controllers\Settings\Packs::show [] name=settings-packs
 GET     /settings/print -> App\Http\Controllers\Settings\PrintSettings::show [] name=settings-print
 GET     /settings/systems -> App\Http\Controllers\Settings\SystemsSettings::show [] name=settings-systems
 GET     /settings/tables -> App\Arena\Tables\Controllers\SettingsController::tables [] name=settings-tables
@@ -182,6 +184,9 @@ POST    /settings/music/upload -> App\Http\Controllers\Settings\Music::upload []
 POST    /settings/music/{id}/armed -> App\Http\Controllers\Settings\Music::uploadArmed [] name=
 POST    /settings/music/{id}/ending -> App\Http\Controllers\Settings\Music::uploadEnding [] name=
 POST    /settings/music/{id}/intro -> App\Http\Controllers\Settings\Music::uploadIntro [] name=
+POST    /settings/packs/levels -> App\Http\Controllers\Settings\Packs::levels [] name=
+POST    /settings/packs/{id}/charged -> App\Http\Controllers\Settings\Packs::charged [] name=
+POST    /settings/packs/{id}/repaired -> App\Http\Controllers\Settings\Packs::repaired [] name=
 POST    /settings/print -> App\Http\Controllers\Settings\PrintSettings::save [] name=
 POST    /settings/systems -> App\Http\Controllers\Settings\SystemsSettings::save [] name=
 POST    /settings/systems/create -> App\Http\Controllers\Settings\SystemsSettings::create [] name=

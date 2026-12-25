@@ -51,6 +51,14 @@ export default function route(pageInfo: PageInfo): void {
 				module.default();
 			});
 			break;
+		case 'settings-packs':
+			import(
+				/* webpackChunkName: "settingsPacks" */
+				'./pages/settings/packs'
+				).then(module => {
+				module.default();
+			});
+			break;
 		case 'settings-cache':
 			import(
 				/* webpackChunkName: "settingsCache" */

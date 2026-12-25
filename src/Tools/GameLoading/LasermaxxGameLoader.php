@@ -260,6 +260,9 @@ abstract class LasermaxxGameLoader implements LoaderInterface
         $loadData->filterTeams();
         ksort($hashData);
         $loadData->sortPlayers();
+        // The console leaves a pack that sent no results out of the result file, PACK row and all: the loaded vests
+        // travel with the game, so the import can still name it.
+        $loadData->meta['vests'] = array_keys($hashData);
         $loadData->players = array_values($loadData->players);
         assert(is_string($loadData->meta['mode']), 'Mode name must be set and be a string');
         // The result parser compares this hash with the game's mode name in lower case.

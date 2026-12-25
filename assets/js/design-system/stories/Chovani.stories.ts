@@ -3,10 +3,11 @@ import type { Meta, StoryObj } from '@storybook/vue3';
 import { h, ref } from 'vue';
 import AppGameControls from '../ui/AppGameControls/AppGameControls.vue';
 import AppModal from '../ui/AppModal/AppModal.vue';
+import AppPlayerRow from '../ui/AppPlayerRow/AppPlayerRow.vue';
 import AppThresholdForm from '../ui/AppThresholdForm/AppThresholdForm.vue';
 import AppToast from '../ui/AppToast/AppToast.vue';
 import type { ConsoleStatus } from '../ui/gameTypes';
-import { stack } from './lac'; // also loads the catalog's texts
+import { stack, teams } from './lac'; // also loads the catalog's texts
 
 // Declared, or Storybook drops them from the URL.
 const meta = {
@@ -76,3 +77,30 @@ export const HlaseniVDialogu: Story = {
     name: 'Hlášení v dialogu',
     render: () => ({ setup: () => () => h(AppModal, { open: true, title: 'Oprava' }, () => h(toasts)) }),
 };
+
+/** Collapsed rows with each kind of choice; a row keeps what is picked, "Znovu" puts the first choice back. */
+const chosen = {
+    setup() {
+        const first = [0, 2, 5, null] as const;
+        const rows = [459, 550].flatMap((width) => first.map((team) => ({ width, team, id: `${width}-${team ?? 'none'}` })));
+        const picked = ref<Record<string, number | null>>({});
+        const value = (row: (typeof rows)[number]) => (row.id in picked.value ? picked.value[row.id]! : row.team);
+        return () =>
+            stack([
+                button('Znovu', () => (picked.value = {})),
+                ...rows.map((row) =>
+                    h('div', { style: { inlineSize: `${row.width}px` }, 'data-row': row.id }, [
+                        h(AppPlayerRow, {
+                            teams,
+                            vest: { num: 1, type: 'vest', status: 'ok', info: '' },
+                            player: { name: 'Hráč', team: value(row), vip: false, birthday: false, skill: 1 },
+                            onUpdate: (change: { team?: number | null }) => {
+                                if ('team' in change) picked.value = { ...picked.value, [row.id]: change.team! };
+                            },
+                        }),
+                    ]),
+                ),
+            ]);
+    },
+};
+export const VyberTymu: Story = { name: 'Výběr týmu v řádku', render: () => chosen };

@@ -30,31 +30,65 @@ const root = ref<HTMLElement>();
 const open = ref(false);
 /** When a tap opened it: a second tap of a double tap must not choose (or clear) a team. */
 let tapped = -Infinity;
+/** Hover or the keyboard opened it and the pointer has not left the collapsed segment's place: the first click there does nothing. */
+let fresh = false;
+/** Open, the track moves by this: the chosen team (or the first) stays where it was, unless the row's edge is nearer. */
+const shift = ref(0);
 
 const collapsedNow = () => root.value!.querySelector<HTMLElement>('.app-team-picker__track')!.offsetWidth > root.value!.clientWidth + 1;
+const onSpot = (event: MouseEvent) => {
+    const box = root.value!.getBoundingClientRect();
+    return event.clientX >= box.left && event.clientX <= box.right && event.clientY >= box.top && event.clientY <= box.bottom;
+};
+
+function show() {
+    if (open.value || !collapsedNow()) return;
+    const box = root.value!.getBoundingClientRect();
+    const width = root.value!.querySelector<HTMLElement>('.app-team-picker__track')!.offsetWidth;
+    // Inside the row (or the page): a team outside it could not be picked.
+    const bounds = (root.value!.closest('[data-picker-bounds]') ?? document.documentElement).getBoundingClientRect();
+    const left = Math.max(bounds.left, Math.min(box.left - index.value * box.width, bounds.right - width));
+    shift.value = left - box.left;
+    open.value = true;
+}
 
 // The first tap on a collapsed picker (collapsed by the prop or by a narrow row) only opens it: a finger cannot hover, and the
 // visible team is the chosen one, which a click would clear. Keyboard clicks (detail 0) choose as usual.
 function onClickCapture(event: MouseEvent) {
     if (event.detail === 0) return;
     const opens = !open.value && collapsedNow();
-    if (!opens && !(open.value && event.timeStamp - tapped < 350)) return;
+    const ignored = open.value && ((fresh && onSpot(event)) || event.timeStamp - tapped < 350);
+    fresh = false;
+    if (!opens && !ignored) return;
     event.preventDefault();
     event.stopPropagation();
     if (opens) {
-        open.value = true;
+        show();
         tapped = event.timeStamp;
     }
 }
 // Hover and keyboard focus open it too; the open segments lie over the neighbours, nothing moves.
-function onPointer(event: PointerEvent, inside: boolean) {
-    if (event.pointerType === 'mouse') open.value = inside;
+function onPointerenter(event: PointerEvent) {
+    if (event.pointerType !== 'mouse' || open.value) return;
+    show();
+    fresh = true;
+}
+function onPointermove(event: PointerEvent) {
+    if (fresh && !onSpot(event)) fresh = false;
+}
+function onPointerleave(event: PointerEvent) {
+    if (event.pointerType === 'mouse') open.value = false;
 }
 function onFocusin(event: FocusEvent) {
-    if ((event.target as Element).matches(':focus-visible')) open.value = true;
+    if (open.value || !(event.target as Element).matches(':focus-visible')) return;
+    show();
+    fresh = true;
 }
+// Only when the focus went to another element: a press on a segment's label blurs the focused radio first, and closing then
+// would move the segment away from under the pointer. A press elsewhere closes it through onOutside.
 function onFocusout(event: FocusEvent) {
-    if (!root.value!.contains(event.relatedTarget as Node | null)) open.value = false;
+    const to = event.relatedTarget as Node | null;
+    if (to && !root.value!.contains(to)) open.value = false;
 }
 const onOutside = (event: Event) => {
     if (!root.value?.contains(event.target as Node)) open.value = false;
@@ -90,11 +124,12 @@ function toggle(key: TeamKey) {
         :data-collapsed="collapsed || undefined"
         :data-open="open || undefined"
         @click.capture="onClickCapture"
-        @pointerenter="onPointer($event, true)"
-        @pointerleave="onPointer($event, false)"
+        @pointerenter="onPointerenter"
+        @pointermove="onPointermove"
+        @pointerleave="onPointerleave"
         @focusin="onFocusin"
         @focusout="onFocusout"
-        :style="{ '--team-index': index, '--team-count': shown.length }"
+        :style="{ '--team-index': index, '--team-count': shown.length, '--team-shift': `${shift}px` }"
     >
         <span :id="`${id}-clear`" class="visually-hidden">{{ langText('game.row.teamClear') }}</span>
         <div class="app-team-picker__track">

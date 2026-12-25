@@ -43,7 +43,7 @@ const nextSkill = () => emit('update', { skill: ((props.player.skill % props.max
 
 <template>
     <div class="app-player-row" role="group" :aria-label="vestName" :data-target="target || undefined" :data-notice="why ? true : undefined">
-        <div class="app-player-row__line">
+        <div class="app-player-row__line" data-picker-bounds>
             <AppVestNumber
                 :vest="vest"
                 :team="solo ? undefined : team"

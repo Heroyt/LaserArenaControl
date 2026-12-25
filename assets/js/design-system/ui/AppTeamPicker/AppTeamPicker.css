@@ -71,9 +71,9 @@
         overflow: visible;
     }
 
-    /* --team-lead: the segments to the left of the picker's place; the chosen one stays put unless its container says otherwise. */
+    /* --team-shift (set by the component when it opens) keeps the chosen segment where it was, inside the row. */
     .app-team-picker[data-collapsed][data-open] .app-team-picker__track {
-        translate: calc(-1 * var(--team-lead, var(--team-index)) * var(--team-segment-inline-size)) 0;
+        translate: var(--team-shift) 0;
         box-shadow: var(--shadow-overlay);
     }
 

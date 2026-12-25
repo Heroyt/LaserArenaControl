@@ -5,7 +5,7 @@
     .app-player-row {
         --link-color: var(--accent);
         --team-index: 0;
-        --team-count: 6;
+        --team-shift: 0;
 
         position: relative;
         container: app-player-row / inline-size;
@@ -202,11 +202,9 @@
     }
 
     @container app-player-row (width < 37.5rem) {
-        /* As the picker's own collapsed state: one segment's place, the open ones over the name. */
+        /* As the picker's own collapsed state: one segment's place, the open ones over the neighbours. */
         .app-player-row .app-player-row__teams {
             max-inline-size: var(--team-segment-inline-size);
-            /* To the left only: the controls on the right are narrower than the other teams. */
-            --team-lead: calc(var(--team-count) - 1);
         }
 
         .app-player-row .app-player-row__teams .app-team-picker__track {
@@ -220,7 +218,7 @@
         }
 
         .app-player-row .app-player-row__teams[data-open] .app-team-picker__track {
-            translate: calc(-1 * var(--team-lead) * var(--team-segment-inline-size)) 0;
+            translate: var(--team-shift) 0;
             box-shadow: var(--shadow-overlay);
         }
     }

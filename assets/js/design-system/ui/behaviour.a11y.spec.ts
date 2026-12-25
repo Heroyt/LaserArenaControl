@@ -1,6 +1,6 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
-import { openStory } from './a11y-harness';
+import { openStory, pressTab } from './a11y-harness';
 
 // What LAC's components promise by behaviour, in Chromium and WebKit (docs/adr/0009).
 
@@ -137,18 +137,22 @@ test.describe('a narrow player row by touch', () => {
 
         for (const [index, box] of before.entries()) {
             if ((await picker.getAttribute('data-open')) === null) await open();
+            // The name's far end: an open picker may cover the rest of it.
+            const x = index === 0 ? box!.x + 8 : box!.x + box!.width / 2;
+            const y = box!.y + box!.height / 2;
+            // What the finger sees there is what reacts, and nothing else: the neighbour, or the segment lying over it.
+            const seen = await page.evaluate(
+                ([x, y]) => document.elementFromPoint(x!, y!)!.closest('button, input, .app-team-picker__team')!.className,
+                [x, y],
+            );
             if (index === 0) {
-                // The open picker covers most of the name: its far end stays. A mouse click, for a finger so near the picker's
-                // edge would be moved onto it by the browser's touch adjustment.
-                await page.mouse.click(box!.x + 8, box!.y + box!.height / 2);
+                // A mouse click, for a finger so near the picker's edge would be moved onto it by the browser's touch adjustment.
+                await page.mouse.click(x, y);
             } else {
-                await page.touchscreen.tap(box!.x + box!.width / 2, box!.y + box!.height / 2);
+                await page.touchscreen.tap(x, y);
             }
             // Polled: WebKit may deliver the click after the tap has returned.
-            await expect
-                .poll(hit)
-                .toContain(['app-player-row__name', 'app-player-row__birthday', 'app-player-row__vip', 'app-player-row__clear'][index]);
-            await expect(chosen).toBeChecked();
+            await expect.poll(hit).toBe(seen);
         }
     });
 });
@@ -227,4 +231,132 @@ test('AppToast › over an open dialog the announcement is inside it', async ({ 
     await openStory(page, 'lac-chování--hlaseni-v-dialogu');
     await page.getByRole('button', { name: 'Chyba', exact: true }).click();
     await expect(page.locator('dialog[open] [role="alert"]')).toContainText('Spojení se ztratilo.');
+});
+
+// A collapsed row's picker shows only the chosen team. A click on that place, without moving the pointer, never changes or
+// clears it, however the picker was opened; another segment, or a second click on the chosen one, does.
+test.describe('AppPlayerRow › the team picker of a narrow row', () => {
+    const rows = ['459-0', '459-2', '459-5', '459-none', '550-0', '550-2', '550-5', '550-none'];
+    const story = async (page: Page) => {
+        await openStory(page, 'lac-chování--vyber-tymu');
+        // The reduced-motion reset moves everything through a 0.01 ms transition: give it a frame.
+        return () => page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+    };
+    const parts = (page: Page, id: string) => {
+        const picker = page.locator(`[data-row="${id}"] .app-team-picker`);
+        return {
+            picker,
+            chosen: () => picker.evaluate((element) => element.querySelector<HTMLInputElement>('input:checked')?.value ?? 'none'),
+            spot: async () => {
+                await picker.scrollIntoViewIfNeeded();
+                const box = (await picker.boundingBox())!;
+                return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+            },
+            segment: async (team: number) => {
+                const box = (await picker.locator(`label:has(input[value="${team}"])`).boundingBox())!;
+                return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+            },
+        };
+    };
+
+    for (const wait of [0, 100, 1000]) {
+        test(`one mouse click ${wait} ms after hovering leaves the team`, async ({ page }) => {
+            const frame = await story(page);
+            for (const id of rows) {
+                const { chosen, spot } = parts(page, id);
+                const before = await chosen();
+                const at = await spot();
+                await page.mouse.move(at.x, at.y);
+                await frame();
+                await page.waitForTimeout(wait);
+                await page.mouse.down();
+                await page.mouse.up();
+                await frame();
+                expect(await chosen(), id).toBe(before);
+                await page.mouse.move(0, 0);
+            }
+        });
+    }
+
+    test('by mouse, every other segment chooses its team and a second click on the chosen one clears it', async ({ page }) => {
+        const frame = await story(page);
+        for (const id of rows) {
+            const { chosen, spot, segment } = parts(page, id);
+            for (const team of [0, 1, 2, 3, 4, 5]) {
+                if (String(team) === (await chosen())) continue;
+                await page.mouse.move(0, 0);
+                const at = await spot();
+                await page.mouse.move(at.x, at.y);
+                await frame();
+                const to = await segment(team);
+                // A segment lying on the collapsed place (no team chosen, at the row's edge) takes a second, separate click.
+                const box = (await parts(page, id).picker.boundingBox())!;
+                if (to.x >= box.x && to.x <= box.x + box.width) {
+                    await page.mouse.click(to.x, to.y);
+                    await frame();
+                }
+                await page.mouse.click(to.x, to.y);
+                await frame();
+                expect(await chosen(), `${id} → ${team}`).toBe(String(team));
+            }
+            // Choosing closed it: the next hover opens it, the first click on the spot does nothing, the one after clears.
+            await page.mouse.move(0, 0);
+            const at = await spot();
+            await page.mouse.move(at.x, at.y);
+            await frame();
+            await page.mouse.click(at.x, at.y);
+            expect(await chosen(), id).toBe('5');
+            await page.waitForTimeout(400);
+            const own = await segment(5);
+            await page.mouse.click(own.x, own.y);
+            await frame();
+            expect(await chosen(), id).toBe('none');
+        }
+    });
+
+    test('after the keyboard opened it, one click on the spot leaves the team', async ({ page }) => {
+        const frame = await story(page);
+        for (const id of rows) {
+            const { picker, chosen, spot } = parts(page, id);
+            const before = await chosen();
+            const at = await spot();
+            // Focus as Tab gives it: from the search button before the picker.
+            await page.locator(`[data-row="${id}"] .app-player-row__search`).focus();
+            await pressTab(page);
+            await expect(picker).toHaveAttribute('data-open', 'true');
+            await frame();
+            await page.mouse.click(at.x, at.y);
+            await frame();
+            expect(await chosen(), id).toBe(before);
+            await page.mouse.move(0, 0);
+        }
+    });
+
+    test.describe('by touch', () => {
+        test.use({ viewport: { width: 810, height: 1080 }, hasTouch: true, isMobile: true });
+
+        test('a tap and a double tap leave the team, a tap on another segment chooses it', async ({ page }) => {
+            const frame = await story(page);
+            for (const id of rows) {
+                const { picker, chosen, spot, segment } = parts(page, id);
+                const before = await chosen();
+                const at = await spot();
+                await page.touchscreen.tap(at.x, at.y);
+                await frame();
+                await expect(picker, id).toHaveAttribute('data-open', 'true');
+                await page.touchscreen.tap(at.x, at.y);
+                await frame();
+                expect(await chosen(), id).toBe(before);
+                for (const team of [1, 4]) {
+                    await page.touchscreen.tap(0, 0);
+                    await page.touchscreen.tap(at.x, at.y);
+                    await frame();
+                    await page.waitForTimeout(400);
+                    const to = await segment(team);
+                    await page.touchscreen.tap(to.x, to.y);
+                    await expect.poll(chosen, { message: `${id} → ${team}` }).toBe(String(team));
+                }
+            }
+        });
+    });
 });

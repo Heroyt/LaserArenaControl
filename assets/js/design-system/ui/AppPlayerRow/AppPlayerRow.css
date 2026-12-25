@@ -5,6 +5,7 @@
     .app-player-row {
         --link-color: var(--accent);
         --team-index: 0;
+        --team-count: 6;
 
         position: relative;
         container: app-player-row / inline-size;

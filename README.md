@@ -24,7 +24,7 @@ workflow on that branch until the last installation has been moved ([ADR 0006](d
 
 ## Installation
 
-An arena runs the production images: see [docker/README.md](docker/README.md). What follows is for running the
+An arena will run the production images: see [docker/README.md](docker/README.md). What follows is for running the
 checkout itself.
 
 Set the database password in `DB_PASSWORD` (there is no default, see `.env.example`).

@@ -88,4 +88,15 @@ test.describe('AppCheckbox', () => {
         await pressTab(page);
         await expect(page.getByRole('link', { name: 'terms of service' })).toBeFocused();
     });
+
+    test("keeps the caller's aria-describedby and aria-invalid, joined with the hint and the error", async ({ page }) => {
+        await openStory(page, 'components-appcheckbox--caller-described-by');
+        const box = page.getByRole('checkbox', { name: 'Send me the receipt by email' });
+        await expect(box).toHaveAttribute('aria-describedby', 'story-terms-note');
+        await expect(box).toHaveAttribute('aria-invalid', 'true');
+        await expect(box).toHaveAccessibleDescription('The terms changed on 1 December.');
+
+        await openStory(page, 'components-appcheckbox--caller-described-by-with-hint');
+        await expect(box).toHaveAccessibleDescription('The terms changed on 1 December. One email, right after the payment.');
+    });
 });

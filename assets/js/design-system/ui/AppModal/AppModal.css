@@ -28,10 +28,6 @@
         font-weight: var(--weight-heading);
     }
 
-    .app-modal[data-dismissible='false'] .app-dialog__header .app-button {
-        display: none;
-    }
-
     .app-modal .app-dialog__body {
         padding: var(--space-m);
     }

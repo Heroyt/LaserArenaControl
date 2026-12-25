@@ -59,6 +59,56 @@ export const Invalid: Story = {
     args: { hint: 'We only use it to send the receipt.', error: 'Enter an email address like name@example.com.' },
 };
 export const Disabled: Story = { args: { disabled: true, hint: 'Set by your administrator.' } };
+/** The caller's own description and invalid state are kept, joined with the hint and the error. */
+export const CallerDescribedBy: Story = {
+    render: (args) => ({
+        setup() {
+            const value = ref('');
+            return () =>
+                h('div', [
+                    h('p', { id: 'story-note' }, 'The address is shared with the courier.'),
+                    h(AppTextField, {
+                        ...args,
+                        'aria-describedby': 'story-note',
+                        modelValue: value.value,
+                        'onUpdate:modelValue': (next: string) => (value.value = next),
+                    }),
+                ]);
+        },
+    }),
+};
+export const CallerDescribedByWithHintAndError: Story = {
+    ...CallerDescribedBy,
+    args: { hint: 'We only use it to send the receipt.', error: 'Enter an email address.' },
+};
+/** The model as the parent sees it, for the composition of an IME. */
+export const ModelEcho: Story = {
+    args: { label: 'Name', type: 'text', name: 'name', autocomplete: undefined },
+    render: (args) => ({
+        setup() {
+            const value = ref('');
+            return () =>
+                h('div', [
+                    h(AppTextField, { ...args, modelValue: value.value, 'onUpdate:modelValue': (next: string) => (value.value = next) }),
+                    h('output', { 'data-testid': 'model' }, value.value),
+                ]);
+        },
+    }),
+};
+/** `type="number"`: the model is the input's text, like every other type. */
+export const NumberType: Story = {
+    args: { label: 'Quantity', type: 'number', name: 'quantity', autocomplete: undefined },
+    render: (args) => ({
+        setup() {
+            const value = ref('');
+            return () =>
+                h('div', [
+                    h(AppTextField, { ...args, modelValue: value.value, 'onUpdate:modelValue': (next: string) => (value.value = next) }),
+                    h('output', { 'data-testid': 'model-type' }, typeof value.value),
+                ]);
+        },
+    }),
+};
 export const Password: Story = {
     args: { label: 'Password', type: 'password', name: 'password', autocomplete: 'current-password', required: true },
 };

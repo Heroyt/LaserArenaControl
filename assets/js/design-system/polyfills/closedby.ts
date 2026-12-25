@@ -7,7 +7,8 @@ export function installClosedby(): void {
         // A click on the ::backdrop is dispatched to the dialog itself: tell it from a click on the dialog's own padding.
         const box = dialog.getBoundingClientRect();
         const outside = event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom;
-        if (outside) dialog.close();
+        // A light dismiss is a close request: `cancel` first, as the browser fires it, so that a listener can keep the dialog open.
+        if (outside && dialog.dispatchEvent(new Event('cancel', { cancelable: true }))) dialog.close();
     });
     // Esc on a dialog that nobody but the program may close.
     document.addEventListener(

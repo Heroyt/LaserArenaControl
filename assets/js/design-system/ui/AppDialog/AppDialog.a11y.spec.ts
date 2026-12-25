@@ -67,6 +67,29 @@ test.describe('AppDialog', () => {
         await expect(opener).toBeFocused();
     });
 
+    test('reopened in the same moment as it closes, it stays open', async ({ page }) => {
+        await openStory(page, 'components-appdialog--closed');
+        const opener = page.getByRole('button', { name: 'Delete the draft' });
+        const dialog = page.getByRole('dialog', { name: 'Delete the draft?' });
+        await opener.click();
+        await expect(dialog).toBeVisible();
+
+        // Closed, and opened again before the browser delivers the `close` event (a task later); then the event and Vue's update after it.
+        const openAfterLateClose = await page.evaluate(async () => {
+            const element = document.querySelector('dialog');
+            const late = new Promise((resolve) => element?.addEventListener('close', resolve, { once: true }));
+            const buttons = [...document.querySelectorAll('button')];
+            buttons.find((button) => button.getAttribute('aria-label') === 'Close')?.click();
+            for (let i = 0; i < 3; i++) await Promise.resolve();
+            buttons.find((button) => button.textContent?.trim() === 'Delete the draft')?.click();
+            await late;
+            await new Promise((resolve) => setTimeout(resolve));
+            return element?.open;
+        });
+        expect(openAfterLateClose).toBe(true);
+        await expect(dialog).toBeVisible();
+    });
+
     test('closedby: a click outside closes it, and "none" refuses Esc and a click', async ({ page }) => {
         await openStory(page, 'components-appdialog--closed');
         const dialog = page.getByRole('dialog', { name: 'Delete the draft?' });
@@ -79,6 +102,38 @@ test.describe('AppDialog', () => {
         await page.getByRole('button', { name: 'Delete the draft' }).click();
         await expect(dialog).toBeVisible();
         await page.keyboard.press('Escape');
+        await page.mouse.click(2, 2);
+        await expect(dialog).toBeVisible();
+    });
+
+    test('closedby="none" offers no close button: only the program and its own commands close it', async ({ page }) => {
+        await openStory(page, 'components-appdialog--closed', { closedby: 'none' });
+        const dialog = page.getByRole('dialog', { name: 'Delete the draft?' });
+        await page.getByRole('button', { name: 'Delete the draft' }).click();
+        await expect(dialog).toBeVisible();
+        await expect(dialog.getByRole('button', { name: 'Close' })).toHaveCount(0);
+        await dialog.getByRole('button', { name: 'Keep it' }).click();
+        await expect(dialog).toBeHidden();
+    });
+
+    test('a click outside asks first: a cancel listener can keep the dialog open', async ({ page }) => {
+        await openStory(page, 'components-appdialog--cancel-keeps-open');
+        const dialog = page.getByRole('dialog', { name: 'Delete the draft?' });
+        await page.getByRole('button', { name: 'Delete the draft' }).click();
+        await expect(dialog).toBeVisible();
+        await page.mouse.click(2, 2);
+        await expect(dialog).toBeVisible();
+    });
+
+    test('a click outside asks first also where the polyfill provides closedby', async ({ page }) => {
+        // The browsers of this suite know `closedby`: without the property the loader takes the polyfill, as an older browser does.
+        await page.addInitScript(() => {
+            delete (HTMLDialogElement.prototype as { closedBy?: string }).closedBy;
+        });
+        await openStory(page, 'components-appdialog--cancel-keeps-open');
+        const dialog = page.getByRole('dialog', { name: 'Delete the draft?' });
+        await page.getByRole('button', { name: 'Delete the draft' }).click();
+        await expect(dialog).toBeVisible();
         await page.mouse.click(2, 2);
         await expect(dialog).toBeVisible();
     });

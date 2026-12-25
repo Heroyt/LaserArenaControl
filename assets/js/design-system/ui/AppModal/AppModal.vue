@@ -24,7 +24,6 @@ const emit = defineEmits<{ close: [] }>();
         :closedby="dismissible ? 'any' : 'none'"
         :close-label="langText('game.ui.close')"
         :data-size="size"
-        :data-dismissible="dismissible"
         :data-plain="plain || undefined"
         @close="emit('close')"
     >

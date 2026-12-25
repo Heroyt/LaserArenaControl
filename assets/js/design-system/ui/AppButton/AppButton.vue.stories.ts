@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/vue3';
-import { h } from 'vue';
+import { h, ref } from 'vue';
 import AppButton from './AppButton.vue';
 
 const meta = {
@@ -26,6 +26,33 @@ export const Disabled: Story = { args: { disabled: true } };
 export const Loading: Story = { args: { loading: true } };
 export const AsLink: Story = { args: { href: '#target' } };
 export const DisabledLink: Story = { args: { href: '#target', disabled: true } };
+/** A link whose action starts when it is activated: it shows the pending state and keeps the focus. */
+export const LinkStartsLoading: Story = {
+    render: (args) => ({
+        setup() {
+            const loading = ref(false);
+            const activations = ref(0);
+            return () =>
+                h('div', { class: 'app-cluster' }, [
+                    h(
+                        AppButton,
+                        {
+                            ...args,
+                            href: '#export',
+                            loading: loading.value,
+                            onClick: (event: MouseEvent) => {
+                                event.preventDefault();
+                                activations.value += 1;
+                                loading.value = true;
+                            },
+                        },
+                        () => 'Export the report',
+                    ),
+                    h('output', { 'data-testid': 'activations' }, String(activations.value)),
+                ]);
+        },
+    }),
+};
 
 export const Sizes: Story = {
     render: () => ({

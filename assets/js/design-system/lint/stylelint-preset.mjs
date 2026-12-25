@@ -4,8 +4,8 @@ import componentScope from './stylelint-plugin.mjs';
 
 // Colour properties take a token or a keyword that carries no colour of its own.
 const COLOUR_PROPERTIES = ['/color$/', 'fill', 'stroke'];
-// A colour function with no token in it, in any property (a shorthand such as `border` included).
-const COLOUR_LITERAL = '/^(?!.*var\\(--).*\\b(rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\\(/i';
+// A colour function with no token in its own arguments (one level of nested parentheses, such as calc(), included), in any property (a shorthand such as `border` included), also next to a token elsewhere in the value.
+const COLOUR_LITERAL = '/\\b(rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\\((?!(?:[^()]|\\([^()]*\\))*var\\(\\s*--)(?:[^()]|\\([^()]*\\))*\\)/i';
 
 // A compound selector of html, body or :root (alone, in :is()/:where()/:global()) that carries a :has().
 const ROOT_HAS = '/(^|[\\s>+~(,])(html|body|:root)(?![\\w-])[^\\s>+~,]*:has\\(/';

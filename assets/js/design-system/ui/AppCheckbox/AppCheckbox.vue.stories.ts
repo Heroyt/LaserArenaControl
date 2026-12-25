@@ -47,6 +47,17 @@ export const Invalid: Story = {
 };
 export const Disabled: Story = { args: { disabled: true, hint: 'Not available for this plan.' } };
 export const DisabledChecked: Story = { args: { disabled: true, modelValue: true } as Story['args'] };
+/** The caller's own description and invalid state are kept, joined with the hint and the error. */
+export const CallerDescribedBy: Story = {
+    render: (args) => ({
+        setup: () => () =>
+            h('div', [
+                h('p', { id: 'story-terms-note' }, 'The terms changed on 1 December.'),
+                h(AppCheckbox, { ...args, 'aria-describedby': 'story-terms-note', 'aria-invalid': 'true' }),
+            ]),
+    }),
+};
+export const CallerDescribedByWithHint: Story = { ...CallerDescribedBy, args: { hint: 'One email, right after the payment.' } };
 export const LabelWithLink: Story = {
     render: (args) => ({
         setup: () => () =>

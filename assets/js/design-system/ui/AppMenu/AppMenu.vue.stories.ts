@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/vue3';
-import { h } from 'vue';
+import { h, ref } from 'vue';
+import AppDialog from '../AppDialog/AppDialog.vue';
 import AppMenu from './AppMenu.vue';
 
 const meta = {
@@ -28,3 +29,17 @@ type Story = StoryObj<typeof meta>;
 /** Closed: a button. Enter, Space or the Down arrow open it. */
 export const Closed: Story = {};
 export const Disabled: Story = { args: { disabled: true } };
+
+/** In a modal dialog: the menu opens above the dialog and works, though the page behind the dialog is inert. */
+export const InDialog: Story = {
+    render: (args) => ({
+        setup() {
+            const chosen = ref('');
+            return () =>
+                h(AppDialog, { title: 'Draft actions', open: true }, () => [
+                    h(AppMenu, { ...args, onSelect: (id: string) => (chosen.value = id) }),
+                    h('p', { role: 'status' }, chosen.value ? `Chosen: ${chosen.value}` : 'Nothing chosen'),
+                ]);
+        },
+    }),
+};

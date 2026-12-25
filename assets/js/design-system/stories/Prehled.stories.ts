@@ -35,7 +35,6 @@ const dialog = () =>
         {
             class: 'app-dialog app-modal',
             open: true,
-            'data-dismissible': 'false',
             'aria-label': 'Stahují se výsledky',
             style: { position: 'static', margin: 0, inlineSize: '31.25rem' },
         },

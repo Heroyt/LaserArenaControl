@@ -16,6 +16,7 @@
     }
 
     .app-dialog::backdrop {
+        /* stylelint-disable-next-line declaration-property-value-disallowed-list -- the backdrop dims the page in every theme: a fixed black, tinted by the surface */
         background: color-mix(in oklab, var(--surface) 20%, oklch(0 0 0 / 0.6));
     }
 

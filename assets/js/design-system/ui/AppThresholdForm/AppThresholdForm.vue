@@ -28,8 +28,7 @@ watch(
     },
     { immediate: true },
 );
-// A number input hands over a number although its model is a string.
-const submit = () => emit('save', { charge: Number(form.charge), empty: String(form.empty) === '' ? null : Number(form.empty) });
+const submit = () => emit('save', { charge: Number(form.charge), empty: form.empty === '' ? null : Number(form.empty) });
 </script>
 
 <template>

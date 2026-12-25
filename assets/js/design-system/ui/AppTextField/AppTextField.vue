@@ -46,10 +46,23 @@ const generatedId = useId();
 const inputId = computed(() => props.id ?? generatedId);
 const hintId = computed(() => `${inputId.value}-hint`);
 const errorId = computed(() => `${inputId.value}-error`);
-const describedBy = computed(() => [props.hint ? hintId.value : '', props.error ? errorId.value : ''].filter(Boolean).join(' ') || undefined);
+// The caller's own `aria-describedby` comes first, then the hint and the error; the caller's `aria-invalid` holds unless there is an error.
+const describedBy = computed(
+    () => [attrs['aria-describedby'], props.hint ? hintId.value : '', props.error ? errorId.value : ''].filter(Boolean).join(' ') || undefined,
+);
+const invalid = computed(() => (props.error ? 'true' : (attrs['aria-invalid'] as 'true' | 'false' | boolean | undefined)));
+
+const OWN = new Set(['class', 'aria-describedby', 'aria-invalid']);
 
 function inputAttributes() {
-    return Object.fromEntries(Object.entries(attrs).filter(([name]) => name !== 'class'));
+    return Object.fromEntries(Object.entries(attrs).filter(([name]) => !OWN.has(name)));
+}
+
+// The model is the input's text for every type, `number` included, as `<input>.value` is: Vue's v-model would turn a number input's text into a number.
+// As v-model does, the text of an IME composition reaches the model when the composition ends, not with each keystroke in it.
+function onInput(event: Event) {
+    if ((event as InputEvent).isComposing) return;
+    model.value = (event.target as HTMLInputElement).value;
 }
 </script>
 
@@ -63,7 +76,7 @@ function inputAttributes() {
         <input
             v-bind="inputAttributes()"
             :id="inputId"
-            v-model="model"
+            :value="model"
             class="app-text-field__control"
             :type="type"
             :name="name"
@@ -71,8 +84,10 @@ function inputAttributes() {
             :required="required"
             :disabled="disabled"
             :readonly="readonly"
-            :aria-invalid="error ? 'true' : undefined"
+            :aria-invalid="invalid"
             :aria-describedby="describedBy"
+            @input="onInput"
+            @compositionend="onInput"
         />
         <p v-if="error" :id="errorId" class="app-text-field__error">{{ error }}</p>
     </div>

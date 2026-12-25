@@ -15,7 +15,10 @@ const props = withDefaults(
         title: string;
         /** The accessible name of the close button. */
         closeLabel?: string;
-        /** Who may close it: `any` (Esc and a click outside), `closerequest` (Esc only) or `none` (only the program). */
+        /**
+         * Who may close it: `any` (Esc, a click outside and the close button), `closerequest` (Esc and the close button) or `none` (only the
+         * program and the dialog's own controls, such as a footer button with `command="close"`: there is no close button).
+         */
         closedby?: 'any' | 'closerequest' | 'none';
     }>(),
     { closeLabel: 'Close', closedby: 'any' },
@@ -60,7 +63,9 @@ function onKeydown(event: KeyboardEvent) {
     }
 }
 
+// The browser delivers `close` a task after the dialog closed: when it was opened again in between, the event is late and the model stays open.
 function onClose() {
+    if (dialog.value?.open) return;
     open.value = false;
     emit('close');
 }
@@ -92,7 +97,7 @@ defineExpose({
     <dialog ref="dialog" class="app-dialog" :aria-labelledby="titleId" :closedby="closedby" @cancel="onCancel" @keydown="onKeydown" @close="onClose">
         <div class="app-dialog__header">
             <h2 :id="titleId" class="app-dialog__title">{{ title }}</h2>
-            <AppButton variant="ghost" size="s" :aria-label="closeLabel" @click="open = false">
+            <AppButton v-if="closedby !== 'none'" variant="ghost" size="s" :aria-label="closeLabel" @click="open = false">
                 <span aria-hidden="true">&times;</span>
             </AppButton>
         </div>

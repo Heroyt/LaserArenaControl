@@ -39,6 +39,17 @@ export const Open: Story = {
     }),
 };
 
+/** A light dismiss asks first: a `cancel` listener that calls `preventDefault()` keeps the dialog open. */
+export const CancelKeepsOpen: Story = {
+    render: (args) => ({
+        setup: () => () =>
+            h('div', [
+                h(AppButton, { commandfor: 'story-dialog', command: 'show-modal' }, () => 'Delete the draft'),
+                h(AppDialog, { ...args, id: 'story-dialog', onCancel: (event: Event) => event.preventDefault() }, { default: body, footer }),
+            ]),
+    }),
+};
+
 export const WithoutFooter: Story = {
     render: (args) => ({
         setup: () => () => h(AppDialog, { ...args, id: 'story-dialog', open: true }, { default: body }),

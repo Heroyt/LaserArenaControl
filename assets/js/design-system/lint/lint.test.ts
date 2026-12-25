@@ -159,10 +159,23 @@ describe('stylelint preset of the design system', () => {
         }
     });
 
+    it('rejects a colour literal next to a token in the same value', async () => {
+        expect(await lint('a { box-shadow: 0 0 0 0.1rem var(--accent), 0 0 0 0.2rem rgb(0 0 0); }')).toContain(
+            'declaration-property-value-disallowed-list',
+        );
+        expect(await lint('a { border: thin solid oklch(0.5 0.1 200); outline-color: var(--accent); }')).toContain(
+            'declaration-property-value-disallowed-list',
+        );
+        expect(await lint('a { border: thin solid rgb(0 0 0 / calc(1 / 2)); }')).toContain('declaration-property-value-disallowed-list');
+        expect(await lint('a { outline: thin solid oklch(0.5 0.1 calc(200 + 10)); }')).toContain('declaration-property-value-disallowed-list');
+    });
+
     it('accepts tokens and colours computed from tokens', async () => {
         expect(await lint('a { color: var(--text); background: color-mix(in oklab, var(--accent) 80%, var(--surface)); padding: 0.5rem; }')).toEqual(
             [],
         );
+        expect(await lint('a { outline: thin solid rgb(from var(--accent) r g b / calc(alpha / 2)); }')).toEqual([]);
+        expect(await lint('a { outline: thin solid rgb(from var( --accent) r g b / 0.5); }')).toEqual([]);
     });
 
     it('requires a description on a disable', async () => {

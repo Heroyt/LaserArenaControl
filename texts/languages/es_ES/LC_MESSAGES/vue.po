@@ -64,3 +64,14 @@ msgctxt "shell.theme.toLight"
 msgid "Přepnout na světlý režim"
 msgstr "Cambiar al modo claro"
 
+msgctxt "game.row.birthday"
+msgid "Narozeniny"
+msgstr "Cumpleaños"
+
+msgctxt "game.row.clear"
+msgid "Smazat"
+msgstr "Borrar"
+
+msgctxt "game.ui.close"
+msgid "Zavřít"
+msgstr "Cerrar"

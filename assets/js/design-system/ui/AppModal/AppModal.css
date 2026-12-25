@@ -1,0 +1,43 @@
+/* AppModal: the kit's dialog (.app-dialog) as today's Bootstrap modal: white, lines under the title and above the buttons. */
+@layer reset, tokens, base, layout, components, utilities;
+
+@layer components {
+    .app-modal.app-dialog {
+        --dialog-inline-size: 31.25rem;
+
+        padding: 0;
+        background: var(--surface);
+        box-shadow: var(--shadow-overlay);
+    }
+
+    .app-modal.app-dialog[data-size='xl'] {
+        --dialog-inline-size: 71.25rem;
+    }
+
+    .app-modal .app-dialog__header {
+        align-items: center;
+        margin: 0;
+        padding: var(--space-m);
+        border-block-end: thin solid var(--border);
+    }
+
+    .app-modal .app-dialog__title {
+        font-size: var(--step-1);
+        font-weight: var(--weight-heading);
+    }
+
+    .app-modal[data-dismissible='false'] .app-dialog__header .app-button {
+        display: none;
+    }
+
+    .app-modal .app-dialog__body {
+        padding: var(--space-m);
+    }
+
+    .app-modal .app-dialog__footer {
+        gap: var(--space-xs);
+        margin: 0;
+        padding: var(--space-s) var(--space-m);
+        border-block-start: thin solid var(--border);
+    }
+}

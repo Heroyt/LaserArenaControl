@@ -22,6 +22,15 @@
         --color-red-500: #fa5252;
         --color-green-700: #198754;
         --color-orange-500: #fd7e14;
+        --color-grey-500: #868e96;
+        --color-grey-600: #6c757d;
+        --color-yellow-400: #ffc107;
+        --color-cyan-400: #0dcaf0;
+        --color-purple-300: #b984fa;
+        --color-purple-500: #8832f0;
+        --color-gold-300: #d4c05f;
+        --color-gold-600: #c2a61d;
+        --color-lime-500: #51cf66;
 
         /* Semantic tokens: surfaces and text */
         --surface: light-dark(var(--color-white), var(--color-night-950));
@@ -39,10 +48,23 @@
         --success: var(--color-green-700);
         --warning: var(--color-orange-500);
 
-        /* Colours used as text (frame-only buttons, error and danger texts, links): today's colours darkened (light mode) or
-           lightened (dark mode) just enough for 4.5 : 1, also on the notices' tints. Filled controls keep today's colours. */
-        --accent-text: light-dark(#2570af, #399df0);
-        --danger-text: light-dark(#c03f3f, #fb6868);
+        /* LAC's own colours (the Latte pages' Bootstrap theme), each with the text colour it carries today */
+        --lac-secondary: var(--color-grey-600);
+        --lac-secondary-contrast: var(--color-white);
+        --lac-success-contrast: var(--color-white);
+        --lac-warning: var(--color-yellow-400);
+        --lac-warning-contrast: var(--color-black);
+        --lac-info: var(--color-cyan-400);
+        --lac-info-contrast: var(--color-black);
+        --lac-purple: var(--color-purple-500);
+        --lac-purple-contrast: var(--color-white);
+        --lac-purple-light: var(--color-purple-300);
+        --lac-gold: var(--color-gold-600);
+        --lac-gold-light: var(--color-gold-300);
+        --lac-lime: var(--color-lime-500);
+        --lac-muted: var(--color-grey-500);
+        --lac-shade: var(--color-black);
+        --lac-tint: var(--color-white);
 
         /* Space and radii */
         --space-3xs: 0.125rem;
@@ -70,11 +92,18 @@
         --step-4: 2rem;
         --step-5: 2.5rem;
 
+        --weight-heading: 500;
+
         /* Elevation and layering */
         --shadow-raised: 0 0.125rem 0.25rem rgb(0 0 0 / 7.5%);
         --z-overlay: 1000;
 
+        --shadow-overlay: 0 0.5rem 1rem rgb(0 0 0 / 15%);
+
         /* Component tokens */
+        --control-large-block-size: 3.625rem;
+        --vest-row-block-size: 2.375rem;
+        --team-segment-inline-size: 2rem;
         --control-min-block-size: 2.375rem;
         --button-padding-block: 0.375rem;
         --button-padding-inline: var(--space-s);
@@ -128,22 +157,5 @@
         :root {
             --center-max-inline-size: 81rem;
         }
-    }
-}
-
-@layer components {
-    /* The kit draws its links, errors and danger items in the fill colours; here they take the readable text colours. */
-    a:not([class]),
-    :root .app-link {
-        color: var(--accent-text);
-    }
-
-    :root .app-text-field__error,
-    :root .app-checkbox__error {
-        color: var(--danger-text);
-    }
-
-    :root .app-menu__item[data-variant='danger']:not([data-highlighted]) {
-        color: var(--danger-text);
     }
 }

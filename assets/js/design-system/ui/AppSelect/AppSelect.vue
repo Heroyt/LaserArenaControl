@@ -1,0 +1,66 @@
+<script setup lang="ts">
+import { computed, useId } from 'vue';
+import './AppSelect.css';
+
+/**
+ * A native `<select>` in LAC's look. `floating` puts the label inside the field (today's Bootstrap floating label). The `after` slot
+ * holds buttons attached to the field (shuffle a mode or music).
+ */
+const props = withDefaults(
+    defineProps<{
+        label: string;
+        options: { value: string | number; label: string; group?: string; disabled?: boolean }[];
+        floating?: boolean;
+        hideLabel?: boolean;
+        disabled?: boolean;
+        loading?: boolean;
+        error?: string;
+    }>(),
+    { floating: false, hideLabel: false, disabled: false, loading: false, error: undefined },
+);
+const model = defineModel<string | number | null>({ default: null });
+
+const id = useId();
+const groups = computed(() => {
+    const result = new Map<string, typeof props.options>();
+    for (const option of props.options) {
+        const group = option.group ?? '';
+        const list = result.get(group);
+        if (list) list.push(option);
+        else result.set(group, [option]);
+    }
+    return [...result];
+});
+</script>
+
+<template>
+    <div class="app-select" :data-floating="floating || undefined">
+        <label :for="id" class="app-select__label" :class="{ 'visually-hidden': hideLabel }">{{ label }}</label>
+        <div class="app-select__row">
+            <select
+                :id="id"
+                v-model="model"
+                class="app-select__control"
+                :disabled="disabled || loading"
+                :aria-busy="loading || undefined"
+                :aria-invalid="error ? 'true' : undefined"
+                :aria-describedby="error ? `${id}-error` : undefined"
+            >
+                <template v-for="[group, items] in groups" :key="group">
+                    <optgroup v-if="group" :label="group">
+                        <option v-for="option in items" :key="option.value" :value="option.value" :disabled="option.disabled">
+                            {{ option.label }}
+                        </option>
+                    </optgroup>
+                    <template v-else>
+                        <option v-for="option in items" :key="option.value" :value="option.value" :disabled="option.disabled">
+                            {{ option.label }}
+                        </option>
+                    </template>
+                </template>
+            </select>
+            <slot name="after" />
+        </div>
+        <p v-if="error" :id="`${id}-error`" class="app-select__error">{{ error }}</p>
+    </div>
+</template>

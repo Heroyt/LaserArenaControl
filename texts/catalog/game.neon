@@ -1,0 +1,27 @@
+# Texts of the game components (assets/js/design-system/ui). Czech is the source language.
+game:
+	ui:
+		close: 'Zavřít'
+		error: 'Chyba'
+	control:
+		label: 'Ovládání hry'
+		load: 'Nahrát hru'
+		start: 'Spustit hru'
+		stop: 'Ukončit hru'
+		prepare: 'Připravit hru'
+	row:
+		name: 'Přezdívka hráče na vestě %{vest}'
+		search: 'Vyhledat hráče'
+		move: 'Přesunout hráče na jinou vestu'
+		clear: 'Smazat'
+		birthday: 'Narozeniny'
+		vip: 'VIP'
+		skill: 'Herní schopnost hráče: %{level}'
+		team: 'Tým hráče'
+		vest: 'Stav vesty %{vest}'
+		gun: 'Stav zbraně %{vest}'
+		playable: 'hratelná'
+		broken: 'nefunkční'
+		pack: 'Sada ve vestě %{vest}'
+	timer:
+		label: 'Zbývající čas hry'

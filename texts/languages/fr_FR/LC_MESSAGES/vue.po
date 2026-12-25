@@ -64,3 +64,34 @@ msgctxt "shell.theme.toLight"
 msgid "Přepnout na světlý režim"
 msgstr "Passer en mode clair"
 
+msgctxt "game.control.load"
+msgid "Nahrát hru"
+msgstr "Charger le jeu"
+
+msgctxt "game.control.prepare"
+msgid "Připravit hru"
+msgstr "Préparer le jeu"
+
+msgctxt "game.control.start"
+msgid "Spustit hru"
+msgstr "Lancer le match"
+
+msgctxt "game.control.stop"
+msgid "Ukončit hru"
+msgstr "Arrêter le match"
+
+msgctxt "game.row.birthday"
+msgid "Narozeniny"
+msgstr "Anniversaire"
+
+msgctxt "game.row.clear"
+msgid "Smazat"
+msgstr "Supprimer"
+
+msgctxt "game.row.search"
+msgid "Vyhledat hráče"
+msgstr "Trouver des joueurs"
+
+msgctxt "game.ui.close"
+msgid "Zavřít"
+msgstr "Fermer"

@@ -11,3 +11,10 @@ export { default as AppMenu } from './ui/AppMenu/AppMenu.vue';
 export type { AppMenuItem } from './ui/AppMenu/types';
 export { default as AppSkipLink } from './ui/AppSkipLink/AppSkipLink.vue';
 export { default as AppTextField } from './ui/AppTextField/AppTextField.vue';
+
+// LAC's own components.
+export { default as AppColorButton } from './ui/AppColorButton/AppColorButton.vue';
+export { default as AppModal } from './ui/AppModal/AppModal.vue';
+export { default as AppNotice } from './ui/AppNotice/AppNotice.vue';
+export { default as AppSelect } from './ui/AppSelect/AppSelect.vue';
+export type { ConsoleStatus, PackSign, PlayerEntry, SkillLevel, TeamDef, TeamKey, Vest } from './ui/gameTypes';

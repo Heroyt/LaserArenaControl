@@ -86,10 +86,10 @@
 					// For every page: a cookie of a deeper path, set before `path=/`, would win.
 					for (const segments = window.location.pathname.split('/'); segments.length > 1; segments.pop()) {
 						if (segments.join('/') !== '') {
-							document.cookie = `mode=; max-age=0; path=${segments.join('/')}`;
+							document.cookie = 'mode=; max-age=0; path=' + segments.join('/');
 						}
 					}
-					document.cookie = `mode=${currentColorScheme}; path=/`;
+					document.cookie = 'mode=' + currentColorScheme + '; path=/';
 				});
 			</script>
 		</div>

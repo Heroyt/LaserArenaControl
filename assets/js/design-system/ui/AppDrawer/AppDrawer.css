@@ -1,0 +1,39 @@
+/* AppDrawer: .app-dialog along an edge, full height. data-side start | end, data-size s (25rem) | m (37.5rem) | l (50rem). */
+@layer reset, tokens, base, layout, components, utilities;
+
+@layer components {
+    .app-drawer.app-dialog {
+        --dialog-inline-size: 37.5rem;
+
+        inline-size: min(var(--dialog-inline-size), calc(100% - 3rem));
+        max-block-size: 100dvb;
+        block-size: 100dvb;
+        margin-block: 0;
+        margin-inline: auto 0;
+        border: 0;
+        border-radius: 0;
+        background: var(--surface);
+    }
+
+    .app-drawer.app-dialog[data-side='start'] {
+        margin-inline: 0 auto;
+    }
+
+    .app-drawer.app-dialog[data-size='s'] {
+        --dialog-inline-size: 25rem;
+    }
+
+    .app-drawer.app-dialog[data-size='l'] {
+        --dialog-inline-size: 50rem;
+    }
+
+    .app-drawer .app-dialog__title {
+        font-size: var(--step-1);
+        font-weight: var(--weight-heading);
+    }
+
+    .app-drawer .app-dialog__header .app-button {
+        min-inline-size: var(--control-min-block-size);
+        min-block-size: var(--control-min-block-size);
+    }
+}

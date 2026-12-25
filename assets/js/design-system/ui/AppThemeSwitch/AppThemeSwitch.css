@@ -1,0 +1,15 @@
+/* AppThemeSwitch: a button in the text colour, the icon in the page's colour. */
+@layer reset, tokens, base, layout, components, utilities;
+
+@layer components {
+    .app-theme-switch {
+        min-inline-size: 3rem;
+        min-block-size: 2.875rem;
+        border: 0;
+        border-radius: var(--radius-control);
+        background: var(--text);
+        color: var(--surface);
+        font-size: var(--step-1);
+        cursor: pointer;
+    }
+}

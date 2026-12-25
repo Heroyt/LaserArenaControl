@@ -7,7 +7,7 @@ import { createCatalog, installCatalog, loadLocale, loadTexts, type Locale } fro
 import type { TeamDef } from '../ui/gameTypes';
 
 // The application's Vite plugin loads a component's texts with it; the Storybook has no plugin, so the group is loaded here.
-await loadTexts(['game', 'packs']);
+await loadTexts(['game', 'packs', 'shell']);
 const catalog = createCatalog({ locale: 'cs_CZ' });
 setup((app) => installCatalog(app, catalog));
 

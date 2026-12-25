@@ -67,6 +67,9 @@
         --lac-lime: var(--color-lime-500);
         --lac-muted: var(--color-grey-500);
         --lac-shade: var(--color-black);
+        /* The side panels' tabs (today's darker blue and purple, white letters). */
+        --lac-tab-blue: #2578ce;
+        --lac-tab-purple: #7125cf;
         /* Colours used as text (frame-only buttons, error and danger texts, links): today's colours darkened (light mode) or
            lightened (dark mode) just enough for 4.5 : 1, also on the notices' tints. Filled controls keep today's colours. */
         --accent-text: light-dark(#2570af, #399df0);

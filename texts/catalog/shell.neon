@@ -2,6 +2,7 @@
 shell:
 	navigation:
 		toggle: 'Přepnout navigaci'
+		label: 'Hlavní navigace'
 	theme:
 		toDark: 'Přepnout na tmavý režim'
 		toLight: 'Přepnout na světlý režim'

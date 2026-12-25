@@ -355,6 +355,11 @@ msgid "Načítání"
 msgstr "Chargement en cours"
 
 #: texts/catalog/shell.neon
+msgctxt "shell.navigation.label"
+msgid "Hlavní navigace"
+msgstr "Navigation principale"
+
+#: texts/catalog/shell.neon
 msgctxt "shell.navigation.toggle"
 msgid "Přepnout navigaci"
 msgstr "Afficher ou masquer la navigation"

@@ -10,7 +10,7 @@ use DateTimeImmutable;
  * What the facts about a pack mean. Pure: no database, no clock of its own.
  *
  * - A pack that did not send its results keeps its old level in the console, so that level is shown as the last known one
- *   and not believed.
+ *   and not believed: a later reading of it does not answer the lost result.
  * - "Charged" hides the battery reasons until the console has a newer value or a newer lost result.
  * - "Repaired" hides what happened before it.
  * - Drop-outs count for the last game the pack played.
@@ -52,11 +52,14 @@ final readonly class PackStatusEvaluator
     }
 
     private function battery(PackFacts $facts, PackThresholds $thresholds, DateTimeImmutable $now): ?PackReason {
-        $levelAt = $facts->levelAt();
+        // A pack that did not answer keeps its old level in the console, so a reading does not answer a lost result:
+        // only later results do, or a later contact with the pack.
         $lost = $facts->lostAt !== null
             && ($facts->repairedAt === null || $facts->lostAt > $facts->repairedAt)
-            && ($levelAt === null || $facts->lostAt > $levelAt);
-        $knownAt = $lost ? $facts->lostAt : $levelAt;
+            && ($facts->chargedAt === null || $facts->lostAt > $facts->chargedAt)
+            && ($facts->resultsAt === null || $facts->lostAt > $facts->resultsAt)
+            && ($facts->lastContact === null || $facts->lostAt >= $facts->lastContact);
+        $knownAt = $lost ? $facts->lostAt : $facts->levelAt();
         if ($knownAt === null || ($facts->chargedAt !== null && $facts->chargedAt >= $knownAt)) {
             return null;
         }
@@ -92,7 +95,12 @@ final readonly class PackStatusEvaluator
 
     /** A pack that lost results again and again although its battery is good: a cable or a contact. */
     private function repeated(PackFacts $facts, PackThresholds $thresholds): ?PackReason {
-        if ($facts->lostCount < self::REPEATED_LOSSES || $facts->level === null || $facts->level <= $thresholds->charge) {
+        $levelAt = $facts->levelAt();
+        if (
+            $facts->lostCount < self::REPEATED_LOSSES || $facts->level === null || $facts->level <= $thresholds->charge
+            // A level read before the last loss says nothing about the battery since.
+            || $levelAt === null || ($facts->lostAt !== null && $levelAt < $facts->lostAt)
+        ) {
             return null;
         }
         return new PackReason(

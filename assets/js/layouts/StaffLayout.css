@@ -7,7 +7,7 @@
     }
 
     /* What the keyboard moves to must not end up under it. */
-    :root:has(.staff-layout__header) {
+    :root {
         scroll-padding-block-start: 4rem;
     }
 

@@ -36,6 +36,24 @@
         padding: var(--space-m);
     }
 
+    /* Today's repair dialog: wider, rounder, no lines and a larger title. */
+    .app-modal.app-dialog[data-plain] {
+        --dialog-inline-size: 34rem;
+
+        border: 0;
+        border-radius: 0.75rem;
+    }
+
+    .app-modal[data-plain] .app-dialog__header {
+        padding-block-end: 0;
+        border: 0;
+    }
+
+    .app-modal[data-plain] .app-dialog__title {
+        font-size: var(--step-2);
+        line-height: 1.2;
+    }
+
     .app-modal .app-dialog__footer {
         gap: var(--space-xs);
         margin: 0;

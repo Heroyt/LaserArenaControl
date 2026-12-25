@@ -1,0 +1,26 @@
+/* AppRepairForm: chips, two fields, the effect in small print and the buttons at the end. */
+@layer reset, tokens, base, layout, components, utilities;
+
+@layer components {
+    .app-repair-form {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-xs);
+    }
+
+    .app-repair-form .app-toggle-chips {
+        margin-block-end: var(--space-xs);
+    }
+
+    .app-repair-form__effect {
+        margin: var(--space-xs) 0;
+        color: var(--text-muted);
+        font-size: var(--step--1);
+    }
+
+    .app-repair-form__actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: var(--space-xs);
+    }
+}

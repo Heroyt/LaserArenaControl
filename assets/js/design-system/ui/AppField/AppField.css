@@ -1,0 +1,39 @@
+/* AppField: the kit's text field (.app-text-field) as today's Bootstrap form control. */
+@layer reset, tokens, base, layout, components, utilities;
+
+@layer components {
+    .app-field.app-text-field .app-text-field__label {
+        font-weight: 400;
+    }
+
+    .app-field.app-text-field .app-text-field__control {
+        inline-size: 100%;
+        padding-block: 0.375rem;
+        border-color: var(--border);
+    }
+
+    .app-field.app-text-field input[type='date'] {
+        block-size: var(--control-min-block-size);
+    }
+
+    /* As today: no asterisk at a required field, and the hint under it. */
+    .app-field.app-text-field .app-text-field__required {
+        display: none;
+    }
+
+    .app-field.app-text-field .app-text-field__hint {
+        order: 1;
+    }
+
+    .app-field.app-text-field .app-text-field__control:focus-visible {
+        border-color: var(--accent);
+    }
+
+    .app-field.app-text-field .app-text-field__control[aria-invalid='true'] {
+        border-color: var(--danger);
+    }
+
+    .app-field.app-text-field .app-text-field__error {
+        color: var(--danger-text);
+    }
+}

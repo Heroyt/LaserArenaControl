@@ -1,0 +1,19 @@
+/* AppLink: a plain link looks like the base `a:not([class])`; the button variant uses the .app-button class instead. */
+@layer reset, tokens, base, layout, components, utilities;
+
+@layer components {
+    .app-link {
+        color: var(--accent);
+        text-decoration: underline;
+        text-decoration-thickness: from-font;
+        text-underline-offset: 0.2em;
+    }
+
+    .app-link:hover {
+        text-decoration-thickness: 0.125rem;
+    }
+
+    .app-link[aria-current='page'] {
+        font-weight: 600;
+    }
+}

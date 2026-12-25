@@ -1,0 +1,82 @@
+/* AppButton: a native <button> or <a>. Variants are data-variant (primary, secondary, ghost, danger) and data-size (s, m, l). */
+@layer reset, tokens, base, layout, components, utilities;
+
+@layer components {
+    .app-button {
+        --_background: var(--accent);
+        --_foreground: var(--accent-contrast);
+        --_border: var(--accent);
+
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--space-2xs);
+        min-block-size: var(--control-min-block-size);
+        padding-block: var(--button-padding-block);
+        padding-inline: var(--button-padding-inline);
+        border: thin solid var(--_border);
+        border-radius: var(--button-radius);
+        background: var(--_background);
+        color: var(--_foreground);
+        font-weight: var(--button-font-weight);
+        line-height: 1.2;
+        text-align: center;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    .app-button:hover {
+        background: color-mix(in oklab, var(--_background) 85%, var(--text));
+    }
+
+    .app-button:active {
+        background: color-mix(in oklab, var(--_background) 70%, var(--text));
+    }
+
+    .app-button[data-variant='secondary'] {
+        --_background: var(--surface-raised);
+        --_foreground: var(--text);
+        --_border: var(--border);
+    }
+
+    .app-button[data-variant='ghost'] {
+        --_background: transparent;
+        --_foreground: var(--text);
+        --_border: transparent;
+    }
+
+    .app-button[data-variant='ghost']:hover {
+        background: var(--surface-raised);
+    }
+
+    .app-button[data-variant='danger'] {
+        --_background: var(--danger);
+        --_foreground: var(--danger-contrast);
+        --_border: var(--danger);
+    }
+
+    .app-button[data-size='s'] {
+        min-block-size: 2rem;
+        padding-block: var(--space-3xs);
+        padding-inline: var(--space-s);
+        font-size: var(--step--1);
+    }
+
+    .app-button[data-size='l'] {
+        padding-inline: var(--space-l);
+        font-size: var(--step-1);
+    }
+
+    .app-button:is(:disabled, [aria-disabled='true']) {
+        opacity: 0.55;
+        cursor: not-allowed;
+    }
+
+    .app-button:is(:disabled, [aria-disabled='true']):hover {
+        background: var(--_background);
+    }
+
+    .app-button[data-state='loading'] {
+        cursor: progress;
+    }
+}

@@ -1,0 +1,295 @@
+/*
+ * Layout primitives: the classes app-stack, app-cluster, app-grid, app-sidebar and app-center, used directly in markup.
+ * Their variations are data attributes; a gap is a step of the space scale: data-gap="3xs" ... "3xl".
+ */
+/*
+ * Each primitive sets its own defaults on itself, before the data-* rules below: a custom property is inherited, so without it a
+ * primitive nested in one that has data-gap would take the outer gap instead of its own.
+ */
+.app-stack {
+    --_gap: var(--space-m);
+}
+
+.app-cluster {
+    --_gap: var(--space-s);
+}
+
+.app-grid {
+    --_gap: var(--space-m);
+}
+
+.app-sidebar {
+    --_gap: var(--space-m);
+}
+
+[data-gap='3xs'] {
+    --_gap: var(--space-3xs);
+}
+
+[data-gap='2xs'] {
+    --_gap: var(--space-2xs);
+}
+
+[data-gap='xs'] {
+    --_gap: var(--space-xs);
+}
+
+[data-gap='s'] {
+    --_gap: var(--space-s);
+}
+
+[data-gap='m'] {
+    --_gap: var(--space-m);
+}
+
+[data-gap='l'] {
+    --_gap: var(--space-l);
+}
+
+[data-gap='xl'] {
+    --_gap: var(--space-xl);
+}
+
+[data-gap='2xl'] {
+    --_gap: var(--space-2xl);
+}
+
+[data-gap='3xl'] {
+    --_gap: var(--space-3xl);
+}
+
+[data-gap='none'] {
+    --_gap: 0;
+}
+
+.app-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--_gap);
+}
+
+.app-stack[data-align='start'] {
+    align-items: flex-start;
+}
+
+.app-stack[data-align='center'] {
+    align-items: center;
+}
+
+.app-stack[data-align='end'] {
+    align-items: flex-end;
+}
+
+.app-stack[data-align='stretch'] {
+    align-items: stretch;
+}
+
+.app-cluster {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--_gap);
+}
+
+.app-cluster[data-align='start'] {
+    align-items: flex-start;
+}
+
+.app-cluster[data-align='end'] {
+    align-items: flex-end;
+}
+
+.app-cluster[data-align='baseline'] {
+    align-items: baseline;
+}
+
+.app-cluster[data-justify='center'] {
+    justify-content: center;
+}
+
+.app-cluster[data-justify='end'] {
+    justify-content: flex-end;
+}
+
+.app-cluster[data-justify='between'] {
+    justify-content: space-between;
+}
+
+.app-grid {
+    --_min: var(--grid-min-inline-size);
+
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(var(--_min), 100%), 1fr));
+    gap: var(--_gap);
+}
+
+.app-grid[data-min='s'] {
+    --_min: 10rem;
+}
+
+.app-grid[data-min='m'] {
+    --_min: 16rem;
+}
+
+.app-grid[data-min='l'] {
+    --_min: 24rem;
+}
+
+/* Fill the row with equal columns instead of letting empty tracks collapse. */
+.app-grid[data-fill='fit'] {
+    grid-template-columns: repeat(auto-fill, minmax(min(var(--_min), 100%), 1fr));
+}
+
+/*
+ * Fixed columns: data-columns="1 2 3" is one column, two from the medium breakpoint (48rem) and three from the large one (64rem).
+ * One to three numbers, each 1 to 6; a missing number keeps the one before it ("2 4" is two columns, four from medium up).
+ * A selector sees a position of the value like this: the first number is where the value starts, the last one is where it ends,
+ * and the middle one of three is the one with a space on both sides.
+ */
+.app-grid[data-columns] {
+    --_columns: 1;
+
+    grid-template-columns: repeat(var(--_columns), minmax(0, 1fr));
+}
+
+.app-grid[data-columns^='1'] {
+    --_columns: 1;
+}
+
+.app-grid[data-columns^='2'] {
+    --_columns: 2;
+}
+
+.app-grid[data-columns^='3'] {
+    --_columns: 3;
+}
+
+.app-grid[data-columns^='4'] {
+    --_columns: 4;
+}
+
+.app-grid[data-columns^='5'] {
+    --_columns: 5;
+}
+
+.app-grid[data-columns^='6'] {
+    --_columns: 6;
+}
+
+/* Medium: the second number, which is the last of two and the middle of three (the later rule wins for three). */
+@media (min-width: 48rem) {
+    .app-grid[data-columns$=' 1'] {
+        --_columns: 1;
+    }
+
+    .app-grid[data-columns$=' 2'] {
+        --_columns: 2;
+    }
+
+    .app-grid[data-columns$=' 3'] {
+        --_columns: 3;
+    }
+
+    .app-grid[data-columns$=' 4'] {
+        --_columns: 4;
+    }
+
+    .app-grid[data-columns$=' 5'] {
+        --_columns: 5;
+    }
+
+    .app-grid[data-columns$=' 6'] {
+        --_columns: 6;
+    }
+
+    .app-grid[data-columns*=' 1 '] {
+        --_columns: 1;
+    }
+
+    .app-grid[data-columns*=' 2 '] {
+        --_columns: 2;
+    }
+
+    .app-grid[data-columns*=' 3 '] {
+        --_columns: 3;
+    }
+
+    .app-grid[data-columns*=' 4 '] {
+        --_columns: 4;
+    }
+
+    .app-grid[data-columns*=' 5 '] {
+        --_columns: 5;
+    }
+
+    .app-grid[data-columns*=' 6 '] {
+        --_columns: 6;
+    }
+}
+
+/* Large: the last number, whether the value has two or three. */
+@media (min-width: 64rem) {
+    .app-grid[data-columns$=' 1'] {
+        --_columns: 1;
+    }
+
+    .app-grid[data-columns$=' 2'] {
+        --_columns: 2;
+    }
+
+    .app-grid[data-columns$=' 3'] {
+        --_columns: 3;
+    }
+
+    .app-grid[data-columns$=' 4'] {
+        --_columns: 4;
+    }
+
+    .app-grid[data-columns$=' 5'] {
+        --_columns: 5;
+    }
+
+    .app-grid[data-columns$=' 6'] {
+        --_columns: 6;
+    }
+}
+
+.app-sidebar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--_gap);
+}
+
+.app-sidebar[data-align='start'] {
+    align-items: flex-start;
+}
+
+.app-sidebar__side {
+    flex-basis: var(--sidebar-inline-size);
+    flex-grow: 1;
+}
+
+.app-sidebar__content {
+    flex-basis: 0;
+    flex-grow: 999;
+    min-inline-size: 50%;
+}
+
+.app-center {
+    box-sizing: content-box;
+    max-inline-size: var(--center-max-inline-size);
+    margin-inline: auto;
+    padding-inline: var(--center-gutter);
+}
+
+.app-center[data-width='narrow'] {
+    max-inline-size: calc(var(--center-max-inline-size) * 0.6);
+}
+
+.app-center[data-width='wide'] {
+    max-inline-size: calc(var(--center-max-inline-size) * 1.25);
+}
+
+.app-center[data-text='center'] {
+    text-align: center;
+}

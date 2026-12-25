@@ -1,0 +1,20 @@
+/* AppSkipLink: a link that is visible only while it has the focus. */
+@layer reset, tokens, base, layout, components, utilities;
+
+@layer components {
+    .app-skip-link {
+        position: absolute;
+        inset-block-start: var(--space-xs);
+        inset-inline-start: var(--space-xs);
+        z-index: var(--z-overlay);
+        padding: var(--space-xs) var(--space-s);
+        border-radius: var(--radius-control);
+        background: var(--surface);
+        color: var(--text);
+        transform: translateY(-200%);
+    }
+
+    .app-skip-link:focus-visible {
+        transform: none;
+    }
+}

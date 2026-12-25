@@ -1,0 +1,46 @@
+/* AppMenu: the popup is rendered by the engine and styled by its data-state and data-highlighted attributes. */
+@layer reset, tokens, base, layout, components, utilities;
+
+@layer components {
+    .app-menu {
+        z-index: var(--z-overlay);
+        min-inline-size: var(--menu-min-inline-size);
+        padding: var(--space-2xs);
+        border: thin solid var(--border);
+        border-radius: var(--radius-surface);
+        background: var(--surface-raised);
+        color: var(--text);
+        box-shadow: var(--shadow-raised);
+    }
+
+    .app-menu__item {
+        display: flex;
+        align-items: center;
+        min-block-size: var(--control-min-block-size);
+        padding-block: var(--space-2xs);
+        padding-inline: var(--space-s);
+        border-radius: var(--radius-control);
+        cursor: pointer;
+        user-select: none;
+    }
+
+    .app-menu__item[data-highlighted] {
+        background: var(--accent);
+        color: var(--accent-contrast);
+        outline: none;
+    }
+
+    .app-menu__item[data-variant='danger'] {
+        color: var(--danger);
+    }
+
+    .app-menu__item[data-variant='danger'][data-highlighted] {
+        background: var(--danger);
+        color: var(--danger-contrast);
+    }
+
+    .app-menu__item[data-disabled] {
+        opacity: 0.55;
+        cursor: not-allowed;
+    }
+}

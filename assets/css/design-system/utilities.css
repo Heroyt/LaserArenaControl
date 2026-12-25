@@ -1,0 +1,26 @@
+/*
+ * The utilities: small, single-purpose classes for styling that applies to any element, named for what they do and written once.
+ * The list is open and the project's: add one when the same general rule is needed in several places (tokens only, no utility per
+ * spacing or colour value). The components, pages, layouts and application components all use them.
+ * Styling that varies a component or a layout primitive is a data-* attribute of that thing instead (data-variant, data-gap, data-columns).
+ */
+.visually-hidden {
+    position: absolute;
+    inline-size: 0.0625rem;
+    block-size: 0.0625rem;
+    margin: -0.0625rem;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    white-space: nowrap;
+    clip-path: inset(50%);
+}
+
+.text-balance {
+    text-wrap: balance;
+}
+
+/* A word that must not break at a hyphen (a name, a code, a unit). */
+.text-nowrap {
+    white-space: nowrap;
+}

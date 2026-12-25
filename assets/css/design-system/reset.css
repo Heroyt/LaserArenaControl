@@ -1,0 +1,81 @@
+/* Reset: the smallest set that makes the browsers agree. No look of its own. */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+* {
+    margin: 0;
+}
+
+html {
+    -webkit-text-size-adjust: none;
+    text-size-adjust: none;
+}
+
+body {
+    min-block-size: 100dvb;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+}
+
+img,
+picture,
+video,
+canvas,
+svg {
+    display: block;
+    max-inline-size: 100%;
+}
+
+input,
+button,
+textarea,
+select {
+    font: inherit;
+    color: inherit;
+}
+
+/* A button is made by the component that uses it: no browser border, background or padding to undo. */
+button {
+    padding: 0;
+    border: 0;
+    background: none;
+}
+
+/*
+ * A list with a class is a layout (a grid of cards, a menu, a row of chips), not text: it loses its markers and its padding.
+ * A list without one keeps both, so the lists of rich text (Markdown, CMS content, AppProse) read as lists. It is `[class]` and
+ * not `[role='list']` because markup would have to repeat a role that is redundant on a list and that linters flag.
+ * `:where()` leaves the specificity at one class, so a component's own rule wins whatever its order.
+ */
+:where(ul, ol)[class] {
+    padding: 0;
+    list-style: none;
+}
+
+p,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    overflow-wrap: break-word;
+}
+
+:where([hidden]:not([hidden='until-found'])) {
+    display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto;
+        transition-duration: 0.01ms;
+        animation-duration: 0.01ms;
+        animation-iteration-count: 1;
+    }
+}

@@ -1,0 +1,9 @@
+/*
+ * The global CSS entry. The order of the two imports is fixed: layers.css declares the cascade layers (`@layer reset, tokens, base,
+ * layout, components, utilities;`) and holds the reset, base, layout primitives and utilities,
+ * tokens.css holds every token the components read. The first `@layer` statement fixes the layer order of every later chunk.
+ * A component's CSS is not imported here: the component imports it itself and the bundler loads it only where the component is used.
+ * Nothing else goes here except what the design needs (fonts). A section with its own page shell: docs/design-system/README.md, "CSS".
+ */
+@import './design-system/layers.css';
+@import './tokens.css';

@@ -35,9 +35,14 @@
         --border: light-dark(var(--color-grey-300), var(--color-grey-700));
         --focus-ring: var(--accent);
         --danger: var(--color-red-500);
-        --danger-contrast: var(--color-white);
+        --danger-contrast: var(--color-black);
         --success: var(--color-green-700);
         --warning: var(--color-orange-500);
+
+        /* Colours used as text (frame-only buttons, error and danger texts, links): today's colours darkened (light mode) or
+           lightened (dark mode) just enough for 4.5 : 1, also on the notices' tints. Filled controls keep today's colours. */
+        --accent-text: light-dark(#2570af, #399df0);
+        --danger-text: light-dark(#c03f3f, #fb6868);
 
         /* Space and radii */
         --space-3xs: 0.125rem;
@@ -123,5 +128,22 @@
         :root {
             --center-max-inline-size: 81rem;
         }
+    }
+}
+
+@layer components {
+    /* The kit draws its links, errors and danger items in the fill colours; here they take the readable text colours. */
+    a:not([class]),
+    :root .app-link {
+        color: var(--accent-text);
+    }
+
+    :root .app-text-field__error,
+    :root .app-checkbox__error {
+        color: var(--danger-text);
+    }
+
+    :root .app-menu__item[data-variant='danger']:not([data-highlighted]) {
+        color: var(--danger-text);
     }
 }

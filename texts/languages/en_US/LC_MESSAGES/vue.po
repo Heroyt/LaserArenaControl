@@ -1,0 +1,66 @@
+msgid ""
+msgstr ""
+"Language: en_US\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+"X-Domain: vue\n"
+
+#: texts/catalog/shell.neon
+msgctxt "shell.close"
+msgid "Zavřít"
+msgstr "Close"
+
+#: texts/catalog/shell.neon
+msgctxt "shell.error.network"
+msgid "Server neodpovídá. Zkontrolujte připojení a zkuste to znovu."
+msgstr "The server does not answer. Check the connection and try again."
+
+#: texts/catalog/shell.neon
+msgctxt "shell.error.reload"
+msgid "Obnovit stránku"
+msgstr "Reload the page"
+
+#: texts/catalog/shell.neon
+msgctxt "shell.error.server"
+msgid "Server nahlásil chybu (%{status}). Zkuste to znovu, a pokud potíže trvají, obnovte stránku."
+msgstr "The server reported an error (%{status}). Try again, and if it keeps happening, reload the page."
+
+#: texts/catalog/shell.neon
+msgctxt "shell.error.title"
+msgid "Chyba"
+msgstr "Error"
+
+#: texts/catalog/shell.neon
+msgctxt "shell.language"
+msgid "Jazyk"
+msgstr "Language"
+
+#: texts/catalog/shell.neon
+msgctxt "shell.loading"
+msgid "Načítání"
+msgstr "Loading"
+
+#: texts/catalog/shell.neon
+msgctxt "shell.navigation.toggle"
+msgid "Přepnout navigaci"
+msgstr "Toggle navigation"
+
+#: texts/catalog/shell.neon
+msgctxt "shell.restart.content"
+msgid "Restart může chvíli trvat."
+msgstr "Restart may take a while."
+
+#: texts/catalog/shell.neon
+msgctxt "shell.restart.title"
+msgid "Systém se restartuje"
+msgstr "System is restarting"
+
+#: texts/catalog/shell.neon
+msgctxt "shell.theme.toDark"
+msgid "Přepnout na tmavý režim"
+msgstr "Switch to Dark mode"
+
+#: texts/catalog/shell.neon
+msgctxt "shell.theme.toLight"
+msgid "Přepnout na světlý režim"
+msgstr "Switch to light mode"
+

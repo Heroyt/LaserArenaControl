@@ -1,0 +1,66 @@
+msgid ""
+msgstr ""
+"Language: uk_UA\n"
+"Plural-Forms: nplurals=3; plural=(n % 10 == 1 && n % 100 != 11) ? 0 : ((n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? 1 : 2);\n"
+"X-Domain: vue\n"
+
+#: texts/catalog/shell.neon
+msgctxt "shell.close"
+msgid "Zavřít"
+msgstr "Закрити"
+
+#: texts/catalog/shell.neon
+msgctxt "shell.error.network"
+msgid "Server neodpovídá. Zkontrolujte připojení a zkuste to znovu."
+msgstr "Сервер не відповідає. Перевірте з'єднання та спробуйте ще раз."
+
+#: texts/catalog/shell.neon
+msgctxt "shell.error.reload"
+msgid "Obnovit stránku"
+msgstr "Перезавантажити сторінку"
+
+#: texts/catalog/shell.neon
+msgctxt "shell.error.server"
+msgid "Server nahlásil chybu (%{status}). Zkuste to znovu, a pokud potíže trvají, obnovte stránku."
+msgstr "Сервер повідомив про помилку (%{status}). Спробуйте ще раз, а якщо вона повторюється, перезавантажте сторінку."
+
+#: texts/catalog/shell.neon
+msgctxt "shell.error.title"
+msgid "Chyba"
+msgstr "Помилка"
+
+#: texts/catalog/shell.neon
+msgctxt "shell.language"
+msgid "Jazyk"
+msgstr "Мова"
+
+#: texts/catalog/shell.neon
+msgctxt "shell.loading"
+msgid "Načítání"
+msgstr "Завантаження"
+
+#: texts/catalog/shell.neon
+msgctxt "shell.navigation.toggle"
+msgid "Přepnout navigaci"
+msgstr "Показати або сховати навігацію"
+
+#: texts/catalog/shell.neon
+msgctxt "shell.restart.content"
+msgid "Restart může chvíli trvat."
+msgstr "Перезапуск може зайняти деякий час."
+
+#: texts/catalog/shell.neon
+msgctxt "shell.restart.title"
+msgid "Systém se restartuje"
+msgstr "Перезавантаження системи"
+
+#: texts/catalog/shell.neon
+msgctxt "shell.theme.toDark"
+msgid "Přepnout na tmavý režim"
+msgstr "Увімкнути темний режим"
+
+#: texts/catalog/shell.neon
+msgctxt "shell.theme.toLight"
+msgid "Přepnout na světlý režim"
+msgstr "Увімкнути світлий режим"
+

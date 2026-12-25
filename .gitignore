@@ -67,3 +67,13 @@ assets/fonts/fa*
 assets/images/optimized
 # Optional machine-local DI overrides (see config/services.php)
 /config/di/services.local.neon
+
+# Generated from the Vue texts (bin/texts.php)
+/texts/languages/vue.pot
+/texts/languages/**/*.mo
+/texts/languages/**/vue.php
+
+# design-system addon (eSoul app-templates): the static Storybook build and the Playwright reports of pnpm run test:a11y
+storybook-static/
+playwright-report/
+test-results/

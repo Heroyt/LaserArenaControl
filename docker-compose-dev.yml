@@ -48,6 +48,7 @@ services:
     build:
       context: .
       dockerfile: ./docker/Dockerfile
+      target: dev
       args:
         PHP_VERSION: "8.6"
       tags:

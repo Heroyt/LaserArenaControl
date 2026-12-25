@@ -14,9 +14,9 @@ Vojík Tomáš <xvojik00@stud.vutbr.cz>, <vojik@wboy.cz>
 `LAC_VERSION` may also name a release: `0.6.0` runs the tag `v0.6.0` at every start, and `LAC_MODELS_VERSION`, when
 set, the models' tag of that number. The in-app update does not work on a fixed version.
 
-The image of `next` runs PHP 8.6 and is published as `heroyt/laser-arena-control:php8.6`. `latest`, `roadrunner` and
-`roadrunner-latest` stay on PHP 8.4, for the code on `stable`, until the last installation has been moved
-([ADR 0006](docs/adr/0006-php-8-6.md)).
+The image of `next` runs PHP 8.6 and is not published yet: Jenkins will build it and publish it to a public registry of
+eSoul. `latest`, `roadrunner` and `roadrunner-latest` on Docker Hub hold the code of `stable` on PHP 8.4 and are built by the
+workflow on that branch until the last installation has been moved ([ADR 0006](docs/adr/0006-php-8-6.md)).
 
 - A hotfix goes to `stable` and is merged forward into `staging` and `next`.
 - `stable` and `staging` are merged forward into `next` every week, so `next` never falls behind production.

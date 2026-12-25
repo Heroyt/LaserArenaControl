@@ -90,6 +90,9 @@ final class PackStatusEvaluatorTest extends TestCase
         self::assertFalse($status->hasBatteryReason());
 
         // A later game without any.
+        // The next game starts seconds after the last drop-out of the one before.
+        $next = new PackFacts(startedAt: new DateTimeImmutable('2026-12-23 21:08:30'), dropouts: 2, dropoutAt: $this->at('21:08'));
+        self::assertSame(PackSeverity::OK, $this->evaluate($next)->severity);
         $after = new PackFacts(startedAt: $this->at('21:30'), dropouts: 20, dropoutAt: $this->at('21:08'));
         self::assertSame(PackSeverity::OK, $this->evaluate($after)->severity);
         $repaired = new PackFacts(startedAt: $this->at('21:00'), dropouts: 20, dropoutAt: $this->at('21:08'), repairedAt: $this->at('21:30'));

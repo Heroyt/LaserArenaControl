@@ -167,7 +167,7 @@ readonly class PackBoard
             $at = $pack->dropoutAt;
             if (
                 $pack->dropouts > 0 && $at !== null && $at >= $since
-                && ($pack->startedAt === null || $at >= $pack->startedAt->modify('-1 minute'))
+                && ($pack->startedAt === null || $at >= $pack->startedAt)
                 && ($pack->repairedAt === null || $at > $pack->repairedAt)
             ) {
                 $id[] = $vest . '@' . $at->getTimestamp();

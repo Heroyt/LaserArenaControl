@@ -31,7 +31,7 @@ final readonly class PackStatusEvaluator
         if (
             $facts->dropouts > 0 && $facts->dropoutAt !== null
             // A later game without drop-outs: they are over. The drop-outs of a game come after its start.
-            && ($facts->startedAt === null || $facts->dropoutAt >= $facts->startedAt->modify('-1 minute'))
+            && ($facts->startedAt === null || $facts->dropoutAt >= $facts->startedAt)
             && ($facts->repairedAt === null || $facts->dropoutAt > $facts->repairedAt)
         ) {
             $reasons[] = new PackReason(

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { computed } from 'vue';
 import { langText, langTextPlural } from '../../../copy';
 import AppSelect from '../AppSelect/AppSelect.vue';
 import type { LastGame } from '../gameTypes';
@@ -21,17 +20,17 @@ function line(game: LastGame): string {
     ];
     return `${game.fileNumber} - [${time(game.start)}] ${game.modeName}: ${parts.join(', ')}`;
 }
-const options = computed(() => [
+const options = () => [
     { value: '', label: langText('setup.lastGames.choose'), disabled: true },
     ...props.games.map((game) => ({ value: game.code, label: line(game) })),
-]);
+];
 </script>
 
 <template>
     <AppSelect
         floating
         :label="langText('setup.lastGames.label')"
-        :options="options"
+        :options="options()"
         :model-value="modelValue"
         @update:model-value="emit('select', String($event))"
     />

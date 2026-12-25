@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, useTemplateRef, watch } from 'vue';
+import { onBeforeUnmount, onMounted, useTemplateRef, watch } from 'vue';
 import { langText } from '../../../copy';
 import { syncScrollLock } from '../scrollLock';
 import './AppBusy.css';
@@ -14,12 +14,12 @@ const props = withDefaults(defineProps<{ state: 'idle' | 'loading' | 'success' |
 });
 
 const dialog = useTemplateRef<HTMLDialogElement | HTMLDivElement>('dialog');
-const spoken = computed(() => {
+function spoken() {
     if (props.state === 'loading') return langText('shell.loading');
     if (props.state === 'success') return langText('game.ui.tone.success');
     if (props.state === 'error') return langText('game.ui.tone.error');
     return '';
-});
+}
 
 function sync() {
     const element = dialog.value;
@@ -48,7 +48,7 @@ onBeforeUnmount(() => {
         :aria-label="variant === 'overlay' ? langText('shell.loading') : undefined"
         @cancel.prevent
     >
-        <span class="visually-hidden" role="status">{{ spoken }}</span>
+        <span class="visually-hidden" role="status">{{ spoken() }}</span>
         <progress v-if="state === 'loading'" class="app-busy__ring" aria-hidden="true"></progress>
         <svg v-else-if="state === 'success'" class="app-busy__mark" viewBox="0 0 70 70" aria-hidden="true">
             <circle cx="35" cy="35" r="24" pathLength="1" />

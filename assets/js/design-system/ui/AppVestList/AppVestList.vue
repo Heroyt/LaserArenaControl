@@ -77,10 +77,17 @@ function rowError(num: number): { text: string; tone: 'danger' | 'warning' } | u
         ? { text: langText('setup.error.assignTeam'), tone: 'danger' }
         : { text: langText('setup.error.missingTeam'), tone: 'warning' };
 }
-const errors = computed(() => new Map(props.vests.map(({ num }) => [num, rowError(num)])));
-
 const list = useTemplateRef<HTMLOListElement>('list');
 const { drag, press, grab, aim, drop, cancel } = useSwapDrag(list, (from, to) => emit('swap', from, to));
+
+function errorProps(num: number) {
+    const error = rowError(num);
+    return {
+        error: error?.text,
+        errorTone: error?.tone,
+        errorPlace: error?.tone === 'warning' ? props.warningPlace : ('bubble' as const),
+    };
+}
 
 const linkGroups = computed(() => {
     const colors = [...new Set(props.vests.flatMap((vest) => props.links[vest.num]?.color ?? []))];
@@ -143,11 +150,12 @@ function toggle(kind: 'status' | 'pack', vest: number) {
 }
 const panelVest = computed(() => props.vests.find((vest) => vest.num === panel.value?.vest));
 const panelSign = computed(() => (panel.value?.kind === 'pack' ? props.packs[panel.value.vest] : undefined));
-const panelName = computed(() => {
+// Texts are asked for in the template (a function, not a computed): outside a render the catalog does not know the page's language.
+function panelName() {
     const vest = panelVest.value;
     if (!vest) return '';
     return vest.type === 'gun' ? langText('game.row.gun', { vest: String(vest.num) }) : langText('game.row.vest', { vest: String(vest.num) });
-});
+}
 
 function charged(vest: number) {
     panel.value = null;
@@ -169,9 +177,7 @@ function charged(vest: number) {
                     :max-skill="maxSkill"
                     :hide-vip="hideVip"
                     :pack="vest.status === 'broken' ? undefined : packs[vest.num]"
-                    :error="errors.get(vest.num)?.text"
-                    :error-tone="errors.get(vest.num)?.tone"
-                    :error-place="errors.get(vest.num)?.tone === 'warning' ? warningPlace : 'bubble'"
+                    v-bind="errorProps(vest.num)"
                     :link-color="links[vest.num]?.color"
                     :link-group="linkGroup(vest.num)"
                     :grabbed="drag?.from === vest.num"
@@ -198,7 +204,7 @@ function charged(vest: number) {
         <AppPopover
             :open="panel?.kind === 'status' && !!panelVest"
             :anchor="anchor"
-            :label="panelName"
+            :label="panelName()"
             :title="langText('setup.vest.title')"
             side="right"
             dim

@@ -75,20 +75,20 @@ const emit = defineEmits<{
 
 const errorId = useId();
 /** The handle shows the sign of merged results, so its name says it too, with the group's number that it shows. */
-const moveLabel = computed(() => {
+function moveLabel() {
     const move = langText('game.row.move');
     if (!props.linkColor) return move;
     const linked = langText('game.row.linked');
     return `${move}. ${linked}${props.linkGroup ? ` ${props.linkGroup}` : ''}`;
-});
+}
 /** Several warnings one below another must not cover each other: they are lines; a blocking error is today's bubble. */
 const line = computed(() => (props.errorPlace ?? (props.errorTone === 'warning' ? 'line' : 'bubble')) === 'line');
 const team = computed(() => props.teams.find((item) => item.key === props.player.team));
 const why = computed(() => (props.pack?.severity === 'bad' ? props.pack.reasons[0] : undefined));
-const vestName = computed(() => {
+function vestName() {
     const vest = String(props.vest.num);
     return props.vest.type === 'gun' ? langText('game.row.groupGun', { vest }) : langText('game.row.group', { vest });
-});
+}
 /** A click on the stars: one more, one after the maximum. */
 const nextSkill = () => emit('update', { skill: ((props.player.skill % props.maxSkill) + 1) as SkillLevel });
 /** Ctrl+1 to 9 in the name: the team at that place of the colour list, when the mode has it. */
@@ -102,7 +102,7 @@ function teamAt(position: number) {
     <div
         class="app-player-row"
         role="group"
-        :aria-label="vestName"
+        :aria-label="vestName()"
         :data-target="target || undefined"
         :data-grabbed="grabbed || undefined"
         :data-notice="why || (line && error) ? true : undefined"
@@ -118,8 +118,8 @@ function teamAt(position: number) {
             <button
                 type="button"
                 class="app-player-row__move"
-                :aria-label="moveLabel"
-                :title="moveLabel"
+                :aria-label="moveLabel()"
+                :title="moveLabel()"
                 :aria-pressed="!!grabbed"
                 @pointerdown="emit('movePointerdown', $event)"
                 @keydown="emit('moveKeydown', $event)"

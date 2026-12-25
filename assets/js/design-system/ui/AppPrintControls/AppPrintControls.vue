@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { computed } from 'vue';
 import { langText } from '../../../copy';
 import AppActionMenu from '../AppActionMenu/AppActionMenu.vue';
 import AppColorButton from '../AppColorButton/AppColorButton.vue';
@@ -23,10 +22,10 @@ const INLINE = [1, 2];
 const copies = [3, 4, 5].map((count) => ({ id: String(count), label: `× ${count}` }));
 /** A menu id that no screen's event can take. */
 const LAST = 'last-game\u0000';
-const board = computed(() => [
+const board = () => [
     { id: LAST, label: langText('setup.print.showLast'), icon: 'bullseye' },
     ...props.actions.map((name) => ({ id: name, label: name })),
-]);
+];
 </script>
 
 <template>
@@ -49,7 +48,7 @@ const board = computed(() => [
         </AppActionMenu>
         <AppActionMenu
             :label="langText('setup.print.board')"
-            :items="board"
+            :items="board()"
             color="secondary"
             @select="$event === LAST ? emit('showLastGame') : emit('gateEvent', $event)"
         >

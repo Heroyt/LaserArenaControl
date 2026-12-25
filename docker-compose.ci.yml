@@ -18,7 +18,7 @@ services:
       retries: 60
 
   redis:
-    image: eqalpha/keydb:latest
+    image: eqalpha/keydb:latest@sha256:6537505c42355ca1f571276bddf83f5b750f760f07b2a185a676481791e388ac
 
   mercure:
     image: dunglas/mercure:v1.1.9
@@ -33,7 +33,7 @@ services:
         transport local
 
   gotenberg:
-    image: gotenberg/gotenberg:8-chromium
+    image: gotenberg/gotenberg:8.40.0-chromium@sha256:a03fb9f9a7db6e1ff9b798137f3d9f60601ded73fe626b10fa72c920360b0efd
 
   # Named as in the arena stacks: the web image passes requests to `php:9000`
   php:

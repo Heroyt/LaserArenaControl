@@ -69,7 +69,7 @@
         },
         "docs/project_guidelines/frontend.md": {
             "block": "frontend",
-            "sha256": "85acee43eaf99f104f9757ceb53a9ece77fc88c19e4aa063c81795e01c92676d",
+            "sha256": "dcb768f56ec822e4988429692ecae3ea5588d3c99927691edd34a79c4710506d",
             "sources": {
                 "framework/lsr/frontend.md": "cf8f4e8c5d26da045da2307ff03beb2c30a6b3fb3d8530e9b2f5fbfd663f13b8",
                 "package/inertia-vue/frontend.md": "1cd5239317fb7137cb45814e24aec6cee4591e72fc65870edd7aaa983672b749",

@@ -15,11 +15,6 @@
             "adr": "docs/adr/0001-printing-stays-in-latte.md"
         },
         {
-            "rule": "package/design-system/frontend.md#browser-support",
-            "instead": "Vue pages support Chrome only: features are judged by Chrome, and there is no fallback or polyfill for other engines.",
-            "adr": "docs/adr/0002-vue-pages-support-chrome-only.md"
-        },
-        {
             "rule": "general/workflow.md#branches",
             "instead": "Until the release the branches are stable (production, default), staging (pre-release) and next (integration).",
             "adr": "docs/adr/0003-branches-stay-stable-staging-next-until-the-release.md"

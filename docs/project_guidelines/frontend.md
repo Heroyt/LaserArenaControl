@@ -280,8 +280,6 @@ components/ProductSummary                          several branches
 ## Browser support
 
 <!-- from: package/design-system -->
-> **Project exception:** Vue pages support Chrome only: features are judged by Chrome, and there is no fallback or polyfill for other engines. ([ADR](../../docs/adr/0002-vue-pages-support-chrome-only.md))
-
 - **The base is Baseline Widely available.** Such a feature is used without a fallback, a prefix or a feature query.
 - **Baseline Newly available** is used only in one of two ways: with a polyfill that has a deletion date, loaded through `polyfills.ts` (each entry has `removeAfter`), or as an enhancement whose absence loses neither content nor function. A polyfill is never imported anywhere else. One the loader lacks is added to the loader with its `removeAfter` date and offered back to `app-templates`; the entry is removed when the date passes.
 - **Limited availability is not used.**

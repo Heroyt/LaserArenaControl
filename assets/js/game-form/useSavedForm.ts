@@ -1,6 +1,6 @@
 import { router } from '@inertiajs/vue3';
-import { watch } from 'vue';
-import type { GameExport, GameImport } from './types';
+import { getCurrentScope, onScopeDispose, watch } from 'vue';
+import type { GameExport, GameImport, GroupOption } from './types';
 import type { GameForm } from './useGameForm';
 
 /** The same key as the Latte page. */
@@ -9,9 +9,15 @@ const KEY = 'new-game-data';
 export interface SavedForm {
     /** Once, when the page opens: the game the server sent (`?game=`), else the form the browser saved. */
     restore(serverGame?: GameImport | null): void;
-    /** The server made the group of a `new-custom` load: the saved form chooses it, also once the page was left. */
-    groupMade(name: string, id: number): void;
+    /**
+     * The server made the group of a `new-custom` load that was sent with the name `sent`: the form that still waits
+     * for it chooses it, the saved one and that of a page opened again meanwhile too.
+     */
+    groupMade(sent: string, group: GroupOption): void;
 }
+
+/** The forms of the pages open now: a load that answers late reaches the one the operator came back to. */
+const live = new Set<SavedForm['groupMade']>();
 
 /**
  * The server's game is in the form: `game` leaves the address and the page's props, so that neither a reload nor the
@@ -57,13 +63,24 @@ export function useSavedForm(
         if (serverGame) leaveGame();
     }
 
-    function groupMade(name: string, id: number): void {
-        const saved = storage.getItem(KEY);
-        if (saved === null) return;
-        const data = JSON.parse(saved) as GameExport;
+    const adopt = (sent: string, group: GroupOption) => {
+        if (form.group.value === 'new-custom' && form.customGroupName.value === sent) form.groupCreated(group.id, group.name);
+    };
+    live.add(adopt);
+    if (getCurrentScope()) onScopeDispose(() => live.delete(adopt));
+
+    function groupMade(sent: string, group: GroupOption): void {
+        for (const page of live) page(sent, group);
+        let data: GameExport | null = null;
+        try {
+            data = JSON.parse(storage.getItem(KEY) ?? 'null') as GameExport | null;
+        } catch (error) {
+            // Damaged: the next page forgets it.
+            console.error('The saved form cannot be read', error);
+        }
         // Only the group the load was sent with: another game may be in the form by now.
-        if (data.group?.id !== -1 || data.group.name !== name) return;
-        data.group.id = id;
+        if (data?.group?.id !== -1 || data.group.name !== sent) return;
+        data.group = { id: group.id, name: group.name, active: true };
         storage.setItem(KEY, JSON.stringify(data));
     }
 

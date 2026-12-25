@@ -69,7 +69,7 @@ afterEach(() => {
     vi.restoreAllMocks();
 });
 
-function open({ control = true, keepLoaded = false, named = true } = {}) {
+function open({ control = true, keepLoaded = false, named = true, storage = memoryStorage() } = {}) {
     const scope = effectScope();
     scopes.push(scope);
     return scope.run(() => {
@@ -81,12 +81,11 @@ function open({ control = true, keepLoaded = false, named = true } = {}) {
             form.setTeam(2, 1);
         }
         const console_ = control ? useConsoleControl(SYSTEM, '') : null;
-        const storage = memoryStorage();
         const saved = useSavedForm(form, storage, () => {});
         const onKept = vi.fn();
         const game = useGameLoad({ systemId: SYSTEM, form, control: console_, saved, keepLoaded, onKept });
         const stored = () => JSON.parse(storage.getItem('new-game-data') ?? 'null');
-        return { form, game, console: console_, onKept, stored, leave: () => scope.stop() };
+        return { form, game, console: console_, saved, onKept, stored, storage, leave: () => scope.stop() };
     })!;
 }
 
@@ -178,6 +177,51 @@ describe('Load (NG-010)', () => {
         await first;
         // The next page restores the group: a second load makes no second "Party".
         expect(page.stored().group).toEqual({ id: 8, name: 'Party', active: true });
+    });
+
+    it('gives the group to the page opened again before the answer arrived, so it makes no second one', async () => {
+        const page = open();
+        const { promise, resolve } = Promise.withResolvers<void>();
+        held = promise;
+        page.form.import({ playerCount: 0, group: { id: -1, name: 'Party' } }, 'stars');
+        page.form.setName(1, 'Alpha');
+        page.form.setTeam(1, 0);
+        page.form.setName(2, 'Bravo');
+        page.form.setTeam(2, 1);
+        await nextTick();
+        answers[`/api/game/load/${SYSTEM}`] = loaded({ group: 8, groupName: 'Party' });
+        const load = page.game.load();
+        page.leave();
+        // Back on the page while LAC still works on the load.
+        const again = open({ named: false, storage: page.storage });
+        again.saved.restore();
+        expect(again.form.group.value).toBe('new-custom');
+        resolve();
+        await load;
+
+        expect(again.form.group.value).toBe(8);
+        expect(again.form.toLoadBody('load')).toMatchObject({ groupSelect: '8' });
+        again.form.setName(3, 'Charlie');
+        await nextTick();
+        expect(again.stored().group).toEqual({ id: 8, name: 'Party', active: true });
+    });
+
+    it('is done although the saved form cannot be read', async () => {
+        const page = open();
+        page.form.group.value = 'new-custom';
+        await nextTick();
+        page.storage.setItem('new-game-data', '{damaged');
+        answers[`/api/game/load/${SYSTEM}`] = loaded({ group: 8, groupName: '' });
+        await expect(page.game.load()).resolves.toBe(true);
+        expect(messages()).toEqual([]);
+        expect(page.form.group.value).toBe(8);
+    });
+
+    it('is done without the console when the mode has no load name', async () => {
+        const page = open({ control: false });
+        answers[`/api/game/load/${SYSTEM}`] = loaded({ mode: '' });
+        await expect(page.game.load()).resolves.toBe(true);
+        expect(page.game.failure.value).toBeNull();
     });
 
     it('says why nothing reached the console when the mode has no load name', async () => {

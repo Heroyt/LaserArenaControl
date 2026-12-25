@@ -1,7 +1,7 @@
 import { useBusy } from '@/composables/useBusy';
 import { useNotifications } from '@/composables/useNotifications';
 import { request } from '@/utils/http';
-import { getCurrentScope, onScopeDispose, readonly, shallowRef, type Ref } from 'vue';
+import { readonly, shallowRef, type Ref } from 'vue';
 import type { LoadBody } from './types';
 import type { GameForm } from './useGameForm';
 import type { SavedForm } from './useSavedForm';
@@ -19,7 +19,7 @@ export interface ConsoleCommands {
 export interface GameLoadOptions {
     /** The page's system: another one is another page. */
     systemId: number;
-    form: Pick<GameForm, 'validate' | 'toLoadBody' | 'toExport' | 'group' | 'customGroupName' | 'groupCreated'>;
+    form: Pick<GameForm, 'validate' | 'toLoadBody' | 'toExport' | 'group' | 'customGroupName'>;
     /** Null without the feature `control`: Load only writes the game file and Start does nothing. */
     control: ConsoleCommands | null;
     saved: Pick<SavedForm, 'groupMade'>;
@@ -49,11 +49,12 @@ export function useGameLoad({ systemId, form, control, saved, keepLoaded = false
     const loading = shallowRef(false);
     const failure = shallowRef<LoadFailure | null>(null);
     let starting = false;
-    // A page that was left no longer owns the form; the operator's load still reaches the console.
-    let left = false;
-    if (getCurrentScope()) onScopeDispose(() => (left = true));
 
-    /** The form to LAC: the mode the console is to load, or null when there is nothing to load. */
+    /**
+     * The form to LAC. Leaving the page stops nothing: the operator's load still reaches the console.
+     *
+     * @returns The mode the console is to load, empty when the mode has no load name; null when LAC did not load.
+     */
     async function send(action: LoadBody['action']): Promise<string | null> {
         const body = form.toLoadBody(action);
         const newGroup = form.group.value === 'new-custom' ? form.customGroupName.value : null;
@@ -67,18 +68,19 @@ export function useGameLoad({ systemId, form, control, saved, keepLoaded = false
             const { values } = await request<LoadResponse>(`/api/game/load/${systemId}`, { method: 'POST', body });
             // The new group exists now: the next load must not make another one.
             if (newGroup !== null && typeof values?.group === 'number') {
-                if (left) saved.groupMade(newGroup, values.group);
-                else if (form.group.value === 'new-custom' && form.customGroupName.value === newGroup) {
-                    form.groupCreated(values.group, values.groupName ?? newGroup);
-                }
+                saved.groupMade(newGroup, { id: values.group, name: values.groupName ?? newGroup });
             }
-            if (values?.mode) return values.mode;
-            // The game file is written, but the console cannot be told which style to load.
-            failure.value = 'mode-without-load-name';
+            return values?.mode ?? '';
         } catch (error) {
             useNotifications().notifyError(error);
+            return null;
         }
-        return null;
+    }
+
+    /** A console is told a style by its name: without one there is nothing to tell it. */
+    function style(mode: string | null): string | null {
+        if (mode === '') failure.value = 'mode-without-load-name';
+        return mode || null;
     }
 
     async function onItsWay<T>(task: () => Promise<T>): Promise<T> {
@@ -96,8 +98,10 @@ export function useGameLoad({ systemId, form, control, saved, keepLoaded = false
         if (!form.validate()) return false;
         return onItsWay(async () => {
             const mode = await send('load');
-            if (mode === null) return false;
-            return control ? control.load(mode) : true;
+            // Without the console the game file is all there is to do.
+            if (!control) return mode !== null;
+            const name = style(mode);
+            return name === null ? false : control.load(name);
         });
     }
 
@@ -109,7 +113,8 @@ export function useGameLoad({ systemId, form, control, saved, keepLoaded = false
             // Only a console standing by is given the form, so only then is it checked.
             return await control.start(async () => {
                 if (loading.value || !form.validate()) return null;
-                return (await onItsWay(async () => (await send('start')) ?? false)) || null;
+                const mode = await onItsWay(async () => (await send('start')) ?? false);
+                return style(mode === false ? null : mode);
             });
         } finally {
             starting = false;

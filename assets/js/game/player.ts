@@ -388,10 +388,11 @@ export default class Player {
 						});
 
 					// Update status marker
-					let marker = this.$vest.querySelector('.fa-solid');
+					// Its own class: the number also holds other icons (the pack's sign).
+					let marker = this.$vest.querySelector('.vest-status-icon');
 					if (!marker) {
 						marker = document.createElement('div');
-						marker.classList.add('fa-solid', 'fa-circle-exclamation');
+						marker.classList.add('vest-status-icon', 'fa-solid', 'fa-circle-exclamation');
 						marker.setAttribute('data-toggle', 'tooltip');
 						this.$vest.appendChild(marker);
 					}

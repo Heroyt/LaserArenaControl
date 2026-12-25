@@ -3,6 +3,7 @@
 #
 #   docker/smoke-test.sh APP_IMAGE WEB_IMAGE                       # an empty database
 #   docker/smoke-test.sh APP_IMAGE WEB_IMAGE copy-of-arena.sql.gz  # a copy of a real database
+#   docker/smoke-test.sh --down    # removes the stack an interrupted run of this build left behind (BUILD_TAG)
 #
 # Checks: first start, /health, a Latte page, the files of the Vue entry, the import of result files, a print through
 # Gotenberg, a second start that changes nothing in the database, a stop and a power cut in the middle of the import,
@@ -10,30 +11,43 @@
 # it are ever printed. Run from the repository root.
 set -eu
 
-[ $# -ge 2 ] || { sed -n '2,11p' "$0"; exit 2; }
+# Of this build and architecture, so that what an interrupted run left can be found again.
+PROJECT="lac-smoke-$(echo "${BUILD_TAG:-$$}" | cksum | cut -d" " -f1)-$(uname -m)"
+dc() { docker compose -p "$PROJECT" -f docker-compose.ci.yml "$@"; }
+remove_stack() { dc down --timeout 0 --volumes --remove-orphans >/dev/null 2>&1; }
+
+if [ "${1:-}" = --down ]; then
+  # The compose file asks for the images, `down` does not use them.
+  export APP_IMAGE=none WEB_IMAGE=none
+  remove_stack
+  exit
+fi
+[ $# -ge 2 ] || { sed -n '2,12p' "$0"; exit 2; }
 APP_IMAGE="$1"
 WEB_IMAGE="$2"
 DUMP="${3:-}"
 export APP_IMAGE WEB_IMAGE
 [ -z "$DUMP" ] || export LAC_CI_INTERNAL=true
 
-PROJECT="lac-smoke-$$"
 WORK="$(mktemp -d)"
 VERSION="$(docker image inspect -f '{{index .Config.Labels "org.opencontainers.image.version"}}' "$APP_IMAGE")"
 GOLDEN="tests/Golden/games"
 
-dc() { docker compose -p "$PROJECT" -f docker-compose.ci.yml "$@"; }
 say() { echo "== $*"; }
 fail() { echo "FAIL: $*" >&2; exit 1; }
 
+# An aborted Jenkins step sends TERM to one process after the other and KILL a few seconds later: once the cleaning up
+# has started, no further signal stops it.
 cleanup() {
   status=$?
+  trap '' INT TERM
+  trap - EXIT
   if [ "$status" != 0 ]; then
     echo "--- logs of the failed run (last lines)"
     # A copy of real data: its logs may hold names, so none are printed.
     if [ -z "$DUMP" ]; then dc logs --no-color --tail 80 php web || true; fi
   fi
-  dc down --volumes --remove-orphans >/dev/null 2>&1 || true
+  remove_stack || true
   rm -rf "$WORK"
   exit "$status"
 }

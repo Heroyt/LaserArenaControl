@@ -73,6 +73,8 @@ void imageCheck(String label) {
                 sh(build.preamble + "sh docker/ci-image.sh ${build.flags}")
             }
         } finally {
+            // An aborted run may have been killed before it cleaned up: by the names of this build and architecture.
+            sh(script: 'test ! -f docker/ci-image.sh || sh docker/ci-image.sh --cleanup', returnStatus: true)
             deleteDir()
         }
     }

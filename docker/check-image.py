@@ -12,6 +12,7 @@ never printed. Standard library and the docker command only.
 import json
 import os
 import re
+import signal
 import subprocess
 import sys
 import tarfile
@@ -140,6 +141,11 @@ def self_test(image):
     return 1 if missed else 0
 
 
+def terminated(number, frame):
+    """TERM ends the script like an error: temporary files and the image of the self-test are removed."""
+    sys.exit(128 + number)
+
+
 def check_text(path):
     """Text published beside an image, such as its attestations: only the content rules apply."""
     with open(path, 'rb') as file:
@@ -166,4 +172,5 @@ def main(arguments):
 
 
 if __name__ == '__main__':
+    signal.signal(signal.SIGTERM, terminated)
     sys.exit(main(sys.argv[1:]))

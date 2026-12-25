@@ -245,8 +245,8 @@ export const PanelSady: Story = {
     render: () => ({ setup: () => () => h('div', { style: { minBlockSize: '28rem' } }, [listOf(filled)]) }),
     play: async ({ canvasElement }) => press(canvasElement, '[data-vest="5"] .app-vest-number__sign'),
 };
+/** The sample mounts after its texts have loaded: the panel is opened by hand, on the number of vest 3. */
 export const PanelStavuNemecky: Story = {
     name: 'Panel stavu vesty německy',
     render: () => ({ setup: () => () => h('div', { style: { minBlockSize: '28rem' } }, [inLanguage('de_DE', () => listOf(filled))]) }),
-    play: async ({ canvasElement }) => press(canvasElement, '[data-vest="3"] .app-vest-number__button'),
 };

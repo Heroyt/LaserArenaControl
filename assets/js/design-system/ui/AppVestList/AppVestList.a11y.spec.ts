@@ -154,6 +154,7 @@ for (const width of [320, 1280]) {
         ] as const) {
             test(`AppVestList › the vest status holds its content, ${language}`, async ({ page }) => {
                 await openStory(page, `lac-hra-appvestlist--${story}`);
+                if (language === 'German') await item(page, 3).locator('.app-vest-number__button').click();
                 await expectContained(page.getByRole('dialog', { name: dialog }), `vest status ${language} ${width}`);
             });
         }

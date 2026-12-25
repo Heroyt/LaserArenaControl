@@ -103,21 +103,25 @@ class PackRepository
         DateTimeInterface $playedAt,
         array             $lost,
     ): void {
-        DB::delete(self::GAMES, ['[id_system] = %i AND [game_code] = %s', $systemId, $gameCode]);
-        foreach ($lost as $vest => $isLost) {
-            DB::insert(
-                self::GAMES,
-                [
-                    'id_system'    => $systemId,
-                    'game_code'    => $gameCode,
-                    'vest_num'     => $vest,
-                    'results_file' => $resultsFile,
-                    'started_at'   => $startedAt,
-                    'played_at'    => $playedAt,
-                    'lost'         => $isLost ? 1 : 0,
-                ],
-            );
-        }
+        // All of the game's rows or the ones it had: a vest missing from them would read as one with results.
+        DB::getConnection()->transaction(static function () use ($systemId, $gameCode, $resultsFile, $startedAt, $playedAt, $lost): bool {
+            DB::delete(self::GAMES, ['[id_system] = %i AND [game_code] = %s', $systemId, $gameCode]);
+            foreach ($lost as $vest => $isLost) {
+                DB::insert(
+                    self::GAMES,
+                    [
+                        'id_system'    => $systemId,
+                        'game_code'    => $gameCode,
+                        'vest_num'     => $vest,
+                        'results_file' => $resultsFile,
+                        'started_at'   => $startedAt,
+                        'played_at'    => $playedAt,
+                        'lost'         => $isLost ? 1 : 0,
+                    ],
+                );
+            }
+            return true;
+        });
     }
 
     /**

@@ -191,3 +191,22 @@ $ npm run watch
 ```
 
 Builds webpack assets. Watches assets changes and auto-builds on save.
+
+## How to move a page to Vue
+
+The Latte pages keep working beside the Vue pages; a moved page replaces the Latte one (no switch).
+
+1. **Components first** (D-184): the page is built only from components seen and approved in Storybook (`pnpm run storybook`).
+   UI comes from `@/design-system`; the rules are in `docs/design-system/`.
+2. **Controller**: extend `App\Http\Inertia\VuePageController` and return `$this->vuePage('settings/Packs', [...])` with typed
+   props (never a prop named `app`, `page` or `request`: Inertia drops them; the shell's own prop is `shell`).
+3. **Route**: add `->middleware($this->serviceRef(InertiaMiddleware::class))` to the page's routes only.
+4. **Page**: `assets/js/pages/settings/Packs.vue`, types of its props in `assets/js/payload/types.ts`. Latte pages are linked with
+   plain `<a>`, Vue pages with Inertia's `Link`.
+5. **Texts**: Czech source in `texts/catalog/<page>.neon`, then `php bin/texts.php import <msgctxt>...` takes the existing
+   translations from `languages/`; fill what it lists as missing in `texts/languages/<locale>/LC_MESSAGES/vue.po` (all seven
+   languages, or the build fails). Leave the gettext files alone: the Latte pages may still use them.
+6. **Shared logic**: `useConsoleControl`, `useLacEvents`, `useNotifications`, `useBusy` in `assets/js/composables`.
+7. **Remove** the Latte template, its script and SCSS. Check with `composer test`, `composer phpstan`, `composer cs`,
+   `pnpm test`, `pnpm run tsc`, `pnpm run eslint`, `pnpm run format:check`, `pnpm run stylelint` and `pnpm run build`.
+

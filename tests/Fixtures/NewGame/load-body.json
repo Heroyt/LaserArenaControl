@@ -1,0 +1,97 @@
+{
+    "action": "load",
+    "player": {
+        "1": {
+            "name": "Alpha",
+            "code": "",
+            "birthday": "0",
+            "vip": "1",
+            "skill": "1",
+            "team": "0"
+        },
+        "2": {
+            "name": "Příliš Žluťoučký",
+            "code": "",
+            "birthday": "1",
+            "vip": "0",
+            "skill": "1",
+            "team": "2"
+        },
+        "3": {
+            "name": "Reg",
+            "code": "9-TST01",
+            "birthday": "0",
+            "vip": "0",
+            "skill": "3",
+            "team": "0"
+        },
+        "4": {
+            "name": "",
+            "code": "",
+            "birthday": "0",
+            "vip": "0",
+            "skill": "1"
+        },
+        "5": {
+            "name": "Del#ta,{x}",
+            "code": "",
+            "birthday": "0",
+            "vip": "0",
+            "skill": "1",
+            "team": "2"
+        },
+        "6": {
+            "name": "",
+            "code": "",
+            "birthday": "0",
+            "vip": "0",
+            "skill": "1"
+        },
+        "7": {
+            "name": "",
+            "code": "",
+            "birthday": "0",
+            "vip": "0",
+            "skill": "1"
+        },
+        "12": {
+            "name": "",
+            "code": "",
+            "birthday": "0",
+            "vip": "0",
+            "skill": "1"
+        }
+    },
+    "team": {
+        "0": {
+            "name": "Červení"
+        },
+        "1": {
+            "name": "Green team"
+        },
+        "2": {
+            "name": "Blue team"
+        },
+        "3": {
+            "name": "Pink team"
+        },
+        "4": {
+            "name": "Yellow team"
+        },
+        "5": {
+            "name": "Ocean team"
+        }
+    },
+    "game-mode": "1",
+    "maxSkill": "3",
+    "variation": {
+        "901": "-BM",
+        "903": "-L9"
+    },
+    "playlist": "1",
+    "music": "24",
+    "hideResults": "1",
+    "groupSelect": "1",
+    "groupName": "Testers",
+    "tableSelect": "2"
+}

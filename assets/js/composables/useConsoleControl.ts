@@ -93,7 +93,7 @@ function detach(system: System): void {
 /**
  * The console of a system: its status, kept current by the arena's events and by polling, and the commands of the new
  * game page (`GameControl`). A command shows the loading indicator and reports failures itself; it reads the status
- * again and resolves to whether the console did it.
+ * again and resolves to whether the console did it, one it did without waiting for that read.
  *
  * @param systemId The system, or null for the default one.
  * @param eventsUrl The `shell.eventsUrl` prop.
@@ -134,7 +134,9 @@ export function useConsoleControl(systemId: MaybeRefOrGetter<number | null>, eve
         } catch (error) {
             useNotifications().notifyError(error);
         }
-        await read(system);
+        const reading = read(system);
+        // A command the console has done frees its button at once: the status read goes on by itself.
+        if (!done) await reading;
         return done;
     }
 
@@ -146,14 +148,18 @@ export function useConsoleControl(systemId: MaybeRefOrGetter<number | null>, eve
     /**
      * Starts a game: an armed console starts what it has loaded, one standing by loads `mode` and starts it. Nothing
      * happens while it plays or downloads.
+     *
+     * @param mode The mode for a console standing by, or how to get it, asked only then (null: nothing to start).
      */
-    function start(mode: string | null = null): Promise<boolean> {
+    function start(mode: string | null | (() => Promise<string | null>) = null): Promise<boolean> {
         return busy.run(async () => {
             const system = watched.value;
             const status = await read(system);
             if (status === 'ARMED') return command(system, 'startSafe', 'PLAYING', { mode: null });
-            if (status === 'STANDBY') return command(system, 'startSafe', 'ARMED', { mode });
-            return false;
+            if (status !== 'STANDBY') return false;
+            if (typeof mode !== 'function') return command(system, 'startSafe', 'ARMED', { mode });
+            const loaded = await mode();
+            return loaded === null ? false : command(system, 'startSafe', 'ARMED', { mode: loaded });
         });
     }
 

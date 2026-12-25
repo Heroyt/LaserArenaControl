@@ -38,7 +38,8 @@ if [ "$(id -u)" = 0 ] && [ "$RUN_AS" != root ]; then
   done
   for dir in $WRITABLE; do
     # A mounted directory may refuse a new owner; the check below decides whether that is enough.
-    find "$dir" ! -user "$RUN_AS" -exec chown "$RUN_AS:$group" {} + 2>/dev/null || true
+    # -h: a link changes its own owner, never the file it points to.
+    find "$dir" ! -user "$RUN_AS" -exec chown -h "$RUN_AS:$group" {} + 2>/dev/null || true
     if ! su-exec "$RUN_AS" php -n -r "$WRITABLE_CHECK" "$dir"; then
       log "ERROR: $dir is not writable by $RUN_AS. Change the owner or mode of the mounted directory, or set LAC_RUN_AS=root."
       exit 1
@@ -73,6 +74,8 @@ console() { php -d opcache.enable_cli=0 bin/console "$@"; }
 
 # A failure is loud and does not stop the start: an arena with an old schema still shows what it can, and whoever
 # watches the start reads it (fix forward or go back).
+# A step runs in the foreground, so a TERM waits for it (a change of the schema is not cut in half) and the start ends
+# before the next one. A step longer than the stop_grace_period is killed with the container (docker/README.md).
 step() {
   name="$1"
   limit="$2"

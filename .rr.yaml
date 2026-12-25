@@ -204,13 +204,8 @@ service:
     remain_after_exit: true
     restart_sec: 5
     timeout_stop_sec: 30
+# One JSON record per line at `info`, for the log collection. Development sets RR_LOG_MODE and RR_LOG_LEVEL
+# (docker-compose-dev.yml).
 logs:
-  encoding: console
-  level: debug
-  mode: development
-#  file_logger_options:
-#    log_output: "logs/rr.log"
-#    max_size: 10
-#    max_age: 24
-#    max_backups: 10
-#    compress: true
+  mode: '${RR_LOG_MODE:-production}'
+  level: '${RR_LOG_LEVEL:-info}'

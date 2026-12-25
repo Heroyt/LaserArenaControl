@@ -23,6 +23,8 @@ export default function initPacks(): void {
 		select.addEventListener('change', () => {
 			// Only the status: the vest's note stays as it is.
 			fetchPost('/settings/vests', {vest: {[select.dataset.vestId ?? '']: {status: select.value}}})
+				// The row's state, its place and the counts follow the status.
+				.then(() => window.location.reload())
 				.catch(error => console.warn('Failed to save the status of the pack', error));
 		});
 	});

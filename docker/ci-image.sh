@@ -14,11 +14,13 @@ web="laser-arena-control-web:$tag"
 remove_images() { docker image rm "$app" "$web" >/dev/null 2>&1 || true; }
 
 if [ "${1:-}" = --cleanup ]; then
-  sh docker/smoke-test.sh --down
+  # The images are removed also when the stack could not be; that failure is still the result.
+  status=0
+  sh docker/smoke-test.sh --down || status=$?
   # The image of the self-test, then what it was made from.
   docker image rm "lac-check-selftest:laser-arena-control-web-$tag" >/dev/null 2>&1 || true
   remove_images
-  exit 0
+  exit "$status"
 fi
 revision="$(git rev-parse HEAD)"
 

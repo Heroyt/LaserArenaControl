@@ -27,13 +27,7 @@ const all = () =>
 const states = () =>
     stack(
         (['success', 'danger', 'warning'] as const).map((color) =>
-            row([
-                button({ color }, 'Normální'),
-                button({ color, class: 'pseudo-hover' }, 'Najetí'),
-                button({ color, class: 'pseudo-focus' }, 'Fokus'),
-                button({ color, disabled: true }, 'Vypnuto'),
-                button({ color, loading: true }, 'Čeká'),
-            ]),
+            row([button({ color }, 'Normální'), button({ color, disabled: true }, 'Vypnuto'), button({ color, loading: true }, 'Čeká')]),
         ),
     );
 

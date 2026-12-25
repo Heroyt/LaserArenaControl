@@ -78,8 +78,9 @@ services:
       # or only TLS for the image's configuration: listen.conf and the certificate in one directory
       # - /home/lac/nginx/ssl:/etc/nginx/ssl:ro
     depends_on:
+      # Not `service_healthy`: a long update of the database must not keep the web server from starting.
       php:
-        condition: service_healthy
+        condition: service_started
 
 volumes:
   db:

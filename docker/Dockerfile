@@ -165,7 +165,8 @@ LABEL org.opencontainers.image.version="${LAC_VERSION}" \
     org.opencontainers.image.created="${BUILD_TIME}"
 RUN printf '{"version":"%s","revision":"%s","built":"%s"}\n' "$LAC_VERSION" "$GIT_COMMIT" "${BUILD_TIME:-$(date -u +%FT%TZ)}" >build.json
 
-HEALTHCHECK --interval=30s --timeout=10s --start-period=180s --start-interval=5s --retries=3 \
+# The start may wait 120 s for the database and then update it for up to 600 s before anything listens.
+HEALTHCHECK --interval=30s --timeout=10s --start-period=900s --start-interval=5s --retries=3 \
     CMD wget -q -O /dev/null http://127.0.0.1:8001/health || exit 1
 ENTRYPOINT ["/usr/local/bin/lac-start"]
 

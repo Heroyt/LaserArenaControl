@@ -37,8 +37,8 @@ ensure_submodules() {
 image_runs() {
   check_dir="$(mktemp -d)" || return 0
   check_status=0
-  if git show "$1:composer.json" >"$check_dir/composer.json" &&
-    git show "$1:composer.lock" >"$check_dir/composer.lock"; then
+  if git show "$1:composer.json" >"$check_dir/composer.json" 2>/dev/null &&
+    git show "$1:composer.lock" >"$check_dir/composer.lock" 2>/dev/null; then
     check_report="$(composer check-platform-reqs --lock --no-plugins --working-dir="$check_dir" 2>&1)" || {
       check_status=1
       echo "$check_report" | grep -v ' success'
@@ -48,18 +48,51 @@ image_runs() {
   return "$check_status"
 }
 
-# Moves the checkout to origin/<branch>, unless this image cannot run what is there: then the installed version keeps
-# running. The image is updated apart from the code (docs/adr/0006-php-8-6.md), and installing code that needs another
+# Whether to move the checkout to a git ref: always on the first start, later only when this image can run what is
+# there. The image is updated apart from the code (docs/adr/0006-php-8-6.md), and installing code that needs another
 # PHP leaves the container restarting for ever.
-update_to() {
-  # The commit that is checked is the one installed: a pull would fetch again and could bring a newer one.
-  target="$(git rev-parse --verify "origin/$1^{commit}")"
-  if git rev-parse --quiet --verify HEAD >/dev/null && ! image_runs "$target"; then
-    echo "NOT UPDATING: origin/$1 does not run on this image. Keeping the installed version: pull the new image and recreate the container."
-    return 0
+may_install() { # $1 = the commit or tag, $2 = its name in the log
+  if git rev-parse --quiet --verify HEAD >/dev/null && ! image_runs "$1"; then
+    echo "NOT UPDATING: $2 does not run on this image. Keeping the installed version: pull the new image and recreate the container."
+    return 1
   fi
-  git switch "$1"
-  git reset --hard "$target"
+}
+
+# Moves the checkout to origin/<branch>, whatever it was on before (another branch, a fixed version); changes to
+# tracked files are dropped.
+update_to() {
+  # The commit that is checked is the one installed, and the branch keeps its upstream for the in-app update.
+  target="$(git rev-parse --verify "origin/$1^{commit}")"
+  may_install "$target" "origin/$1" || return 0
+  git checkout --force -B "$1" "$target"
+  git branch --quiet --set-upstream-to="origin/$1"
+}
+
+# Ends the start when the repository in directory $1 has no tag v$3; $2 names the variable that asked for it.
+require_tag() {
+  git -C "$1" rev-parse --quiet --verify "refs/tags/v$3^{commit}" >/dev/null && return 0
+  echo "ERROR: $2=$3, but there is no tag v$3. Set $2 to the number of an existing tag (0.5.1 for v0.5.1)."
+  exit 1
+}
+
+# Checks out the release LAC_VERSION names. Detached at its tag: the next start can do the same again, and no branch
+# claims to be something it is not.
+pin_version() {
+  require_tag . LAC_VERSION "$LAC_VERSION"
+  may_install "refs/tags/v$LAC_VERSION" "v$LAC_VERSION" || return 0
+  previous="$(git rev-parse --quiet --verify HEAD || true)"
+  git checkout --force --detach "refs/tags/v$LAC_VERSION"
+  # A release without its own composer.lock has the one Composer made; after a change of version it is the old one's.
+  if [ "$previous" != "$(git rev-parse HEAD)" ] && ! git ls-files --error-unmatch composer.lock >/dev/null 2>&1; then
+    rm -f composer.lock
+  fi
+  ensure_submodules
+  # Without LAC_MODELS_VERSION the models stay on the commit the release records.
+  if [ -n "$LAC_MODELS_VERSION" ]; then
+    git -C src/GameModels fetch --all --tags
+    require_tag src/GameModels LAC_MODELS_VERSION "$LAC_MODELS_VERSION"
+    git -C src/GameModels checkout --force --detach "refs/tags/v$LAC_MODELS_VERSION"
+  fi
 }
 
 if [ "$LAC_VERSION" != "dev" ]; then
@@ -92,10 +125,7 @@ echo "Versions: LAC_VERSION=${LAC_VERSION}, LAC_MODELS_VERSION=${LAC_MODELS_VERS
       update_to "$LAC_VERSION"
       ensure_submodules
     else
-      git checkout "v${LAC_VERSION}" -b "stable"
-      ensure_submodules
-      git -C src/GameModels fetch --all --tags
-      git -C src/GameModels checkout "v${LAC_MODELS_VERSION}" -b "stable"
+      pin_version
     fi
 fi
 

@@ -1,0 +1,11 @@
+{
+    "layers": [
+        "general",
+        "framework/lsr",
+        "package/lsr-cqrs",
+        "package/mariadb",
+        "package/inertia-vue",
+        "package/mutation-testing",
+        "package/design-system"
+    ]
+}

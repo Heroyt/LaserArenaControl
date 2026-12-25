@@ -1,0 +1,126 @@
+{
+    "schema_version": 2,
+    "package_version": "v0.10.0",
+    "layers": [
+        "general",
+        "framework/lsr",
+        "package/lsr-cqrs",
+        "package/mariadb",
+        "package/inertia-vue",
+        "package/mutation-testing",
+        "package/design-system"
+    ],
+    "exclude": [],
+    "files": {
+        "AGENTS.md": {
+            "block": "agents",
+            "sha256": "df46ccec16d680a9f3bcbe54b9195e3035fc11cbb08c1ed1c671b05e810520d2"
+        },
+        "docs/project_guidelines/architecture.md": {
+            "block": "architecture",
+            "sha256": "13e418b7c19e44a4db78bc0c0e516d49c09fe6e19f6e97fae745a89fda3b17ad",
+            "sources": {
+                "framework/lsr/architecture.md": "2add481be6796915f6f00b65b6a1923d0ce147251567d51118ca351d52ab79a9",
+                "package/mariadb/architecture.md": "115b66dddf0fd6a0a55a06ed088dfc5f4e4b88869347333c6e24df07cfa58684"
+            }
+        },
+        "docs/project_guidelines/code-review.md": {
+            "block": "code-review",
+            "sha256": "31d996e40541563bc927f70fc57af1f154b7e45f9759a68671fd7ddbee39f358",
+            "sources": {
+                "general/code-review.md": "cac09491a3bae71300f09b79d3ddc3ceed7e0cf13d108f3ffa732b4b1ea9b01d"
+            }
+        },
+        "docs/project_guidelines/cqrs.md": {
+            "block": "cqrs",
+            "sha256": "74dcc712c168c4ce40d46c18cefc2f405aec6fce13ce9e54ada822815fb9e63c",
+            "sources": {
+                "package/lsr-cqrs/cqrs.md": "8c7cbd2531984d765e4c6dff3d1aa05b2de79a14e397f0b6ff56845ae9941139"
+            }
+        },
+        "docs/project_guidelines/dependencies.md": {
+            "block": "dependencies",
+            "sha256": "a1d687561bc1640e3d7ca8f91afc64adfa3b861fae9018439ff51b11828c996c",
+            "sources": {
+                "general/dependencies.md": "dcac284b018e572c2d683117adc48e94160f449c57a71c7263e36127870a95b4"
+            }
+        },
+        "docs/project_guidelines/deployment.md": {
+            "block": "deployment",
+            "sha256": "cc68394a5bbbba4665a906f41cc2465bda40404367858f44c2661664982c69c4",
+            "sources": {
+                "general/deployment.md": "50a56bb9cdc3446ae96cbe9a18ba28c5ecfc0ce5e6b352c0ec96f6cf42eb4a40",
+                "framework/lsr/deployment.md": "f375ca1f8c2a1c0f6bf58851703d6f3787113411792275369408d6a0e10318c9"
+            }
+        },
+        "docs/project_guidelines/documentation.md": {
+            "block": "documentation",
+            "sha256": "8a62c2043ed6a8ef33cbfecd6e532f5a5561d29b75e91780eaa0d72856764354",
+            "sources": {
+                "general/documentation.md": "6747558c10e9ef02f9fe0126f8ffdba80958a87ddc49ea144b971823e4ee4c6a"
+            }
+        },
+        "docs/project_guidelines/domain.md": {
+            "block": "domain",
+            "sha256": "5156415baba6eb3cd2c05102a78493df250168efe4f09d32b13411fd3090989a",
+            "sources": {
+                "general/domain.md": "65930749b8463ad2f1934239a3c2a5debabe5fb3ddd5d3c655c886add1532a80"
+            }
+        },
+        "docs/project_guidelines/frontend.md": {
+            "block": "frontend",
+            "sha256": "dcb768f56ec822e4988429692ecae3ea5588d3c99927691edd34a79c4710506d",
+            "sources": {
+                "framework/lsr/frontend.md": "cf8f4e8c5d26da045da2307ff03beb2c30a6b3fb3d8530e9b2f5fbfd663f13b8",
+                "package/inertia-vue/frontend.md": "1cd5239317fb7137cb45814e24aec6cee4591e72fc65870edd7aaa983672b749",
+                "package/design-system/frontend.md": "f84298c8d09cd559aaa7d858301cbfd94e7ae00861503e89a725e9022a7c5d4d"
+            }
+        },
+        "docs/project_guidelines/index.md": {
+            "block": "index",
+            "sha256": "e36169e0d89af105a6bf18ca6b48fb6dba6d4706a65b0599c879673a7e5d1884"
+        },
+        "docs/project_guidelines/public-website.md": {
+            "block": "public-website",
+            "sha256": "5567b492ed1c660c662dff35d573a0b92a6694ec35f39274697cb95e75dc5d9f",
+            "sources": {
+                "general/public-website.md": "3eae972a6647f0c2a0bb392e66bfd1cebb339f6705837e23a69ded557b4b68cd"
+            }
+        },
+        "docs/project_guidelines/security-and-data.md": {
+            "block": "security-and-data",
+            "sha256": "8035556accb24940ce5401618b904330af54671557dc508fe834eaf3d1c0eb0a",
+            "sources": {
+                "general/security-and-data.md": "46a78e56d903c79b0e79f1a72bde553a1fea75b00002b106b6555a86c53eeb1a"
+            }
+        },
+        "docs/project_guidelines/testing.md": {
+            "block": "testing",
+            "sha256": "a27fb1324e7ab8c63e5be106ece8c9392f6a33d8ec9ecf89207064baf4800acb",
+            "sources": {
+                "general/testing.md": "b61a85fa8d46f50f84f845272a58ae1b24d913d134821b4a9eca9133acafc078",
+                "framework/lsr/testing.md": "39e7c61f531cbcbe6685e408b54e4b24ab0a90bf8769d97a031480ce9fa84504",
+                "package/mariadb/testing.md": "61edcbdc8a712416f9985da53ffa84e6761a0ac1964e107d8a13260cd8c91bd7",
+                "package/mutation-testing/testing.md": "2fd4a00c1b15fa664ac1990aa7f3b3d0cbe66029b0d974aee3c5b25990343a2e",
+                "package/design-system/testing.md": "5ad0edf95408b83b6edc450098d2166b5f3a4e79fd4308bfd7aad264419aec7d"
+            }
+        },
+        "docs/project_guidelines/tools.md": {
+            "block": "tools",
+            "sha256": "a85c063e713132f9adb1bf11bab1e8c25779bda46a885b25d2b4f176c57e0a18",
+            "sources": {
+                "framework/lsr/tools.md": "2cde4fe00cdd373db5587a0cff488ddf3c2398d499a1d95d409e2d4c56534fe5",
+                "package/mariadb/tools.md": "f827d6e7684c002b5352f5f2e2c304298dc0f77060e8cb6db1ecc6455556a971",
+                "package/mutation-testing/tools.md": "edca9fbe3c3b1b910f01124c354b664f848dfdc15ff7718807456460855fbe5a",
+                "package/design-system/tools.md": "b4464fddddb5454c14b15759c669c8316e9c25f938bfcce2ca0a6e445569bc83"
+            }
+        },
+        "docs/project_guidelines/workflow.md": {
+            "block": "workflow",
+            "sha256": "3630e509c3048d6b0874a0cf7d339edded697850907316fcb94363cebf26c9e6",
+            "sources": {
+                "general/workflow.md": "912aeb682c11e14232ad2d82fd5a51c85dabbce6fdcd65825a636f54ac3a2415"
+            }
+        }
+    }
+}

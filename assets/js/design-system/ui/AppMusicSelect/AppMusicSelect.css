@@ -1,0 +1,18 @@
+/* AppMusicSelect: the buttons keep their size, the select takes the rest; a name is never squeezed to a letter (F-36). */
+@layer reset, tokens, base, layout, components, utilities;
+
+@layer components {
+    /* Narrow buttons: four of them leave the select room for a name in a quarter of the page. */
+    .app-music-select .app-button {
+        flex: none;
+        padding-inline: var(--space-xs);
+    }
+
+    .app-select.app-music-select .app-select__control {
+        min-inline-size: 5rem;
+    }
+
+    .app-select.app-music-select .app-select__row {
+        flex-wrap: wrap;
+    }
+}

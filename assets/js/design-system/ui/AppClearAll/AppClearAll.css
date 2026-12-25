@@ -1,0 +1,9 @@
+/* AppClearAll: today's square-ish red button (46 × 58 px). */
+@layer reset, tokens, base, layout, components, utilities;
+
+@layer components {
+    .app-clear-all.app-button {
+        flex: none;
+        min-inline-size: 2.875rem;
+    }
+}

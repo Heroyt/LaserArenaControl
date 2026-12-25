@@ -1,0 +1,13 @@
+/* AppModeSelect: the select and its description. */
+@layer reset, tokens, base, layout, components, utilities;
+
+@layer components {
+    .app-mode-select {
+        min-inline-size: 0;
+    }
+
+    .app-mode-select__description {
+        margin: var(--space-2xs) 0 0;
+        color: var(--text-muted);
+    }
+}

@@ -74,6 +74,13 @@ const emit = defineEmits<{
 }>();
 
 const errorId = useId();
+/** The handle shows the sign of merged results, so its name says it too, with the group's number that it shows. */
+const moveLabel = computed(() => {
+    const move = langText('game.row.move');
+    if (!props.linkColor) return move;
+    const linked = langText('game.row.linked');
+    return `${move}. ${linked}${props.linkGroup ? ` ${props.linkGroup}` : ''}`;
+});
 /** Several warnings one below another must not cover each other: they are lines; a blocking error is today's bubble. */
 const line = computed(() => (props.errorPlace ?? (props.errorTone === 'warning' ? 'line' : 'bubble')) === 'line');
 const team = computed(() => props.teams.find((item) => item.key === props.player.team));
@@ -111,8 +118,8 @@ function teamAt(position: number) {
             <button
                 type="button"
                 class="app-player-row__move"
-                :aria-label="langText('game.row.move')"
-                :title="langText('game.row.move')"
+                :aria-label="moveLabel"
+                :title="moveLabel"
                 :aria-pressed="!!grabbed"
                 @pointerdown="emit('movePointerdown', $event)"
                 @keydown="emit('moveKeydown', $event)"
@@ -149,9 +156,6 @@ function teamAt(position: number) {
                 @toggle-vip="!hideVip && emit('update', { vip: !player.vip })"
                 @clear="emit('clear')"
             />
-            <span v-if="linkColor" class="visually-hidden"
-                >{{ langText('game.row.linked') }}<template v-if="linkGroup"> {{ linkGroup }}</template></span
-            >
             <button
                 type="button"
                 class="app-player-row__search"

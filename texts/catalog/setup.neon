@@ -23,3 +23,56 @@ setup:
 	pack:
 		charged: 'Nabitá'
 		overview: 'Stav všech vest'
+	hideResults: 'Skrýt výsledky na výsledkové tabuli'
+	maxSkill: 'Maximální herní úroveň'
+	clearAll: 'Smazat vše'
+	system: 'Vybrat LG systém'
+	shuffle: 'Náhodně'
+	variations: 'Variace'
+	hiddenTeams: 'Skryté náhodné týmy'
+	help: 'Nápověda'
+	lastGames:
+		label: 'Poslední hry'
+		choose: 'Vybrat hru'
+	players:
+		one: '%{count} hráč'
+		plural: '%{count} hráčů'
+	teamsCount:
+		one: '%{count} tým'
+		plural: '%{count} týmů'
+	table:
+		label: 'Stůl'
+		none: 'Bez stolu'
+		occupied: '%{name} - Obsazený'
+	group:
+		label: 'Skupina'
+		none: 'Bez skupiny'
+		new: 'Nová skupina'
+	mode:
+		label: 'Herní mód:'
+	gates:
+		title: 'Brány'
+		on: 'Zapnout brány'
+		off: 'Vypnout brány'
+	music:
+		label: 'Hudební mód:'
+		playlists: 'Playlisty'
+		group: 'Slučovat hudební skupiny'
+		overview: 'Zobrazit přehled hudebních módů'
+	random:
+		title: 'Náhodné rozdělení týmů:'
+		colors: 'Barvy týmů pro náhodné rozdělení'
+		random: 'Náhodně'
+		fair: 'Náhodně fér'
+	teamNames:
+		title: 'Týmy'
+		name: 'Název týmu %{number}'
+		count: 'Počet hráčů: %{count}'
+		empty: 'Vyplňte název týmu.'
+		long: 'Název týmu může mít nejvýše 99 znaků.'
+	print:
+		label: 'Tisk a výsledková tabule'
+		copies: 'Tisknout poslední hru %{copies}×'
+		more: 'Tisknout poslední hru ×'
+		board: 'Akce výsledkové tabule'
+		showLast: 'Zobrazit poslední hru'

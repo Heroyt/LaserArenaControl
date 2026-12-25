@@ -66,7 +66,9 @@ function onCloseAutoFocus(event: Event) {
                 :align="align"
                 :side-offset="4"
                 :collision-padding="8"
+                sticky="always"
                 :aria-label="label"
+                :aria-modal="dim || undefined"
                 @interact-outside="onInteractOutside"
                 @close-auto-focus="onCloseAutoFocus"
             >

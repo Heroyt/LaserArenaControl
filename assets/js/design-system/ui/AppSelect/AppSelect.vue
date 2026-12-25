@@ -3,8 +3,8 @@ import { computed, nextTick, useId } from 'vue';
 import './AppSelect.css';
 
 /**
- * A native `<select>` in LAC's look. `floating` puts the label inside the field (today's Bootstrap floating label). The `after` slot
- * holds buttons attached to the field (shuffle a mode or music).
+ * A native `<select>` in LAC's look. `floating` puts the label inside the field (today's Bootstrap floating label). The `before` and
+ * `after` slots hold buttons attached to the field (shuffle a mode or music, the music's toggles).
  */
 const props = withDefaults(
     defineProps<{
@@ -55,6 +55,7 @@ async function restore(event: Event) {
     <div class="app-select" :data-floating="floating || undefined" :data-size="size">
         <label :for="id" class="app-select__label" :class="{ 'visually-hidden': hideLabel }">{{ label }}</label>
         <div class="app-select__row">
+            <slot name="before" />
             <select
                 :id="id"
                 v-model="chosen"

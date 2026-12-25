@@ -4,6 +4,22 @@ msgstr ""
 "Plural-Forms: nplurals=3; plural=(n == 1) ? 0 : ((n >= 2 && n <= 4) ? 1 : 2);\n"
 "X-Domain: vue\n"
 
+#: texts/catalog/setup.neon
+msgctxt "setup.players"
+msgid "%{count} hráč"
+msgid_plural "%{count} hráčů"
+msgstr[0] "%{count} hráč"
+msgstr[1] "%{count} hráči"
+msgstr[2] "%{count} hráčov"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.teamsCount"
+msgid "%{count} tým"
+msgid_plural "%{count} týmů"
+msgstr[0] "%{count} tím"
+msgstr[1] "%{count} tímy"
+msgstr[2] "%{count} tímov"
+
 #: texts/catalog/game.neon
 msgctxt "game.control.label"
 msgid "Ovládání hry"
@@ -395,6 +411,11 @@ msgid "Vesta"
 msgstr "Vesta"
 
 #: texts/catalog/setup.neon
+msgctxt "setup.clearAll"
+msgid "Smazat vše"
+msgstr "Zmazať všetko"
+
+#: texts/catalog/setup.neon
 msgctxt "setup.error.assignTeam"
 msgid "Hráči musíte přiřadit tým."
 msgstr "Hráčovi musíte priradiť tím."
@@ -415,9 +436,74 @@ msgid "Vyberte alespoň dva týmy."
 msgstr "Vyberte aspoň dva tímy."
 
 #: texts/catalog/setup.neon
+msgctxt "setup.gates.off"
+msgid "Vypnout brány"
+msgstr "Vypnúť brány"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.gates.on"
+msgid "Zapnout brány"
+msgstr "Zapnúť brány"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.gates.title"
+msgid "Brány"
+msgstr "Brány"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.group.label"
+msgid "Skupina"
+msgstr "Skupina"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.group.new"
+msgid "Nová skupina"
+msgstr "Nová skupina"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.group.none"
+msgid "Bez skupiny"
+msgstr "Bez skupiny"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.help"
+msgid "Nápověda"
+msgstr "Nápoveda"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.hiddenTeams"
+msgid "Skryté náhodné týmy"
+msgstr "Skryté náhodné tímy"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.hideResults"
+msgid "Skrýt výsledky na výsledkové tabuli"
+msgstr "Skryť výsledky na výsledkovej tabuli"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.lastGames.choose"
+msgid "Vybrat hru"
+msgstr "Vybrať hru"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.lastGames.label"
+msgid "Poslední hry"
+msgstr "Posledné hry"
+
+#: texts/catalog/setup.neon
 msgctxt "setup.linkedHint"
 msgid "Propojení hráči (sloučené výsledky)"
 msgstr "Prepojení hráči (zlúčené výsledky)"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.maxSkill"
+msgid "Maximální herní úroveň"
+msgstr "Maximálna herná úroveň"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.mode.label"
+msgid "Herní mód:"
+msgstr "Herný mód:"
 
 #: texts/catalog/setup.neon
 msgctxt "setup.move.cancelled"
@@ -445,6 +531,26 @@ msgid "Cíl: vesta %{vest}"
 msgstr "Cieľ: vesta %{vest}"
 
 #: texts/catalog/setup.neon
+msgctxt "setup.music.group"
+msgid "Slučovat hudební skupiny"
+msgstr "Zlúčenie hudobných skupín"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.music.label"
+msgid "Hudební mód:"
+msgstr "Hudobný mód:"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.music.overview"
+msgid "Zobrazit přehled hudebních módů"
+msgstr "Zobraziť prehľad hudobných režimov"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.music.playlists"
+msgid "Playlisty"
+msgstr "Playlisty"
+
+#: texts/catalog/setup.neon
 msgctxt "setup.pack.charged"
 msgid "Nabitá"
 msgstr "Nabitá"
@@ -455,9 +561,109 @@ msgid "Stav všech vest"
 msgstr "Stav všetkých viest"
 
 #: texts/catalog/setup.neon
+msgctxt "setup.print.board"
+msgid "Akce výsledkové tabule"
+msgstr "Činnosti s tabuľou výsledkov"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.print.copies"
+msgid "Tisknout poslední hru %{copies}×"
+msgstr "Tlačiť poslednú hru %{copies}×"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.print.label"
+msgid "Tisk a výsledková tabule"
+msgstr "Tlač a výsledková tabuľa"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.print.more"
+msgid "Tisknout poslední hru ×"
+msgstr "Tlačiť poslednú hru ×"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.print.showLast"
+msgid "Zobrazit poslední hru"
+msgstr "Zobraziť poslednú hru"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.random.colors"
+msgid "Barvy týmů pro náhodné rozdělení"
+msgstr "Farby tímov na náhodné rozdelenie"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.random.fair"
+msgid "Náhodně fér"
+msgstr "Náhodne fér"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.random.random"
+msgid "Náhodně"
+msgstr "Náhodne"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.random.title"
+msgid "Náhodné rozdělení týmů:"
+msgstr "Náhodné rozdelenie tímov:"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.shuffle"
+msgid "Náhodně"
+msgstr "Náhodne"
+
+#: texts/catalog/setup.neon
 msgctxt "setup.suggestions"
 msgid "Registrovaní hráči"
 msgstr "Registrovaní hráči"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.system"
+msgid "Vybrat LG systém"
+msgstr "Vyberte systém LG"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.table.label"
+msgid "Stůl"
+msgstr "Stôl"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.table.none"
+msgid "Bez stolu"
+msgstr "Bez stola"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.table.occupied"
+msgid "%{name} - Obsazený"
+msgstr "%{name} - Obsadený"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.teamNames.count"
+msgid "Počet hráčů: %{count}"
+msgstr "Počet hráčov: %{count}"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.teamNames.empty"
+msgid "Vyplňte název týmu."
+msgstr "Vyplňte názov tímu."
+
+#: texts/catalog/setup.neon
+msgctxt "setup.teamNames.long"
+msgid "Název týmu může mít nejvýše 99 znaků."
+msgstr "Názov tímu môže mať najviac 99 znakov."
+
+#: texts/catalog/setup.neon
+msgctxt "setup.teamNames.name"
+msgid "Název týmu %{number}"
+msgstr "Názov tímu %{number}"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.teamNames.title"
+msgid "Týmy"
+msgstr "Tímy"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.variations"
+msgid "Variace"
+msgstr "Variácie"
 
 #: texts/catalog/setup.neon
 msgctxt "setup.vest.broken"

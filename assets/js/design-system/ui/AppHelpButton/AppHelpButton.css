@@ -1,0 +1,14 @@
+/* AppHelpButton: fixed at the bottom left, round. */
+@layer reset, tokens, base, layout, components, utilities;
+
+@layer components {
+    .app-help-button.app-button {
+        position: fixed;
+        inset-block-end: var(--space-xl);
+        inset-inline-start: var(--space-m);
+        z-index: 10;
+        min-inline-size: 2.875rem;
+        min-block-size: 2.875rem;
+        border-radius: 50%;
+    }
+}

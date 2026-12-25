@@ -15,7 +15,7 @@ A component's code is one folder, `ui/<Name>/`: `<Name>.vue` and/or `<Name>.astr
 | -------------------------- | --------- | --------------- | ------ |
 | Button (kit) | `AppButton` | primary, secondary, ghost, danger | template |
 | LacButton › colour, outline, icon | `AppColorButton` | `color`, `outline`, `size`, `icon`, `label` | own |
-| FloatingSelect, ModeSelect field | `AppSelect` | `floating`, slot `after` | own |
+| FloatingSelect, ModeSelect field | `AppSelect` | `floating`, slots `before`, `after` | own |
 | PackNotice | `AppNotice` | `tone` check, bad | own |
 | LacDialog, DownloadDialog | `AppModal` (wraps `AppDialog`) | `size`, `dismissible` | own |
 | LacToast | `AppToast` | `tone` | own |
@@ -37,6 +37,27 @@ A component's code is one folder, `ui/<Name>/`: `<Name>.vue` and/or `<Name>.astr
 | language menu | `AppLanguageMenu` | `languages` | own |
 | side panel | `AppDrawer` | `title`, `side`, `size`, model `open` | own |
 | side tabs | `AppDrawerTab` | `label`, `icon`, `color` | own |
+| LacPopover | `AppPopover` | `anchor`, `side`, `dim`, `title` | own |
+| LacDropdown | `AppActionMenu` | `label`, `items`, `color` | own |
+| LacTooltip | `AppTooltip` | `text`, `side` | own |
+| BusyOverlay, BusySpinner | `AppBusy` | `state`, `variant` | own |
+| validation bubble | `AppBubble` | `message`, `tone` | own |
+| VestStatusPopover | `AppVestStatus` | `status`, `info` | own |
+| PackPopover | `AppPackReasons` | `sign`, `overviewUrl` | own |
+| PlayerNameInput | `AppPlayerName` | `suggestions`, `registered` | own |
+| VestList (drag swaps two players) | `AppVestList` | `players`, `links`, `problems`, `warningPlace` | own |
+| HideResultsSwitch | `AppHideResults` | model | own |
+| SystemSelect, TableSelect, GroupSelect | `AppSystemSelect`, `AppTableSelect`, `AppGroupSelect` | options, model | own |
+| LastGamesSelect | `AppLastGames` | `games` | own |
+| PrintButtons, GateActionsMenu | `AppPrintControls` | `actions` | own |
+| MaxSkillToggle, ClearAllButton, HelpButton | `AppMaxSkill`, `AppClearAll`, `AppHelpButton` |  | own |
+| ModeSelect | `AppModeSelect` | `modes` | own |
+| ModeVariations | `AppVariations` | `variations`, `chosen`, `open` | own |
+| HiddenTeamsToggle, GatesButtons | `AppHiddenTeams`, `AppGatesButtons` |  | own |
+| MusicSelect | `AppMusicSelect` | `options`, `playlists` | own |
+| RandomTeamsPicker | `AppRandomTeams` | `teams`, `allowed`, `selected` | own |
+| TeamNameList | `AppTeamNames` | `teams` | own |
+| NewGameLayout | `AppNewGameLayout` | a slot per area | own |
 
 ## Stories of own components
 

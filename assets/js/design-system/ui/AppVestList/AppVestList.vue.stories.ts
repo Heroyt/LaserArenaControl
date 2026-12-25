@@ -226,9 +226,14 @@ export const Stavy: Story = {
             ),
     }),
 };
+/** Presses a control once it is there: a sample in another language is mounted after its texts have loaded. */
 const press = async (canvas: HTMLElement, selector: string) => {
-    await new Promise((resolve) => setTimeout(resolve, 100));
-    canvas.querySelector<HTMLElement>(selector)!.click();
+    let control = canvas.querySelector<HTMLElement>(selector);
+    for (let tries = 0; !control && tries < 100; tries++) {
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        control = canvas.querySelector<HTMLElement>(selector);
+    }
+    control!.click();
 };
 export const PanelStavu: Story = {
     name: 'Panel stavu vesty',

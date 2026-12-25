@@ -45,7 +45,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onEscape, true));
             </AppColorButton>
         </DropdownMenuTrigger>
         <DropdownMenuPortal>
-            <DropdownMenuContent class="app-action-menu" align="start" :side-offset="2" :collision-padding="8" loop>
+            <DropdownMenuContent class="app-action-menu" align="start" sticky="always" :side-offset="2" :collision-padding="8" loop>
                 <DropdownMenuItem v-for="item in items" :key="item.id" class="app-action-menu__item" @select="emit('select', item.id)">
                     <i v-if="item.icon" class="fa-solid" :class="`fa-${item.icon}`" aria-hidden="true"></i>
                     {{ item.label }}

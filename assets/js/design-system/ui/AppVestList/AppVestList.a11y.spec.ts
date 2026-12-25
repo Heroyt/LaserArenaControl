@@ -6,7 +6,7 @@ import { expectContained } from '../AppPopover/expectContained';
 const STORY = 'lac-hra-appvestlist--vyplneny';
 const item = (page: Page, vest: number) => page.locator(`.app-vest-list__item[data-vest="${vest}"]`);
 const name = (page: Page, vest: number) => item(page, vest).getByRole('combobox');
-const handle = (page: Page, vest: number) => item(page, vest).getByRole('button', { name: 'Přesunout hráče na jinou vestu' });
+const handle = (page: Page, vest: number) => item(page, vest).getByRole('button', { name: /^Přesunout hráče na jinou vestu/ });
 const middle = async (page: Page, vest: number) => {
     const box = (await handle(page, vest).boundingBox())!;
     return { x: box.x + box.width / 2, y: box.y + box.height / 2 };

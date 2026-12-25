@@ -1,0 +1,109 @@
+/* AppRandomTeams: heading, a strip of team colours (48 × 32 px each, the picked ones full with a dot) and two joined buttons. */
+@layer reset, tokens, base, layout, components, utilities;
+
+@layer components {
+    .app-random-teams {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: var(--space-m);
+    }
+
+    .app-random-teams__title {
+        margin: 0;
+        font-family: var(--font-heading);
+        font-size: var(--step-2);
+        font-weight: var(--weight-heading);
+        text-align: center;
+    }
+
+    .app-random-teams__colors {
+        position: relative;
+    }
+
+    .app-random-teams__strip {
+        display: flex;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        border-radius: var(--radius-control);
+    }
+
+    .app-random-teams__color {
+        --team-color: var(--vest-cell);
+        --team-text: var(--vest-cell-text);
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        inline-size: 3rem;
+        block-size: 2rem;
+        /* Today's 40 % of the colour, as the team cells of the rows. */
+        background: color-mix(in srgb, var(--team-color) 40%, var(--surface));
+        cursor: pointer;
+    }
+
+    .app-random-teams__color:first-of-type {
+        border-radius: var(--radius-control) 0 0 var(--radius-control);
+    }
+
+    .app-random-teams__color:last-of-type {
+        border-radius: 0 var(--radius-control) var(--radius-control) 0;
+    }
+
+    .app-random-teams__color:has(:checked) {
+        background: var(--team-color);
+    }
+
+    /* A picked colour differs by a dot, not only by its strength. */
+    .app-random-teams__color:has(:checked) .app-random-teams__mark {
+        inline-size: 0.5rem;
+        block-size: 0.5rem;
+        border-radius: 50%;
+        background: var(--team-text);
+    }
+
+    .app-random-teams__color:has(:focus-visible) {
+        position: relative;
+        outline: 0.125rem solid var(--focus-ring);
+        outline-offset: 0.125rem;
+    }
+
+    .app-random-teams__buttons {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .app-random-teams__buttons .app-button {
+        border-radius: 0;
+    }
+
+    .app-random-teams__buttons .app-button:first-child {
+        border-start-start-radius: var(--radius-control);
+        border-end-start-radius: var(--radius-control);
+    }
+
+    .app-random-teams__buttons .app-button:last-child {
+        border-start-end-radius: var(--radius-control);
+        border-end-end-radius: var(--radius-control);
+    }
+
+    @media (pointer: coarse) {
+        .app-random-teams__color {
+            block-size: 2.75rem;
+        }
+    }
+
+    @media (width < 22rem) {
+        .app-random-teams__color {
+            inline-size: 2.75rem;
+        }
+    }
+
+    @media (forced-colors: active) {
+        .app-random-teams__color {
+            forced-color-adjust: none;
+        }
+    }
+}

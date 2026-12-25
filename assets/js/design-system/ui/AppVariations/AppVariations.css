@@ -1,0 +1,96 @@
+/* AppVariations: the toggle and a light panel with one group per variation. */
+@layer reset, tokens, base, layout, components, utilities;
+
+@layer components {
+    .app-variations {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .app-variations .app-variations__toggle.app-button {
+        inline-size: 100%;
+    }
+
+    .app-variations__panel {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: end;
+        justify-content: space-between;
+        gap: var(--space-m) var(--space-xl);
+        padding: var(--space-m) var(--space-xl);
+        border-radius: 0 0 var(--radius-control) var(--radius-control);
+        background: var(--lac-panel);
+    }
+
+    .app-variations__group {
+        min-inline-size: 0;
+        margin: 0;
+        padding: 0;
+        border: 0;
+    }
+
+    .app-variations__name {
+        margin-block-end: var(--space-xs);
+        padding: 0;
+        font-weight: 300;
+    }
+
+    .app-variations__values {
+        display: flex;
+        flex-wrap: wrap;
+    }
+
+    .app-variations__value {
+        display: flex;
+        align-items: center;
+        min-block-size: var(--control-min-block-size);
+        padding-inline: var(--space-s);
+        border: thin solid var(--accent);
+        /* A step towards the text's colour: the panel's ground takes some of the contrast. */
+        color: color-mix(in srgb, var(--accent-text) 80%, var(--text));
+        cursor: pointer;
+    }
+
+    .app-variations__value + .app-variations__value {
+        margin-inline-start: -0.0625rem;
+    }
+
+    .app-variations__value:first-child {
+        border-radius: var(--radius-control) 0 0 var(--radius-control);
+    }
+
+    .app-variations__value:last-child {
+        border-radius: 0 var(--radius-control) var(--radius-control) 0;
+    }
+
+    .app-variations__group[data-many='true'] .app-variations__value {
+        min-block-size: 1.9375rem;
+        padding-inline: var(--space-xs);
+        font-size: var(--step--1);
+    }
+
+    .app-variations__value:has(:checked) {
+        background: var(--accent);
+        color: var(--accent-contrast);
+    }
+
+    .app-variations__value:has(:focus-visible) {
+        position: relative;
+        outline: 0.125rem solid var(--focus-ring);
+        outline-offset: 0.125rem;
+    }
+
+    @media (pointer: coarse) {
+        .app-variations .app-variations__group .app-variations__value {
+            min-block-size: 2.75rem;
+        }
+    }
+
+    @media (forced-colors: active) {
+        .app-variations__value:has(:checked) {
+            background: var(--system-highlight);
+            color: var(--system-highlight-text);
+            forced-color-adjust: none;
+        }
+    }
+}

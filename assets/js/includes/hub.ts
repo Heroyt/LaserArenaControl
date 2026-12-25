@@ -74,8 +74,25 @@ export function subscribeHub(url: string, handlers: HubHandlers): () => void {
 	};
 	connect();
 
-	return () => {
+	// A page kept for "back" (bfcache) keeps its connections; a browser allows six to one host, so a few kept pages would
+	// leave none for the next. It gives its own up when put away and connects again when it returns.
+	const hide = () => {
 		window.clearTimeout(timer);
 		source?.close();
+		source = null;
+	};
+	const show = (event: PageTransitionEvent) => {
+		if (event.persisted && source === null) {
+			connect();
+			handlers.reconnected?.();
+		}
+	};
+	window.addEventListener('pagehide', hide);
+	window.addEventListener('pageshow', show);
+
+	return () => {
+		window.removeEventListener('pagehide', hide);
+		window.removeEventListener('pageshow', show);
+		hide();
 	};
 }

@@ -80,7 +80,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Stavy: Story = {
-    render: () => ({ setup: () => () => stack([themes(() => bar(), '80rem'), bar('26rem'), row(drawerTabs()), h(drawer)]) }),
+    render: () => ({ setup: () => () => stack([themes((theme) => bar('100%', theme), '80rem'), bar('26rem'), row(drawerTabs()), h(drawer)]) }),
 };
 export const DnesNove: Story = {
     name: 'Dnes | nově',

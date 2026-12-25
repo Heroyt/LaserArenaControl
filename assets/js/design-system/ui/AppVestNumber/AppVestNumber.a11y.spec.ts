@@ -6,6 +6,10 @@ import { openStory } from '../a11y-harness';
 test('AppVestNumber › every sign fits its cell beside the number', async ({ page }) => {
     await openStory(page, 'lac-hra-appvestnumber--vsechny-znaky');
     await page.evaluate(() => document.fonts.ready);
+    // The story must show what is measured: cells, the staff's markers and the packs' signs.
+    for (const part of ['.app-vest-number', '.app-vest-number__marker', '.app-vest-number__sign i']) {
+        await expect(page.locator(part).first(), part).toBeVisible();
+    }
     const problems = await page.evaluate(() => {
         const context = document.createElement('canvas').getContext('2d')!;
         const found: string[] = [];

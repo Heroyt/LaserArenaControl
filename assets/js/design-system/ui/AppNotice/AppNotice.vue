@@ -14,8 +14,13 @@ let said = '';
 // Each line of the body is a sentence of its own: the text of the elements would run together. Said again when the tone,
 // the title or the slot's content changes.
 const say = () => {
-    // Elements and plain text between them; not the comments Vue leaves as anchors.
-    const lines = [...(body.value?.childNodes ?? [])].filter((node) => node.nodeType !== Node.COMMENT_NODE).map((node) => node.textContent ?? '');
+    // A block of the body is a sentence of its own; text and inline elements around it belong together.
+    const lines = [''];
+    for (const node of body.value?.childNodes ?? []) {
+        if (node.nodeType === Node.COMMENT_NODE) continue; // Vue's anchors
+        if (node instanceof Element && !getComputedStyle(node).display.startsWith('inline')) lines.push(node.textContent ?? '', '');
+        else lines[lines.length - 1] += node.textContent ?? '';
+    }
     const text = sentences([props.title, ...lines]);
     if (`${props.tone} ${text}` === said) return;
     said = `${props.tone} ${text}`;

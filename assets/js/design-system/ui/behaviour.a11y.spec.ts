@@ -108,7 +108,9 @@ test.describe('a narrow player row by touch', () => {
             document.addEventListener(
                 'click',
                 (event) => {
-                    const hit = (event.target as Element).closest('button, input, .app-team-picker__team');
+                    // A segment's label passes its click on to the radio inside it: both are the segment.
+                    const target = event.target as Element;
+                    const hit = target.closest('.app-team-picker__team') ?? target.closest('button, input');
                     (window as unknown as { hit: string }).hit = hit?.className || hit?.tagName || '';
                 },
                 true,
@@ -347,6 +349,17 @@ test.describe('AppPlayerRow › the team picker of a narrow row', () => {
                 await page.touchscreen.tap(at.x, at.y);
                 await frame();
                 expect(await chosen(), id).toBe(before);
+                // At once after the opening tap, a tap elsewhere is a choice already.
+                await page.touchscreen.tap(0, 0);
+                const quick = before === '3' ? 2 : 3;
+                await page.touchscreen.tap(at.x, at.y);
+                await frame();
+                const other = await segment(quick);
+                const box = (await picker.boundingBox())!;
+                if (other.x < box.x || other.x > box.x + box.width) {
+                    await page.touchscreen.tap(other.x, other.y);
+                    await expect.poll(chosen, { message: `${id} quick → ${quick}` }).toBe(String(quick));
+                }
                 for (const team of [1, 4]) {
                     await page.touchscreen.tap(0, 0);
                     await page.touchscreen.tap(at.x, at.y);
@@ -363,5 +376,65 @@ test.describe('AppPlayerRow › the team picker of a narrow row', () => {
 
 test('AppNotice › plain text of its body is announced with the elements', async ({ page }) => {
     await openStory(page, 'lac-chování--upozorneni-s-textem');
-    await expect(page.locator('#app-announcer')).toHaveText('Sada 3. Baterie klesá rychle. Nechte ji nabít. Pak ji zkontrolujte.');
+    // Inline elements belong to their sentence, a block is one of its own.
+    await expect(page.locator('#app-announcer')).toHaveText('Sada 3. Nabijte vestu 6 před další hrou. Nechte ji nabít. Pak ji zkontrolujte.');
+});
+
+test('AppSelect › a choice made while it loads changes nothing', async ({ page }) => {
+    await openStory(page, 'lac-chování--nacitajici-vyber');
+    const select = page.getByRole('combobox');
+    // As a list opened before the loading began would: the change arrives without a press on the control.
+    await select.evaluate((element: HTMLSelectElement) => {
+        element.value = 'b';
+        element.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    await expect(select).toHaveValue('a');
+    await expect(page.locator('[data-log]')).toBeEmpty();
+});
+
+test('AppRepairDialog › open from the start, its first chip has the focus', async ({ page }) => {
+    await openStory(page, 'lac-chování--oprava-hned-otevrena');
+    await expect(page.getByRole('dialog').getByRole('checkbox').first()).toBeFocused();
+});
+
+test('AppToast › a dialog opened while the message waits gets it, into a region made before', async ({ page }) => {
+    await openStory(page, 'lac-chování--hlaseni-pred-dialogem');
+    await page.evaluate(() => {
+        const times: Record<string, number> = {};
+        (window as unknown as { times: typeof times }).times = times;
+        new MutationObserver((records) => {
+            for (const record of records) {
+                for (const node of record.addedNodes) {
+                    if (!(node instanceof HTMLElement) || !node.closest('dialog')) continue;
+                    if (node.dataset.announcer) times.region = performance.now();
+                    if (node.parentElement?.dataset.announcer) times.text = performance.now();
+                }
+            }
+        }).observe(document.body, { childList: true, subtree: true });
+    });
+    await page.getByRole('button', { name: 'Ohlásit a otevřít' }).click();
+    await expect(page.locator('dialog [role="status"]')).toContainText('Hra je nahraná.');
+    const { region, text } = await page.evaluate(() => (window as unknown as { times: { region: number; text: number } }).times);
+    // A live region that gets its text the moment it appears may not be read.
+    expect(text - region).toBeGreaterThanOrEqual(80);
+});
+
+test('the stories of another language do not share ids', async ({ page }) => {
+    await openStory(page, 'lac-vesty-appthresholdform--stavy');
+    await expect(page.getByLabel('Leer bei Stand bis').nth(1)).toBeVisible();
+    const repeated = await page.evaluate(() => {
+        const ids = [...document.querySelectorAll('[id]')].map((element) => element.id);
+        return ids.filter((id, index) => ids.indexOf(id) !== index);
+    });
+    expect(repeated).toEqual([]);
+});
+
+test.describe('a picker alone by touch', () => {
+    test.use({ viewport: { width: 810, height: 1080 }, hasTouch: true, isMobile: true });
+
+    test('AppTeamPicker › its segments are a finger wide', async ({ page }) => {
+        await openStory(page, 'lac-hra-appteampicker--stavy');
+        const segment = (await page.locator('.app-team-picker__team').first().boundingBox())!;
+        expect(segment.width).toBeGreaterThanOrEqual(44);
+    });
 });

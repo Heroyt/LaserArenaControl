@@ -5,6 +5,8 @@ import AppGameControls from '../ui/AppGameControls/AppGameControls.vue';
 import AppModal from '../ui/AppModal/AppModal.vue';
 import AppNotice from '../ui/AppNotice/AppNotice.vue';
 import AppPlayerRow from '../ui/AppPlayerRow/AppPlayerRow.vue';
+import AppRepairDialog from '../ui/AppRepairDialog/AppRepairDialog.vue';
+import AppSelect from '../ui/AppSelect/AppSelect.vue';
 import AppThresholdForm from '../ui/AppThresholdForm/AppThresholdForm.vue';
 import AppToast from '../ui/AppToast/AppToast.vue';
 import type { ConsoleStatus, PlayerEntry, TeamKey } from '../ui/gameTypes';
@@ -110,6 +112,64 @@ export const UpozorneniSTextem: Story = {
     name: 'Upozornění s textem',
     render: () => ({
         setup: () => () =>
-            stack([h(AppNotice, { title: 'Sada 3' }, () => ['Baterie klesá rychle. ', h('p', 'Nechte ji nabít.'), 'Pak ji zkontrolujte.'])]),
+            stack([
+                h(AppNotice, { title: 'Sada 3' }, () => [
+                    'Nabijte ',
+                    h('strong', 'vestu 6'),
+                    ' před další hrou.',
+                    h('p', 'Nechte ji nabít.'),
+                    'Pak ji zkontrolujte.',
+                ]),
+            ]),
+    }),
+};
+
+export const NacitajiciVyber: Story = {
+    name: 'Načítající výběr',
+    render: () => ({
+        setup() {
+            const sent = ref<unknown[]>([]);
+            const options = [
+                { value: 'a', label: 'První' },
+                { value: 'b', label: 'Druhý' },
+            ];
+            return () =>
+                stack([
+                    h(AppSelect, {
+                        label: 'Mód',
+                        options,
+                        loading: true,
+                        modelValue: 'a',
+                        'onUpdate:modelValue': (value: unknown) => sent.value.push(value),
+                    }),
+                    log(sent.value.join(' ')),
+                ]);
+        },
+    }),
+};
+
+export const OpravaHnedOtevrena: Story = {
+    name: 'Oprava otevřená hned',
+    render: () => ({ setup: () => () => stack([h(AppRepairDialog, { open: true, name: 'Vesta 2', today: '2026-12-25' })]) }),
+};
+
+/** A message just before a dialog opens: it has to reach the region inside the dialog. */
+export const HlaseniPredDialogem: Story = {
+    name: 'Hlášení před dialogem',
+    render: () => ({
+        setup() {
+            const open = ref(false);
+            const toast = ref(false);
+            const both = () => {
+                toast.value = true;
+                setTimeout(() => (open.value = true), 30);
+            };
+            return () =>
+                stack([
+                    button('Ohlásit a otevřít', both),
+                    ...(toast.value ? [h(AppToast, { tone: 'info', message: 'Hra je nahraná.' })] : []),
+                    h(AppModal, { open: open.value, title: 'Dialog' }, () => 'Obsah'),
+                ]);
+        },
     }),
 };

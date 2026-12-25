@@ -78,6 +78,13 @@
         box-shadow: var(--shadow-overlay);
     }
 
+    /* A picker on its own has the room for a finger; the player row decides its own segments. */
+    @media (pointer: coarse) {
+        .app-team-picker:not(.app-player-row__teams) {
+            --team-segment-inline-size: 2.75rem;
+        }
+    }
+
     /* The team colours are the content: Windows' contrast themes must not repaint them. */
     @media (forced-colors: active) {
         .app-team-picker {

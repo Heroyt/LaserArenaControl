@@ -34,6 +34,14 @@ const groups = computed(() => {
     return [...result];
 });
 
+// A list opened before the loading began can still be picked from: that choice is not taken.
+const chosen = computed({
+    get: () => model.value,
+    set: (value) => {
+        if (!props.loading) model.value = value;
+    },
+});
+
 // The page may not take the choice (a refused save): the control then shows the model again, not what was picked.
 async function restore(event: Event) {
     const select = event.target as HTMLSelectElement;
@@ -49,7 +57,7 @@ async function restore(event: Event) {
         <div class="app-select__row">
             <select
                 :id="id"
-                v-model="model"
+                v-model="chosen"
                 @change="restore"
                 class="app-select__control"
                 :disabled="disabled"

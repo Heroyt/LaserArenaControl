@@ -33,11 +33,15 @@ export const sentences = (parts: string[]): string =>
 
 export function announce(text: string, urgent = false): void {
     const line = document.createElement('p');
-    region(urgent, openModal());
-    // After a moment: a region made just now must be in the accessibility tree before its content changes.
-    setTimeout(() => {
-        line.textContent = text;
-        region(urgent, openModal()).append(line);
-        setTimeout(() => line.remove(), 10_000);
-    }, 100);
+    // After a moment: a region made just now must be in the accessibility tree before its content changes. A dialog opened
+    // meanwhile takes another region, which gets its moment too.
+    const after = (made: HTMLElement) =>
+        setTimeout(() => {
+            const current = region(urgent, openModal());
+            if (current !== made) return void after(current);
+            line.textContent = text;
+            current.append(line);
+            setTimeout(() => line.remove(), 10_000);
+        }, 100);
+    after(region(urgent, openModal()));
 }

@@ -17,13 +17,13 @@ export const row = (children: VNodeChild[], gap = '0.75rem') =>
 export const caption = (text: string) => h('div', { style: { fontSize: 'var(--step--1)', color: 'var(--text-muted)' } }, text);
 
 /** The content twice: light and dark. */
-export function themes(content: () => VNodeChild, column = '46rem') {
+export function themes(content: (theme: 'light' | 'dark') => VNodeChild, column = '46rem') {
     return h(
         'div',
         { style: { display: 'grid', gridTemplateColumns: `repeat(auto-fit, minmax(min(100%, ${column}), 1fr))`, gap: '1rem' } },
         (['light', 'dark'] as const).map((scheme) =>
             h('section', { 'data-theme': scheme, style: { background: 'var(--surface)', color: 'var(--text)', padding: '1rem', minWidth: 0 } }, [
-                content(),
+                content(scheme),
             ]),
         ),
     );
@@ -84,6 +84,7 @@ export function compare(title: string, today: Today[], now: () => VNodeChild) {
  * Shows one sample in another language of the catalog (German is the longest here). It is an app of its own, because the catalog's
  * language is one per app: switching it would translate the whole story.
  */
+let samples = 0;
 export function inLanguage(locale: Locale, content: () => VNodeChild) {
     return h(
         defineComponent({
@@ -93,7 +94,8 @@ export function inLanguage(locale: Locale, content: () => VNodeChild) {
                 onMounted(async () => {
                     await loadLocale(locale);
                     app = createApp({ render: content });
-                    app.config.idPrefix = locale;
+                    // One prefix per app: two samples of a language on a page must not share their ids.
+                    app.config.idPrefix = `${locale}-${++samples}`;
                     installCatalog(app, createCatalog({ locale }));
                     app.mount(host.value as HTMLElement);
                 });

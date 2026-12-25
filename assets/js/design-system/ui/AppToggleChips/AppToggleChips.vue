@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { nextTick, onMounted, ref } from 'vue';
 import './AppToggleChips.css';
 
 /** Several choices as buttons that stay pressed (today's Bootstrap button checks): native checkboxes in a named group. */
@@ -8,8 +8,10 @@ const props = defineProps<{ label: string; options: { value: string; label: stri
 const model = defineModel<string[]>({ default: () => [] });
 
 const root = ref<HTMLFieldSetElement>();
-// The dialog is shown before its content is rendered, so it has already put the focus on its close button.
-onMounted(() => {
+// The dialog has put the focus on its close button by the time its content is mounted. One that is open from the start is shown
+// only after its content has mounted, hence the tick.
+onMounted(async () => {
+    await nextTick();
     if (props.autofocus && root.value?.closest('dialog:modal')) root.value.querySelector('input')?.focus();
 });
 </script>

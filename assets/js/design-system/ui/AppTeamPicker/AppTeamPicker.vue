@@ -57,7 +57,8 @@ function show() {
 function onClickCapture(event: MouseEvent) {
     if (event.detail === 0) return;
     const opens = !open.value && collapsedNow();
-    const ignored = open.value && ((fresh && onSpot(event)) || event.timeStamp - tapped < 350);
+    // Only on the collapsed place: a tap on a segment elsewhere is a choice however soon it comes.
+    const ignored = open.value && onSpot(event) && (fresh || event.timeStamp - tapped < 350);
     fresh = false;
     if (!opens && !ignored) return;
     event.preventDefault();

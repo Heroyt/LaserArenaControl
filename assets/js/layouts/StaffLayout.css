@@ -1,8 +1,40 @@
 @layer layout {
+    /* The width of the content, as on the Latte pages (Bootstrap's `.container`), step by step. */
     .staff-layout__main {
-        padding: var(--space-m) var(--space-m) var(--space-2xl);
-        max-inline-size: 82.5rem;
+        box-sizing: border-box;
+        inline-size: 100%;
+        padding: 1rem 0.75rem var(--space-2xl);
         margin-inline: auto;
+    }
+
+    @media (width >= 36rem) {
+        .staff-layout__main {
+            max-inline-size: 33.75rem;
+        }
+    }
+
+    @media (width >= 48rem) {
+        .staff-layout__main {
+            max-inline-size: 45rem;
+        }
+    }
+
+    @media (width >= 62rem) {
+        .staff-layout__main {
+            max-inline-size: 60rem;
+        }
+    }
+
+    @media (width >= 75rem) {
+        .staff-layout__main {
+            max-inline-size: 71.25rem;
+        }
+    }
+
+    @media (width >= 87.5rem) {
+        .staff-layout__main {
+            max-inline-size: 82.5rem;
+        }
     }
 
     .staff-layout__toasts {

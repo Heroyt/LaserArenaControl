@@ -114,7 +114,6 @@
         justify-content: flex-end;
         align-items: center;
         gap: var(--space-xs);
-        min-inline-size: 12.5rem;
     }
 
     /* The manual state on a line of its own, the buttons under it. */

@@ -54,6 +54,20 @@ foreach ($definition->plurals as $context => $keys) {
 }
 $pluralKeys = array_merge([], ...array_values(array_map(static fn (array $p): array => array_values($p[2]), $pluralSources)));
 
+// Translated in every form its catalog's Plural-Forms asks for, and not marked for review.
+$complete = static fn (Translation $translation, int $forms): bool => $translation->isTranslated()
+    && ! $translation->getFlags()->has('fuzzy')
+    && ($translation->getPlural() === null || ! in_array('', $translation->getPluralTranslations($forms - 1), true));
+// The compiler allows one entry per msgctxt: the new one takes its place, also when the source text has changed.
+$replace = static function (Translations $catalog, Translation $entry): void {
+    foreach ($catalog as $other) {
+        if ($other->getContext() === $entry->getContext()) {
+            $catalog->remove($other);
+        }
+    }
+    $catalog->add($entry);
+};
+
 foreach ($config->locales as $locale) {
     if ($locale === $config->sourceLocale) {
         continue;
@@ -61,15 +75,17 @@ foreach ($config->locales as $locale) {
     // The gettext translations of the Latte pages, by msgid; a preferred context wins.
     $old = [];
     foreach (glob($root . '/languages/' . $locale . '/LC_MESSAGES/*.po') ?: [] as $file) {
-        foreach (new PoLoader()->loadFile($file) as $translation) {
-            if ( ! $translation->isTranslated() || $translation->getFlags()->has('fuzzy')) {
+        $catalog = new PoLoader()->loadFile($file);
+        $forms = $catalog->getHeaders()->getPluralForm()[0] ?? 2;
+        foreach ($catalog as $translation) {
+            if ( ! $complete($translation, $forms)) {
                 continue;
             }
             $rank = array_search($translation->getContext(), $preferred, true);
             $rank = $rank === false ? count($preferred) : $rank;
             $id = $translation->getOriginal();
             if ( ! isset($old[$id]) || $rank < $old[$id][0]) {
-                $old[$id] = [$rank, $translation];
+                $old[$id] = [$rank, $translation, $forms];
             }
         }
     }
@@ -77,9 +93,17 @@ foreach ($config->locales as $locale) {
     $path = $root . '/texts/languages/' . $locale . '/LC_MESSAGES/' . $config->domain . '.po';
     $translations = is_file($path) ? new PoLoader()->loadFile($path) : Translations::create($config->domain, $locale);
     $translations->setDomain($config->domain);
+    $forms = $translations->getHeaders()->getPluralForm()[0] ?? 2;
+    $current = [];
+    foreach ($translations as $entry) {
+        if ( ! $entry->isDisabled()) {
+            $current[(string) $entry->getContext()] = $entry;
+        }
+    }
     $missing = [];
     foreach ($definition->texts as $key => $source) {
-        if (in_array($key, $pluralKeys, true) || $translations->find($key, $source)?->isTranslated()) {
+        $entry = $current[$key] ?? null;
+        if (in_array($key, $pluralKeys, true) || ($entry?->getOriginal() === $source && $complete($entry, $forms))) {
             continue;
         }
         $from = $old[$source][1] ?? null;
@@ -87,23 +111,25 @@ foreach ($config->locales as $locale) {
             $missing[] = $key;
             continue;
         }
-        $entry = Translation::create($key, $source)->translate((string) $from->getTranslation());
-        $translations->addOrMerge($entry);
+        $replace($translations, Translation::create($key, $source)->translate((string) $from->getTranslation()));
     }
     foreach ($pluralSources as $context => [$one, $plural]) {
-        if ($translations->find($context, $one)?->isTranslated()) {
+        $entry = $current[$context] ?? null;
+        if ($entry?->getOriginal() === $one && $entry->getPlural() === $plural && $complete($entry, $forms)) {
             continue;
         }
-        $from = $old[$one][1] ?? null;
-        if ($from === null || $from->getPlural() !== $plural) {
+        [, $from, $fromForms] = $old[$one] ?? [null, null, null];
+        // With another number of forms they do not correspond one to one: left to translate by hand.
+        if ($from === null || $from->getPlural() !== $plural || $fromForms !== $forms) {
             $missing[] = $context . ' (plural)';
             continue;
         }
-        $translations->addOrMerge(
+        $replace(
+            $translations,
             Translation::create($context, $one)
                 ->setPlural($plural)
                 ->translate((string) $from->getTranslation())
-                ->translatePlural(...$from->getPluralTranslations()),
+                ->translatePlural(...$from->getPluralTranslations($forms - 1)),
         );
     }
     if ( ! is_dir(dirname($path))) {

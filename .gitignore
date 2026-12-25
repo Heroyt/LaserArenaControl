@@ -39,7 +39,10 @@ results/
 entr/
 docker-compose.yml
 docker-compose-staging.yml
-docs/
+/docs/*
+!/docs/project_guidelines/
+!/docs/adr/
+!/docs/design-system/
 !assets/icon/
 !assets/scss/results
 !templates/gate/screens/results

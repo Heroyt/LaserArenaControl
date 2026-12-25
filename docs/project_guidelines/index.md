@@ -5,6 +5,8 @@ Read the guidelines that cover the code you are about to change. These rules tak
 
 Layers: `general`, `framework/lsr`, `package/lsr-cqrs`, `package/mariadb`, `package/inertia-vue`, `package/mutation-testing`, `package/design-system`.
 
+A rule marked **Project exception** is overridden for this project by the ADR it links; the text under the marker applies instead.
+
 | Guideline | Covers | Layers |
 |---|---|---|
 | [Code review](code-review.md) | Who reviews, finding severity and default critical findings, what a reviewer checks, how findings are written and answered. | `general` |

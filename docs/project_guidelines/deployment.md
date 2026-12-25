@@ -43,6 +43,8 @@ LSR runtime detail added to the deployment scheme: the RoadRunner image, the pip
 
 ## The production start entrypoint
 
+> **Project exception:** bin/console install runs at every start and also adds missing basic data. This allows no change of existing data. ([ADR](../../docs/adr/0007-arenas-are-self-contained-installations.md))
+
 The production image starts through a `start` entrypoint, the script the container runs before it hands over to the server (Laravel `docker/production/start`, LSR `docker/startProd.sh`, the Node image's start script). Its stack detail is in the framework's deployment guideline; the rules are these.
 
 - **It SHOULD be quick.** It starts the server (php-fpm, RoadRunner, Node) promptly. A heavy data task (a recalculation, a sync, a data cache warm-up, an import) runs in the background, as a one-shot Supervisor program or a background process (`&`), and never before the server starts. Migrations are the exception: they run before the application starts. Other steps the application needs before it can serve MAY stay in front of the server, for example caching configuration and routes, linking storage, preparing writable directories and the LSR `/prepare-runtime`.
@@ -64,6 +66,8 @@ The production image starts through a `start` entrypoint, the script the contain
 The servers run a few shared services, each applied from the infrastructure repository. An application uses them through its manifest and never adds a server of the same kind to its own stack.
 
 ### Database
+
+> **Project exception:** Each arena runs its own MariaDB beside the application, not a shared database server. ([ADR](../../docs/adr/0007-arenas-are-self-contained-installations.md))
 
 - Application data is kept in a shared database server of the host. **MariaDB is the default.** **PostgreSQL** is for applications whose framework or libraries require it. A new application that needs PostgreSQL gets a login and a database on the shared server. Applications reach the server at `host.docker.internal`.
 - Each application has its own database and its own login, declared in its manifest. A login owns only its database and never receives a superuser password.
@@ -201,6 +205,8 @@ The step, its stages and its parameters are documented in `pipelines/vars/lsrPip
 ## Stack runtime
 
 <!-- from: framework/lsr -->
+> **Project exception:** The database is the arena's own MariaDB beside the application, not the shared one of a host. ([ADR](../../docs/adr/0007-arenas-are-self-contained-installations.md))
+
 - The database is the shared MariaDB of the host (`DB_HOST=host.docker.internal`, one login per database); it is not a service of the stack. A cache, when the project chose one ([architecture.md](architecture.md#caching)), is the stack's own Valkey service; the Redis-compatible `redis` alias resolves to it.
 - Persistent state (uploads, private data, logs, `temp/` and the `boltdb` jobs queue file) is bind-mounted from the stack's run directory (`./upload`, `./logs`, `./temp`, next to `.env`, `services.local.neon` and `.rr.yaml`); the container filesystem is disposable. The jobs queue file lives in `/app/temp/queue/` (`./temp/queue/` in the run directory) and is excluded from `cache:clean` and from the generated-cache cleanup of `/prepare-runtime` ([Background work](architecture.md#background-work)). The repository documentation lists the persistent paths; the infrastructure's backups cover the run directory.
 - Database installation and migrations (`php bin/console app:install`, never with `--fresh`) run in the start script (inside `/prepare-runtime`) before the HTTP pool accepts traffic, as the [production start entrypoint](#the-production-start-entrypoint) rules say: **a failure does not stop the container.** The script logs `app:install failed` on standard error and RoadRunner starts anyway; the person monitoring the deployment reads it. `app:install` creates and alters tables and seeds nothing, and the start script never runs a seeder; a project that has one runs it by hand in the container. It also drops indexes that `migrations.neon` does not declare, so every index is declared there like the rest of the schema; an index added by hand disappears on the next deployment. A heavy data task (a recalculation, a sync, an import) is started in the background after the server, not in `/prepare-runtime`.

@@ -60,6 +60,8 @@ A project that stores money records its representation (currencies, money type, 
 
 ## Time and dates
 
+> **Project exception:** The application clock is Europe/Prague and the database holds local time; a time exchanged with another system carries its offset. ([ADR](../../docs/adr/0008-the-database-keeps-local-time.md))
+
 - A timestamp is an **instant**: stored and transported in UTC with an explicit offset (ISO 8601 with `Z` or an offset). A wall-clock string without a zone is never stored or sent.
 - The application clock stays UTC. The business time zone is named in the project's [CONTEXT.md](../../CONTEXT.md); it is applied only where a date is shown to a person or a calendar boundary is cut (a day, a month, a deadline, a document date).
 - A calendar date that a user or a document sees is the date in the business time zone, never the UTC date cut from an ISO string.

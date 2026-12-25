@@ -5,6 +5,8 @@ How a change travels from a prepared issue to a merged pull request. The tasking
 
 ## Tasking
 
+> **Project exception:** Tasks are GitHub issues, and a change does not need an issue or a Freelo task. ([ADR](../../docs/adr/0005-tasking-stays-light.md))
+
 - Every change starts from a prepared issue (or task) with a clear outcome and **acceptance criteria**. Work without one is first turned into one; an agent does not start from a vague request.
 - The exception is small administrative work (dependency updates, a `Jenkinsfile` change and similar), which MAY go without an issue or task, but only when the user decides so. An agent never assumes the exception: it asks the user unless an issue or task already exists. A project MAY record that decision once in `CONTEXT.md` › Tasking convention, naming the kinds of admin work that go without an issue (for example dependency updates and `Jenkinsfile` changes); an agent then follows the record instead of asking each time. Adding a stage or check to the push build is not small administrative work: it needs an ADR first ([deployment.md](deployment.md#how-an-application-reaches-production)). Internal repositories relax the whole rule in their profile.
 - One issue is one independently deliverable result. When separate work emerges during a task, open another issue instead of widening the current one.
@@ -14,6 +16,8 @@ How a change travels from a prepared issue to a merged pull request. The tasking
 - Use the `esoul-task-create` skill to create issues and tasks; it previews the result and asks for approval before writing.
 
 ## Branches
+
+> **Project exception:** Until the release the branches are stable (production, default), staging (pre-release) and next (integration). ([ADR](../../docs/adr/0003-branches-stay-stable-staging-next-until-the-release.md))
 
 - Never push directly to the default branch. Every change goes through a pull request.
 - Name a branch `<prefix>/<issue-number>-<english-kebab-case>` without diacritics, derived from the title, for example `feature/142-cart-shipping-recalculation`. When no issue exists, name it `<prefix>/<english-kebab-case>`.
@@ -51,6 +55,8 @@ How a change travels from a prepared issue to a merged pull request. The tasking
 - **No report files.** An agent does not write summary, report or analysis Markdown files unless asked to.
 
 ## Pull requests
+
+> **Project exception:** A pull request into next needs no human reviewer or approval and is merged by the authoring agent after the review agent's review; the other rules of this section apply. ([ADR](../../docs/adr/0004-the-review-agent-reviews-and-agents-merge-into-next.md))
 
 - Open the pull request when the work meets the Definition of Done; keep work in progress as a draft.
 - Keep pull requests **small and focused**: one issue, no unrelated refactoring mixed with a feature. A pull request changing more than roughly 30 files is split (mechanical changes in their own commit, such as formatter output, generated files and lock files, do not count); when that is impossible, its description says how to review it in parts. Review findings are never tracked in a repository file instead ([code-review.md](code-review.md#findings-stay-in-the-pull-request)).

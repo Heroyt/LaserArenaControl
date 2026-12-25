@@ -5,6 +5,8 @@ Reviews happen in pull request threads. This document defines the shared vocabul
 
 ## Who reviews
 
+> **Project exception:** For pull requests into next the review agent's review takes the place of the human review, and the authoring agent merges once the checks pass; stable is merged by the owner. ([ADR](../../docs/adr/0004-the-review-agent-reviews-and-agents-merge-into-next.md))
+
 - Every pull request is reviewed twice: by **CodeRabbit** and by at least **one human** with write access. CodeRabbit review is configured at the platform level; the repository's `.coderabbit.yaml` only excludes generated paths. A CodeRabbit approval never replaces the human review.
 - The author finishes the pull request with the `esoul-review` skill: green `Jenkins` check, every CodeRabbit finding answered, local review run where the skill asks for it.
 - When CodeRabbit hits its rate limit or runs out of credits, nobody waits for it: the `esoul-review` skill posts a fallback review of the same revision into the pull request, and its findings are answered the same way. Once they are resolved, its review (a `COMMENT`, not a GitHub approval) stands in for CodeRabbit's. It does not replace the human review.

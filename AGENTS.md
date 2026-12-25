@@ -15,6 +15,13 @@ Rules for every task:
 - [Workflow](docs/project_guidelines/workflow.md) - Tasking basics, branch naming, commit convention, repository rules, pull request rules and the path from issue to merge.
 <!-- esoul-guidelines:end agents -->
 
+## Project rules
+
+The guidelines above apply. The rules below are LaserArenaControl's own and add to them; the longer ones are in
+[docs/project_guidelines/project.md](docs/project_guidelines/project.md), the recorded exceptions in
+[docs/adr/index.md](docs/adr/index.md) (a guideline marks each place they override). What
+`project.md` marks as **Target** is not done yet; do not close it in passing.
+
 ## Project Shape
 
 LaserArenaControl is a PHP application for LaserGame arena control, result import, game management, gates/screens,
@@ -26,6 +33,8 @@ printing, and LaserLiga integration. The dev image and the composer platform (`c
 - Backend framework pieces: LSR packages, Nette DI, LSR routing, Dibi ORM/database access, Latte templates, Symfony
   Console/Serializer/Lock, `lsr/console` and `lsr/scheduler` (the scheduler runs as a RoadRunner `service`, see `.rr.yaml`).
 - Frontend stack: TypeScript, SCSS, Bootstrap 5, Font Awesome subsets, esbuild, pnpm.
+- The frontend is two things for now: the old pages (Latte on Bootstrap) and the new ones (Vue on the eSoul kit), see
+  [Two frontends](docs/project_guidelines/project.md#two-frontends).
 
 ## Read First
 

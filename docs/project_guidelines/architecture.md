@@ -90,6 +90,8 @@ Application code is grouped by **technical layer** under `src/` (PSR-4 namespace
 
 ## Templates and frontend shell
 
+> **Project exception:** Printing stays in Latte templates rendered to HTML and converted to PDF; it does not move to Vue. ([ADR](../../docs/adr/0001-printing-stays-in-latte.md))
+
 - Latte templates render the HTML shell; the application UI is Vue + Inertia ([frontend.md](frontend.md)). Controllers do not build HTML fragments.
 - Shared document structure (head, SEO tags, asset tags, Inertia outlet) lives in one layout template; reusable presentation lives in partials or Latte extensions registered as DI services.
 - Output is escaped by Latte at the rendering boundary. Do not pre-mark database, request or translated text as safe HTML.

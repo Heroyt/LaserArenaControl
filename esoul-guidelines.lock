@@ -18,7 +18,7 @@
         },
         "docs/project_guidelines/architecture.md": {
             "block": "architecture",
-            "sha256": "13e418b7c19e44a4db78bc0c0e516d49c09fe6e19f6e97fae745a89fda3b17ad",
+            "sha256": "c29087d69391f972810162e42ab1ed2b15a56c07c26f011003959ff5614ebdfc",
             "sources": {
                 "framework/lsr/architecture.md": "2add481be6796915f6f00b65b6a1923d0ce147251567d51118ca351d52ab79a9",
                 "package/mariadb/architecture.md": "115b66dddf0fd6a0a55a06ed088dfc5f4e4b88869347333c6e24df07cfa58684"
@@ -26,7 +26,7 @@
         },
         "docs/project_guidelines/code-review.md": {
             "block": "code-review",
-            "sha256": "31d996e40541563bc927f70fc57af1f154b7e45f9759a68671fd7ddbee39f358",
+            "sha256": "7809d3876f7ac70c871b38f306a533c24d5c17bf790c4e919db5984b23c1b1e4",
             "sources": {
                 "general/code-review.md": "cac09491a3bae71300f09b79d3ddc3ceed7e0cf13d108f3ffa732b4b1ea9b01d"
             }
@@ -47,7 +47,7 @@
         },
         "docs/project_guidelines/deployment.md": {
             "block": "deployment",
-            "sha256": "cc68394a5bbbba4665a906f41cc2465bda40404367858f44c2661664982c69c4",
+            "sha256": "8d5074a829c9563b527a30678996dd2c30b5e4d5e7ac8cf11374657c38e9f57a",
             "sources": {
                 "general/deployment.md": "50a56bb9cdc3446ae96cbe9a18ba28c5ecfc0ce5e6b352c0ec96f6cf42eb4a40",
                 "framework/lsr/deployment.md": "f375ca1f8c2a1c0f6bf58851703d6f3787113411792275369408d6a0e10318c9"
@@ -62,14 +62,14 @@
         },
         "docs/project_guidelines/domain.md": {
             "block": "domain",
-            "sha256": "5156415baba6eb3cd2c05102a78493df250168efe4f09d32b13411fd3090989a",
+            "sha256": "de6ae315d8247826fd12196af855e50645d37b4a8be8bd3e7c98621b20bd32b9",
             "sources": {
                 "general/domain.md": "65930749b8463ad2f1934239a3c2a5debabe5fb3ddd5d3c655c886add1532a80"
             }
         },
         "docs/project_guidelines/frontend.md": {
             "block": "frontend",
-            "sha256": "dcb768f56ec822e4988429692ecae3ea5588d3c99927691edd34a79c4710506d",
+            "sha256": "85acee43eaf99f104f9757ceb53a9ece77fc88c19e4aa063c81795e01c92676d",
             "sources": {
                 "framework/lsr/frontend.md": "cf8f4e8c5d26da045da2307ff03beb2c30a6b3fb3d8530e9b2f5fbfd663f13b8",
                 "package/inertia-vue/frontend.md": "1cd5239317fb7137cb45814e24aec6cee4591e72fc65870edd7aaa983672b749",
@@ -78,7 +78,7 @@
         },
         "docs/project_guidelines/index.md": {
             "block": "index",
-            "sha256": "e36169e0d89af105a6bf18ca6b48fb6dba6d4706a65b0599c879673a7e5d1884"
+            "sha256": "146ae821d38c7f2007bbeee1473c7985139b2c4698878dbe780b370db76cf9d0"
         },
         "docs/project_guidelines/public-website.md": {
             "block": "public-website",
@@ -107,7 +107,7 @@
         },
         "docs/project_guidelines/tools.md": {
             "block": "tools",
-            "sha256": "a85c063e713132f9adb1bf11bab1e8c25779bda46a885b25d2b4f176c57e0a18",
+            "sha256": "857925b198d37993ff6b072c6e597348081a8c0e83bbff737624b72796c381cf",
             "sources": {
                 "framework/lsr/tools.md": "2cde4fe00cdd373db5587a0cff488ddf3c2398d499a1d95d409e2d4c56534fe5",
                 "package/mariadb/tools.md": "f827d6e7684c002b5352f5f2e2c304298dc0f77060e8cb6db1ecc6455556a971",
@@ -117,7 +117,7 @@
         },
         "docs/project_guidelines/workflow.md": {
             "block": "workflow",
-            "sha256": "3630e509c3048d6b0874a0cf7d339edded697850907316fcb94363cebf26c9e6",
+            "sha256": "63bdc8985b873dc0c59d70ac710d1ff99582f62b896052648c0f4a4ad41757e0",
             "sources": {
                 "general/workflow.md": "912aeb682c11e14232ad2d82fd5a51c85dabbce6fdcd65825a636f54ac3a2415"
             }

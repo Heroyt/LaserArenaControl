@@ -20,6 +20,7 @@ final readonly class GameFilter
      * @param bool $finished Only games that have ended
      * @param list<string>|null $codes
      * @param list<int>|null $modeNumbers Legacy mode numbers (`game_modes.id_mode`)
+     * @param list<int>|null $groupIds Games of any of these groups
      * @param bool|null $rankable Whether the game's legacy mode is rankable; a game without a mode is in neither, unless
      *                            $orWithoutMode takes it
      * @param bool|null $synced Whether the game was sent to LaserLiga
@@ -41,6 +42,7 @@ final readonly class GameFilter
         public bool               $orWithoutMode = false,
         /** Only the games that a match of this tournament points to */
         public ?int               $tournamentId = null,
+        public ?array             $groupIds = null,
     ) {
     }
 }

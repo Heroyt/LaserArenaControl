@@ -42,6 +42,9 @@ final readonly class GameFilterSql
         if ($filter->groupId !== null) {
             $conditions[] = ['[g.group_id] = %i', $filter->groupId];
         }
+        if ($filter->groupIds !== null) {
+            $conditions[] = ['[g.group_id] IN %in', $filter->groupIds];
+        }
         if ($filter->type !== null) {
             $conditions[] = ['[g.game_type] = %s', $filter->type->value];
         }

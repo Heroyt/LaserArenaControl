@@ -17,6 +17,9 @@ interface RegressionData
      * without a mode number counts as the default team or solo mode. The type is the one the game had in the legacy
      * tables: a game the migration made a solo one stays a team sample, so that the models do not change with it.
      *
+     * A team game in which players change colour (colour switching, the zombie modes) has no team mates
+     * (`Game::hasTeamMates()`) and gives no team sample.
+     *
      * @param int|null $modeNumber The games of this legacy mode; null takes the games of every rankable mode
      *
      * @return list<RegressionSample>

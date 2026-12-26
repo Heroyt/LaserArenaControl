@@ -156,6 +156,11 @@ final class GameQueriesTest extends TestCase
             $this->codes(new GameFilter(codes: [$this->world()->code('tma'), 'unknown'])),
         );
         self::assertSame([], $this->codes(new GameFilter(codes: [])));
+        self::assertSame(
+            $this->legacyCodes('[id_group] = %i', self::$arranged['group'] ?? 0),
+            $this->codes(new GameFilter(groupIds: [self::$arranged['group'] ?? 0, 999_999])),
+        );
+        self::assertSame([], $this->codes(new GameFilter(groupIds: [])));
         self::assertSame(count(self::games()), $this->index()->count($all));
         self::assertSame(3, $this->index()->count(new GameFilter(systems: [System::Evo6])));
     }
@@ -358,13 +363,18 @@ final class GameQueriesTest extends TestCase
         }
     }
 
+    /** The approved difference: the legacy view fits team models on the colours of a game in which players change them */
     #[Test]
-    public function regression_samples_are_those_of_the_legacy_view(): void {
+    public function regression_samples_are_those_of_the_legacy_view_without_teams_of_colour_changing_games(): void {
         $data = App::getServiceByType(RegressionData::class);
         self::assertNotNull($data);
         $modes = DB::select('vEvo5RegressionData', '[id_mode]')->groupBy('[id_mode]')->fetchPairs(cache: false);
         self::assertNotEmpty($modes);
+        $colours = $this->world()->game('bases');
+        DB::update('games', ['mode_name' => 'Barvičky'], ['[code] = %s', $colours->code]);
+        self::assertFalse($this->reader()->byCode($colours->code)?->game->hasTeamMates());
         $samples = 0;
+        $leftOut = 0;
         foreach (RegressionValue::cases() as $value) {
             foreach (GameType::cases() as $type) {
                 foreach ([null, ...$modes] as $mode) {
@@ -374,6 +384,10 @@ final class GameQueriesTest extends TestCase
                         $value->value,
                     )->where('[game_type] = %s', $type->value)->groupBy('id_game, enemies, teammates');
                     $mode === null ? $query->where('[rankable] = 1') : $query->where('[id_mode] = %i', $mode);
+                    if ($type === GameType::Team) {
+                        $leftOut += count((clone $query)->where('[id_game] = %i', $colours->id)->fetchAll(cache: false));
+                        $query->where('[id_game] <> %i', $colours->id);
+                    }
                     $legacy = $query->fetchAll(cache: false);
                     $expected = array_map(
                         static fn ($row): array => [(float) $row->value, (int) $row->teammates, (int) $row->enemies, (int) $row->game_length],
@@ -391,6 +405,38 @@ final class GameQueriesTest extends TestCase
             }
         }
         self::assertGreaterThan(0, $samples);
+        self::assertGreaterThan(0, $leftOut);
+    }
+
+    /** The samples are selected by SQL, the library decides in PHP: they have to agree on every way a game can say it */
+    #[Test]
+    public function a_game_gives_team_samples_exactly_when_the_library_says_it_has_team_mates(): void {
+        $data = App::getServiceByType(RegressionData::class);
+        self::assertNotNull($data);
+        $code = $this->world()->code('tma');
+        $id = (int) DB::select('games', '[id]')->where('[code] = %s', $code)->fetchSingle(false);
+        $count = static fn (): int => count($data->samples(RegressionValue::HitsOwn, GameType::Team));
+        $with = $count();
+        $without = null;
+
+        foreach ([false, true] as $switch) {
+            foreach ([false, true] as $zombie) {
+                foreach ([null, 'deathmatch', 'barvicky', 'zombie', 'apokalypsa'] as $modeCode) {
+                    foreach ([null, '3-TEAM-TMA', 'BARVICKY', 'Barvičky', 'ZOMBIES', 'Apokalypsa'] as $modeName) {
+                        DB::update('game_settings_evo5', ['switch_on' => $switch, 'zombie_on' => $zombie], ['[game_id] = %i', $id]);
+                        DB::update('games', ['mode_code' => $modeCode, 'mode_name' => $modeName], ['[id] = %i', $id]);
+                        $teamMates = $this->reader()->byCode($code)?->game->hasTeamMates();
+                        $samples = $count();
+                        if ( ! $teamMates) {
+                            $without ??= $samples;
+                            self::assertLessThan($with, $samples);
+                        }
+                        self::assertSame($teamMates ? $with : $without, $samples, var_export([$switch, $zombie, $modeCode, $modeName], true));
+                    }
+                }
+            }
+        }
+        self::assertNotNull($without);
     }
 
     /** @return array{group:int,music:int,tournament:int,entrants:list<int>} */

@@ -176,12 +176,9 @@ class GeneralStatsScreen extends GateScreen
             rankable: $rankable,
         );
         $totals = $this->statistics->totals($filter(null));
-        $best = null;
-        if ($totals->games > 0) {
-            // As on the legacy tables: a month without a rankable game shows the best players of all the games there are
-            $best = $this->statistics->totals($filter(true))->games > 0 ? $filter(true) : new GameFilter();
-        }
-
-        return $this->getUnifiedTopPlayersData($this->statistics, $this->players, $best, $totals);
+        // As on the legacy tables: a month without a rankable game shows the best players of all the games there are
+        return $totals->games === 0
+            ? $this->getUnifiedTopPlayersData($this->statistics, $this->players, null, $totals)
+            : $this->getUnifiedTopPlayersData($this->statistics, $this->players, $filter(true), $totals, new GameFilter());
     }
 }

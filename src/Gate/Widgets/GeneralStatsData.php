@@ -88,6 +88,7 @@ trait GeneralStatsData
      *
      * @param GameFilter|null $best The games the best players are taken from; null for none
      * @param GameTotals $totals Of all the games
+     * @param GameFilter|null $fallback Taken when $best has no player
      *
      * @return array{
      *     topScores: list<PlayerView>,
@@ -105,11 +106,17 @@ trait GeneralStatsData
         StandingPlayers $players,
         ?GameFilter     $best,
         GameTotals      $totals,
+        ?GameFilter     $fallback = null,
     ): array {
         $scores = [];
         $standings = [];
         if ($best !== null) {
             $scores = $statistics->top($best, PlayerValue::Score, 3);
+            // The games asked for have no player: the others count. Asked for by their best, not counted before.
+            if ($scores === [] && $fallback !== null) {
+                $best = $fallback;
+                $scores = $statistics->top($best, PlayerValue::Score, 3);
+            }
             $standings = array_filter([
                 'topHits'     => $statistics->top($best, PlayerValue::Hits)[0] ?? null,
                 'topDeaths'   => $statistics->top($best, PlayerValue::Deaths)[0] ?? null,

@@ -1,0 +1,228 @@
+{
+    "survival": {
+        "gameType": "TEAM",
+        "mode": {
+            "id": 10,
+            "name": "Survival",
+            "type": "TEAM"
+        },
+        "modeName": "01-T-DM-13-BM",
+        "group": "Skupina 22.11.2026 13:28",
+        "sync": false,
+        "teams": [
+            {
+                "name": "Červený tým",
+                "score": 19150,
+                "position": 1
+            },
+            {
+                "name": "Zelený tým",
+                "score": 2350,
+                "position": 2
+            }
+        ],
+        "players": {
+            "1": {
+                "name": "Player 01",
+                "user": null,
+                "team": 0,
+                "score": 2750,
+                "scoreBonus": 1000,
+                "scorePowers": 0,
+                "scoreMines": 0,
+                "skill": 69,
+                "position": 4
+            },
+            "2": {
+                "name": "Player 02",
+                "user": null,
+                "team": 1,
+                "score": 2825,
+                "scoreBonus": 1000,
+                "scorePowers": 0,
+                "scoreMines": 0,
+                "skill": 19,
+                "position": 5
+            },
+            "3": {
+                "name": "Player 03",
+                "user": null,
+                "team": 1,
+                "score": 300,
+                "scoreBonus": 1000,
+                "scorePowers": 0,
+                "scoreMines": 0,
+                "skill": -128,
+                "position": 7
+            },
+            "6": {
+                "name": "Player 04",
+                "user": null,
+                "team": 1,
+                "score": 1000,
+                "scoreBonus": 1000,
+                "scorePowers": 0,
+                "scoreMines": 0,
+                "skill": 56,
+                "position": 6
+            },
+            "7": {
+                "name": "Player 05",
+                "user": null,
+                "team": 0,
+                "score": 4150,
+                "scoreBonus": 1000,
+                "scorePowers": 0,
+                "scoreMines": 0,
+                "skill": 85,
+                "position": 3
+            },
+            "13": {
+                "name": "Player 06",
+                "user": null,
+                "team": 0,
+                "score": 8075,
+                "scoreBonus": 1000,
+                "scorePowers": 0,
+                "scoreMines": 0,
+                "skill": -102,
+                "position": 1
+            },
+            "14": {
+                "name": "Player 07",
+                "user": null,
+                "team": 1,
+                "score": -1775,
+                "scoreBonus": 1000,
+                "scorePowers": 0,
+                "scoreMines": 0,
+                "skill": -114,
+                "position": 8
+            },
+            "15": {
+                "name": "Player 08",
+                "user": null,
+                "team": 0,
+                "score": 4175,
+                "scoreBonus": 1000,
+                "scorePowers": 0,
+                "scoreMines": 0,
+                "skill": 76,
+                "position": 2
+            }
+        }
+    },
+    "deathmatch": {
+        "gameType": "TEAM",
+        "mode": {
+            "id": 1,
+            "name": "Team Deathmatch",
+            "type": "TEAM"
+        },
+        "modeName": "01-T-DM-13-BM",
+        "group": "Skupina 22.11.2026 13:28",
+        "sync": false,
+        "teams": [
+            {
+                "name": "Červený tým",
+                "score": 15150,
+                "position": 1
+            },
+            {
+                "name": "Zelený tým",
+                "score": -1650,
+                "position": 2
+            }
+        ],
+        "players": {
+            "1": {
+                "name": "Player 01",
+                "user": null,
+                "team": 0,
+                "score": 1750,
+                "scoreBonus": 0,
+                "scorePowers": 0,
+                "scoreMines": 0,
+                "skill": 69,
+                "position": 4
+            },
+            "2": {
+                "name": "Player 02",
+                "user": null,
+                "team": 1,
+                "score": 1825,
+                "scoreBonus": 0,
+                "scorePowers": 0,
+                "scoreMines": 0,
+                "skill": 19,
+                "position": 5
+            },
+            "3": {
+                "name": "Player 03",
+                "user": null,
+                "team": 1,
+                "score": -700,
+                "scoreBonus": 0,
+                "scorePowers": 0,
+                "scoreMines": 0,
+                "skill": -128,
+                "position": 7
+            },
+            "6": {
+                "name": "Player 04",
+                "user": null,
+                "team": 1,
+                "score": 0,
+                "scoreBonus": 0,
+                "scorePowers": 0,
+                "scoreMines": 0,
+                "skill": 56,
+                "position": 6
+            },
+            "7": {
+                "name": "Player 05",
+                "user": null,
+                "team": 0,
+                "score": 3150,
+                "scoreBonus": 0,
+                "scorePowers": 0,
+                "scoreMines": 0,
+                "skill": 85,
+                "position": 3
+            },
+            "13": {
+                "name": "Player 06",
+                "user": null,
+                "team": 0,
+                "score": 7075,
+                "scoreBonus": 0,
+                "scorePowers": 0,
+                "scoreMines": 0,
+                "skill": -102,
+                "position": 1
+            },
+            "14": {
+                "name": "Player 07",
+                "user": null,
+                "team": 1,
+                "score": -2775,
+                "scoreBonus": 0,
+                "scorePowers": 0,
+                "scoreMines": 0,
+                "skill": -114,
+                "position": 8
+            },
+            "15": {
+                "name": "Player 08",
+                "user": null,
+                "team": 0,
+                "score": 3175,
+                "scoreBonus": 0,
+                "scorePowers": 0,
+                "scoreMines": 0,
+                "skill": 76,
+                "position": 2
+            }
+        }
+    }
+}

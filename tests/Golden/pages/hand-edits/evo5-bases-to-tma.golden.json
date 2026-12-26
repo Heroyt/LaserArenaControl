@@ -1,0 +1,206 @@
+{
+    "before": {
+        "gameType": "TEAM",
+        "mode": {
+            "id": 4,
+            "name": "Základny",
+            "type": "TEAM"
+        },
+        "modeName": "3-TEAM-Zakladny",
+        "group": null,
+        "sync": true,
+        "teams": {
+            "1": {
+                "name": "Green Team",
+                "score": 2800,
+                "position": 1
+            },
+            "2": {
+                "name": "Blue Team",
+                "score": 775,
+                "position": 2
+            }
+        },
+        "players": {
+            "1": {
+                "name": "Player 01",
+                "user": null,
+                "team": 2,
+                "score": 300,
+                "scoreBonus": 0,
+                "scorePowers": 0,
+                "scoreMines": 0,
+                "skill": 265,
+                "position": 5
+            },
+            "2": {
+                "name": "Player 02",
+                "user": null,
+                "team": 1,
+                "score": 1100,
+                "scoreBonus": 0,
+                "scorePowers": 100,
+                "scoreMines": 0,
+                "skill": 334,
+                "position": 3
+            },
+            "3": {
+                "name": "Player 03",
+                "user": null,
+                "team": 2,
+                "score": -650,
+                "scoreBonus": 0,
+                "scorePowers": 0,
+                "scoreMines": 0,
+                "skill": 70,
+                "position": 7
+            },
+            "7": {
+                "name": "Player 04",
+                "user": null,
+                "team": 1,
+                "score": 1200,
+                "scoreBonus": 0,
+                "scorePowers": 100,
+                "scoreMines": 0,
+                "skill": 345,
+                "position": 2
+            },
+            "8": {
+                "name": "Player 05",
+                "user": null,
+                "team": 1,
+                "score": 500,
+                "scoreBonus": 0,
+                "scorePowers": 100,
+                "scoreMines": 0,
+                "skill": -74,
+                "position": 4
+            },
+            "9": {
+                "name": "Player 06",
+                "user": null,
+                "team": 2,
+                "score": -550,
+                "scoreBonus": 0,
+                "scorePowers": 0,
+                "scoreMines": 0,
+                "skill": 53,
+                "position": 6
+            },
+            "11": {
+                "name": "Player 07",
+                "user": null,
+                "team": 2,
+                "score": 1675,
+                "scoreBonus": 0,
+                "scorePowers": 0,
+                "scoreMines": 0,
+                "skill": 271,
+                "position": 1
+            }
+        }
+    },
+    "after": {
+        "gameType": "TEAM",
+        "mode": {
+            "id": 6,
+            "name": "T.M.A",
+            "type": "TEAM"
+        },
+        "modeName": "3-TEAM-Zakladny",
+        "group": null,
+        "sync": false,
+        "teams": {
+            "1": {
+                "name": "Green Team",
+                "score": 3150,
+                "position": 1
+            },
+            "2": {
+                "name": "Blue Team",
+                "score": 800,
+                "position": 2
+            }
+        },
+        "players": {
+            "1": {
+                "name": "Player 01",
+                "user": null,
+                "team": 2,
+                "score": 325,
+                "scoreBonus": 0,
+                "scorePowers": 0,
+                "scoreMines": 0,
+                "skill": 156,
+                "position": 5
+            },
+            "2": {
+                "name": "Player 02",
+                "user": null,
+                "team": 1,
+                "score": 1225,
+                "scoreBonus": 0,
+                "scorePowers": 200,
+                "scoreMines": 0,
+                "skill": 236,
+                "position": 3
+            },
+            "3": {
+                "name": "Player 03",
+                "user": null,
+                "team": 2,
+                "score": -650,
+                "scoreBonus": 0,
+                "scorePowers": 0,
+                "scoreMines": 0,
+                "skill": -87,
+                "position": 7
+            },
+            "7": {
+                "name": "Player 04",
+                "user": null,
+                "team": 1,
+                "score": 1325,
+                "scoreBonus": 0,
+                "scorePowers": 200,
+                "scoreMines": 0,
+                "skill": 244,
+                "position": 2
+            },
+            "8": {
+                "name": "Player 05",
+                "user": null,
+                "team": 1,
+                "score": 600,
+                "scoreBonus": 0,
+                "scorePowers": 200,
+                "scoreMines": 0,
+                "skill": -137,
+                "position": 4
+            },
+            "9": {
+                "name": "Player 06",
+                "user": null,
+                "team": 2,
+                "score": -550,
+                "scoreBonus": 0,
+                "scorePowers": 0,
+                "scoreMines": 0,
+                "skill": -78,
+                "position": 6
+            },
+            "11": {
+                "name": "Player 07",
+                "user": null,
+                "team": 2,
+                "score": 1675,
+                "scoreBonus": 0,
+                "scorePowers": 0,
+                "scoreMines": 0,
+                "skill": 223,
+                "position": 1
+            }
+        }
+    }
+}

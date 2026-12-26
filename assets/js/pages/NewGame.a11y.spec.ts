@@ -16,6 +16,20 @@ const named = async (page: Parameters<typeof name>[0]) => {
 };
 const urls = (sent: { url: string }[]) => sent.map((request) => request.url);
 
+test('New game › in a mode without teams the vest of a named player has the colour, an empty one none', async ({ page }) => {
+    await open(page);
+    const vest = (num: number) => page.locator(`[data-vest="${num}"] .app-vest-number`);
+    await name(page, 1).fill('Alpha');
+    await page.getByLabel('Herní mód').selectOption('2');
+    await expect(vest(1)).toHaveAttribute('data-team', '2');
+    await expect(vest(2)).not.toHaveAttribute('data-team');
+    await expect(page.locator('.app-team-picker')).toHaveCount(0);
+    await name(page, 2).fill('Bravo');
+    await expect(vest(2)).toHaveAttribute('data-team', '2');
+    await name(page, 1).fill('');
+    await expect(vest(1)).not.toHaveAttribute('data-team');
+});
+
 test('New game › Load sends the form and then loads the console', async ({ page }) => {
     const sent = await open(page);
     await named(page);

@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 /** Parity: the same game put into today's page and into the new form gives the same export and load request. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { catalog, json, newForm, seedRandom, withoutRatings } from './testing/catalog';
+import { catalog, json, newForm, seedRandom, shownColours, withoutRatings } from './testing/catalog';
 import { openToday, type TodayPage } from './testing/todayPage';
 import type { FormCatalog, GameImport } from './types';
 import type { GameForm } from './useGameForm';
@@ -152,6 +152,7 @@ describe('import()', () => {
             today.game.import(game());
             form.import(game(), skills);
             expectSame(today, form);
+            expect(shownColours(form, offer)).toEqual(offer.vests.map(({ num }) => today.colour(num)));
         });
     }
 

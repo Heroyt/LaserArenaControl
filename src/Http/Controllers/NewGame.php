@@ -13,6 +13,7 @@ use App\GameModels\Factory\GameModeFactory;
 use App\GameModels\Game\GameModes\AbstractMode;
 use App\GameModels\Game\Lasermaxx\Evo6\GameModes\Gladiator;
 use App\GameModels\Game\Lasermaxx\GameModes\Barvicky;
+use App\GameModels\Game\Lasermaxx\GameModes\TmaSolo;
 use App\GameModels\Game\PrintStyle;
 use App\GameModels\Vest;
 use App\Gate\Models\GateScreenModel;
@@ -51,6 +52,12 @@ class NewGame extends VuePageController
     use NewGameTrait {
         __construct as private constructBase;
     }
+
+    /**
+     * The version of what {@see readModes()} returns, a part of the list's cache key: raise it with every change of that
+     * shape. The list is cached without an expiry, and an update does not empty the cache.
+     */
+    private const int MODES_SHAPE = 2;
 
     public function __construct(
         FeatureConfig              $featureConfig,
@@ -179,13 +186,13 @@ class NewGame extends VuePageController
      * The system's active modes. Kept, and thrown away, as the Latte page's mode select was: by the tags the settings of
      * modes clean.
      *
-     * @return list<array{id: int, name: string, label: string, description: string, type: string, teams: list<int>, variations: list<array{id: int, name: string, values: list<array{suffix: string, label: string}>}>, script: string}>
+     * @return list<array{id: int, name: string, label: string, description: string, type: string, teams: list<int>, variations: list<array{id: int, name: string, values: list<array{suffix: string, label: string}>}>, script: string, loadTeam: int|null}>
      */
     private function modes(System $system): array {
         $lang = App::getInstance()->translations->getLang();
         $all = array_keys($this->params->colors);
         return $this->cache->load(
-            'newGame-' . $system->type->value . '-' . $lang . '-modes',
+            'newGame-' . $system->type->value . '-' . $lang . '-modes-v' . self::MODES_SHAPE,
             static fn (): array => self::readModes($system, $all),
             [
                 \Nette\Caching\Cache::Tags => ['templates.newGame', 'templates', 'templates.mode', 'templates.' . $lang, AbstractMode::TABLE],
@@ -196,7 +203,7 @@ class NewGame extends VuePageController
     /**
      * @param list<int|string> $all The system's colours
      *
-     * @return list<array{id: int, name: string, label: string, description: string, type: string, teams: list<int>, variations: list<array{id: int, name: string, values: list<array{suffix: string, label: string}>}>, script: string}>
+     * @return list<array{id: int, name: string, label: string, description: string, type: string, teams: list<int>, variations: list<array{id: int, name: string, values: list<array{suffix: string, label: string}>}>, script: string, loadTeam: int|null}>
      * @throws Throwable
      */
     private static function readModes(System $system, array $all): array {
@@ -229,7 +236,7 @@ class NewGame extends VuePageController
                         ? array_values(array_map(static fn (mixed $key): int => (int) $key, $teams))
                         : array_map(static fn (int|string $key): int => (int) $key, $all),
                     'variations'  => $variations,
-                    'script'      => self::script($system, (int) $mode->id, $mode->name, $mode->type),
+                    ...self::loadRules($system, (int) $mode->id, $mode->name, $mode->type),
                 ];
             },
             GameModeFactory::getAll(['system' => $system]),
@@ -237,21 +244,27 @@ class NewGame extends VuePageController
     }
 
     /**
-     * The mode's own rules of the form. `GameModeFactory::getAll()` makes the generic classes, so the class the system
-     * has for the mode is looked up here, without reading the mode once more.
+     * The mode's own rules: the script of the form, and the colour its load rule puts every player in
+     * (`TmaSolo::modifyGameDataBeforeLoad()`). `GameModeFactory::getAll()` makes the generic classes, so the class the
+     * system has for the mode is looked up here, without reading the mode once more.
+     *
+     * @return array{script: string, loadTeam: int|null}
      */
-    private static function script(System $system, int $id, string $name, GameModeType $type): string {
+    private static function loadRules(System $system, int $id, string $name, GameModeType $type): array {
         $class = GameModeFactory::tryFindingModeClass(
             $system->type->value,
             new Row(['id_mode' => $id, 'name' => $name]),
             $type,
         );
-        return match (true) {
-            $class === null                         => '',
-            is_a($class, Barvicky::class, true)     => 'barvicky',
-            is_a($class, Gladiator::class, true)    => 'gladiator',
-            default                                 => '',
-        };
+        return [
+            'script'   => match (true) {
+                $class === null                      => '',
+                is_a($class, Barvicky::class, true)  => 'barvicky',
+                is_a($class, Gladiator::class, true) => 'gladiator',
+                default                              => '',
+            },
+            'loadTeam' => $class !== null && is_a($class, TmaSolo::class, true) ? 0 : null,
+        ];
     }
 
     /**

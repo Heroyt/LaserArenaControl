@@ -46,7 +46,10 @@ export interface GameForm {
     order: ComputedRef<number[]>;
     /** The vests with a named player. */
     activeVests: ComputedRef<number[]>;
-    /** The rows as `AppPlayerRow` takes them. */
+    /**
+     * The rows as `AppPlayerRow` takes them. `team` is the colour the row shows: in a solo mode the one a named player
+     * is loaded with, none while random teams are hidden.
+     */
     entries: ComputedRef<Record<number, PlayerEntry>>;
     links: ComputedRef<Record<number, PlayerLink>>;
     music: MusicChoice;
@@ -115,6 +118,9 @@ export interface GameForm {
 
 const noProblems = (): FormProblems => ({ rows: null, missingTeam: [], colours: false, table: null });
 
+/** The colour `LasermaxxGameLoader` loads the players of a solo mode into. */
+const SOLO_BLUE: TeamKey = 2;
+
 /**
  * The state of the new game form and everything that can be done with it.
  *
@@ -155,6 +161,15 @@ export function useGameForm(catalog: MaybeRefOrGetter<FormCatalog>, storage: Pic
     const mode = computed(() => findMode(state.modeId) ?? offer().modes[0]!);
 
     const allowedTeams = computed(() => teamKeys.value.filter((key) => mode.value.teams.includes(key)));
+    /**
+     * The colour a solo mode loads every player with: the one its load rule forces, else blue when the mode allows it,
+     * else its first colour. None for a mode with teams, "Barvičky" among them.
+     */
+    const soloColour = computed(() => {
+        const { type, script, loadTeam } = mode.value;
+        if (type !== 'SOLO' || script === 'barvicky') return null;
+        return loadTeam ?? (allowedTeams.value.includes(SOLO_BLUE) ? SOLO_BLUE : (allowedTeams.value[0] ?? null));
+    });
 
     const activeVests = computed(() => order.value.filter((vest) => isActive(players[vest]!)));
     const teamCounts = computed(() => {
@@ -446,7 +461,10 @@ export function useGameForm(catalog: MaybeRefOrGetter<FormCatalog>, storage: Pic
         if (!entry) {
             entry = computed(() => {
                 // A removed vest's row is asked once more before the list of rows is made again.
-                const { name, team, skill, vip, birthday, code } = players[vest] ?? blankPlayer();
+                const player = players[vest] ?? blankPlayer();
+                const { name, skill, vip, birthday, code } = player;
+                // While teams are not shown, a row has only the colour a solo mode gives its named player.
+                const team = showTeams.value ? player.team : isActive(player) ? soloColour.value : null;
                 return { name, team, skill, vip, birthday, registered: code !== '' };
             });
             rows.set(vest, entry);

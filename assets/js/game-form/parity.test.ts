@@ -1,8 +1,9 @@
 // @vitest-environment happy-dom
 /** Parity: the same operator actions on today's page and on the new form give the same export and load request. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { catalog, json, memoryStorage, newForm, seedRandom, withoutRatings } from './testing/catalog';
+import { catalog, json, memoryStorage, newForm, seedRandom, shownColours, withoutRatings } from './testing/catalog';
 import { openToday, type TodayPage } from './testing/todayPage';
+import type { FormCatalog, GameMode } from './types';
 import type { GameForm } from './useGameForm';
 import { useRandomTeams } from './useRandomTeams';
 
@@ -196,6 +197,97 @@ describe('export and load request (POST /api/game/load/{system}, POST /prepared)
         const form = newForm(catalog(), storage);
         form.music.usePlaylist.value = true;
         expect(storage.getItem('use-playlist')).toBe('1');
+    });
+});
+
+describe('the colour of the vests', () => {
+    /** Solo modes as arenas set them up: of several colours, of red only, of one whose load rule forces red, of no blue. */
+    const arena = (): FormCatalog => {
+        const offer = catalog();
+        const solo = (id: number, teams: GameMode['teams'], loadTeam?: GameMode['loadTeam']): GameMode => {
+            const name = `Solo ${id}`;
+            return { id, name, label: name, description: '', type: 'SOLO', teams, variations: [], script: '', loadTeam };
+        };
+        const modes = [solo(12, [0, 1, 2, 3, 4, 5]), solo(13, [0]), solo(14, [0, 1, 2, 3, 4, 5], 0), solo(15, [1, 3])];
+        return { ...offer, modes: [...offer.modes, ...modes] };
+    };
+    const todays = (today: TodayPage) => arena().vests.map(({ num }) => today.colour(num));
+    const [red, green, blue] = arena().teams.map((team) => team.color);
+
+    it('is today’s through a session with modes of one colour', () => {
+        const today = openToday(arena());
+        const form = newForm(arena());
+        const record = { nickname: 'Delta', code: '9-TST01', rank: 350 };
+        const steps: [string, () => void, () => void][] = [
+            ['name', () => today.type(1, 'Alpha'), () => form.setName(1, 'Alpha')],
+            ['name another', () => today.type(2, 'Bravo'), () => form.setName(2, 'Bravo')],
+            ['name a third', () => today.type(3, 'Charlie'), () => form.setName(3, 'Charlie')],
+            ['a team', () => today.team(1, 0), () => form.setTeam(1, 0)],
+            ['another team', () => today.team(2, 1), () => form.setTeam(2, 1)],
+            ['deathmatch takes them all', () => today.mode(2), () => (form.modeId.value = 2)],
+            ['name in deathmatch', () => today.type(5, 'Echo'), () => form.setName(5, 'Echo')],
+            ['clear a name', () => today.type(1, ''), () => form.setName(1, '')],
+            ['a registered player', () => today.pick(4, record), () => form.pickPlayer(4, record)],
+            ['clear a row', () => today.clearRow(3), () => form.clearPlayer(3)],
+            ['back to teams keeps blue', () => today.mode(1), () => (form.modeId.value = 1)],
+            ['red only', () => today.mode(13), () => (form.modeId.value = 13)],
+            ['and back', () => today.mode(1), () => (form.modeId.value = 1)],
+        ];
+        for (const [step, onToday, onNew] of steps) {
+            onToday();
+            onNew();
+            expect(shownColours(form, arena()), step).toEqual(todays(today));
+        }
+        expect(shownColours(form, arena()).filter(Boolean)).toEqual([red, red, red]);
+    });
+
+    it('is blue in a solo mode of several colours (today none), and the chosen teams come back', () => {
+        const today = openToday(arena());
+        const form = newForm(arena());
+        for (const [vest, name] of [
+            [1, 'Alpha'],
+            [2, 'Bravo'],
+            [3, 'Charlie'],
+        ] as const) {
+            today.type(vest, name);
+            form.setName(vest, name);
+        }
+        today.team(2, 1);
+        form.setTeam(2, 1);
+        today.mode(12);
+        form.modeId.value = 12;
+        // Today the vest keeps the team chosen before, and a player without one stays grey; the loader sends blue.
+        expect(todays(today).slice(0, 4)).toEqual(['', green, '', '']);
+        expect(shownColours(form, arena()).slice(0, 4)).toEqual([blue, blue, blue, '']);
+        expectSame(today, form);
+        today.mode(1);
+        form.modeId.value = 1;
+        expect(shownColours(form, arena())).toEqual(todays(today));
+    });
+
+    it('is the one the mode’s load rule gives, whatever colours the mode allows', () => {
+        const form = newForm(arena());
+        form.setName(1, 'Alpha');
+        form.modeId.value = 14;
+        expect(shownColours(form, arena()).slice(0, 2)).toEqual([red, '']);
+    });
+
+    it('is the first allowed one in a solo mode without blue', () => {
+        const form = newForm(arena());
+        form.setName(1, 'Alpha');
+        form.modeId.value = 15;
+        expect(shownColours(form, arena()).slice(0, 2)).toEqual([green, '']);
+    });
+
+    it('stays off with hidden random teams', () => {
+        const form = newForm();
+        form.setName(1, 'Alpha');
+        form.setTeam(1, 1);
+        form.modeId.value = 5;
+        form.hiddenTeams.value = true;
+        expect(shownColours(form)[0]).toBe('');
+        form.hiddenTeams.value = false;
+        expect(shownColours(form)[0]).toBe(green);
     });
 });
 

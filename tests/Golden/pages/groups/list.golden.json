@@ -1,0 +1,3859 @@
+{
+    "modes": [
+        {
+            "name": "Apokalypsa",
+            "alias": "",
+            "description": "Hra na zombíky! Vybraní hráči jsou zombie, kteří se snaží infikovat ostatní hráče.",
+            "type": "TEAM",
+            "loadName": "3-TEAM-Apokalypsa",
+            "systems": "evo5,evo6",
+            "teams": "[\"0\",\"1\",\"2\",\"3\",\"4\",\"5\"]",
+            "settings": {
+                "public": true,
+                "mines": false,
+                "partWin": true,
+                "partTeams": true,
+                "partPlayers": true,
+                "partHits": true,
+                "partBest": true,
+                "partBestDay": true,
+                "playerScore": true,
+                "playerShots": true,
+                "playerMiss": true,
+                "playerAccuracy": true,
+                "playerMines": true,
+                "playerPlayers": true,
+                "playerPlayersTeams": true,
+                "playerKd": true,
+                "playerFavourites": true,
+                "playerLives": false,
+                "teamScore": true,
+                "teamAccuracy": true,
+                "teamShots": true,
+                "teamHits": true,
+                "teamZakladny": true,
+                "bestScore": true,
+                "bestHits": true,
+                "bestDeaths": true,
+                "bestAccuracy": true,
+                "bestHitsOwn": false,
+                "bestDeathsOwn": false,
+                "bestShots": true,
+                "bestMiss": true,
+                "bestMines": true
+            },
+            "rankable": true,
+            "active": true,
+            "public": true,
+            "variations": [],
+            "allowedSystems": [
+                {
+                    "name": "Evo5",
+                    "type": "evo5",
+                    "systemIp": "",
+                    "resultsDir": "",
+                    "gameLoadDir": "",
+                    "musicDir": "",
+                    "columnCount": 15,
+                    "rowCount": 15,
+                    "default": true,
+                    "active": true,
+                    "id": 1
+                }
+            ],
+            "allowedTeams": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4",
+                "5"
+            ],
+            "id": 8
+        },
+        {
+            "name": "T.M.A",
+            "description": "Klasická hra, ale tentokrát bez světel.",
+            "alias": "",
+            "type": "TEAM",
+            "loadName": "3-TEAM-TMA",
+            "systems": "evo5,evo6",
+            "teams": "[\"0\",\"1\",\"2\",\"3\",\"4\",\"5\"]",
+            "settings": {
+                "public": true,
+                "mines": true,
+                "partWin": false,
+                "partTeams": true,
+                "partPlayers": true,
+                "partHits": true,
+                "partBest": true,
+                "partBestDay": true,
+                "playerScore": true,
+                "playerShots": true,
+                "playerMiss": true,
+                "playerAccuracy": true,
+                "playerMines": true,
+                "playerPlayers": true,
+                "playerPlayersTeams": false,
+                "playerKd": true,
+                "playerFavourites": true,
+                "playerLives": false,
+                "teamScore": true,
+                "teamAccuracy": true,
+                "teamShots": true,
+                "teamHits": true,
+                "teamZakladny": false,
+                "bestScore": true,
+                "bestHits": true,
+                "bestDeaths": true,
+                "bestAccuracy": true,
+                "bestHitsOwn": false,
+                "bestDeathsOwn": false,
+                "bestShots": true,
+                "bestMiss": true,
+                "bestMines": true
+            },
+            "rankable": true,
+            "active": true,
+            "public": true,
+            "variations": [],
+            "allowedSystems": [
+                {
+                    "name": "Evo5",
+                    "type": "evo5",
+                    "systemIp": "",
+                    "resultsDir": "",
+                    "gameLoadDir": "",
+                    "musicDir": "",
+                    "columnCount": 15,
+                    "rowCount": 15,
+                    "default": true,
+                    "active": true,
+                    "id": 1
+                }
+            ],
+            "allowedTeams": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4",
+                "5"
+            ],
+            "id": 6
+        },
+        {
+            "name": "Survival",
+            "type": "SOLO",
+            "description": "Strategická hra s omezeným počtem životů a nábojů.",
+            "alias": "",
+            "loadName": "3-SOLO-SURVIVAL",
+            "systems": "evo5,evo6",
+            "teams": "[\"0\",\"1\",\"2\",\"3\",\"4\",\"5\"]",
+            "settings": {
+                "public": true,
+                "mines": false,
+                "partWin": true,
+                "partTeams": true,
+                "partPlayers": true,
+                "partHits": true,
+                "partBest": true,
+                "partBestDay": true,
+                "playerScore": true,
+                "playerShots": true,
+                "playerMiss": true,
+                "playerAccuracy": true,
+                "playerMines": true,
+                "playerPlayers": true,
+                "playerPlayersTeams": true,
+                "playerKd": true,
+                "playerFavourites": true,
+                "playerLives": true,
+                "teamScore": true,
+                "teamAccuracy": true,
+                "teamShots": true,
+                "teamHits": true,
+                "teamZakladny": true,
+                "bestScore": true,
+                "bestHits": true,
+                "bestDeaths": true,
+                "bestAccuracy": true,
+                "bestHitsOwn": false,
+                "bestDeathsOwn": false,
+                "bestShots": true,
+                "bestMiss": true,
+                "bestMines": true
+            },
+            "rankable": true,
+            "active": true,
+            "public": true,
+            "variations": [],
+            "allowedSystems": [
+                {
+                    "name": "Evo5",
+                    "type": "evo5",
+                    "systemIp": "",
+                    "resultsDir": "",
+                    "gameLoadDir": "",
+                    "musicDir": "",
+                    "columnCount": 15,
+                    "rowCount": 15,
+                    "default": true,
+                    "active": true,
+                    "id": 1
+                }
+            ],
+            "allowedTeams": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4",
+                "5"
+            ],
+            "id": 9
+        },
+        {
+            "name": "CSGO",
+            "alias": "",
+            "description": "Náročná hra o přežití se 3mi životy.",
+            "type": "TEAM",
+            "loadName": "3-TEAM-CSGO",
+            "systems": "evo5,evo6",
+            "teams": "[\"0\",\"1\",\"2\",\"3\",\"4\",\"5\"]",
+            "settings": {
+                "public": true,
+                "mines": false,
+                "partWin": true,
+                "partTeams": true,
+                "partPlayers": true,
+                "partHits": true,
+                "partBest": true,
+                "partBestDay": false,
+                "playerScore": false,
+                "playerShots": true,
+                "playerMiss": true,
+                "playerAccuracy": true,
+                "playerMines": false,
+                "playerPlayers": true,
+                "playerPlayersTeams": false,
+                "playerKd": false,
+                "playerFavourites": false,
+                "playerLives": true,
+                "teamScore": false,
+                "teamAccuracy": true,
+                "teamShots": true,
+                "teamHits": true,
+                "teamZakladny": false,
+                "bestScore": false,
+                "bestHits": true,
+                "bestDeaths": true,
+                "bestAccuracy": true,
+                "bestHitsOwn": false,
+                "bestDeathsOwn": false,
+                "bestShots": true,
+                "bestMiss": true,
+                "bestMines": false
+            },
+            "rankable": true,
+            "active": true,
+            "public": true,
+            "variations": [],
+            "allowedSystems": [
+                {
+                    "name": "Evo5",
+                    "type": "evo5",
+                    "systemIp": "",
+                    "resultsDir": "",
+                    "gameLoadDir": "",
+                    "musicDir": "",
+                    "columnCount": 15,
+                    "rowCount": 15,
+                    "default": true,
+                    "active": true,
+                    "id": 1
+                }
+            ],
+            "allowedTeams": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4",
+                "5"
+            ],
+            "id": 3
+        }
+    ],
+    "groups": [
+        {
+            "name": "Page test empty",
+            "active": true,
+            "createdAt": "2022-09-18T14:00:00+02:00",
+            "id": 9103,
+            "meta": [],
+            "players": [],
+            "teams": []
+        },
+        {
+            "name": "Page test other",
+            "active": true,
+            "createdAt": "2022-09-18T13:00:00+02:00",
+            "id": 9102,
+            "meta": [],
+            "players": {
+                "Player 05": {
+                    "name": "Player 05",
+                    "gameModes": {
+                        "8": {
+                            "averageShots": 74,
+                            "averageAccuracy": 0,
+                            "averageHits": 0,
+                            "averageDeaths": 4,
+                            "sumScore": -200,
+                            "averageScore": -200,
+                            "averageOwnHits": 0,
+                            "sumOwnHits": 0,
+                            "averageOwnDeaths": 0,
+                            "sumOwnDeaths": 0,
+                            "averageMisses": 74,
+                            "sumMisses": 74,
+                            "sumShots": 74,
+                            "sumHits": 0,
+                            "misses": [
+                                74
+                            ],
+                            "skill": -589,
+                            "favouriteVest": 5,
+                            "kd": 0,
+                            "sumDeaths": 4,
+                            "mode": 0,
+                            "gameCodes": [
+                                "<colours>"
+                            ],
+                            "playCount": 1,
+                            "hits": [
+                                0
+                            ],
+                            "deaths": [
+                                4
+                            ],
+                            "hitsOwn": [],
+                            "deathsOwn": [],
+                            "shots": [
+                                74
+                            ],
+                            "skills": [
+                                -589
+                            ],
+                            "vests": {
+                                "5": 1
+                            },
+                            "accuracies": [
+                                0,
+                                0
+                            ],
+                            "scores": [
+                                -200
+                            ]
+                        }
+                    },
+                    "asciiName": "Player 05",
+                    "player": {
+                        "name": "Player 05",
+                        "skill": -589,
+                        "vest": 5
+                    },
+                    "gameCodes": [
+                        "<colours>"
+                    ],
+                    "playCount": 1,
+                    "hits": 0,
+                    "deaths": 4,
+                    "hitsOwn": [],
+                    "deathsOwn": [],
+                    "shots": [
+                        74
+                    ],
+                    "skills": [
+                        -589
+                    ],
+                    "vests": {
+                        "5": 1
+                    },
+                    "accuracies": [
+                        0,
+                        0
+                    ],
+                    "scores": [
+                        -200
+                    ],
+                    "skillAvg": -589,
+                    "favouriteVest": 5,
+                    "skill": -589,
+                    "avgSkill": -589,
+                    "vest": 5,
+                    "accuracy": 0
+                },
+                "Player 07": {
+                    "name": "Player 07",
+                    "gameModes": {
+                        "8": {
+                            "averageShots": 28,
+                            "averageAccuracy": 7,
+                            "averageHits": 2,
+                            "averageDeaths": 4,
+                            "sumScore": 0,
+                            "averageScore": 0,
+                            "averageOwnHits": 0,
+                            "sumOwnHits": 0,
+                            "averageOwnDeaths": 0,
+                            "sumOwnDeaths": 0,
+                            "averageMisses": 26,
+                            "sumMisses": 26,
+                            "sumShots": 28,
+                            "sumHits": 2,
+                            "misses": [
+                                26
+                            ],
+                            "skill": -2250,
+                            "favouriteVest": 7,
+                            "kd": 0.5,
+                            "sumDeaths": 4,
+                            "mode": 0,
+                            "gameCodes": [
+                                "<colours>"
+                            ],
+                            "playCount": 1,
+                            "hits": [
+                                2
+                            ],
+                            "deaths": [
+                                4
+                            ],
+                            "hitsOwn": [],
+                            "deathsOwn": [],
+                            "shots": [
+                                28
+                            ],
+                            "skills": [
+                                -2250
+                            ],
+                            "vests": {
+                                "7": 1
+                            },
+                            "accuracies": [
+                                7,
+                                7
+                            ],
+                            "scores": [
+                                0
+                            ]
+                        }
+                    },
+                    "asciiName": "Player 07",
+                    "player": {
+                        "name": "Player 07",
+                        "skill": -2250,
+                        "vest": 7
+                    },
+                    "gameCodes": [
+                        "<colours>"
+                    ],
+                    "playCount": 1,
+                    "hits": 2,
+                    "deaths": 4,
+                    "hitsOwn": [],
+                    "deathsOwn": [],
+                    "shots": [
+                        28
+                    ],
+                    "skills": [
+                        -2250
+                    ],
+                    "vests": {
+                        "7": 1
+                    },
+                    "accuracies": [
+                        7,
+                        7
+                    ],
+                    "scores": [
+                        0
+                    ],
+                    "skillAvg": -2250,
+                    "favouriteVest": 7,
+                    "skill": -2250,
+                    "avgSkill": -2250,
+                    "vest": 7,
+                    "accuracy": 7
+                },
+                "Player 08": {
+                    "name": "Player 08",
+                    "gameModes": {
+                        "8": {
+                            "averageShots": 66,
+                            "averageAccuracy": 3,
+                            "averageHits": 2,
+                            "averageDeaths": 3,
+                            "sumScore": 50,
+                            "averageScore": 50,
+                            "averageOwnHits": 0,
+                            "sumOwnHits": 0,
+                            "averageOwnDeaths": 0,
+                            "sumOwnDeaths": 0,
+                            "averageMisses": 64,
+                            "sumMisses": 64,
+                            "sumShots": 66,
+                            "sumHits": 2,
+                            "misses": [
+                                64
+                            ],
+                            "skill": -2269,
+                            "favouriteVest": 8,
+                            "kd": 0.6666666666666666,
+                            "sumDeaths": 3,
+                            "mode": 0,
+                            "gameCodes": [
+                                "<colours>"
+                            ],
+                            "playCount": 1,
+                            "hits": [
+                                2
+                            ],
+                            "deaths": [
+                                3
+                            ],
+                            "hitsOwn": [],
+                            "deathsOwn": [],
+                            "shots": [
+                                66
+                            ],
+                            "skills": [
+                                -2269
+                            ],
+                            "vests": {
+                                "8": 1
+                            },
+                            "accuracies": [
+                                3,
+                                3
+                            ],
+                            "scores": [
+                                50
+                            ]
+                        }
+                    },
+                    "asciiName": "Player 08",
+                    "player": {
+                        "name": "Player 08",
+                        "skill": -2269,
+                        "vest": 8
+                    },
+                    "gameCodes": [
+                        "<colours>"
+                    ],
+                    "playCount": 1,
+                    "hits": 2,
+                    "deaths": 3,
+                    "hitsOwn": [],
+                    "deathsOwn": [],
+                    "shots": [
+                        66
+                    ],
+                    "skills": [
+                        -2269
+                    ],
+                    "vests": {
+                        "8": 1
+                    },
+                    "accuracies": [
+                        3,
+                        3
+                    ],
+                    "scores": [
+                        50
+                    ],
+                    "skillAvg": -2269,
+                    "favouriteVest": 8,
+                    "skill": -2269,
+                    "avgSkill": -2269,
+                    "vest": 8,
+                    "accuracy": 3
+                },
+                "Player 10": {
+                    "name": "Player 10",
+                    "gameModes": {
+                        "8": {
+                            "averageShots": 117,
+                            "averageAccuracy": 2,
+                            "averageHits": 2,
+                            "averageDeaths": 3,
+                            "sumScore": 50,
+                            "averageScore": 50,
+                            "averageOwnHits": 0,
+                            "sumOwnHits": 0,
+                            "averageOwnDeaths": 0,
+                            "sumOwnDeaths": 0,
+                            "averageMisses": 115,
+                            "sumMisses": 115,
+                            "sumShots": 117,
+                            "sumHits": 2,
+                            "misses": [
+                                115
+                            ],
+                            "skill": -2274,
+                            "favouriteVest": 11,
+                            "kd": 0.6666666666666666,
+                            "sumDeaths": 3,
+                            "mode": 0,
+                            "gameCodes": [
+                                "<colours>"
+                            ],
+                            "playCount": 1,
+                            "hits": [
+                                2
+                            ],
+                            "deaths": [
+                                3
+                            ],
+                            "hitsOwn": [],
+                            "deathsOwn": [],
+                            "shots": [
+                                117
+                            ],
+                            "skills": [
+                                -2274
+                            ],
+                            "vests": {
+                                "11": 1
+                            },
+                            "accuracies": [
+                                2,
+                                2
+                            ],
+                            "scores": [
+                                50
+                            ]
+                        }
+                    },
+                    "asciiName": "Player 10",
+                    "player": {
+                        "name": "Player 10",
+                        "skill": -2274,
+                        "vest": 11
+                    },
+                    "gameCodes": [
+                        "<colours>"
+                    ],
+                    "playCount": 1,
+                    "hits": 2,
+                    "deaths": 3,
+                    "hitsOwn": [],
+                    "deathsOwn": [],
+                    "shots": [
+                        117
+                    ],
+                    "skills": [
+                        -2274
+                    ],
+                    "vests": {
+                        "11": 1
+                    },
+                    "accuracies": [
+                        2,
+                        2
+                    ],
+                    "scores": [
+                        50
+                    ],
+                    "skillAvg": -2274,
+                    "favouriteVest": 11,
+                    "skill": -2274,
+                    "avgSkill": -2274,
+                    "vest": 11,
+                    "accuracy": 2
+                },
+                "Player 06": {
+                    "name": "Player 06",
+                    "gameModes": {
+                        "8": {
+                            "averageShots": 169,
+                            "averageAccuracy": 1,
+                            "averageHits": 2,
+                            "averageDeaths": 3,
+                            "sumScore": 50,
+                            "averageScore": 50,
+                            "averageOwnHits": 0,
+                            "sumOwnHits": 0,
+                            "averageOwnDeaths": 0,
+                            "sumOwnDeaths": 0,
+                            "averageMisses": 167,
+                            "sumMisses": 167,
+                            "sumShots": 169,
+                            "sumHits": 2,
+                            "misses": [
+                                167
+                            ],
+                            "skill": -2279,
+                            "favouriteVest": 6,
+                            "kd": 0.6666666666666666,
+                            "sumDeaths": 3,
+                            "mode": 0,
+                            "gameCodes": [
+                                "<colours>"
+                            ],
+                            "playCount": 1,
+                            "hits": [
+                                2
+                            ],
+                            "deaths": [
+                                3
+                            ],
+                            "hitsOwn": [],
+                            "deathsOwn": [],
+                            "shots": [
+                                169
+                            ],
+                            "skills": [
+                                -2279
+                            ],
+                            "vests": {
+                                "6": 1
+                            },
+                            "accuracies": [
+                                1,
+                                1
+                            ],
+                            "scores": [
+                                50
+                            ]
+                        }
+                    },
+                    "asciiName": "Player 06",
+                    "player": {
+                        "name": "Player 06",
+                        "skill": -2279,
+                        "vest": 6
+                    },
+                    "gameCodes": [
+                        "<colours>"
+                    ],
+                    "playCount": 1,
+                    "hits": 2,
+                    "deaths": 3,
+                    "hitsOwn": [],
+                    "deathsOwn": [],
+                    "shots": [
+                        169
+                    ],
+                    "skills": [
+                        -2279
+                    ],
+                    "vests": {
+                        "6": 1
+                    },
+                    "accuracies": [
+                        1,
+                        1
+                    ],
+                    "scores": [
+                        50
+                    ],
+                    "skillAvg": -2279,
+                    "favouriteVest": 6,
+                    "skill": -2279,
+                    "avgSkill": -2279,
+                    "vest": 6,
+                    "accuracy": 1
+                },
+                "Player 04": {
+                    "name": "Player 04",
+                    "gameModes": {
+                        "8": {
+                            "averageShots": 118,
+                            "averageAccuracy": 3,
+                            "averageHits": 4,
+                            "averageDeaths": 3,
+                            "sumScore": 250,
+                            "averageScore": 250,
+                            "averageOwnHits": 0,
+                            "sumOwnHits": 0,
+                            "averageOwnDeaths": 0,
+                            "sumOwnDeaths": 0,
+                            "averageMisses": 114,
+                            "sumMisses": 114,
+                            "sumShots": 118,
+                            "sumHits": 4,
+                            "misses": [
+                                114
+                            ],
+                            "skill": -3789,
+                            "favouriteVest": 4,
+                            "kd": 1.3333333333333333,
+                            "sumDeaths": 3,
+                            "mode": 0,
+                            "gameCodes": [
+                                "<colours>"
+                            ],
+                            "playCount": 1,
+                            "hits": [
+                                4
+                            ],
+                            "deaths": [
+                                3
+                            ],
+                            "hitsOwn": [],
+                            "deathsOwn": [],
+                            "shots": [
+                                118
+                            ],
+                            "skills": [
+                                -3789
+                            ],
+                            "vests": {
+                                "4": 1
+                            },
+                            "accuracies": [
+                                3,
+                                3
+                            ],
+                            "scores": [
+                                250
+                            ]
+                        }
+                    },
+                    "asciiName": "Player 04",
+                    "player": {
+                        "name": "Player 04",
+                        "skill": -3789,
+                        "vest": 4
+                    },
+                    "gameCodes": [
+                        "<colours>"
+                    ],
+                    "playCount": 1,
+                    "hits": 4,
+                    "deaths": 3,
+                    "hitsOwn": [],
+                    "deathsOwn": [],
+                    "shots": [
+                        118
+                    ],
+                    "skills": [
+                        -3789
+                    ],
+                    "vests": {
+                        "4": 1
+                    },
+                    "accuracies": [
+                        3,
+                        3
+                    ],
+                    "scores": [
+                        250
+                    ],
+                    "skillAvg": -3789,
+                    "favouriteVest": 4,
+                    "skill": -3789,
+                    "avgSkill": -3789,
+                    "vest": 4,
+                    "accuracy": 3
+                },
+                "Player 09": {
+                    "name": "Player 09",
+                    "gameModes": {
+                        "8": {
+                            "averageShots": 150,
+                            "averageAccuracy": 3,
+                            "averageHits": 5,
+                            "averageDeaths": 5,
+                            "sumScore": 250,
+                            "averageScore": 250,
+                            "averageOwnHits": 0,
+                            "sumOwnHits": 0,
+                            "averageOwnDeaths": 0,
+                            "sumOwnDeaths": 0,
+                            "averageMisses": 145,
+                            "sumMisses": 145,
+                            "sumShots": 150,
+                            "sumHits": 5,
+                            "misses": [
+                                145
+                            ],
+                            "skill": -4471,
+                            "favouriteVest": 9,
+                            "kd": 1,
+                            "sumDeaths": 5,
+                            "mode": 0,
+                            "gameCodes": [
+                                "<colours>"
+                            ],
+                            "playCount": 1,
+                            "hits": [
+                                5
+                            ],
+                            "deaths": [
+                                5
+                            ],
+                            "hitsOwn": [],
+                            "deathsOwn": [],
+                            "shots": [
+                                150
+                            ],
+                            "skills": [
+                                -4471
+                            ],
+                            "vests": {
+                                "9": 1
+                            },
+                            "accuracies": [
+                                3,
+                                3
+                            ],
+                            "scores": [
+                                250
+                            ]
+                        }
+                    },
+                    "asciiName": "Player 09",
+                    "player": {
+                        "name": "Player 09",
+                        "skill": -4471,
+                        "vest": 9
+                    },
+                    "gameCodes": [
+                        "<colours>"
+                    ],
+                    "playCount": 1,
+                    "hits": 5,
+                    "deaths": 5,
+                    "hitsOwn": [],
+                    "deathsOwn": [],
+                    "shots": [
+                        150
+                    ],
+                    "skills": [
+                        -4471
+                    ],
+                    "vests": {
+                        "9": 1
+                    },
+                    "accuracies": [
+                        3,
+                        3
+                    ],
+                    "scores": [
+                        250
+                    ],
+                    "skillAvg": -4471,
+                    "favouriteVest": 9,
+                    "skill": -4471,
+                    "avgSkill": -4471,
+                    "vest": 9,
+                    "accuracy": 3
+                },
+                "Player 03": {
+                    "name": "Player 03",
+                    "gameModes": {
+                        "8": {
+                            "averageShots": 126,
+                            "averageAccuracy": 5,
+                            "averageHits": 6,
+                            "averageDeaths": 4,
+                            "sumScore": 400,
+                            "averageScore": 400,
+                            "averageOwnHits": 0,
+                            "sumOwnHits": 0,
+                            "averageOwnDeaths": 0,
+                            "sumOwnDeaths": 0,
+                            "averageMisses": 120,
+                            "sumMisses": 120,
+                            "sumShots": 126,
+                            "sumHits": 6,
+                            "misses": [
+                                120
+                            ],
+                            "skill": -5099,
+                            "favouriteVest": 3,
+                            "kd": 1.5,
+                            "sumDeaths": 4,
+                            "mode": 0,
+                            "gameCodes": [
+                                "<colours>"
+                            ],
+                            "playCount": 1,
+                            "hits": [
+                                6
+                            ],
+                            "deaths": [
+                                4
+                            ],
+                            "hitsOwn": [],
+                            "deathsOwn": [],
+                            "shots": [
+                                126
+                            ],
+                            "skills": [
+                                -5099
+                            ],
+                            "vests": {
+                                "3": 1
+                            },
+                            "accuracies": [
+                                5,
+                                5
+                            ],
+                            "scores": [
+                                400
+                            ]
+                        }
+                    },
+                    "asciiName": "Player 03",
+                    "player": {
+                        "name": "Player 03",
+                        "skill": -5099,
+                        "vest": 3
+                    },
+                    "gameCodes": [
+                        "<colours>"
+                    ],
+                    "playCount": 1,
+                    "hits": 6,
+                    "deaths": 4,
+                    "hitsOwn": [],
+                    "deathsOwn": [],
+                    "shots": [
+                        126
+                    ],
+                    "skills": [
+                        -5099
+                    ],
+                    "vests": {
+                        "3": 1
+                    },
+                    "accuracies": [
+                        5,
+                        5
+                    ],
+                    "scores": [
+                        400
+                    ],
+                    "skillAvg": -5099,
+                    "favouriteVest": 3,
+                    "skill": -5099,
+                    "avgSkill": -5099,
+                    "vest": 3,
+                    "accuracy": 5
+                },
+                "Player 01": {
+                    "name": "Player 01",
+                    "gameModes": {
+                        "8": {
+                            "averageShots": 36,
+                            "averageAccuracy": 25,
+                            "averageHits": 9,
+                            "averageDeaths": 6,
+                            "sumScore": 600,
+                            "averageScore": 600,
+                            "averageOwnHits": 0,
+                            "sumOwnHits": 0,
+                            "averageOwnDeaths": 0,
+                            "sumOwnDeaths": 0,
+                            "averageMisses": 27,
+                            "sumMisses": 27,
+                            "sumShots": 36,
+                            "sumHits": 9,
+                            "misses": [
+                                27
+                            ],
+                            "skill": -6682,
+                            "favouriteVest": 1,
+                            "kd": 1.5,
+                            "sumDeaths": 6,
+                            "mode": 0,
+                            "gameCodes": [
+                                "<colours>"
+                            ],
+                            "playCount": 1,
+                            "hits": [
+                                9
+                            ],
+                            "deaths": [
+                                6
+                            ],
+                            "hitsOwn": [],
+                            "deathsOwn": [],
+                            "shots": [
+                                36
+                            ],
+                            "skills": [
+                                -6682
+                            ],
+                            "vests": {
+                                "1": 1
+                            },
+                            "accuracies": [
+                                25,
+                                25
+                            ],
+                            "scores": [
+                                600
+                            ]
+                        }
+                    },
+                    "asciiName": "Player 01",
+                    "player": {
+                        "name": "Player 01",
+                        "skill": -6682,
+                        "vest": 1
+                    },
+                    "gameCodes": [
+                        "<colours>"
+                    ],
+                    "playCount": 1,
+                    "hits": 9,
+                    "deaths": 6,
+                    "hitsOwn": [],
+                    "deathsOwn": [],
+                    "shots": [
+                        36
+                    ],
+                    "skills": [
+                        -6682
+                    ],
+                    "vests": {
+                        "1": 1
+                    },
+                    "accuracies": [
+                        25,
+                        25
+                    ],
+                    "scores": [
+                        600
+                    ],
+                    "skillAvg": -6682,
+                    "favouriteVest": 1,
+                    "skill": -6682,
+                    "avgSkill": -6682,
+                    "vest": 1,
+                    "accuracy": 25
+                },
+                "Player 02": {
+                    "name": "Player 02",
+                    "gameModes": {
+                        "8": {
+                            "averageShots": 42,
+                            "averageAccuracy": 21,
+                            "averageHits": 9,
+                            "averageDeaths": 6,
+                            "sumScore": 600,
+                            "averageScore": 600,
+                            "averageOwnHits": 0,
+                            "sumOwnHits": 0,
+                            "averageOwnDeaths": 0,
+                            "sumOwnDeaths": 0,
+                            "averageMisses": 33,
+                            "sumMisses": 33,
+                            "sumShots": 42,
+                            "sumHits": 9,
+                            "misses": [
+                                33
+                            ],
+                            "skill": -6694,
+                            "favouriteVest": 2,
+                            "kd": 1.5,
+                            "sumDeaths": 6,
+                            "mode": 0,
+                            "gameCodes": [
+                                "<colours>"
+                            ],
+                            "playCount": 1,
+                            "hits": [
+                                9
+                            ],
+                            "deaths": [
+                                6
+                            ],
+                            "hitsOwn": [],
+                            "deathsOwn": [],
+                            "shots": [
+                                42
+                            ],
+                            "skills": [
+                                -6694
+                            ],
+                            "vests": {
+                                "2": 1
+                            },
+                            "accuracies": [
+                                21,
+                                21
+                            ],
+                            "scores": [
+                                600
+                            ]
+                        }
+                    },
+                    "asciiName": "Player 02",
+                    "player": {
+                        "name": "Player 02",
+                        "skill": -6694,
+                        "vest": 2
+                    },
+                    "gameCodes": [
+                        "<colours>"
+                    ],
+                    "playCount": 1,
+                    "hits": 9,
+                    "deaths": 6,
+                    "hitsOwn": [],
+                    "deathsOwn": [],
+                    "shots": [
+                        42
+                    ],
+                    "skills": [
+                        -6694
+                    ],
+                    "vests": {
+                        "2": 1
+                    },
+                    "accuracies": [
+                        21,
+                        21
+                    ],
+                    "scores": [
+                        600
+                    ],
+                    "skillAvg": -6694,
+                    "favouriteVest": 2,
+                    "skill": -6694,
+                    "avgSkill": -6694,
+                    "vest": 2,
+                    "accuracy": 21
+                }
+            },
+            "teams": {
+                "4c0f34bed83f4c8f5aa6008d7eecbe88": {
+                    "id": "4c0f34bed83f4c8f5aa6008d7eecbe88",
+                    "name": "Red Team",
+                    "system": "evo5",
+                    "color": 0,
+                    "players": {
+                        "Player 01": {
+                            "as listed, and": {
+                                "hitsAvg": 9,
+                                "deathsAvg": 6,
+                                "accuracyAvg": 25
+                            }
+                        },
+                        "Player 02": {
+                            "as listed, and": {
+                                "hitsAvg": 9,
+                                "deathsAvg": 6,
+                                "accuracyAvg": 21
+                            }
+                        },
+                        "Player 03": {
+                            "as listed, and": {
+                                "hitsAvg": 6,
+                                "deathsAvg": 4,
+                                "accuracyAvg": 5
+                            }
+                        },
+                        "Player 04": {
+                            "as listed, and": {
+                                "hitsAvg": 4,
+                                "deathsAvg": 3,
+                                "accuracyAvg": 3
+                            }
+                        },
+                        "Player 05": {
+                            "as listed, and": {
+                                "hitsAvg": 0,
+                                "deathsAvg": 4,
+                                "accuracyAvg": 0
+                            }
+                        },
+                        "Player 06": {
+                            "as listed, and": {
+                                "hitsAvg": 2,
+                                "deathsAvg": 3,
+                                "accuracyAvg": 1
+                            }
+                        },
+                        "Player 07": {
+                            "as listed, and": {
+                                "hitsAvg": 2,
+                                "deathsAvg": 4,
+                                "accuracyAvg": 7
+                            }
+                        },
+                        "Player 08": {
+                            "as listed, and": {
+                                "hitsAvg": 2,
+                                "deathsAvg": 3,
+                                "accuracyAvg": 3
+                            }
+                        },
+                        "Player 09": {
+                            "as listed, and": {
+                                "hitsAvg": 5,
+                                "deathsAvg": 5,
+                                "accuracyAvg": 3
+                            }
+                        },
+                        "Player 10": {
+                            "as listed, and": {
+                                "hitsAvg": 2,
+                                "deathsAvg": 3,
+                                "accuracyAvg": 2
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "name": "Page test group",
+            "active": true,
+            "createdAt": "2022-09-18T12:00:00+02:00",
+            "id": 9101,
+            "meta": {
+                "payment": {
+                    "Tomas": {
+                        "playerName": "Tomáš",
+                        "gamesPlayed": 3,
+                        "gamesPaid": 2,
+                        "priceGroupId": 9101
+                    }
+                }
+            },
+            "players": {
+                "Player 10": {
+                    "name": "Player 10",
+                    "gameModes": {
+                        "6": {
+                            "averageShots": 557,
+                            "averageAccuracy": 17,
+                            "averageHits": 92,
+                            "averageDeaths": 61,
+                            "sumScore": 6450,
+                            "averageScore": 6450,
+                            "averageOwnHits": 0,
+                            "sumOwnHits": 0,
+                            "averageOwnDeaths": 0,
+                            "sumOwnDeaths": 0,
+                            "averageMisses": 465,
+                            "sumMisses": 465,
+                            "sumShots": 557,
+                            "sumHits": 92,
+                            "misses": [
+                                465
+                            ],
+                            "skill": 677,
+                            "favouriteVest": 10,
+                            "kd": 1.5081967213114753,
+                            "sumDeaths": 61,
+                            "mode": 1,
+                            "gameCodes": [
+                                "<tma>"
+                            ],
+                            "playCount": 1,
+                            "hits": [
+                                92
+                            ],
+                            "deaths": [
+                                61
+                            ],
+                            "hitsOwn": [],
+                            "deathsOwn": [],
+                            "shots": [
+                                557
+                            ],
+                            "skills": [
+                                677
+                            ],
+                            "vests": {
+                                "10": 1
+                            },
+                            "accuracies": [
+                                17,
+                                17
+                            ],
+                            "scores": [
+                                6450
+                            ]
+                        },
+                        "9": {
+                            "averageShots": 422,
+                            "averageAccuracy": 18,
+                            "averageHits": 74,
+                            "averageDeaths": 20,
+                            "sumScore": 8300,
+                            "averageScore": 8300,
+                            "averageOwnHits": 0,
+                            "sumOwnHits": 0,
+                            "averageOwnDeaths": 0,
+                            "sumOwnDeaths": 0,
+                            "averageMisses": 348,
+                            "sumMisses": 348,
+                            "sumShots": 422,
+                            "sumHits": 74,
+                            "misses": [
+                                348
+                            ],
+                            "skill": 1017,
+                            "favouriteVest": 10,
+                            "kd": 3.7,
+                            "sumDeaths": 20,
+                            "mode": 2,
+                            "gameCodes": [
+                                "<survival>"
+                            ],
+                            "playCount": 1,
+                            "hits": [
+                                74
+                            ],
+                            "deaths": [
+                                20
+                            ],
+                            "hitsOwn": [],
+                            "deathsOwn": [],
+                            "shots": [
+                                422
+                            ],
+                            "skills": [
+                                1017
+                            ],
+                            "vests": {
+                                "10": 1
+                            },
+                            "accuracies": [
+                                18,
+                                18
+                            ],
+                            "scores": [
+                                8300
+                            ]
+                        }
+                    },
+                    "asciiName": "Player 10",
+                    "player": {
+                        "name": "Player 10",
+                        "skill": 847,
+                        "vest": 10
+                    },
+                    "gameCodes": [
+                        "<tma>",
+                        "<survival>"
+                    ],
+                    "playCount": 2,
+                    "hits": 83,
+                    "deaths": 40.5,
+                    "hitsOwn": [],
+                    "deathsOwn": [],
+                    "shots": [
+                        557,
+                        422
+                    ],
+                    "skills": [
+                        677,
+                        1017
+                    ],
+                    "vests": {
+                        "10": 2
+                    },
+                    "accuracies": [
+                        17,
+                        17,
+                        18,
+                        18
+                    ],
+                    "scores": [
+                        6450,
+                        8300
+                    ],
+                    "skillAvg": 847,
+                    "favouriteVest": 10,
+                    "skill": 847,
+                    "avgSkill": 847,
+                    "vest": 10,
+                    "accuracy": 18
+                },
+                "Tomas": {
+                    "name": "Tomáš",
+                    "gameModes": {
+                        "6": {
+                            "averageShots": 463,
+                            "averageAccuracy": 21,
+                            "averageHits": 96,
+                            "averageDeaths": 68,
+                            "sumScore": 6900,
+                            "averageScore": 6900,
+                            "averageOwnHits": 0,
+                            "sumOwnHits": 0,
+                            "averageOwnDeaths": 0,
+                            "sumOwnDeaths": 0,
+                            "averageMisses": 367,
+                            "sumMisses": 367,
+                            "sumShots": 463,
+                            "sumHits": 96,
+                            "misses": [
+                                367
+                            ],
+                            "skill": 722,
+                            "favouriteVest": 1,
+                            "kd": 1.411764705882353,
+                            "sumDeaths": 68,
+                            "mode": 1,
+                            "gameCodes": [
+                                "<tma>"
+                            ],
+                            "playCount": 1,
+                            "hits": [
+                                96
+                            ],
+                            "deaths": [
+                                68
+                            ],
+                            "hitsOwn": [],
+                            "deathsOwn": [],
+                            "shots": [
+                                463
+                            ],
+                            "skills": [
+                                722
+                            ],
+                            "vests": {
+                                "1": 1
+                            },
+                            "accuracies": [
+                                21,
+                                21
+                            ],
+                            "scores": [
+                                6900
+                            ]
+                        },
+                        "9": {
+                            "averageShots": 218,
+                            "averageAccuracy": 33,
+                            "averageHits": 73,
+                            "averageDeaths": 25,
+                            "sumScore": 8900,
+                            "averageScore": 8900,
+                            "averageOwnHits": 0,
+                            "sumOwnHits": 0,
+                            "averageOwnDeaths": 0,
+                            "sumOwnDeaths": 0,
+                            "averageMisses": 145,
+                            "sumMisses": 145,
+                            "sumShots": 218,
+                            "sumHits": 73,
+                            "misses": [
+                                145
+                            ],
+                            "skill": 1006,
+                            "favouriteVest": 1,
+                            "kd": 2.92,
+                            "sumDeaths": 25,
+                            "mode": 2,
+                            "gameCodes": [
+                                "<survival>"
+                            ],
+                            "playCount": 1,
+                            "hits": [
+                                73
+                            ],
+                            "deaths": [
+                                25
+                            ],
+                            "hitsOwn": [],
+                            "deathsOwn": [],
+                            "shots": [
+                                218
+                            ],
+                            "skills": [
+                                1006
+                            ],
+                            "vests": {
+                                "1": 1
+                            },
+                            "accuracies": [
+                                33,
+                                33
+                            ],
+                            "scores": [
+                                8900
+                            ]
+                        }
+                    },
+                    "asciiName": "Tomas",
+                    "player": {
+                        "name": "Tomáš",
+                        "skill": 632,
+                        "vest": 1
+                    },
+                    "gameCodes": [
+                        "<tma>",
+                        "<survival>",
+                        "<evo6>"
+                    ],
+                    "playCount": 3,
+                    "hits": 68.66666666666667,
+                    "deaths": 42,
+                    "hitsOwn": [],
+                    "deathsOwn": [],
+                    "shots": [
+                        463,
+                        218,
+                        278
+                    ],
+                    "skills": [
+                        722,
+                        1006,
+                        169
+                    ],
+                    "vests": {
+                        "1": 3
+                    },
+                    "accuracies": [
+                        21,
+                        21,
+                        33,
+                        33,
+                        13,
+                        13
+                    ],
+                    "scores": [
+                        6900,
+                        8900,
+                        1875
+                    ],
+                    "skillAvg": 632,
+                    "favouriteVest": 1,
+                    "skill": 632,
+                    "avgSkill": 632,
+                    "vest": 1,
+                    "accuracy": 22
+                },
+                "Zofie": {
+                    "name": "Žofie",
+                    "gameModes": {
+                        "6": {
+                            "averageShots": 482,
+                            "averageAccuracy": 18,
+                            "averageHits": 86,
+                            "averageDeaths": 63,
+                            "sumScore": 5625,
+                            "averageScore": 5625,
+                            "averageOwnHits": 0,
+                            "sumOwnHits": 0,
+                            "averageOwnDeaths": 0,
+                            "sumOwnDeaths": 0,
+                            "averageMisses": 396,
+                            "sumMisses": 396,
+                            "sumShots": 482,
+                            "sumHits": 86,
+                            "misses": [
+                                396
+                            ],
+                            "skill": 570,
+                            "favouriteVest": 2,
+                            "kd": 1.3650793650793651,
+                            "sumDeaths": 63,
+                            "mode": 1,
+                            "gameCodes": [
+                                "<tma>"
+                            ],
+                            "playCount": 1,
+                            "hits": [
+                                86
+                            ],
+                            "deaths": [
+                                63
+                            ],
+                            "hitsOwn": [],
+                            "deathsOwn": [],
+                            "shots": [
+                                482
+                            ],
+                            "skills": [
+                                570
+                            ],
+                            "vests": {
+                                "2": 1
+                            },
+                            "accuracies": [
+                                18,
+                                18
+                            ],
+                            "scores": [
+                                5625
+                            ]
+                        },
+                        "9": {
+                            "averageShots": 120,
+                            "averageAccuracy": 22,
+                            "averageHits": 26,
+                            "averageDeaths": 50,
+                            "sumScore": 200,
+                            "averageScore": 200,
+                            "averageOwnHits": 0,
+                            "sumOwnHits": 0,
+                            "averageOwnDeaths": 0,
+                            "sumOwnDeaths": 0,
+                            "averageMisses": 94,
+                            "sumMisses": 94,
+                            "sumShots": 120,
+                            "sumHits": 26,
+                            "misses": [
+                                94
+                            ],
+                            "skill": 441,
+                            "favouriteVest": 2,
+                            "kd": 0.52,
+                            "sumDeaths": 50,
+                            "mode": 2,
+                            "gameCodes": [
+                                "<survival>"
+                            ],
+                            "playCount": 1,
+                            "hits": [
+                                26
+                            ],
+                            "deaths": [
+                                50
+                            ],
+                            "hitsOwn": [],
+                            "deathsOwn": [],
+                            "shots": [
+                                120
+                            ],
+                            "skills": [
+                                441
+                            ],
+                            "vests": {
+                                "2": 1
+                            },
+                            "accuracies": [
+                                22,
+                                22
+                            ],
+                            "scores": [
+                                200
+                            ]
+                        }
+                    },
+                    "asciiName": "Zofie",
+                    "player": {
+                        "name": "Žofie",
+                        "skill": 506,
+                        "vest": 2
+                    },
+                    "gameCodes": [
+                        "<tma>",
+                        "<survival>"
+                    ],
+                    "playCount": 2,
+                    "hits": 56,
+                    "deaths": 56.5,
+                    "hitsOwn": [],
+                    "deathsOwn": [],
+                    "shots": [
+                        482,
+                        120
+                    ],
+                    "skills": [
+                        570,
+                        441
+                    ],
+                    "vests": {
+                        "2": 2
+                    },
+                    "accuracies": [
+                        18,
+                        18,
+                        22,
+                        22
+                    ],
+                    "scores": [
+                        5625,
+                        200
+                    ],
+                    "skillAvg": 506,
+                    "favouriteVest": 2,
+                    "skill": 506,
+                    "avgSkill": 506,
+                    "vest": 2,
+                    "accuracy": 20
+                },
+                "Player 09": {
+                    "name": "Player 09",
+                    "gameModes": {
+                        "6": {
+                            "averageShots": 638,
+                            "averageAccuracy": 9,
+                            "averageHits": 60,
+                            "averageDeaths": 65,
+                            "sumScore": 2950,
+                            "averageScore": 2950,
+                            "averageOwnHits": 0,
+                            "sumOwnHits": 0,
+                            "averageOwnDeaths": 0,
+                            "sumOwnDeaths": 0,
+                            "averageMisses": 578,
+                            "sumMisses": 578,
+                            "sumShots": 638,
+                            "sumHits": 60,
+                            "misses": [
+                                578
+                            ],
+                            "skill": 444,
+                            "favouriteVest": 9,
+                            "kd": 0.9230769230769231,
+                            "sumDeaths": 65,
+                            "mode": 1,
+                            "gameCodes": [
+                                "<tma>"
+                            ],
+                            "playCount": 1,
+                            "hits": [
+                                60
+                            ],
+                            "deaths": [
+                                65
+                            ],
+                            "hitsOwn": [],
+                            "deathsOwn": [],
+                            "shots": [
+                                638
+                            ],
+                            "skills": [
+                                444
+                            ],
+                            "vests": {
+                                "9": 1
+                            },
+                            "accuracies": [
+                                9,
+                                9
+                            ],
+                            "scores": [
+                                2950
+                            ]
+                        },
+                        "9": {
+                            "averageShots": 199,
+                            "averageAccuracy": 25,
+                            "averageHits": 49,
+                            "averageDeaths": 50,
+                            "sumScore": 2500,
+                            "averageScore": 2500,
+                            "averageOwnHits": 0,
+                            "sumOwnHits": 0,
+                            "averageOwnDeaths": 0,
+                            "sumOwnDeaths": 0,
+                            "averageMisses": 150,
+                            "sumMisses": 150,
+                            "sumShots": 199,
+                            "sumHits": 49,
+                            "misses": [
+                                150
+                            ],
+                            "skill": 551,
+                            "favouriteVest": 9,
+                            "kd": 0.98,
+                            "sumDeaths": 50,
+                            "mode": 2,
+                            "gameCodes": [
+                                "<survival>"
+                            ],
+                            "playCount": 1,
+                            "hits": [
+                                49
+                            ],
+                            "deaths": [
+                                50
+                            ],
+                            "hitsOwn": [],
+                            "deathsOwn": [],
+                            "shots": [
+                                199
+                            ],
+                            "skills": [
+                                551
+                            ],
+                            "vests": {
+                                "9": 1
+                            },
+                            "accuracies": [
+                                25,
+                                25
+                            ],
+                            "scores": [
+                                2500
+                            ]
+                        }
+                    },
+                    "asciiName": "Player 09",
+                    "player": {
+                        "name": "Player 09",
+                        "skill": 498,
+                        "vest": 9
+                    },
+                    "gameCodes": [
+                        "<tma>",
+                        "<survival>"
+                    ],
+                    "playCount": 2,
+                    "hits": 54.5,
+                    "deaths": 57.5,
+                    "hitsOwn": [],
+                    "deathsOwn": [],
+                    "shots": [
+                        638,
+                        199
+                    ],
+                    "skills": [
+                        444,
+                        551
+                    ],
+                    "vests": {
+                        "9": 2
+                    },
+                    "accuracies": [
+                        9,
+                        9,
+                        25,
+                        25
+                    ],
+                    "scores": [
+                        2950,
+                        2500
+                    ],
+                    "skillAvg": 498,
+                    "favouriteVest": 9,
+                    "skill": 498,
+                    "avgSkill": 498,
+                    "vest": 9,
+                    "accuracy": 17
+                },
+                "Player 11": {
+                    "name": "Player 11",
+                    "gameModes": {
+                        "6": {
+                            "averageShots": 356,
+                            "averageAccuracy": 10,
+                            "averageHits": 34,
+                            "averageDeaths": 68,
+                            "sumScore": 0,
+                            "averageScore": 0,
+                            "averageOwnHits": 0,
+                            "sumOwnHits": 0,
+                            "averageOwnDeaths": 0,
+                            "sumOwnDeaths": 0,
+                            "averageMisses": 322,
+                            "sumMisses": 322,
+                            "sumShots": 356,
+                            "sumHits": 34,
+                            "misses": [
+                                322
+                            ],
+                            "skill": 314,
+                            "favouriteVest": 11,
+                            "kd": 0.5,
+                            "sumDeaths": 68,
+                            "mode": 1,
+                            "gameCodes": [
+                                "<tma>"
+                            ],
+                            "playCount": 1,
+                            "hits": [
+                                34
+                            ],
+                            "deaths": [
+                                68
+                            ],
+                            "hitsOwn": [],
+                            "deathsOwn": [],
+                            "shots": [
+                                356
+                            ],
+                            "skills": [
+                                314
+                            ],
+                            "vests": {
+                                "11": 1
+                            },
+                            "accuracies": [
+                                10,
+                                10
+                            ],
+                            "scores": [
+                                0
+                            ]
+                        },
+                        "9": {
+                            "averageShots": 120,
+                            "averageAccuracy": 22,
+                            "averageHits": 26,
+                            "averageDeaths": 50,
+                            "sumScore": 200,
+                            "averageScore": 200,
+                            "averageOwnHits": 0,
+                            "sumOwnHits": 0,
+                            "averageOwnDeaths": 0,
+                            "sumOwnDeaths": 0,
+                            "averageMisses": 94,
+                            "sumMisses": 94,
+                            "sumShots": 120,
+                            "sumHits": 26,
+                            "misses": [
+                                94
+                            ],
+                            "skill": 441,
+                            "favouriteVest": 11,
+                            "kd": 0.52,
+                            "sumDeaths": 50,
+                            "mode": 2,
+                            "gameCodes": [
+                                "<survival>"
+                            ],
+                            "playCount": 1,
+                            "hits": [
+                                26
+                            ],
+                            "deaths": [
+                                50
+                            ],
+                            "hitsOwn": [],
+                            "deathsOwn": [],
+                            "shots": [
+                                120
+                            ],
+                            "skills": [
+                                441
+                            ],
+                            "vests": {
+                                "11": 1
+                            },
+                            "accuracies": [
+                                22,
+                                22
+                            ],
+                            "scores": [
+                                200
+                            ]
+                        }
+                    },
+                    "asciiName": "Player 11",
+                    "player": {
+                        "name": "Player 11",
+                        "skill": 378,
+                        "vest": 11
+                    },
+                    "gameCodes": [
+                        "<tma>",
+                        "<survival>"
+                    ],
+                    "playCount": 2,
+                    "hits": 30,
+                    "deaths": 59,
+                    "hitsOwn": [],
+                    "deathsOwn": [],
+                    "shots": [
+                        356,
+                        120
+                    ],
+                    "skills": [
+                        314,
+                        441
+                    ],
+                    "vests": {
+                        "11": 2
+                    },
+                    "accuracies": [
+                        10,
+                        10,
+                        22,
+                        22
+                    ],
+                    "scores": [
+                        0,
+                        200
+                    ],
+                    "skillAvg": 378,
+                    "favouriteVest": 11,
+                    "skill": 378,
+                    "avgSkill": 378,
+                    "vest": 11,
+                    "accuracy": 16
+                },
+                "Player 06": {
+                    "name": "Player 06",
+                    "gameModes": {
+                        "6": {
+                            "averageShots": 644,
+                            "averageAccuracy": 12,
+                            "averageHits": 80,
+                            "averageDeaths": 80,
+                            "sumScore": 4300,
+                            "averageScore": 4300,
+                            "averageOwnHits": 0,
+                            "sumOwnHits": 0,
+                            "averageOwnDeaths": 0,
+                            "sumOwnDeaths": 0,
+                            "averageMisses": 564,
+                            "sumMisses": 564,
+                            "sumShots": 644,
+                            "sumHits": 80,
+                            "misses": [
+                                564
+                            ],
+                            "skill": 575,
+                            "favouriteVest": 6,
+                            "kd": 1,
+                            "sumDeaths": 80,
+                            "mode": 1,
+                            "gameCodes": [
+                                "<tma>"
+                            ],
+                            "playCount": 1,
+                            "hits": [
+                                80
+                            ],
+                            "deaths": [
+                                80
+                            ],
+                            "hitsOwn": [],
+                            "deathsOwn": [],
+                            "shots": [
+                                644
+                            ],
+                            "skills": [
+                                575
+                            ],
+                            "vests": {
+                                "6": 1
+                            },
+                            "accuracies": [
+                                12,
+                                12
+                            ],
+                            "scores": [
+                                4300
+                            ]
+                        },
+                        "9": {
+                            "averageShots": 172,
+                            "averageAccuracy": 28,
+                            "averageHits": 49,
+                            "averageDeaths": 50,
+                            "sumScore": 2800,
+                            "averageScore": 2800,
+                            "averageOwnHits": 0,
+                            "sumOwnHits": 0,
+                            "averageOwnDeaths": 0,
+                            "sumOwnDeaths": 0,
+                            "averageMisses": 123,
+                            "sumMisses": 123,
+                            "sumShots": 172,
+                            "sumHits": 49,
+                            "misses": [
+                                123
+                            ],
+                            "skill": 591,
+                            "favouriteVest": 6,
+                            "kd": 0.98,
+                            "sumDeaths": 50,
+                            "mode": 2,
+                            "gameCodes": [
+                                "<survival>"
+                            ],
+                            "playCount": 1,
+                            "hits": [
+                                49
+                            ],
+                            "deaths": [
+                                50
+                            ],
+                            "hitsOwn": [],
+                            "deathsOwn": [],
+                            "shots": [
+                                172
+                            ],
+                            "skills": [
+                                591
+                            ],
+                            "vests": {
+                                "6": 1
+                            },
+                            "accuracies": [
+                                28,
+                                28
+                            ],
+                            "scores": [
+                                2800
+                            ]
+                        },
+                        "3": {
+                            "averageShots": 47,
+                            "averageAccuracy": 9,
+                            "averageHits": 4,
+                            "averageDeaths": 1,
+                            "sumScore": 350,
+                            "averageScore": 350,
+                            "averageOwnHits": 0,
+                            "sumOwnHits": 0,
+                            "averageOwnDeaths": 0,
+                            "sumOwnDeaths": 0,
+                            "averageMisses": 43,
+                            "sumMisses": 43,
+                            "sumShots": 47,
+                            "sumHits": 4,
+                            "misses": [
+                                43
+                            ],
+                            "skill": 259,
+                            "favouriteVest": 6,
+                            "kd": 4,
+                            "sumDeaths": 1,
+                            "mode": 3,
+                            "gameCodes": [
+                                "<unfinished>"
+                            ],
+                            "playCount": 1,
+                            "hits": [
+                                4
+                            ],
+                            "deaths": [
+                                1
+                            ],
+                            "hitsOwn": [],
+                            "deathsOwn": [],
+                            "shots": [
+                                47
+                            ],
+                            "skills": [
+                                259
+                            ],
+                            "vests": {
+                                "6": 1
+                            },
+                            "accuracies": [
+                                9,
+                                9
+                            ],
+                            "scores": [
+                                350
+                            ]
+                        }
+                    },
+                    "asciiName": "Player 06",
+                    "player": {
+                        "name": "Player 06",
+                        "skill": 310,
+                        "vest": 6
+                    },
+                    "gameCodes": [
+                        "<tma>",
+                        "<survival>",
+                        "<unfinished>",
+                        "<evo6>"
+                    ],
+                    "playCount": 4,
+                    "hits": 58.25,
+                    "deaths": 38.25,
+                    "hitsOwn": [],
+                    "deathsOwn": [],
+                    "shots": [
+                        644,
+                        172,
+                        47,
+                        974
+                    ],
+                    "skills": [
+                        575,
+                        591,
+                        259,
+                        -185
+                    ],
+                    "vests": {
+                        "6": 3,
+                        "13": 1
+                    },
+                    "accuracies": [
+                        12,
+                        12,
+                        28,
+                        28,
+                        9,
+                        9,
+                        10,
+                        10
+                    ],
+                    "scores": [
+                        4300,
+                        2800,
+                        350,
+                        7150
+                    ],
+                    "skillAvg": 310,
+                    "favouriteVest": 6,
+                    "skill": 310,
+                    "avgSkill": 310,
+                    "vest": 6,
+                    "accuracy": 15
+                },
+                "Player 04": {
+                    "name": "Player 04",
+                    "gameModes": {
+                        "6": {
+                            "averageShots": 834,
+                            "averageAccuracy": 16,
+                            "averageHits": 130,
+                            "averageDeaths": 92,
+                            "sumScore": 9000,
+                            "averageScore": 9000,
+                            "averageOwnHits": 0,
+                            "sumOwnHits": 0,
+                            "averageOwnDeaths": 0,
+                            "sumOwnDeaths": 0,
+                            "averageMisses": 704,
+                            "sumMisses": 704,
+                            "sumShots": 834,
+                            "sumHits": 130,
+                            "misses": [
+                                704
+                            ],
+                            "skill": 776,
+                            "favouriteVest": 4,
+                            "kd": 1.4130434782608696,
+                            "sumDeaths": 92,
+                            "mode": 1,
+                            "gameCodes": [
+                                "<tma>"
+                            ],
+                            "playCount": 1,
+                            "hits": [
+                                130
+                            ],
+                            "deaths": [
+                                92
+                            ],
+                            "hitsOwn": [],
+                            "deathsOwn": [],
+                            "shots": [
+                                834
+                            ],
+                            "skills": [
+                                776
+                            ],
+                            "vests": {
+                                "4": 1
+                            },
+                            "accuracies": [
+                                16,
+                                16
+                            ],
+                            "scores": [
+                                9000
+                            ]
+                        },
+                        "9": {
+                            "averageShots": 170,
+                            "averageAccuracy": 27,
+                            "averageHits": 46,
+                            "averageDeaths": 50,
+                            "sumScore": 2100,
+                            "averageScore": 2100,
+                            "averageOwnHits": 0,
+                            "sumOwnHits": 0,
+                            "averageOwnDeaths": 0,
+                            "sumOwnDeaths": 0,
+                            "averageMisses": 124,
+                            "sumMisses": 124,
+                            "sumShots": 170,
+                            "sumHits": 46,
+                            "misses": [
+                                124
+                            ],
+                            "skill": 540,
+                            "favouriteVest": 4,
+                            "kd": 0.92,
+                            "sumDeaths": 50,
+                            "mode": 2,
+                            "gameCodes": [
+                                "<survival>"
+                            ],
+                            "playCount": 1,
+                            "hits": [
+                                46
+                            ],
+                            "deaths": [
+                                50
+                            ],
+                            "hitsOwn": [],
+                            "deathsOwn": [],
+                            "shots": [
+                                170
+                            ],
+                            "skills": [
+                                540
+                            ],
+                            "vests": {
+                                "4": 1
+                            },
+                            "accuracies": [
+                                27,
+                                27
+                            ],
+                            "scores": [
+                                2100
+                            ]
+                        },
+                        "3": {
+                            "averageShots": 109,
+                            "averageAccuracy": 0,
+                            "averageHits": 0,
+                            "averageDeaths": 1,
+                            "sumScore": -50,
+                            "averageScore": -50,
+                            "averageOwnHits": 0,
+                            "sumOwnHits": 0,
+                            "averageOwnDeaths": 0,
+                            "sumOwnDeaths": 0,
+                            "averageMisses": 109,
+                            "sumMisses": 109,
+                            "sumShots": 109,
+                            "sumHits": 0,
+                            "misses": [
+                                109
+                            ],
+                            "skill": -357,
+                            "favouriteVest": 4,
+                            "kd": 0,
+                            "sumDeaths": 1,
+                            "mode": 3,
+                            "gameCodes": [
+                                "<unfinished>"
+                            ],
+                            "playCount": 1,
+                            "hits": [
+                                0
+                            ],
+                            "deaths": [
+                                1
+                            ],
+                            "hitsOwn": [],
+                            "deathsOwn": [],
+                            "shots": [
+                                109
+                            ],
+                            "skills": [
+                                -357
+                            ],
+                            "vests": {
+                                "4": 1
+                            },
+                            "accuracies": [
+                                0,
+                                0
+                            ],
+                            "scores": [
+                                -50
+                            ]
+                        }
+                    },
+                    "asciiName": "Player 04",
+                    "player": {
+                        "name": "Player 04",
+                        "skill": 271,
+                        "vest": 4
+                    },
+                    "gameCodes": [
+                        "<tma>",
+                        "<survival>",
+                        "<unfinished>",
+                        "<evo6>"
+                    ],
+                    "playCount": 4,
+                    "hits": 54,
+                    "deaths": 54.75,
+                    "hitsOwn": [],
+                    "deathsOwn": [],
+                    "shots": [
+                        834,
+                        170,
+                        109,
+                        475
+                    ],
+                    "skills": [
+                        776,
+                        540,
+                        -357,
+                        123
+                    ],
+                    "vests": {
+                        "4": 3,
+                        "6": 1
+                    },
+                    "accuracies": [
+                        16,
+                        16,
+                        27,
+                        27,
+                        0,
+                        0,
+                        8,
+                        8
+                    ],
+                    "scores": [
+                        9000,
+                        2100,
+                        -50,
+                        25
+                    ],
+                    "skillAvg": 271,
+                    "favouriteVest": 4,
+                    "skill": 271,
+                    "avgSkill": 271,
+                    "vest": 4,
+                    "accuracy": 13
+                },
+                "Player 08": {
+                    "name": "Player 08",
+                    "gameModes": {
+                        "6": {
+                            "averageShots": 207,
+                            "averageAccuracy": 10,
+                            "averageHits": 21,
+                            "averageDeaths": 67,
+                            "sumScore": -1250,
+                            "averageScore": -1250,
+                            "averageOwnHits": 0,
+                            "sumOwnHits": 0,
+                            "averageOwnDeaths": 0,
+                            "sumOwnDeaths": 0,
+                            "averageMisses": 186,
+                            "sumMisses": 186,
+                            "sumShots": 207,
+                            "sumHits": 21,
+                            "misses": [
+                                186
+                            ],
+                            "skill": 252,
+                            "favouriteVest": 8,
+                            "kd": 0.31343283582089554,
+                            "sumDeaths": 67,
+                            "mode": 1,
+                            "gameCodes": [
+                                "<tma>"
+                            ],
+                            "playCount": 1,
+                            "hits": [
+                                21
+                            ],
+                            "deaths": [
+                                67
+                            ],
+                            "hitsOwn": [],
+                            "deathsOwn": [],
+                            "shots": [
+                                207
+                            ],
+                            "skills": [
+                                252
+                            ],
+                            "vests": {
+                                "8": 1
+                            },
+                            "accuracies": [
+                                10,
+                                10
+                            ],
+                            "scores": [
+                                -1250
+                            ]
+                        },
+                        "9": {
+                            "averageShots": 168,
+                            "averageAccuracy": 14,
+                            "averageHits": 24,
+                            "averageDeaths": 49,
+                            "sumScore": 0,
+                            "averageScore": 0,
+                            "averageOwnHits": 0,
+                            "sumOwnHits": 0,
+                            "averageOwnDeaths": 0,
+                            "sumOwnDeaths": 0,
+                            "averageMisses": 144,
+                            "sumMisses": 144,
+                            "sumShots": 168,
+                            "sumHits": 24,
+                            "misses": [
+                                144
+                            ],
+                            "skill": 393,
+                            "favouriteVest": 8,
+                            "kd": 0.4897959183673469,
+                            "sumDeaths": 49,
+                            "mode": 2,
+                            "gameCodes": [
+                                "<survival>"
+                            ],
+                            "playCount": 1,
+                            "hits": [
+                                24
+                            ],
+                            "deaths": [
+                                49
+                            ],
+                            "hitsOwn": [],
+                            "deathsOwn": [],
+                            "shots": [
+                                168
+                            ],
+                            "skills": [
+                                393
+                            ],
+                            "vests": {
+                                "8": 1
+                            },
+                            "accuracies": [
+                                14,
+                                14
+                            ],
+                            "scores": [
+                                0
+                            ]
+                        }
+                    },
+                    "asciiName": "Player 08",
+                    "player": {
+                        "name": "Player 08",
+                        "skill": 236,
+                        "vest": 8
+                    },
+                    "gameCodes": [
+                        "<tma>",
+                        "<survival>",
+                        "<evo6>"
+                    ],
+                    "playCount": 3,
+                    "hits": 33.333333333333336,
+                    "deaths": 48.666666666666664,
+                    "hitsOwn": [],
+                    "deathsOwn": [],
+                    "shots": [
+                        207,
+                        168,
+                        358
+                    ],
+                    "skills": [
+                        252,
+                        393,
+                        64
+                    ],
+                    "vests": {
+                        "8": 2,
+                        "15": 1
+                    },
+                    "accuracies": [
+                        10,
+                        10,
+                        14,
+                        14,
+                        15,
+                        15
+                    ],
+                    "scores": [
+                        -1250,
+                        0,
+                        3300
+                    ],
+                    "skillAvg": 236,
+                    "favouriteVest": 8,
+                    "skill": 236,
+                    "avgSkill": 236,
+                    "vest": 8,
+                    "accuracy": 13
+                },
+                "Player 05": {
+                    "name": "Player 05",
+                    "gameModes": {
+                        "6": {
+                            "averageShots": 339,
+                            "averageAccuracy": 14,
+                            "averageHits": 49,
+                            "averageDeaths": 54,
+                            "sumScore": 2200,
+                            "averageScore": 2200,
+                            "averageOwnHits": 0,
+                            "sumOwnHits": 0,
+                            "averageOwnDeaths": 0,
+                            "sumOwnDeaths": 0,
+                            "averageMisses": 290,
+                            "sumMisses": 290,
+                            "sumShots": 339,
+                            "sumHits": 49,
+                            "misses": [
+                                290
+                            ],
+                            "skill": 416,
+                            "favouriteVest": 5,
+                            "kd": 0.9074074074074074,
+                            "sumDeaths": 54,
+                            "mode": 1,
+                            "gameCodes": [
+                                "<tma>"
+                            ],
+                            "playCount": 1,
+                            "hits": [
+                                49
+                            ],
+                            "deaths": [
+                                54
+                            ],
+                            "hitsOwn": [],
+                            "deathsOwn": [],
+                            "shots": [
+                                339
+                            ],
+                            "skills": [
+                                416
+                            ],
+                            "vests": {
+                                "5": 1
+                            },
+                            "accuracies": [
+                                14,
+                                14
+                            ],
+                            "scores": [
+                                2200
+                            ]
+                        },
+                        "9": {
+                            "averageShots": 198,
+                            "averageAccuracy": 26,
+                            "averageHits": 52,
+                            "averageDeaths": 48,
+                            "sumScore": 3200,
+                            "averageScore": 3200,
+                            "averageOwnHits": 0,
+                            "sumOwnHits": 0,
+                            "averageOwnDeaths": 0,
+                            "sumOwnDeaths": 0,
+                            "averageMisses": 146,
+                            "sumMisses": 146,
+                            "sumShots": 198,
+                            "sumHits": 52,
+                            "misses": [
+                                146
+                            ],
+                            "skill": 656,
+                            "favouriteVest": 5,
+                            "kd": 1.0833333333333333,
+                            "sumDeaths": 48,
+                            "mode": 2,
+                            "gameCodes": [
+                                "<survival>"
+                            ],
+                            "playCount": 1,
+                            "hits": [
+                                52
+                            ],
+                            "deaths": [
+                                48
+                            ],
+                            "hitsOwn": [],
+                            "deathsOwn": [],
+                            "shots": [
+                                198
+                            ],
+                            "skills": [
+                                656
+                            ],
+                            "vests": {
+                                "5": 1
+                            },
+                            "accuracies": [
+                                26,
+                                26
+                            ],
+                            "scores": [
+                                3200
+                            ]
+                        },
+                        "3": {
+                            "averageShots": 0,
+                            "averageAccuracy": 0,
+                            "averageHits": 0,
+                            "averageDeaths": 0,
+                            "sumScore": 0,
+                            "averageScore": 0,
+                            "averageOwnHits": 0,
+                            "sumOwnHits": 0,
+                            "averageOwnDeaths": 0,
+                            "sumOwnDeaths": 0,
+                            "averageMisses": 0,
+                            "sumMisses": 0,
+                            "sumShots": 0,
+                            "sumHits": 0,
+                            "misses": [
+                                0
+                            ],
+                            "skill": -357,
+                            "favouriteVest": 5,
+                            "kd": 0,
+                            "sumDeaths": 0,
+                            "mode": 3,
+                            "gameCodes": [
+                                "<unfinished>"
+                            ],
+                            "playCount": 1,
+                            "hits": [
+                                0
+                            ],
+                            "deaths": [
+                                0
+                            ],
+                            "hitsOwn": [],
+                            "deathsOwn": [],
+                            "shots": [
+                                0
+                            ],
+                            "skills": [
+                                -357
+                            ],
+                            "vests": {
+                                "5": 1
+                            },
+                            "accuracies": [
+                                0,
+                                0
+                            ],
+                            "scores": [
+                                0
+                            ]
+                        }
+                    },
+                    "asciiName": "Player 05",
+                    "player": {
+                        "name": "Player 05",
+                        "skill": 206,
+                        "vest": 5
+                    },
+                    "gameCodes": [
+                        "<tma>",
+                        "<survival>",
+                        "<unfinished>",
+                        "<evo6>"
+                    ],
+                    "playCount": 4,
+                    "hits": 39.5,
+                    "deaths": 35,
+                    "hitsOwn": [],
+                    "deathsOwn": [],
+                    "shots": [
+                        339,
+                        198,
+                        0,
+                        516
+                    ],
+                    "skills": [
+                        416,
+                        656,
+                        -357,
+                        110
+                    ],
+                    "vests": {
+                        "5": 3,
+                        "7": 1
+                    },
+                    "accuracies": [
+                        14,
+                        14,
+                        26,
+                        26,
+                        0,
+                        0,
+                        11,
+                        11
+                    ],
+                    "scores": [
+                        2200,
+                        3200,
+                        0,
+                        3275
+                    ],
+                    "skillAvg": 206,
+                    "favouriteVest": 5,
+                    "skill": 206,
+                    "avgSkill": 206,
+                    "vest": 5,
+                    "accuracy": 13
+                },
+                "Player 07": {
+                    "name": "Player 07",
+                    "gameModes": {
+                        "6": {
+                            "averageShots": 555,
+                            "averageAccuracy": 12,
+                            "averageHits": 67,
+                            "averageDeaths": 86,
+                            "sumScore": 2275,
+                            "averageScore": 2275,
+                            "averageOwnHits": 0,
+                            "sumOwnHits": 0,
+                            "averageOwnDeaths": 0,
+                            "sumOwnDeaths": 0,
+                            "averageMisses": 488,
+                            "sumMisses": 488,
+                            "sumShots": 555,
+                            "sumHits": 67,
+                            "misses": [
+                                488
+                            ],
+                            "skill": 355,
+                            "favouriteVest": 7,
+                            "kd": 0.7790697674418605,
+                            "sumDeaths": 86,
+                            "mode": 1,
+                            "gameCodes": [
+                                "<tma>"
+                            ],
+                            "playCount": 1,
+                            "hits": [
+                                67
+                            ],
+                            "deaths": [
+                                86
+                            ],
+                            "hitsOwn": [],
+                            "deathsOwn": [],
+                            "shots": [
+                                555
+                            ],
+                            "skills": [
+                                355
+                            ],
+                            "vests": {
+                                "7": 1
+                            },
+                            "accuracies": [
+                                12,
+                                12
+                            ],
+                            "scores": [
+                                2275
+                            ]
+                        },
+                        "9": {
+                            "averageShots": 204,
+                            "averageAccuracy": 20,
+                            "averageHits": 40,
+                            "averageDeaths": 50,
+                            "sumScore": 1600,
+                            "averageScore": 1600,
+                            "averageOwnHits": 0,
+                            "sumOwnHits": 0,
+                            "averageOwnDeaths": 0,
+                            "sumOwnDeaths": 0,
+                            "averageMisses": 164,
+                            "sumMisses": 164,
+                            "sumShots": 204,
+                            "sumHits": 40,
+                            "misses": [
+                                164
+                            ],
+                            "skill": 492,
+                            "favouriteVest": 7,
+                            "kd": 0.8,
+                            "sumDeaths": 50,
+                            "mode": 2,
+                            "gameCodes": [
+                                "<survival>"
+                            ],
+                            "playCount": 1,
+                            "hits": [
+                                40
+                            ],
+                            "deaths": [
+                                50
+                            ],
+                            "hitsOwn": [],
+                            "deathsOwn": [],
+                            "shots": [
+                                204
+                            ],
+                            "skills": [
+                                492
+                            ],
+                            "vests": {
+                                "7": 1
+                            },
+                            "accuracies": [
+                                20,
+                                20
+                            ],
+                            "scores": [
+                                1600
+                            ]
+                        },
+                        "3": {
+                            "averageShots": 74,
+                            "averageAccuracy": 0,
+                            "averageHits": 0,
+                            "averageDeaths": 1,
+                            "sumScore": -50,
+                            "averageScore": -50,
+                            "averageOwnHits": 0,
+                            "sumOwnHits": 0,
+                            "averageOwnDeaths": 0,
+                            "sumOwnDeaths": 0,
+                            "averageMisses": 74,
+                            "sumMisses": 74,
+                            "sumShots": 74,
+                            "sumHits": 0,
+                            "misses": [
+                                74
+                            ],
+                            "skill": -357,
+                            "favouriteVest": 7,
+                            "kd": 0,
+                            "sumDeaths": 1,
+                            "mode": 3,
+                            "gameCodes": [
+                                "<unfinished>"
+                            ],
+                            "playCount": 1,
+                            "hits": [
+                                0
+                            ],
+                            "deaths": [
+                                1
+                            ],
+                            "hitsOwn": [],
+                            "deathsOwn": [],
+                            "shots": [
+                                74
+                            ],
+                            "skills": [
+                                -357
+                            ],
+                            "vests": {
+                                "7": 1
+                            },
+                            "accuracies": [
+                                0,
+                                0
+                            ],
+                            "scores": [
+                                -50
+                            ]
+                        }
+                    },
+                    "asciiName": "Player 07",
+                    "player": {
+                        "name": "Player 07",
+                        "skill": 123,
+                        "vest": 7
+                    },
+                    "gameCodes": [
+                        "<tma>",
+                        "<survival>",
+                        "<unfinished>",
+                        "<evo6>"
+                    ],
+                    "playCount": 4,
+                    "hits": 29.25,
+                    "deaths": 52,
+                    "hitsOwn": [],
+                    "deathsOwn": [],
+                    "shots": [
+                        555,
+                        204,
+                        74,
+                        206
+                    ],
+                    "skills": [
+                        355,
+                        492,
+                        -357,
+                        0
+                    ],
+                    "vests": {
+                        "7": 3,
+                        "14": 1
+                    },
+                    "accuracies": [
+                        12,
+                        12,
+                        20,
+                        20,
+                        0,
+                        0,
+                        5,
+                        5
+                    ],
+                    "scores": [
+                        2275,
+                        1600,
+                        -50,
+                        -2725
+                    ],
+                    "skillAvg": 123,
+                    "favouriteVest": 7,
+                    "skill": 123,
+                    "avgSkill": 123,
+                    "vest": 7,
+                    "accuracy": 9
+                },
+                "Player 03": {
+                    "name": "Player 03",
+                    "gameModes": {
+                        "6": {
+                            "averageShots": 1230,
+                            "averageAccuracy": 7,
+                            "averageHits": 82,
+                            "averageDeaths": 93,
+                            "sumScore": 3425,
+                            "averageScore": 3425,
+                            "averageOwnHits": 0,
+                            "sumOwnHits": 0,
+                            "averageOwnDeaths": 0,
+                            "sumOwnDeaths": 0,
+                            "averageMisses": 1148,
+                            "sumMisses": 1148,
+                            "sumShots": 1230,
+                            "sumHits": 82,
+                            "misses": [
+                                1148
+                            ],
+                            "skill": 385,
+                            "favouriteVest": 3,
+                            "kd": 0.8817204301075269,
+                            "sumDeaths": 93,
+                            "mode": 1,
+                            "gameCodes": [
+                                "<tma>"
+                            ],
+                            "playCount": 1,
+                            "hits": [
+                                82
+                            ],
+                            "deaths": [
+                                93
+                            ],
+                            "hitsOwn": [],
+                            "deathsOwn": [],
+                            "shots": [
+                                1230
+                            ],
+                            "skills": [
+                                385
+                            ],
+                            "vests": {
+                                "3": 1
+                            },
+                            "accuracies": [
+                                7,
+                                7
+                            ],
+                            "scores": [
+                                3425
+                            ]
+                        },
+                        "9": {
+                            "averageShots": 143,
+                            "averageAccuracy": 23,
+                            "averageHits": 33,
+                            "averageDeaths": 50,
+                            "sumScore": 800,
+                            "averageScore": 800,
+                            "averageOwnHits": 0,
+                            "sumOwnHits": 0,
+                            "averageOwnDeaths": 0,
+                            "sumOwnDeaths": 0,
+                            "averageMisses": 110,
+                            "sumMisses": 110,
+                            "sumShots": 143,
+                            "sumHits": 33,
+                            "misses": [
+                                110
+                            ],
+                            "skill": 467,
+                            "favouriteVest": 3,
+                            "kd": 0.66,
+                            "sumDeaths": 50,
+                            "mode": 2,
+                            "gameCodes": [
+                                "<survival>"
+                            ],
+                            "playCount": 1,
+                            "hits": [
+                                33
+                            ],
+                            "deaths": [
+                                50
+                            ],
+                            "hitsOwn": [],
+                            "deathsOwn": [],
+                            "shots": [
+                                143
+                            ],
+                            "skills": [
+                                467
+                            ],
+                            "vests": {
+                                "3": 1
+                            },
+                            "accuracies": [
+                                23,
+                                23
+                            ],
+                            "scores": [
+                                800
+                            ]
+                        },
+                        "3": {
+                            "averageShots": 41,
+                            "averageAccuracy": 0,
+                            "averageHits": 0,
+                            "averageDeaths": 1,
+                            "sumScore": -50,
+                            "averageScore": -50,
+                            "averageOwnHits": 0,
+                            "sumOwnHits": 0,
+                            "averageOwnDeaths": 0,
+                            "sumOwnDeaths": 0,
+                            "averageMisses": 41,
+                            "sumMisses": 41,
+                            "sumShots": 41,
+                            "sumHits": 0,
+                            "misses": [
+                                41
+                            ],
+                            "skill": -357,
+                            "favouriteVest": 3,
+                            "kd": 0,
+                            "sumDeaths": 1,
+                            "mode": 3,
+                            "gameCodes": [
+                                "<unfinished>"
+                            ],
+                            "playCount": 1,
+                            "hits": [
+                                0
+                            ],
+                            "deaths": [
+                                1
+                            ],
+                            "hitsOwn": [],
+                            "deathsOwn": [],
+                            "shots": [
+                                41
+                            ],
+                            "skills": [
+                                -357
+                            ],
+                            "vests": {
+                                "3": 1
+                            },
+                            "accuracies": [
+                                0,
+                                0
+                            ],
+                            "scores": [
+                                -50
+                            ]
+                        }
+                    },
+                    "asciiName": "Player 03",
+                    "player": {
+                        "name": "Player 03",
+                        "skill": 112,
+                        "vest": 3
+                    },
+                    "gameCodes": [
+                        "<tma>",
+                        "<survival>",
+                        "<unfinished>",
+                        "<evo6>"
+                    ],
+                    "playCount": 4,
+                    "hits": 33.25,
+                    "deaths": 46.75,
+                    "hitsOwn": [],
+                    "deathsOwn": [],
+                    "shots": [
+                        1230,
+                        143,
+                        41,
+                        341
+                    ],
+                    "skills": [
+                        385,
+                        467,
+                        -357,
+                        -47
+                    ],
+                    "vests": {
+                        "3": 4
+                    },
+                    "accuracies": [
+                        7,
+                        7,
+                        23,
+                        23,
+                        0,
+                        0,
+                        5,
+                        5
+                    ],
+                    "scores": [
+                        3425,
+                        800,
+                        -50,
+                        -700
+                    ],
+                    "skillAvg": 112,
+                    "favouriteVest": 3,
+                    "skill": 112,
+                    "avgSkill": 112,
+                    "vest": 3,
+                    "accuracy": 9
+                },
+                "Player 02": {
+                    "name": "Player 02",
+                    "gameModes": {
+                        "3": {
+                            "averageShots": 10,
+                            "averageAccuracy": 10,
+                            "averageHits": 1,
+                            "averageDeaths": 1,
+                            "sumScore": 450,
+                            "averageScore": 450,
+                            "averageOwnHits": 0,
+                            "sumOwnHits": 0,
+                            "averageOwnDeaths": 0,
+                            "sumOwnDeaths": 0,
+                            "averageMisses": 9,
+                            "sumMisses": 9,
+                            "sumShots": 10,
+                            "sumHits": 1,
+                            "misses": [
+                                9
+                            ],
+                            "skill": -178,
+                            "favouriteVest": 2,
+                            "kd": 1,
+                            "sumDeaths": 1,
+                            "mode": 3,
+                            "gameCodes": [
+                                "<unfinished>"
+                            ],
+                            "playCount": 1,
+                            "hits": [
+                                1
+                            ],
+                            "deaths": [
+                                1
+                            ],
+                            "hitsOwn": [],
+                            "deathsOwn": [],
+                            "shots": [
+                                10
+                            ],
+                            "skills": [
+                                -178
+                            ],
+                            "vests": {
+                                "2": 1
+                            },
+                            "accuracies": [
+                                10,
+                                10
+                            ],
+                            "scores": [
+                                450
+                            ]
+                        }
+                    },
+                    "asciiName": "Player 02",
+                    "player": {
+                        "name": "Player 02",
+                        "skill": -4,
+                        "vest": 2
+                    },
+                    "gameCodes": [
+                        "<unfinished>",
+                        "<evo6>"
+                    ],
+                    "playCount": 2,
+                    "hits": 21,
+                    "deaths": 23,
+                    "hitsOwn": [],
+                    "deathsOwn": [],
+                    "shots": [
+                        10,
+                        311
+                    ],
+                    "skills": [
+                        -178,
+                        170
+                    ],
+                    "vests": {
+                        "2": 2
+                    },
+                    "accuracies": [
+                        10,
+                        10,
+                        13,
+                        13
+                    ],
+                    "scores": [
+                        450,
+                        1850
+                    ],
+                    "skillAvg": -4,
+                    "favouriteVest": 2,
+                    "skill": -4,
+                    "avgSkill": -4,
+                    "vest": 2,
+                    "accuracy": 12
+                },
+                "Player 01": {
+                    "name": "Player 01",
+                    "gameModes": {
+                        "3": {
+                            "averageShots": 0,
+                            "averageAccuracy": 0,
+                            "averageHits": 0,
+                            "averageDeaths": 0,
+                            "sumScore": 0,
+                            "averageScore": 0,
+                            "averageOwnHits": 0,
+                            "sumOwnHits": 0,
+                            "averageOwnDeaths": 0,
+                            "sumOwnDeaths": 0,
+                            "averageMisses": 0,
+                            "sumMisses": 0,
+                            "sumShots": 0,
+                            "sumHits": 0,
+                            "misses": [
+                                0
+                            ],
+                            "skill": -357,
+                            "favouriteVest": 1,
+                            "kd": 0,
+                            "sumDeaths": 0,
+                            "mode": 3,
+                            "gameCodes": [
+                                "<unfinished>"
+                            ],
+                            "playCount": 1,
+                            "hits": [
+                                0
+                            ],
+                            "deaths": [
+                                0
+                            ],
+                            "hitsOwn": [],
+                            "deathsOwn": [],
+                            "shots": [
+                                0
+                            ],
+                            "skills": [
+                                -357
+                            ],
+                            "vests": {
+                                "1": 1
+                            },
+                            "accuracies": [
+                                0,
+                                0
+                            ],
+                            "scores": [
+                                0
+                            ]
+                        }
+                    },
+                    "asciiName": "Player 01",
+                    "player": {
+                        "name": "Player 01",
+                        "skill": -357,
+                        "vest": 1
+                    },
+                    "gameCodes": [
+                        "<unfinished>"
+                    ],
+                    "playCount": 1,
+                    "hits": 0,
+                    "deaths": 0,
+                    "hitsOwn": [],
+                    "deathsOwn": [],
+                    "shots": [
+                        0
+                    ],
+                    "skills": [
+                        -357
+                    ],
+                    "vests": {
+                        "1": 1
+                    },
+                    "accuracies": [
+                        0,
+                        0
+                    ],
+                    "scores": [
+                        0
+                    ],
+                    "skillAvg": -357,
+                    "favouriteVest": 1,
+                    "skill": -357,
+                    "avgSkill": -357,
+                    "vest": 1,
+                    "accuracy": 0
+                }
+            },
+            "teams": {
+                "b961f2c2779aa199b2957b2a15ca36bf": {
+                    "id": "b961f2c2779aa199b2957b2a15ca36bf",
+                    "name": "Green team",
+                    "system": "evo5",
+                    "color": 1,
+                    "players": {
+                        "Tomas": {
+                            "as listed, and": {
+                                "hitsAvg": 68.66666666666667,
+                                "deathsAvg": 42,
+                                "accuracyAvg": 22
+                            }
+                        },
+                        "Player 05": {
+                            "as listed, and": {
+                                "hitsAvg": 39.5,
+                                "deathsAvg": 35,
+                                "accuracyAvg": 13
+                            }
+                        },
+                        "Player 06": {
+                            "as listed, and": {
+                                "hitsAvg": 58.25,
+                                "deathsAvg": 38.25,
+                                "accuracyAvg": 15
+                            }
+                        },
+                        "Player 09": {
+                            "as listed, and": {
+                                "hitsAvg": 54.5,
+                                "deathsAvg": 57.5,
+                                "accuracyAvg": 17
+                            }
+                        }
+                    }
+                },
+                "0d2d79932f548cb4260e422dc61012d0": {
+                    "id": "0d2d79932f548cb4260e422dc61012d0",
+                    "name": "Blue team",
+                    "system": "evo5",
+                    "color": 2,
+                    "players": {
+                        "Player 03": {
+                            "as listed, and": {
+                                "hitsAvg": 33.25,
+                                "deathsAvg": 46.75,
+                                "accuracyAvg": 9
+                            }
+                        },
+                        "Player 07": {
+                            "as listed, and": {
+                                "hitsAvg": 29.25,
+                                "deathsAvg": 52,
+                                "accuracyAvg": 9
+                            }
+                        },
+                        "Player 08": {
+                            "as listed, and": {
+                                "hitsAvg": 33.333333333333336,
+                                "deathsAvg": 48.666666666666664,
+                                "accuracyAvg": 13
+                            }
+                        },
+                        "Player 11": {
+                            "as listed, and": {
+                                "hitsAvg": 30,
+                                "deathsAvg": 59,
+                                "accuracyAvg": 16
+                            }
+                        }
+                    }
+                },
+                "0f5f0c8598e2e4b6ab86b690123970f3": {
+                    "id": "0f5f0c8598e2e4b6ab86b690123970f3",
+                    "name": "Pink team",
+                    "system": "evo5",
+                    "color": 3,
+                    "players": {
+                        "Zofie": {
+                            "as listed, and": {
+                                "hitsAvg": 56,
+                                "deathsAvg": 56.5,
+                                "accuracyAvg": 20
+                            }
+                        },
+                        "Player 04": {
+                            "as listed, and": {
+                                "hitsAvg": 54,
+                                "deathsAvg": 54.75,
+                                "accuracyAvg": 13
+                            }
+                        },
+                        "Player 10": {
+                            "as listed, and": {
+                                "hitsAvg": 83,
+                                "deathsAvg": 40.5,
+                                "accuracyAvg": 18
+                            }
+                        }
+                    }
+                },
+                "4a81d9d02e07d5ff60c1bdab55045d8c": {
+                    "id": "4a81d9d02e07d5ff60c1bdab55045d8c",
+                    "name": "Ocean team",
+                    "system": "evo5",
+                    "color": 5,
+                    "players": {
+                        "Tomas": {
+                            "as listed, and": {
+                                "hitsAvg": 68.66666666666667,
+                                "deathsAvg": 42,
+                                "accuracyAvg": 22
+                            }
+                        },
+                        "Zofie": {
+                            "as listed, and": {
+                                "hitsAvg": 56,
+                                "deathsAvg": 56.5,
+                                "accuracyAvg": 20
+                            }
+                        },
+                        "Player 03": {
+                            "as listed, and": {
+                                "hitsAvg": 33.25,
+                                "deathsAvg": 46.75,
+                                "accuracyAvg": 9
+                            }
+                        },
+                        "Player 04": {
+                            "as listed, and": {
+                                "hitsAvg": 54,
+                                "deathsAvg": 54.75,
+                                "accuracyAvg": 13
+                            }
+                        },
+                        "Player 05": {
+                            "as listed, and": {
+                                "hitsAvg": 39.5,
+                                "deathsAvg": 35,
+                                "accuracyAvg": 13
+                            }
+                        },
+                        "Player 06": {
+                            "as listed, and": {
+                                "hitsAvg": 58.25,
+                                "deathsAvg": 38.25,
+                                "accuracyAvg": 15
+                            }
+                        },
+                        "Player 07": {
+                            "as listed, and": {
+                                "hitsAvg": 29.25,
+                                "deathsAvg": 52,
+                                "accuracyAvg": 9
+                            }
+                        },
+                        "Player 08": {
+                            "as listed, and": {
+                                "hitsAvg": 33.333333333333336,
+                                "deathsAvg": 48.666666666666664,
+                                "accuracyAvg": 13
+                            }
+                        },
+                        "Player 09": {
+                            "as listed, and": {
+                                "hitsAvg": 54.5,
+                                "deathsAvg": 57.5,
+                                "accuracyAvg": 17
+                            }
+                        },
+                        "Player 10": {
+                            "as listed, and": {
+                                "hitsAvg": 83,
+                                "deathsAvg": 40.5,
+                                "accuracyAvg": 18
+                            }
+                        },
+                        "Player 11": {
+                            "as listed, and": {
+                                "hitsAvg": 30,
+                                "deathsAvg": 59,
+                                "accuracyAvg": 16
+                            }
+                        }
+                    }
+                },
+                "8a3c357aa16f8df39e02d514fdbfe12a": {
+                    "id": "8a3c357aa16f8df39e02d514fdbfe12a",
+                    "name": "Red Team",
+                    "system": "evo5",
+                    "color": 0,
+                    "players": {
+                        "Player 06": {
+                            "as listed, and": {
+                                "hitsAvg": 58.25,
+                                "deathsAvg": 38.25,
+                                "accuracyAvg": 15
+                            }
+                        }
+                    }
+                },
+                "3eb39318b1efd031a4774727d6bf2642": {
+                    "id": "3eb39318b1efd031a4774727d6bf2642",
+                    "name": "Green Team",
+                    "system": "evo5",
+                    "color": 1,
+                    "players": {
+                        "Player 03": {
+                            "as listed, and": {
+                                "hitsAvg": 33.25,
+                                "deathsAvg": 46.75,
+                                "accuracyAvg": 9
+                            }
+                        },
+                        "Player 04": {
+                            "as listed, and": {
+                                "hitsAvg": 54,
+                                "deathsAvg": 54.75,
+                                "accuracyAvg": 13
+                            }
+                        },
+                        "Player 07": {
+                            "as listed, and": {
+                                "hitsAvg": 29.25,
+                                "deathsAvg": 52,
+                                "accuracyAvg": 9
+                            }
+                        }
+                    }
+                },
+                "955e9087d82624663f3bdde2d9c1525c": {
+                    "id": "955e9087d82624663f3bdde2d9c1525c",
+                    "name": "Blue Team",
+                    "system": "evo5",
+                    "color": 2,
+                    "players": {
+                        "Player 01": {
+                            "as listed, and": {
+                                "hitsAvg": 0,
+                                "deathsAvg": 0,
+                                "accuracyAvg": 0
+                            }
+                        },
+                        "Player 02": {
+                            "as listed, and": {
+                                "hitsAvg": 21,
+                                "deathsAvg": 23,
+                                "accuracyAvg": 12
+                            }
+                        },
+                        "Player 05": {
+                            "as listed, and": {
+                                "hitsAvg": 39.5,
+                                "deathsAvg": 35,
+                                "accuracyAvg": 13
+                            }
+                        }
+                    }
+                },
+                "c62dd4ff8e33079e968cac318fc14abb": {
+                    "id": "c62dd4ff8e33079e968cac318fc14abb",
+                    "name": "Červený tým",
+                    "system": "evo6",
+                    "color": 0,
+                    "players": {
+                        "Tomas": {
+                            "as listed, and": {
+                                "hitsAvg": 68.66666666666667,
+                                "deathsAvg": 42,
+                                "accuracyAvg": 22
+                            }
+                        },
+                        "Player 05": {
+                            "as listed, and": {
+                                "hitsAvg": 39.5,
+                                "deathsAvg": 35,
+                                "accuracyAvg": 13
+                            }
+                        },
+                        "Player 06": {
+                            "as listed, and": {
+                                "hitsAvg": 58.25,
+                                "deathsAvg": 38.25,
+                                "accuracyAvg": 15
+                            }
+                        },
+                        "Player 08": {
+                            "as listed, and": {
+                                "hitsAvg": 33.333333333333336,
+                                "deathsAvg": 48.666666666666664,
+                                "accuracyAvg": 13
+                            }
+                        }
+                    }
+                },
+                "86ec8ea3855e8546ae75295ac237069f": {
+                    "id": "86ec8ea3855e8546ae75295ac237069f",
+                    "name": "Zelený tým",
+                    "system": "evo6",
+                    "color": 1,
+                    "players": {
+                        "Player 02": {
+                            "as listed, and": {
+                                "hitsAvg": 21,
+                                "deathsAvg": 23,
+                                "accuracyAvg": 12
+                            }
+                        },
+                        "Player 03": {
+                            "as listed, and": {
+                                "hitsAvg": 33.25,
+                                "deathsAvg": 46.75,
+                                "accuracyAvg": 9
+                            }
+                        },
+                        "Player 04": {
+                            "as listed, and": {
+                                "hitsAvg": 54,
+                                "deathsAvg": 54.75,
+                                "accuracyAvg": 13
+                            }
+                        },
+                        "Player 07": {
+                            "as listed, and": {
+                                "hitsAvg": 29.25,
+                                "deathsAvg": 52,
+                                "accuracyAvg": 9
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}

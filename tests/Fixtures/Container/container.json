@@ -1037,6 +1037,10 @@
             "type": "Lsr\\LgDomain\\Db\\DibiGameSnapshots",
             "tags": []
         },
+        "game.groupPlayers": {
+            "type": "App\\Models\\Group\\StoredGroupPlayers",
+            "tags": []
+        },
         "game.guns": {
             "type": "App\\Game\\Infrastructure\\LacGuns",
             "tags": []
@@ -3483,6 +3487,11 @@
         "App\\Latte\\LacExtension": [
             [
                 "templating.latte.lac"
+            ]
+        ],
+        "App\\Models\\Group\\StoredGroupPlayers": [
+            [
+                "game.groupPlayers"
             ]
         ],
         "App\\Packs\\PackBoard": [

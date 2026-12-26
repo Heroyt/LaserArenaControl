@@ -35,6 +35,7 @@ class GameGroups extends Controller
                 $data[] = $group->jsonSerialize();
             }
         } else {
+            GameGroup::preloadPlayers($groups);
             foreach ($groups as $group) {
                 $groupData = $group->jsonSerialize();
                 $groupData['players'] = $group->players;

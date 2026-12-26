@@ -22,6 +22,16 @@ class Team implements JsonSerializable
     ) {
     }
 
+    /**
+     * A team of a group is its set of players, whatever colour or name a game gave it.
+     *
+     * @param list<string> $names ASCII names of the players
+     */
+    public static function idOf(array $names): string {
+        sort($names);
+        return md5(implode('', $names));
+    }
+
     public function addPlayer(Player ...$players): static {
         foreach ($players as $player) {
             $this->players[$player->asciiName] = $player;

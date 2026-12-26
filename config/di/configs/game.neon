@@ -18,6 +18,7 @@ services:
 	game.index: App\Game\Infrastructure\DibiGameIndex
 	game.statistics: App\Game\Infrastructure\DibiGameStatistics
 	game.regressionData: App\Game\Infrastructure\DibiRegressionData
+	game.groupPlayers: App\Models\Group\StoredGroupPlayers
 	game.modeNumbers: App\Game\Infrastructure\DibiModeNumbers
 	game.legacyLookup: App\Game\Infrastructure\DibiLegacyLookup
 	# Stored games in the JSON of the legacy models, for LaserLiga's v1 API and LAC's own

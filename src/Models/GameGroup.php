@@ -5,11 +5,17 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Core\App;
+use App\Game\Application\Query\GameFilter;
+use App\Game\Application\Query\GameIndex;
+use App\Game\Application\Query\GameRow;
+use App\Game\Application\Query\GameSort;
+use App\Game\Application\UnifiedGamesSwitch;
 use App\GameModels\Factory\GameFactory;
 use App\GameModels\Game\Game;
 use App\GameModels\Game\Player;
 use App\Models\Group\Player as GroupPlayer;
 use App\Models\Group\PlayerPayInfoDto;
+use App\Models\Group\StoredGroupPlayers;
 use App\Models\Group\Team;
 use DateTimeImmutable;
 use DateTimeInterface;
@@ -74,11 +80,19 @@ class GameGroup extends BaseModel implements GameGroupInterface
         }
     }
 
+    /** Whether the unified tables were read: a group without players is not read again */
+    #[NoDB, JsonExclude]
+    private bool $storedPlayersRead = false;
+
     /** @var GroupPlayer[] */
     #[NoDB, JsonExclude]
     public array $players = [] {
         get {
             if ( ! empty($this->players)) {
+                return $this->players;
+            }
+            if (self::unified()) {
+                self::preloadPlayers([$this]);
                 return $this->players;
             }
             $games = $this->games;
@@ -226,8 +240,7 @@ class GameGroup extends BaseModel implements GameGroupInterface
                     // Add game to the player
                     $players[$asciiName]->addGame($player, $game);
                 }
-                sort($tPlayerNames);
-                $id = md5(implode('', $tPlayerNames));
+                $id = Team::idOf($tPlayerNames);
                 if ( ! isset($teams[$id])) {
                     $teams[$id] = new Team($id, $team->name, $team::SYSTEM);
                 }
@@ -237,19 +250,59 @@ class GameGroup extends BaseModel implements GameGroupInterface
             }
         }
 
-        // Copy some values to the base Player class
-        foreach ($players as $player) {
-            $player->player->skill = $player->getSkill();
-            $player->player->vest = $player->getFavouriteVest();
+        return [GroupPlayer::ranked($players), $teams];
+    }
+
+    /**
+     * With the unified tables the players and teams of all these groups are read at once. With the legacy ones each
+     * group loads its own when asked for them, and this does nothing.
+     *
+     * @param GameGroup[] $groups
+     */
+    public static function preloadPlayers(array $groups): void {
+        if ( ! self::unified()) {
+            return;
+        }
+        $pending = [];
+        foreach ($groups as $group) {
+            if ( ! $group->storedPlayersRead) {
+                assert($group->id !== null);
+                $pending[$group->id] = $group;
+            }
+        }
+        if ($pending === []) {
+            return;
         }
 
-        // Sort players by their skill in descending order
-        uasort(
-            $players,
-            static fn (GroupPlayer $playerA, GroupPlayer $playerB) => $playerB->getSkill() - $playerA->getSkill(),
-        );
+        /** @var Cache $cache */
+        $cache = App::getService('cache');
+        $reader = App::getServiceByType(StoredGroupPlayers::class);
+        assert($reader !== null);
+        $ids = array_keys($pending);
+        // One read of all of them, as soon as one is not cached
+        $loaded = null;
+        foreach ($pending as $id => $group) {
+            [$group->players, $group->teams] = $cache->load(
+                'group/' . $id . '/unified-players',
+                /** @return array{0:array<string,GroupPlayer>,1:array<string,Team>} */
+                static function () use ($id, $ids, $reader, &$loaded): array {
+                    $loaded ??= $reader->load($ids);
+                    return $loaded[$id] ?? [[], []];
+                },
+                // The tags of the games too: whatever writes one cleans them, and the games a player is to pay follow
+                [
+                    CacheParent::Tags   => ['gameGroups', 'group/' . $id . '/players', ...GameIndex::CACHE_TAGS],
+                    CacheParent::Expire => '1 months',
+                ],
+            );
+            $group->storedPlayersRead = true;
+        }
+    }
 
-        return [$players, $teams];
+    private static function unified(): bool {
+        $switch = App::getServiceByType(UnifiedGamesSwitch::class);
+        assert($switch !== null);
+        return $switch->enabled;
     }
 
     /**
@@ -268,6 +321,7 @@ class GameGroup extends BaseModel implements GameGroupInterface
     #[AfterUpdate, AfterInsert, AfterDelete]
     public function clearCache(): void {
         parent::clearCache();
+        $this->storedPlayersRead = false;
         if (isset($this->id)) {
             /** @var Cache $cache */
             $cache = App::getService('cache');
@@ -296,6 +350,15 @@ class GameGroup extends BaseModel implements GameGroupInterface
     }
 
     public function getGamesCodes(): array {
+        if (self::unified()) {
+            assert($this->id !== null);
+            $index = App::getServiceByType(GameIndex::class);
+            assert($index !== null);
+            return array_map(
+                static fn (GameRow $game): string => $game->code,
+                $index->rows(new GameFilter(finished: true, groupIds: [$this->id]), GameSort::Id, descending: false),
+            );
+        }
         return array_map(static fn (Game $game) => $game->code, $this->games);
     }
 

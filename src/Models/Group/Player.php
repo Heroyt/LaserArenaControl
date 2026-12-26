@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models\Group;
 
 use App\GameModels\Game\Game;
+use App\GameModels\Game\GameModes\AbstractMode;
 use App\GameModels\Game\Player as GamePlayer;
 use App\GameModels\Game\Team;
 use JsonSerializable;
@@ -30,9 +31,26 @@ class Player implements JsonSerializable, GroupPlayerInterface
      * @param  P  $player
      */
     public function __construct(
-        public readonly string     $asciiName,
-        public readonly GamePlayer $player,
+        public readonly string                 $asciiName,
+        public readonly GamePlayer|FirstPlayer $player,
     ) {
+    }
+
+    /**
+     * The players by their skill over the group, the best first; the player each one wraps takes the group's skill and
+     * most used vest.
+     *
+     * @param array<string, self> $players
+     *
+     * @return array<string, self>
+     */
+    public static function ranked(array $players): array {
+        foreach ($players as $player) {
+            $player->player->skill = $player->getSkill();
+            $player->player->vest = $player->getFavouriteVest();
+        }
+        uasort($players, static fn (self $a, self $b): int => $b->getSkill() - $a->getSkill());
+        return $players;
     }
 
     /**
@@ -48,43 +66,70 @@ class Player implements JsonSerializable, GroupPlayerInterface
             $game = $player->game;
         }
 
+        $this->addResult(
+            $player->name,
+            $player->skill,
+            $player->accuracy,
+            $player->score,
+            $player->hits,
+            $player->deaths,
+            $player->shots,
+            $player->vest,
+            $game->code,
+            $game->mode,
+        );
+    }
+
+    /** What the player did in one game; a game counted already is left out. */
+    public function addResult(
+        string        $name,
+        int           $skill,
+        int           $accuracy,
+        int           $score,
+        int           $hits,
+        int           $deaths,
+        int           $shots,
+        int|string    $vest,
+        string        $code,
+        ?AbstractMode $mode,
+    ): void {
         // Prevent duplicate adding
-        if (in_array($game->code, $this->gameCodes, true)) {
+        if (in_array($code, $this->gameCodes, true)) {
             return;
         }
 
         $this->playCount++;
 
         // Check name
-        if ($this->name === $this->asciiName && $player->name !== $this->asciiName) {
-            $this->name = $player->name; // Prefer non-ascii (with diacritics) names
+        if ($this->name === $this->asciiName && $name !== $this->asciiName) {
+            $this->name = $name; // Prefer non-ascii (with diacritics) names
         }
 
         // Add values
-        $this->skills[] = $player->skill;
-        $this->accuracies[] = $player->accuracy;
-        $this->scores[] = $player->score;
-        $this->hits[] = $player->hits;
-        $this->deaths[] = $player->deaths;
-        $this->accuracies[] = $player->accuracy;
-        $this->shots[] = $player->shots;
+        $this->skills[] = $skill;
+        $this->accuracies[] = $accuracy;
+        $this->scores[] = $score;
+        $this->hits[] = $hits;
+        $this->deaths[] = $deaths;
+        $this->accuracies[] = $accuracy;
+        $this->shots[] = $shots;
 
         // Add vest
-        if ( ! isset($this->vests[$player->vest])) {
-            $this->vests[$player->vest] = 0;
+        if ( ! isset($this->vests[$vest])) {
+            $this->vests[$vest] = 0;
         }
-        $this->vests[$player->vest]++;
+        $this->vests[$vest]++;
 
         // Add aggregate values for game mode
-        if (isset($game->mode->id)) {
-            if ( ! isset($this->gameModes[$game->mode->id])) {
-                $this->gameModes[$game->mode->id] = new PlayerModeAggregate($game->mode);
+        if (isset($mode->id)) {
+            if ( ! isset($this->gameModes[$mode->id])) {
+                $this->gameModes[$mode->id] = new PlayerModeAggregate($mode);
             }
-            $this->gameModes[$game->mode->id]->addGame($player, $game);
+            $this->gameModes[$mode->id]->addResult($skill, $accuracy, $score, $hits, $deaths, $shots, $vest, $code);
         }
 
         // Log game code
-        $this->gameCodes[] = $game->code;
+        $this->gameCodes[] = $code;
     }
 
     /**

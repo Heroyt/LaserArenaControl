@@ -30,29 +30,52 @@ class PlayerModeAggregate
             $game = $player->game;
         }
 
+        $this->addResult(
+            $player->skill,
+            $player->accuracy,
+            $player->score,
+            $player->hits,
+            $player->deaths,
+            $player->shots,
+            $player->vest,
+            $game->code,
+        );
+    }
+
+    /** What the player did in one game of the mode; a game counted already is left out. */
+    public function addResult(
+        int        $skill,
+        int        $accuracy,
+        int        $score,
+        int        $hits,
+        int        $deaths,
+        int        $shots,
+        int|string $vest,
+        string     $code,
+    ): void {
         // Prevent duplicate adding
-        if (in_array($game->code, $this->gameCodes, true)) {
+        if (in_array($code, $this->gameCodes, true)) {
             return;
         }
 
         $this->playCount++;
 
         // Add values
-        $this->skills[] = $player->skill;
-        $this->accuracies[] = $player->accuracy;
-        $this->scores[] = $player->score;
-        $this->hits[] = $player->hits;
-        $this->deaths[] = $player->deaths;
-        $this->accuracies[] = $player->accuracy;
-        $this->shots[] = $player->shots;
+        $this->skills[] = $skill;
+        $this->accuracies[] = $accuracy;
+        $this->scores[] = $score;
+        $this->hits[] = $hits;
+        $this->deaths[] = $deaths;
+        $this->accuracies[] = $accuracy;
+        $this->shots[] = $shots;
 
         // Add vest
-        if ( ! isset($this->vests[$player->vest])) {
-            $this->vests[$player->vest] = 0;
+        if ( ! isset($this->vests[$vest])) {
+            $this->vests[$vest] = 0;
         }
-        $this->vests[$player->vest]++;
+        $this->vests[$vest]++;
 
         // Log game code
-        $this->gameCodes[] = $game->code;
+        $this->gameCodes[] = $code;
     }
 }

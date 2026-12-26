@@ -16,8 +16,6 @@ use Lsr\LgDomain\Game\Game;
 use Lsr\LgDomain\Game\Player;
 use Lsr\LgDomain\Game\System;
 use Lsr\LgDomain\Game\Timing;
-use Lsr\LgDomain\Trophy\Trophy;
-use Lsr\LgDomain\Trophy\TrophyCalculator;
 
 /**
  * A game of the unified tables as templates and screens read it: with the member names of the legacy game models, so one
@@ -77,13 +75,20 @@ class GameView
         get => $this->players->count();
     }
 
-    /** @var ViewList<PlayerView> In the order of the game */
+    /** @var ViewList<PlayerView> In the order of the game, the linked players last */
     public readonly ViewList $players;
     /** @var ViewList<TeamView> In the order of the game */
     public readonly ViewList $teams;
     /** @var ViewList<PlayerView> By score, the best first */
     public ViewList $playersSorted {
-        get => $this->playersSorted ??= new ViewList(array_map($this->player(...), $this->domain->playersSorted()));
+        get {
+            if ( ! isset($this->playersSorted)) {
+                $players = $this->players->getAll();
+                usort($players, static fn (PlayerView $a, PlayerView $b): int => $b->score <=> $a->score);
+                $this->playersSorted = new ViewList($players);
+            }
+            return $this->playersSorted;
+        }
     }
     /** @var ViewList<TeamView> By score with the bonus, the best first */
     public ViewList $teamsSorted {
@@ -97,8 +102,11 @@ class GameView
         }
     }
 
-    /** @var array<int,PlayerView> By vest */
+    /** @var array<int,PlayerView> The stored players by vest; the teams hold these, also the linked ones */
     private array $playersByVest = [];
+
+    /** @var array<string,PlayerView|null> */
+    private array $bests = [];
 
     private ?MusicMode $music = null;
 
@@ -106,7 +114,7 @@ class GameView
         public readonly Game      $domain,
         public readonly ?ModeView $mode,
     ) {
-        $teams = $players = [];
+        $teams = [];
         foreach ($domain->teams() as $team) {
             $teams[spl_object_id($team)] = new TeamView($team, $this);
         }
@@ -114,13 +122,13 @@ class GameView
             $team = $player->team === null ? null : $teams[spl_object_id($player->team)];
             $view = new PlayerView($player, $this, $team);
             $team?->addPlayer($view);
-            $players[] = $this->playersByVest[$player->vest] = $view;
+            $this->playersByVest[$player->vest] = $view;
         }
-        $this->players = new ViewList($players);
         $this->teams = new ViewList(array_values($teams));
+        $this->players = $this->linkPlayers();
     }
 
-    /** The view of a player of this game */
+    /** The view of a stored player of this game */
     public function player(Player $player): PlayerView {
         return $this->playersByVest[$player->vest];
     }
@@ -156,11 +164,12 @@ class GameView
     }
 
     /**
+     * The best of the players shown, as the legacy model finds them.
+     *
      * @param string $property One of the keys of {@see getBestsFields()}
      */
     public function getBestPlayer(string $property): ?PlayerView {
-        $player = new TrophyCalculator()->bestPlayer($this->domain, Trophy::from($property));
-        return $player === null ? null : $this->player($player);
+        return array_key_exists($property, $this->bests) ? $this->bests[$property] : $this->bests[$property] = $this->findBest($property);
     }
 
     /**
@@ -200,5 +209,70 @@ class GameView
     /** Whether the game is over and imported */
     public function isFinished(): bool {
         return $this->domain->isFinished(new DateTimeImmutable());
+    }
+
+    private function findBest(string $property): ?PlayerView {
+        if ($property === 'mines' && ! $this->isMinesOn()) {
+            return null;
+        }
+        $players = $this->players->getAll();
+        if ($property === 'hitsOwn' || $property === 'deathsOwn') {
+            $players = array_values(array_filter($players, static fn (PlayerView $player): bool => $player->$property > 0));
+        }
+        $value = static fn (PlayerView $player): int => $property === 'mines' ? $player->getMines() : $player->$property;
+        // The fewest shots are the best, the most of everything else; of equal ones the first
+        usort($players, static fn (PlayerView $a, PlayerView $b): int => $property === 'shots' ? $value($a) <=> $value($b) : $value($b) <=> $value($a));
+        return $players[0] ?? null;
+    }
+
+    /**
+     * The players shown: stored players with the same user, else the same name and colour, are one person, as the legacy
+     * models link them on load (`WithLinkedPlayers::linkPlayers()`). The hits of everyone on a linked person are then
+     * counted the way the legacy models count them, which every screen shows.
+     *
+     * @return ViewList<PlayerView>
+     */
+    private function linkPlayers(): ViewList {
+        $persons = [];
+        foreach ($this->playersByVest as $player) {
+            $persons[$player->domain->userId ?? $player->name . '_' . $player->color][] = $player;
+        }
+        if (count($persons) === count($this->playersByVest)) {
+            return new ViewList(array_values($this->playersByVest));
+        }
+
+        $alone = $linked = $linkedVests = [];
+        foreach ($persons as $members) {
+            if (count($members) === 1) {
+                $alone[$members[0]->vest] = $members[0];
+                continue;
+            }
+            $linked[] = $person = new LinkedPlayerView($members);
+            foreach ($person->vests as $vest) {
+                $linkedVests[$vest] = $person->vests;
+            }
+        }
+        $players = [...array_values(array_intersect_key($this->playersByVest, $alone)), ...$linked];
+
+        $sorted = $players;
+        usort($sorted, static fn (PlayerView $a, PlayerView $b): int => $b->score <=> $a->score);
+        foreach ($sorted as $order => $player) {
+            $player->setPosition($order + 1);
+        }
+
+        // A hit on any vest of a person counts the person's other vests in, one after another, so a later one counts
+        // the earlier ones again
+        foreach ($players as $player) {
+            $hits = $player->getHitsPlayers();
+            foreach ($hits as $vest => $hit) {
+                foreach ($linkedVests[$vest] ?? [] as $other) {
+                    if ($other !== $vest) {
+                        $hit->count += $hits[$other]->count ?? 0;
+                    }
+                }
+            }
+        }
+
+        return new ViewList($players);
     }
 }

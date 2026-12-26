@@ -50,7 +50,7 @@ final class LigaStub
                 echo json_encode((object) ($state['users'][$match[1]] ?? []));
                 return true;
             }
-            // An accepted tournament makes today's TournamentProvider fail on the answer, so it gets no acceptance
+            // Tournament standings are not accepted: the tests record only that they were sent
             http_response_code(str_contains($path, '/api/tournament/') ? 503 : $state['status'] ?? 200);
             echo '{}';
             return true;

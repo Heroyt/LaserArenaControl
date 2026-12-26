@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/vue3';
-import { h, ref } from 'vue';
+import { h, onBeforeUnmount, onMounted, ref } from 'vue';
 import { caption, compare, inLanguage, row, stack, themes } from '../../stories/lac';
 import today from '../../stories/today/setup-vest-status.png';
 import '../AppPopover/AppPopover.css';
@@ -11,6 +11,10 @@ const panel = (status: Vest['status'], info: string) =>
     h({
         setup() {
             const value = ref({ status, info });
+            // A change made on another computer (the specs send it): the panel gets new props.
+            const elsewhere = (event: Event) => (value.value = { ...value.value, info: (event as CustomEvent<string>).detail });
+            onMounted(() => window.addEventListener('vest-elsewhere', elsewhere));
+            onBeforeUnmount(() => window.removeEventListener('vest-elsewhere', elsewhere));
             return () =>
                 h('div', [
                     h('div', { class: 'app-popover', style: { inlineSize: 'fit-content' } }, [

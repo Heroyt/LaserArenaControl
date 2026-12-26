@@ -2,6 +2,7 @@
 
 {varType App\Models\GameGroup $group}
 {varType App\Models\PriceGroup[] $priceGroups}
+{varType App\Models\PriceGroup[] $allPriceGroups}
 
 {define content}
     <table class="table table-striped align-middle caption-top" id="group-detail-player-table">
@@ -21,7 +22,7 @@
             </td>
             <td n:if="count($priceGroups) > 0">
                 {if isset($playerPayment?->priceGroupId)}
-                    {$priceGroups[$playerPayment?->priceGroupId]->name}
+                    {$allPriceGroups[$playerPayment?->priceGroupId]->name}
                 {else}
                     {first($priceGroups)->name}
                 {/if}

@@ -12,6 +12,8 @@ use App\DataObjects\Import\ResultFileImportStatus;
 use App\Game\Application\DomainImportShadow;
 use App\GameModels\Factory\GameFactory;
 use App\Models\GameGroup;
+use App\Models\Group\PlayerPayInfoDto;
+use App\Models\PriceGroup;
 use App\Services\ResultFileImporter;
 use App\Services\ResultFileImportStateRepository;
 use App\Services\ResultFileVersionFactory;
@@ -27,6 +29,7 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Redis;
 use RuntimeException;
+use Tests\Support\InProcessClient;
 
 /**
  * A result file that asks for a new group: the first import creates the group and links the game, every further import
@@ -118,6 +121,32 @@ final class NewGroupImportTest extends TestCase
             self::assertSame($picked, $this->gameGroup());
         }
         self::assertSame([$created[0], $other->id], $this->createdGroups());
+    }
+
+    #[Test]
+    public function the_printed_list_names_a_deleted_price_category_a_player_still_has(): void {
+        $this->import(self::content('new'));
+        ModelRepository::clearInstances();
+        $group = GameGroup::get((int) $this->gameGroup());
+        $player = array_values($group->players)[0];
+        DB::insert(PriceGroup::TABLE, ['name' => 'Cheaper last year', 'price' => 5_000, 'deleted' => 1]);
+        $price = DB::getInsertId();
+        DB::insert(PriceGroup::TABLE, ['name' => 'Adult', 'price' => 12_000, 'deleted' => 0]);
+        $active = DB::getInsertId();
+        PriceGroup::clearModelCache();
+
+        try {
+            $group->setMeta(['payment' => [$player->asciiName => new PlayerPayInfoDto($player->name, 1, 1, $price)]]);
+            self::assertTrue($group->save());
+
+            $response = InProcessClient::send('GET', '/gameGroups/' . $group->id . '/print', headers: ['Accept' => 'text/html']);
+
+            self::assertSame(200, $response->getStatusCode());
+            self::assertStringContainsString('Cheaper last year', (string) $response->getBody());
+        } finally {
+            DB::delete(PriceGroup::TABLE, ['[id_price] IN %in', [$price, $active]]);
+            PriceGroup::clearModelCache();
+        }
     }
 
     #[Test]

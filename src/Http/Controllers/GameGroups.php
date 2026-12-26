@@ -189,6 +189,8 @@ class GameGroups extends Controller
     public function printPlayerList(GameGroup $group): ResponseInterface {
         $this->params['group'] = $group;
         $this->params['priceGroups'] = PriceGroup::getAll();
+        // A player keeps a category deleted since: its name is still printed.
+        $this->params['allPriceGroups'] = PriceGroup::query()->get();
         return $this->view('components/groups/groupPrint');
     }
 }

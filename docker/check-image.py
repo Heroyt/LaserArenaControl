@@ -3,8 +3,6 @@
 
     docker/check-image.py IMAGE [IMAGE ...]
     docker/check-image.py --platform linux/arm64 IMAGE [IMAGE ...]   # and require that this platform was read
-    docker/check-image.py --platform-reference linux/arm64 NAME@DIGEST   # the digest of that platform in an index
-    docker/check-image.py --text FILE           # text published beside an image (attestations)
     docker/check-image.py --self-test IMAGE     # plant secrets in a copy of IMAGE and require the check to find them
 
 Every layer is read, so a file that a later layer deletes is still found. The images are public. Matched values are
@@ -135,26 +133,9 @@ def check_image(image, platform=None):
     return findings
 
 
-def platform_reference(platform, reference):
-    """The reference of one platform's image in a multi-platform one: pulled by it, nothing else can be read."""
-    index = json.loads(
-        subprocess.run(
-            ['docker', 'buildx', 'imagetools', 'inspect', '--raw', reference], check=True, capture_output=True
-        ).stdout
-    )
-    digests = [
-        manifest['digest']
-        for manifest in index.get('manifests', [])
-        if f'{manifest.get("platform", {}).get("os")}/{manifest.get("platform", {}).get("architecture")}' == platform
-    ]
-    if len(digests) != 1:
-        sys.exit(f'{reference}: {len(digests)} images of {platform}, expected one')
-    return f'{reference.split("@")[0]}@{digests[0]}'
-
-
 def self_test(image):
     """Plants keys, passwords and an arena file in layers that a later layer deletes."""
-    # Named after the checked image, so that docker/ci-image.sh --cleanup finds what an interrupted run left.
+    # Named after the checked image, so that what an interrupted run left can be told apart.
     tag = 'lac-check-selftest:' + re.sub(r'[^\w.-]', '-', image)[-120:].lstrip('.-')
     # The values are made here, so that neither this file nor the repository holds anything that looks like a secret.
     value = 'planted-' + 'value'
@@ -222,25 +203,9 @@ def terminated(number, frame):
     sys.exit(128 + number)
 
 
-def check_text(path):
-    """Text published beside an image, such as its attestations: only the content rules apply."""
-    with open(path, 'rb') as file:
-        data = file.read()
-    findings = [f'{path}: {rule}' for rule, pattern in SECRET_CONTENT if pattern.search(data)]
-    print(f'{path}: {len(data)} bytes read, {len(findings)} findings')
-    for finding in findings:
-        print(finding)
-    return 1 if findings else 0
-
-
 def main(arguments):
-    if len(arguments) == 2 and arguments[0] == '--text':
-        return check_text(arguments[1])
     if len(arguments) == 2 and arguments[0] == '--self-test':
         return self_test(arguments[1])
-    if len(arguments) == 3 and arguments[0] == '--platform-reference':
-        print(platform_reference(arguments[1], arguments[2]))
-        return 0
     platform = None
     if len(arguments) > 2 and arguments[0] == '--platform':
         platform, arguments = arguments[1], arguments[2:]

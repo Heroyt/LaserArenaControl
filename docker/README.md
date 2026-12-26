@@ -55,11 +55,13 @@ gives it to `php` as a directory, `/srv/lmx:/var/www/lmx:rslave`.
 
 ## The running version and updates
 
-The version is shown at the foot of every page and lies in `build.json`. There is no update from inside the application:
-an update is a new image.
+The version is shown at the foot of every page and lies in `build.json`. The pipeline passes the build no version yet, so
+an image it publishes calls itself `dev`: the digest in `.env` says which release runs. There is no update from inside
+the application: an update is a new image.
 
 1. Note the current `LAC_IMAGE` and `LAC_WEB_IMAGE` lines of `.env`; back up the database and `upload/`.
-2. Set both to the new release, `name:version@sha256:digest` (the release job prints them).
+2. Set both to the new release, `name:version@sha256:digest` (`docker buildx imagetools inspect name:version` shows the
+   digest).
 3. `docker compose pull && docker compose up -d`, then read `docker compose logs php` and open the application.
 
 Back: put the noted lines back and `up -d`. A release that changed the database may need the backup too: the schema only
@@ -78,17 +80,21 @@ fastcgi_pass $php;
 
 With `fastcgi_pass php:9000;` nginx keeps the address of the replaced container: `docker compose restart web` after it.
 
-## Trying the images locally
+## Checking the images by hand
+
+Run `check-image.py` and `smoke-test.sh` **before the first publication and after every change of `docker/Dockerfile`**:
+Jenkins runs neither. While publishing is off, no build in Jenkins builds the images at all, so a change that breaks them
+shows only here.
 
 ```bash
-sh docker/ci-image.sh             # builds both, reads every layer for secrets, smoke test, removes them
-
 docker build --target production -t lac:local -f docker/Dockerfile .
 docker build --target web -t lac-web:local -f docker/Dockerfile .
-python3 docker/check-image.py lac:local lac-web:local
+python3 docker/check-image.py lac:local lac-web:local                # every layer: no secret, no arena's data
+python3 docker/check-image.py --self-test lac-web:local              # after a change of the check itself
 sh docker/smoke-test.sh lac:local lac-web:local                      # empty database
 sh docker/smoke-test.sh lac:local lac-web:local path/to/copy.sql.gz  # a copy of a real database, never published
 APP_IMAGE=lac:local WEB_IMAGE=lac-web:local docker compose -f docker-compose.ci.yml up -d --wait
+APP_IMAGE=lac:local WEB_IMAGE=lac-web:local docker compose -f docker-compose.ci.yml run --rm http-smoke
 ```
 
 `composer install` in the build is anonymous; a GitHub token may be passed as a BuildKit secret
@@ -96,20 +102,21 @@ APP_IMAGE=lac:local WEB_IMAGE=lac-web:local docker compose -f docker-compose.ci.
 
 ## Publishing
 
-`ci/release.Jenkinsfile` publishes; it is **switched off** (`enabled: false`) until the registry exists. Its settings
-(registry, namespaces, image names, credential id, builders) are at its top and nowhere else. It builds both
-architectures into a private staging namespace, scans the pushed digest for secrets in every layer and for critical
-weaknesses with a fix, reads every layer of each platform for files that never belong there, runs the smoke test on each
-architecture and copies the same digest into the public namespace (`dockerPromoteImages` of jenkins-libraries), which
-refuses a version that holds anything else. `stable` is moved by a separate run of the same job
-(`dockerMoveReleaseTag`).
+The `Jenkinsfile` publishes, on eSoul's shared `lsrPipeline`, to the public registry `rg.fr-par.scw.cloud/laser-arena`
+with the credential `laser-arena-registry` of the Jenkins job. It is **switched off**: `deploy: []`, so no build builds or
+pushes an image, and none uses that credential. Switched on it is one line, and versions come from Git tags on the commit:
 
-An urgent release with a known weakness names it in `.trivyignore.yaml`, each entry with a `statement` and an
-`expired_at` date. A secret is never excepted.
+`deploy: [[branches: ['next'], tags: ['next']]]`
 
-The release job is a Jenkins job of its own, started by hand with a version; the checks of branches and pull requests
-build and test, and never publish. How the job is set up is in eSoul's internal infrastructure documentation; set it up
-that way before `enabled` is turned on.
+- A build of `next` that changes more than documentation then builds both images for amd64 and arm64, pushes them as
+  `next` and as every Git tag on its commit (and a `smoke-…` tag of its own), and runs `docker-compose.ci.yml` with the
+  pushed digests and its `http-smoke` checks. Pull requests build no image.
+- **The tags are public before those checks run:** a failed build can leave a broken image behind them.
+- A later build of the same commit moves its tags, and the registry cannot forbid that: an arena pins version and digest.
+  No build moves a `stable` tag.
+- Tag commits of `next` only. `stable`, `staging` and old commits of `next` hold a GitHub workflow that publishes to
+  Docker Hub on any tag.
+- The library keeps a build cache `buildcache-arm64` beside each image, with the layers of every build stage.
 
 ## Moving an arena from the old layout (`heroyt/laser-arena-control`)
 

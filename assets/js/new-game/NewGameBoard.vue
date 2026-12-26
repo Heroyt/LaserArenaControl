@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { ConsoleStatus, LastGame, PackSign, PlayerRecord, TeamKey, Vest } from '@/design-system';
+import type { ConsoleStatus, LastGame, PackSign, PlayerRecord, TableOption, TeamKey, Vest } from '@/design-system';
 import {
     AppClearAll,
     AppGameControls,
@@ -30,7 +30,9 @@ import type { ArenaVest, NewGameProps } from './types';
  * page.
  */
 const props = defineProps<{
-    page: Pick<NewGameProps, 'system' | 'systems' | 'modes' | 'teams' | 'playlists' | 'tables' | 'gateActions' | 'printUrls' | 'features' | 'groups'>;
+    page: Pick<NewGameProps, 'system' | 'systems' | 'modes' | 'teams' | 'playlists' | 'gateActions' | 'printUrls' | 'features' | 'groups'>;
+    /** The tables as last read; null without the feature. */
+    tables: readonly TableOption[] | null;
     /** The vests as last marked. */
     vests: ArenaVest[];
     packs: Record<number, PackSign>;
@@ -63,6 +65,7 @@ const emit = defineEmits<{
     pickPlayer: [vest: number, record: PlayerRecord];
     vestStatus: [vest: number, value: { status: Vest['status']; info: string }];
     charged: [vest: number];
+    chooseTable: [id: number | null];
 }>();
 
 // A form and a random split live as long as the page: the template reads their refs.
@@ -132,7 +135,7 @@ const system = useSystemChoice(props.page.system);
             <AppGatesButtons v-if="page.features.gates" @start="emit('startGates')" @stop="emit('stopGates')" />
         </template>
         <template #vestsBar>
-            <AppTableSelect v-if="page.tables" v-model="form.tableId.value" :tables="page.tables" />
+            <AppTableSelect v-if="tables" :tables="tables" :model-value="form.tableId.value" @update:model-value="emit('chooseTable', $event)" />
             <AppGroupSelect
                 v-if="page.groups"
                 v-model="form.group.value"

@@ -7,14 +7,18 @@ import {
     AppBusy,
     AppDownloadDialog,
     AppGameDrawers,
+    AppGroupDetail,
+    AppGroups,
     AppHelpButton,
     AppHelpDrawer,
     AppLivePanel,
     AppMusicModes,
     AppPackNotice,
     AppPreparedGames,
+    AppTablePlan,
     AppUserSearch,
     type DrawerId,
+    type GroupSelection,
     type SearchResult,
 } from '@/design-system';
 import type { FormCatalog } from '@/game-form/types';
@@ -23,6 +27,9 @@ import { useGameLoad } from '@/game-form/useGameLoad';
 import { useRandomTeams } from '@/game-form/useRandomTeams';
 import { useSavedForm } from '@/game-form/useSavedForm';
 import StaffLayout from '@/layouts/StaffLayout.vue';
+import { useGameGroups } from '@/new-game/groups/useGameGroups';
+import { useGroupDetail } from '@/new-game/groups/useGroupDetail';
+import { useTables } from '@/new-game/groups/useTables';
 import NewGameBoard from '@/new-game/NewGameBoard.vue';
 import type { NewGameProps } from '@/new-game/types';
 import { useKeyboard } from '@/new-game/useKeyboard';
@@ -35,7 +42,7 @@ import { useResultBoard } from '@/new-game/useResultBoard';
 import { useVestStatus } from '@/new-game/useVestStatus';
 import type { ShellProps } from '@/payload/types';
 import { Head, usePage } from '@inertiajs/vue3';
-import { computed, ref, shallowRef, watch } from 'vue';
+import { computed, nextTick, ref, shallowRef, useTemplateRef, watch } from 'vue';
 
 /** "New game" (/): the arena's staff put the players on the vests and run the console. */
 const props = defineProps<NewGameProps>();
@@ -43,14 +50,17 @@ const props = defineProps<NewGameProps>();
 const shell = usePage().props.shell as ShellProps;
 const notifications = useNotifications();
 
+// Today's groups and tables: a rework on new data follows, so their wiring stays in `new-game/groups/`.
+const groups = useGameGroups(props.groups, shell.eventsUrl);
+const tables = useTables(props.tables, shell.eventsUrl);
 const catalog = computed<FormCatalog>(() => ({
     vests: props.vests,
     teams: props.teams,
     modes: props.modes,
     music: props.music,
     playlists: props.playlists,
-    groups: props.groups,
-    tables: props.tables,
+    groups: groups.options.value,
+    tables: tables.list.value,
 }));
 const form = useGameForm(catalog);
 const random = useRandomTeams(form);
@@ -114,26 +124,83 @@ const idleCovered = computed(() => status.value === 'STANDBY' || status.value ==
 
 const lastGames = useLastGames(shell.eventsUrl, () => new Map(props.modes.map((mode) => [mode.id, mode.label])));
 const lastGame = ref('');
-function selectLastGame(code: string): void {
+// A game brings its table: who sits there is read first, so it never goes under a group that merely sits at it.
+async function selectLastGame(code: string): Promise<void> {
     const game = lastGames.find(code);
     if (!game) return;
-    form.import(game, 'rating');
     lastGame.value = code;
+    await tables.refresh();
+    form.import(game, 'rating');
 }
-function loadPrepared(id: number): void {
+async function loadPrepared(id: number): Promise<void> {
     const game = prepared.data(id);
     if (!game) return;
+    drawer.value = null;
+    await tables.refresh();
     form.import(game, 'stars');
     lastGame.value = '';
-    drawer.value = null;
 }
-const drawers = computed<DrawerId[]>(() => (props.features.preparedGames ? ['prepared'] : []));
+
+/** A table chosen by hand chooses its group: by what is known at once, and again by what the server says. */
+async function chooseTable(id: number | null): Promise<void> {
+    const before = tables.groupAt(id);
+    form.tableId.value = id;
+    await tables.refresh();
+    if (form.tableId.value !== id) return;
+    const now = tables.groupAt(id);
+    if (now !== null && !groups.options.value?.some((group) => group.id === now)) await groups.refresh();
+    if (now !== before && form.group.value === before) form.group.value = null;
+    form.tableId.value = id;
+}
+const groupCards = useTemplateRef<InstanceType<typeof AppGroups>>('groupCards');
+const newGroupName = ref('');
+async function createGroup(name: string): Promise<void> {
+    if (await groups.create(name)) newGroupName.value = '';
+}
+function loadPlayers(selection: GroupSelection): void {
+    if (form.loadGroup(selection)) lastGame.value = '';
+}
+/** The table's group on the vests, ticked as its card is, and the table itself. */
+async function loadTable(id: number): Promise<void> {
+    const groupId = tables.groupAt(id);
+    if (groupId === null || !(await groups.ensure(groupId))) return;
+    // The card of a group just read is drawn now.
+    await nextTick();
+    const selection = groupCards.value?.selection(groupId);
+    if (selection?.players.length) loadPlayers(selection);
+    else if (groups.groups.value.find((group) => group.id === groupId)?.players.length) {
+        notifications.notify({ type: 'warning', content: langText('drawers.group.pickPlayers') });
+    }
+    form.tableId.value = id;
+}
+async function cleanTable(id: number): Promise<void> {
+    const groupId = tables.groupAt(id);
+    await tables.clean(id);
+    if (groupId === null || tables.groupAt(id) === groupId) return;
+    groups.forget(groupId);
+    if (form.group.value === groupId) form.group.value = null;
+    await groups.refresh();
+}
+// What a drawer lists may have changed on another computer: read it when the drawer opens.
+watch(drawer, (opened) => {
+    if (opened !== 'groups' && opened !== 'tables') return;
+    void groups.refresh();
+    void tables.refresh();
+});
+const drawers = computed<DrawerId[]>(() => {
+    const list: DrawerId[] = [];
+    if (props.features.preparedGames) list.push('prepared');
+    if (props.groups) list.push('groups');
+    if (props.groups && props.tables) list.push('tables');
+    return list;
+});
 function clearAll(): void {
     form.clearAll();
     lastGame.value = '';
 }
 
 const board = useResultBoard();
+const detail = useGroupDetail(() => props.priceGroups, board.print, shell.eventsUrl);
 
 const vestStatus = useVestStatus(() => props.vests);
 const packs = props.features.packs ? usePackSigns(props.system, shell.eventsUrl) : null;
@@ -194,6 +261,7 @@ function busyState(kind: BusyKind) {
         <NewGameBoard
             v-model:variations-open="variationsOpen"
             :page="props"
+            :tables="tables.list.value"
             :form="form"
             :random="random"
             :status="status"
@@ -220,6 +288,7 @@ function busyState(kind: BusyKind) {
             @pick-player="form.pickPlayer"
             @vest-status="vestStatus.save"
             @charged="charged"
+            @choose-table="chooseTable"
         />
 
         <AppLivePanel
@@ -249,7 +318,44 @@ function busyState(kind: BusyKind) {
                     @delete-all="prepared.removeAll"
                 />
             </template>
+            <template #groups>
+                <AppGroups
+                    ref="groupCards"
+                    v-model:new-name="newGroupName"
+                    :groups="groups.groups.value"
+                    :vests="vestStatus.vests.value.length"
+                    :teams="props.teams"
+                    @create="createGroup"
+                    @rename="groups.rename"
+                    @disable="groups.disable"
+                    @load-players="loadPlayers"
+                    @detail="detail.show"
+                />
+            </template>
+            <template #tables>
+                <AppTablePlan
+                    :tables="tables.list.value ?? []"
+                    :selected="form.tableId.value"
+                    @select="chooseTable"
+                    @load="loadTable"
+                    @clean="cleanTable"
+                />
+            </template>
         </AppGameDrawers>
+        <AppGroupDetail
+            v-if="props.groups"
+            v-model:open="detail.open.value"
+            :name="detail.name.value"
+            :players="detail.rows.value"
+            :price-groups="props.priceGroups"
+            :all-price-groups="props.allPriceGroups"
+            :printing="detail.printing.value"
+            @set-price-group="detail.setPriceGroup"
+            @paid="detail.paid"
+            @cancel-paid="detail.cancelPaid"
+            @print="detail.print"
+            @close="detail.close"
+        />
         <AppHelpButton @open="help = true" />
         <AppHelpDrawer v-model:open="help" />
         <AppDownloadDialog

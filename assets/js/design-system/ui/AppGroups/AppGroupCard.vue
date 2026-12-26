@@ -33,6 +33,10 @@ const ticked = computed(() =>
 const selection = computed(() => groupSelection(props.group, view.value, ticked.value));
 const none = computed(() => selection.value.players.length === 0);
 const tooMany = computed(() => selection.value.players.length > props.vests);
+defineExpose({
+    /** What the load button would put on the vests. */
+    selection: () => selection.value,
+});
 
 function tickPlayer(member: GroupMember, on: boolean) {
     chosenPlayers.value = new Map(chosenPlayers.value).set(member.key, on);

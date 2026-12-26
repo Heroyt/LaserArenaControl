@@ -25,6 +25,8 @@ export interface Server {
     answers?: Record<string, (route: Route) => Promise<void> | void>;
     /** The load of the game, held until resolved. */
     holdLoad?: Promise<void>;
+    /** The arena has an event hub: its updates are answered at `/hub` (`answers`). */
+    hub?: boolean;
 }
 
 const COLOURS = ['#ff0000', '#00ff00', '#0000ff', '#ff00ff', '#ffff00', '#00ffff'];
@@ -32,6 +34,43 @@ const TEAMS = {
     cs_CZ: ['Červený tým', 'Zelený tým', 'Modrý tým', 'Růžový tým', 'Žlutý tým', 'Tyrkysový tým'],
     en_US: ['Red team', 'Green team', 'Blue team', 'Pink team', 'Yellow team', 'Ocean team'],
 };
+
+/** The third one was deleted. */
+export const PRICES = [
+    { id: 1, name: 'Dospělí', price: 120.5 },
+    { id: 2, name: 'Děti', price: 90 },
+    { id: 3, name: 'Stará', price: 50 },
+];
+
+/** A player of a group as `/gameGroups` lists them, with `games` played. */
+export const groupPlayer = (name: string, games = 0, vest = 1, skill = 100) => ({
+    asciiName: name,
+    name,
+    skill,
+    vest,
+    gameCodes: Array.from({ length: games }, (_, i) => `g${i}`),
+});
+
+/** A group as `/gameGroups` answers it: players by `asciiName`, and the payments in `meta`. */
+export function group(
+    id: number,
+    name: string,
+    players: ReturnType<typeof groupPlayer>[],
+    teams: Record<string, { name: string; color: number; players: string[] }> = {},
+    payment: Record<string, unknown> = {},
+) {
+    const byName = (list: ReturnType<typeof groupPlayer>[]) => Object.fromEntries(list.map((player) => [player.asciiName, player]));
+    return {
+        id,
+        name,
+        active: true,
+        players: byName(players),
+        teams: Object.fromEntries(
+            Object.entries(teams).map(([key, team]) => [key, { ...team, players: byName(players.filter((p) => team.players.includes(p.name))) }]),
+        ),
+        meta: Object.keys(payment).length ? { payment } : [],
+    };
+}
 
 export function props(server: Server = {}) {
     const locale = server.locale ?? 'cs_CZ';
@@ -100,6 +139,8 @@ export function props(server: Server = {}) {
             { id: 3, name: '3', groupId: 4, grid: { row: 1, col: 2, width: 1, height: 1 } },
         ],
         gateActions: ['Show trophies'],
+        priceGroups: PRICES.slice(0, 2),
+        allPriceGroups: PRICES,
         printUrls: Object.fromEntries([1, 2, 3, 4, 5].map((n) => [n, `/results/last/print/${locale}/${n}/0/default`])),
         features: { control: true, preparedGames: true, gates: true, packs: false },
         game: null,
@@ -121,6 +162,9 @@ export const finished = (code: string, fileNumber: number, start: string, player
     ],
 });
 
+/** The group of the default props. */
+export const testers = () => group(4, 'Testers', [groupPlayer('Alpha', 2, 1, 300), groupPlayer('Beta', 1, 2, 200)]);
+
 /** Serves the page and its endpoints; returns what the page sent (every request that changes something). */
 export async function open(page: Page, server: Server = {}, address = '/'): Promise<Sent[]> {
     const manifest = JSON.parse(readFileSync(path.join(root, 'dist/vite/.vite/manifest.json'), 'utf8')) as Record<string, { file: string }>;
@@ -141,7 +185,7 @@ export async function open(page: Page, server: Server = {}, address = '/'): Prom
                 languages: [{ id: 'cs_CZ', country: 'Czech Republic', flag: '/assets/flags/Czech%20Republic.png', current: true }],
                 menu: [],
                 notices: [],
-                eventsUrl: '',
+                eventsUrl: server.hub ? '/hub' : '',
                 timer: { offset: 0, idleShowAfter: 30 },
             },
         },
@@ -172,6 +216,13 @@ export async function open(page: Page, server: Server = {}, address = '/'): Prom
         if (url.pathname.startsWith('/control/status/')) return route.fulfill({ json: { message: 'Success', values: { status: server.status } } });
         if (url.pathname.startsWith('/control/')) return route.fulfill({ json: { message: 'Success' } });
         if (url.pathname === '/api/games') return route.fulfill({ json: server.games ?? [] });
+        if (url.pathname === '/gameGroups' && method === 'GET') return route.fulfill({ json: [testers()] });
+        if (url.pathname === '/gameGroups/4' && method === 'GET') return route.fulfill({ json: testers() });
+        if (url.pathname === '/tables') {
+            const tables = data(url).props.tables ?? [];
+            const answer = tables.map(({ id, name, grid, groupId }) => ({ id, name, grid, group: groupId === null ? null : { id: groupId } }));
+            return route.fulfill({ json: { tables: answer } });
+        }
         if (url.pathname === '/api/game/loaded') return route.fulfill({ status: 404, json: { title: 'No game found' } });
         if (url.pathname.startsWith('/api/game/load/')) {
             await server.holdLoad;

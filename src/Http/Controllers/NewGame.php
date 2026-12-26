@@ -22,6 +22,7 @@ use App\Http\Templates\NewGame\NewGameParams;
 use App\Models\GameGroup;
 use App\Models\MusicMode;
 use App\Models\Playlist;
+use App\Models\PriceGroup;
 use App\Models\System;
 use App\Packs\PackBoard;
 use App\Services\FeatureConfig;
@@ -119,6 +120,9 @@ class NewGame extends VuePageController
                 GameGroup::getActiveByDate(),
             )) : null,
             'tables'         => $this->tables(),
+            // For the payments of a group's detail; a deleted category may still be a player's.
+            'priceGroups'    => array_values(array_map(self::priceGroup(...), $this->params->priceGroups)),
+            'allPriceGroups' => array_values(array_map(self::priceGroup(...), $this->params->priceGroupsAll)),
             'gateActions'    => $this->gateActions(),
             'printUrls'      => $this->printUrls(),
             'features'       => [
@@ -131,6 +135,13 @@ class NewGame extends VuePageController
             // The game asked for by `?game=` (the games list's "+"), as the form imports a finished game.
             'game'           => $this->gameData($game),
         ]);
+    }
+
+    /**
+     * @return array{id: int, name: string, price: float}
+     */
+    private static function priceGroup(PriceGroup $group): array {
+        return ['id' => (int) $group->id, 'name' => $group->name, 'price' => $group->getPrice()];
     }
 
     /**

@@ -954,6 +954,11 @@ msgid "Zrušit"
 msgstr "Cancelar"
 
 #: texts/catalog/payments.neon
+msgctxt "payments.conflict"
+msgid "Platby skupiny %{group} mezitím uložil někdo jiný. U hráčů %{names} se vaše změna neuložila: zkontrolujte jejich uložený stav a zadejte ji znovu."
+msgstr "Otra persona ha guardado mientras tanto pagos del grupo %{group}. Su cambio no se ha guardado para %{names}: compruebe lo guardado y vuelva a introducirlo."
+
+#: texts/catalog/payments.neon
 msgctxt "payments.counts"
 msgid "Zaplaceno/Odehráno"
 msgstr "Pagadas/Jugadas"
@@ -962,6 +967,11 @@ msgstr "Pagadas/Jugadas"
 msgctxt "payments.empty"
 msgid "Skupina zatím nemá hráče."
 msgstr "El grupo aún no tiene jugadores."
+
+#: texts/catalog/payments.neon
+msgctxt "payments.notSaved"
+msgid "Platby skupiny %{group} se neuložily (hráči: %{names}). Detail ukazuje uložený stav, zadejte je znovu."
+msgstr "Los pagos del grupo %{group} no se han guardado (jugadores: %{names}). El detalle muestra lo guardado, vuelva a introducirlos."
 
 #: texts/catalog/payments.neon
 msgctxt "payments.paid"

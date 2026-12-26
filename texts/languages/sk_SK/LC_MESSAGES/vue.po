@@ -954,6 +954,11 @@ msgid "Zrušit"
 msgstr "Zrušiť"
 
 #: texts/catalog/payments.neon
+msgctxt "payments.conflict"
+msgid "Platby skupiny %{group} mezitím uložil někdo jiný. U hráčů %{names} se vaše změna neuložila: zkontrolujte jejich uložený stav a zadejte ji znovu."
+msgstr "Platby skupiny %{group} medzitým uložil niekto iný. U hráčov %{names} sa vaša zmena neuložila: skontrolujte ich uložený stav a zadajte ju znova."
+
+#: texts/catalog/payments.neon
 msgctxt "payments.counts"
 msgid "Zaplaceno/Odehráno"
 msgstr "Zaplatené/Odohrané"
@@ -962,6 +967,11 @@ msgstr "Zaplatené/Odohrané"
 msgctxt "payments.empty"
 msgid "Skupina zatím nemá hráče."
 msgstr "Skupina zatiaľ nemá hráčov."
+
+#: texts/catalog/payments.neon
+msgctxt "payments.notSaved"
+msgid "Platby skupiny %{group} se neuložily (hráči: %{names}). Detail ukazuje uložený stav, zadejte je znovu."
+msgstr "Platby skupiny %{group} sa neuložili (hráči: %{names}). Detail ukazuje uložený stav, zadajte ich znova."
 
 #: texts/catalog/payments.neon
 msgctxt "payments.paid"

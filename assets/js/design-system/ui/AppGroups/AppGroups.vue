@@ -27,6 +27,16 @@ function create() {
     if (!missing.value) emit('create', newName.value.trim());
 }
 
+const cards = new Map<number, InstanceType<typeof AppGroupCard>>();
+function setCard(id: number, card: unknown) {
+    if (card) cards.set(id, card as InstanceType<typeof AppGroupCard>);
+    else cards.delete(id);
+}
+defineExpose({
+    /** The group as ticked on its card: what a table's group puts on the vests. */
+    selection: (id: number): GroupSelection | null => cards.get(id)?.selection() ?? null,
+});
+
 const list = ref<HTMLElement>();
 const form = ref<HTMLFormElement>();
 let disabled: number | null = null;
@@ -67,6 +77,7 @@ watch(
         <ul v-else ref="list" class="app-groups__list">
             <li v-for="(group, index) in groups" :key="group.id">
                 <AppGroupCard
+                    :ref="(card) => setCard(group.id, card)"
                     :group="group"
                     :vests="vests"
                     :teams="teams"

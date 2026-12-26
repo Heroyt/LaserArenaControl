@@ -26,6 +26,7 @@ final class NewGamePageTest extends TestCase
     private int $table;
     private int $freeTable;
     private int $group;
+    private int $price;
 
     protected function setUp(): void {
         if ( ! is_file(ROOT . 'dist/vite/.vite/manifest.json')) {
@@ -34,7 +35,7 @@ final class NewGamePageTest extends TestCase
         self::forget();
         DB::getConnection()->begin();
         // Only what the test adds is listed.
-        foreach (['tables', 'game_groups', 'music'] as $table) {
+        foreach (['tables', 'game_groups', 'music', 'price_groups'] as $table) {
             DB::delete($table, ['1=1']);
         }
         $this->system = $this->add('systems', ['name' => 'Props arena', 'type' => 'evo6', 'default' => 0, 'active' => 1]);
@@ -64,6 +65,8 @@ final class NewGamePageTest extends TestCase
         foreach ($music as [$name, $group, $order]) {
             $this->add('music', ['name' => $name, 'group' => $group, 'order' => $order, 'public' => $name === 'Skrytá' ? 0 : 1]);
         }
+        $this->price = $this->add('price_groups', ['name' => 'Adult', 'price' => 12_050, 'deleted' => 0]);
+        $this->add('price_groups', ['name' => 'Old', 'price' => 9_000, 'deleted' => 1]);
         $this->group = $this->add('game_groups', ['name' => 'Testers', 'active' => 1]);
         $this->add('game_groups', ['name' => 'Gone', 'active' => 0]);
         $this->freeTable = $this->add('tables', ['name' => '10', 'grid_col' => 2]);
@@ -122,6 +125,9 @@ final class NewGamePageTest extends TestCase
         self::assertSame($this->table, $props['tables'][0]['id']);
         self::assertSame($this->freeTable, $props['tables'][1]['id']);
         self::assertNull($props['game']);
+        // A deleted price category stays for the players who have it.
+        self::assertSame([['id' => $this->price, 'name' => 'Adult', 'price' => 120.5]], $props['priceGroups']);
+        self::assertSame(['Adult', 'Old'], array_column($props['allPriceGroups'], 'name'));
         self::assertSame(['control', 'preparedGames', 'gates', 'packs'], array_keys($props['features']));
         self::assertSame([1, 2, 3, 4, 5], array_keys($props['printUrls']));
         self::assertStringContainsString('/results/last/print/cs_CZ/3/', $props['printUrls'][3]);

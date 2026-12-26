@@ -1,5 +1,5 @@
 /** The props of the page `NewGame` (App\Http\Controllers\NewGame) and the shapes of the endpoints it reads. */
-import type { PlanTable, TeamDef, Vest } from '@/design-system';
+import type { PlanTable, PriceGroup, TeamDef, Vest } from '@/design-system';
 import type { GameImport, GameMode, GroupOption, ImportedPlayer, MusicModeOption, PlaylistOption } from '@/game-form/types';
 
 /** A vest with its id, which saving its status and marking its pack charged need. */
@@ -27,6 +27,10 @@ export interface NewGameProps {
     groups: GroupOption[] | null;
     /** Null without the feature `tables`. */
     tables: PlanTable[] | null;
+    /** The arena's price categories for the payments of a group; empty: games are only counted. */
+    priceGroups: PriceGroup[];
+    /** Deleted ones too: a player may still have one. */
+    allPriceGroups: PriceGroup[];
     /** The events the result board's screens wait for. */
     gateActions: string[];
     /** The print view of the last game by the number of copies. */

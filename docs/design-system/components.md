@@ -11,53 +11,63 @@ A component's code is one folder, `ui/<Name>/`: `<Name>.vue` and/or `<Name>.astr
 
 `Status` is one of `template` (the copy as the addon shipped it), `edited` (the copy changed; the reason is in the Deviations table) or `own` (the project's own component).
 
-| Design component (inventory) | Component | Props / variant | Status |
-| -------------------------- | --------- | --------------- | ------ |
-| Button (kit) | `AppButton` | primary, secondary, ghost, danger | template |
-| LacButton › colour, outline, icon | `AppColorButton` | `color`, `outline`, `size`, `icon`, `label` | own |
-| FloatingSelect, ModeSelect field | `AppSelect` | `floating`, slots `before`, `after` | own |
-| PackNotice | `AppNotice` | `tone` check, bad | own |
-| LacDialog, DownloadDialog | `AppModal` (wraps `AppDialog`) | `size`, `dismissible` | own |
-| LacToast | `AppToast` | `tone` | own |
-| VestNumberButton, PackSignButton | `AppVestNumber` | `vest`, `team`, `pack` | own |
-| TeamPicker | `AppTeamPicker` | `teams`, `allowed`, `collapsed` | own |
-| VestRow | `AppPlayerRow` | `vest`, `player`, `solo`, `maxSkill`, `hideVip`, `pack`, `error` | own |
-| GameControlButtons | `AppGameControls` | `status`, `controlEnabled`, `preparedEnabled`, `busy` | own |
-| game timer (live panel, header, idle screen) | `AppGameTimer` | `size` bar, panel, screen | own |
-| pack badge | `AppBadge` | `tone` ok, check, bad, out | own |
-| battery level | `AppBattery` | `level`, `empty`, `history` | own |
-| pack table of Stav vest | `AppPackTable` | `rows`, `levels`, `contacts` | own |
-| RepairDialog | `AppRepairDialog` | `name`, `today`, `busy`, `errors` | own |
-| RepairForm | `AppRepairForm` | `today`, `busy`, `errors` | own |
-| battery thresholds form | `AppThresholdForm` | `charge`, `empty`, `consoleLevel`, `busy`, `errors` | own |
-| AppTextField with `LacField` look | `AppField` | `label`, `type`, `hint`, `error` | own |
-| checkbox chips of the repair | `AppToggleChips` | `label`, `options`, model | own |
-| header navigation | `AppNavBar` | `brand`, `items`, slot `actions` | own |
-| theme switch | `AppThemeSwitch` | `theme` | own |
-| language menu | `AppLanguageMenu` | `languages` | own |
-| side panel | `AppDrawer` | `title`, `side`, `size`, model `open` | own |
-| side tabs | `AppDrawerTab` | `label`, `icon`, `color` | own |
-| LacPopover | `AppPopover` | `anchor`, `side`, `dim`, `title` | own |
-| LacDropdown | `AppActionMenu` | `label`, `items`, `color` | own |
-| LacTooltip | `AppTooltip` | `text`, `side` | own |
-| BusyOverlay, BusySpinner | `AppBusy` | `state`, `variant` | own |
-| validation bubble | `AppBubble` | `message`, `tone` | own |
-| VestStatusPopover | `AppVestStatus` | `status`, `info` | own |
-| PackPopover | `AppPackReasons` | `sign`, `overviewUrl` | own |
-| PlayerNameInput | `AppPlayerName` | `suggestions`, `registered` | own |
-| VestList (drag swaps two players) | `AppVestList` | `players`, `links`, `problems`, `warningPlace` | own |
-| HideResultsSwitch | `AppHideResults` | model | own |
-| SystemSelect, TableSelect, GroupSelect | `AppSystemSelect`, `AppTableSelect`, `AppGroupSelect` | options, model | own |
-| LastGamesSelect | `AppLastGames` | `games` | own |
-| PrintButtons, GateActionsMenu | `AppPrintControls` | `actions` | own |
-| MaxSkillToggle, ClearAllButton, HelpButton | `AppMaxSkill`, `AppClearAll`, `AppHelpButton` |  | own |
-| ModeSelect | `AppModeSelect` | `modes` | own |
-| ModeVariations | `AppVariations` | `variations`, `chosen`, `open` | own |
-| HiddenTeamsToggle, GatesButtons | `AppHiddenTeams`, `AppGatesButtons` |  | own |
-| MusicSelect | `AppMusicSelect` | `options`, `playlists` | own |
-| RandomTeamsPicker | `AppRandomTeams` | `teams`, `allowed`, `selected` | own |
-| TeamNameList | `AppTeamNames` | `teams` | own |
-| NewGameLayout | `AppNewGameLayout` | a slot per area | own |
+| Design component (inventory)                 | Component                                             | Props / variant                                                              | Status   |
+| -------------------------------------------- | ----------------------------------------------------- | ---------------------------------------------------------------------------- | -------- |
+| Button (kit)                                 | `AppButton`                                           | primary, secondary, ghost, danger                                            | template |
+| LacButton › colour, outline, icon            | `AppColorButton`                                      | `color`, `outline`, `size`, `icon`, `label`                                  | own      |
+| FloatingSelect, ModeSelect field             | `AppSelect`                                           | `floating`, slots `before`, `after`                                          | own      |
+| PackNotice                                   | `AppPackNotice` (a list of `AppNotice`)               | `items`; `AppNotice`: `title`, `tone` check, bad, slot `actions`             | own      |
+| LacDialog                                    | `AppModal` (wraps `AppDialog`)                        | `size`, `dismissible`, `keepOnBackdrop`, slot `footer`                       | own      |
+| DownloadDialog                               | `AppDownloadDialog`                                   | `open`, `busy`, `lockSeconds`                                                | own      |
+| LacToast                                     | `AppToast`                                            | `tone`                                                                       | own      |
+| VestNumberButton, PackSignButton             | `AppVestNumber`                                       | `vest`, `team`, `pack`                                                       | own      |
+| TeamPicker                                   | `AppTeamPicker`                                       | `teams`, `allowed`, `collapsed`                                              | own      |
+| VestRow                                      | `AppPlayerRow`                                        | `vest`, `player`, `solo`, `maxSkill`, `hideVip`, `pack`, `error`             | own      |
+| GameControlButtons                           | `AppGameControls`                                     | `status`, `controlEnabled`, `preparedEnabled`, `busy`                        | own      |
+| game timer (live panel, header, idle screen) | `AppGameTimer`                                        | `size` bar, panel, screen                                                    | own      |
+| pack badge                                   | `AppBadge`                                            | `tone` ok, check, bad, out                                                   | own      |
+| battery level                                | `AppBattery`                                          | `level`, `empty`, `history`                                                  | own      |
+| pack table of Stav vest                      | `AppPackTable`                                        | `rows`, `levels`, `contacts`                                                 | own      |
+| RepairDialog                                 | `AppRepairDialog`                                     | `name`, `today`, `busy`, `errors`                                            | own      |
+| RepairForm                                   | `AppRepairForm`                                       | `today`, `busy`, `errors`                                                    | own      |
+| battery thresholds form                      | `AppThresholdForm`                                    | `charge`, `empty`, `consoleLevel`, `busy`, `errors`                          | own      |
+| AppTextField with `LacField` look            | `AppField`                                            | `label`, `type`, `hint`, `error`                                             | own      |
+| checkbox chips of the repair                 | `AppToggleChips`                                      | `label`, `options`, model                                                    | own      |
+| header navigation                            | `AppNavBar`                                           | `brand`, `items`, slot `actions`                                             | own      |
+| theme switch                                 | `AppThemeSwitch`                                      | `theme`                                                                      | own      |
+| language menu                                | `AppLanguageMenu`                                     | `languages`                                                                  | own      |
+| side panel                                   | `AppDrawer`                                           | `title`, `side`, `size`, model `open`, slot `edge`                           | own      |
+| side tabs                                    | `AppDrawerTab`                                        | `label`, `icon`, `color`                                                     | own      |
+| LacPopover                                   | `AppPopover`                                          | `anchor`, `side`, `dim`, `title`                                             | own      |
+| LacDropdown                                  | `AppActionMenu`                                       | `label`, `items`, `color`                                                    | own      |
+| LacTooltip                                   | `AppTooltip`                                          | `text`, `side`                                                               | own      |
+| BusyOverlay, BusySpinner                     | `AppBusy`                                             | `state`, `variant`                                                           | own      |
+| validation bubble                            | `AppBubble`                                           | `message`, `tone`                                                            | own      |
+| VestStatusPopover                            | `AppVestStatus`                                       | `status`, `info`                                                             | own      |
+| PackPopover                                  | `AppPackReasons`                                      | `sign`, `overviewUrl`                                                        | own      |
+| PlayerNameInput                              | `AppPlayerName`                                       | `suggestions`, `registered`                                                  | own      |
+| VestList (drag swaps two players)            | `AppVestList`                                         | `players`, `links`, `problems`, `warningPlace`                               | own      |
+| HideResultsSwitch                            | `AppHideResults`                                      | model                                                                        | own      |
+| SystemSelect, TableSelect, GroupSelect       | `AppSystemSelect`, `AppTableSelect`, `AppGroupSelect` | options, model                                                               | own      |
+| LastGamesSelect                              | `AppLastGames`                                        | `games`                                                                      | own      |
+| PrintButtons, GateActionsMenu                | `AppPrintControls`                                    | `actions`                                                                    | own      |
+| MaxSkillToggle, ClearAllButton, HelpButton   | `AppMaxSkill`, `AppClearAll`, `AppHelpButton`         |                                                                              | own      |
+| ModeSelect                                   | `AppModeSelect`                                       | `modes`                                                                      | own      |
+| ModeVariations                               | `AppVariations`                                       | `variations`, `chosen`, `open`                                               | own      |
+| HiddenTeamsToggle, GatesButtons              | `AppHiddenTeams`, `AppGatesButtons`                   |                                                                              | own      |
+| MusicSelect                                  | `AppMusicSelect`                                      | `options`, `playlists`                                                       | own      |
+| RandomTeamsPicker                            | `AppRandomTeams`                                      | `teams`, `allowed`, `selected`                                               | own      |
+| TeamNameList                                 | `AppTeamNames`                                        | `teams`                                                                      | own      |
+| NewGameLayout                                | `AppNewGameLayout`                                    | a slot per area                                                              | own      |
+| the drawers under the header                 | `AppGameDrawers`                                      | `drawers`, model `open`, a slot per drawer                                   | own      |
+| PreparedGames                                | `AppPreparedGames`                                    | `games`                                                                      | own      |
+| Groups                                       | `AppGroups`                                           | `groups`, `vests`, `teams`, model `newName`                                  | own      |
+| TablePlan                                    | `AppTablePlan`                                        | `tables`, `selected`                                                         | own      |
+| HelpDrawer                                   | `AppHelpDrawer`                                       | model `open`                                                                 | own      |
+| GroupDetail                                  | `AppGroupDetail`                                      | `name`, `players`, `priceGroups`, `allPriceGroups`, `printing`, model `open` | own      |
+| UserSearch                                   | `AppUserSearch`                                       | `results`, `loading`, models `open`, `query`                                 | own      |
+| MusicModes                                   | `AppMusicModes`                                       | `cards`, model `open`                                                        | own      |
+| LivePanel                                    | `AppLivePanel`                                        | `agentState`, `agentName`, `snapshot`, `teams`, model `folded`               | own      |
 
 ## Stories of own components
 

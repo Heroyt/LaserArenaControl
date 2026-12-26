@@ -15,7 +15,7 @@ use RuntimeException;
  * Sends a request through the real application (router, middleware, controller, DI, database) without a web server.
  *
  * It does what the RoadRunner HTTP worker does for one request: build the request, hand it to the app, run it.
- * Needs the database and Redis (`LAC_TEST_DB=1`, see `tests/Fixtures/PreparedGames/README.md`).
+ * Needs the database and Redis (`LAC_TEST_DB=1`, `composer test:db`).
  */
 final class InProcessClient
 {

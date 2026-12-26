@@ -31,20 +31,11 @@ RoadRunner HTTP worker does for a request) and write to the `prepared_games` tab
 schema and Redis (the cache). Only the games the tests create are removed again.
 
 ```shell
-# MariaDB 10.6 and Redis, e.g. in Docker (the Redis port is fixed to 6379 in config/di/configs/redis.neon)
-docker run -d --name lac-test-db -e MARIADB_ROOT_PASSWORD=root -e MARIADB_DATABASE=lac_test -p 3307:3306 mariadb:10.6
-docker run -d --name lac-test-redis -p 6379:6379 redis:7.4-alpine
-
-# private/config.neon (git-ignored) points the app at them. Tests that change the schema run only on a database whose
-# name ends with _test, so they never touch the `lac` database of an installation or of the development stack
-printf 'parameters:\n\tdb:\n\t\tdatabase: lac_test\n\t\thost: 127.0.0.1\n\t\tport: 3307\n\t\tpassword: root\n\tredis:\n\t\thost: 127.0.0.1\n' > private/config.neon
-
-# install the schema the way the app does, then run the suite
-# (LIGA_API_URL keeps the install from seeding the live LaserLiga, as phpunit.xml does for the tests)
-LAC_TEST_DB=1 LIGA_API_URL=http://127.0.0.1:9/ php bin/console install
-composer test:integration                                   # the whole integration suite
-LAC_TEST_DB=1 vendor/bin/phpunit tests/Integration/PreparedGamesContractTest.php
+composer test:db -- --filter PreparedGamesContractTest
 ```
 
-`private/config.neon` is merged over the defaults in `config/di/` (and over the environment variables), so it only names what differs. `LigaApiTest`, the
-other integration test, also needs Evo5 vests 1-3 in the database; the contract tests do not.
+`composer test:db` starts both for the run ([README](../../../README.md#useful-commands)). To run the tests on a
+database of your own, install it with `LAC_TEST_DB=1 LIGA_API_URL=http://127.0.0.1:9/ php bin/console install`
+(`LIGA_API_URL` keeps the install from seeding the live LaserLiga) and run `composer test:integration`. Tests that
+change the schema run only on a database whose name ends with `_test`, so they never touch the `lac` database of an
+installation or of the development stack.

@@ -445,12 +445,6 @@ parameters:
 			path: src/Competition/Dto/FairTeamTeam.php
 
 		-
-			rawMessage: 'Parameter #1 ...$tags of method Lsr\Db\Dibi\Fluent::cacheTags() expects non-empty-string, string given.'
-			identifier: argument.type
-			count: 3
-			path: src/Competition/Gate/Screens/AbstractTournamentScreen.php
-
-		-
 			rawMessage: Cannot access property $id on App\Competition\Models\Team|null.
 			identifier: property.nonObject
 			count: 1

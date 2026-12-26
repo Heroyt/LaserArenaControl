@@ -314,7 +314,7 @@ final class GameQueriesTest extends TestCase
         foreach ([System::Evo5, System::Evo6] as $system) {
             $rows = DB::select(
                 $system->value . '_players',
-                '[id_tournament_player] as [player], COUNT(*) as [games], SUM([skill]) as [skill], AVG([skill]) as [average],
+                '[id_tournament_player] as [player], COUNT(*) as [games], SUM([skill]) as [skill],
                  MAX([accuracy]) as [accuracy], SUM([shots]) as [shots], SUM([hits_own]) as [hits_own]',
             )
                 ->where('[id_tournament_player] IN %in', $entrants)
@@ -327,7 +327,6 @@ final class GameQueriesTest extends TestCase
                     $system,
                     (int) $row->games,
                     (int) $row->skill,
-                    (float) $row->average,
                     (int) $row->accuracy,
                     (int) $row->shots,
                     (int) $row->hits_own,

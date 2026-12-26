@@ -104,8 +104,7 @@ final readonly class DibiGameStatistics implements GameStatistics
         $rows = QueryRows::fetch(
             $this->db,
             'SELECT [p.tournament_player_id], [p.system], COUNT(*) AS [games], SUM([p.skill]) AS [skill],
-                    AVG([p.skill]) AS [average_skill], MAX([p.accuracy]) AS [accuracy], SUM([p.shots]) AS [shots],
-                    SUM([p.hits_own]) AS [hits_own]
+                    MAX([p.accuracy]) AS [accuracy], SUM([p.shots]) AS [shots], SUM([p.hits_own]) AS [hits_own]
              FROM [games] [g] JOIN [game_players] [p] ON [p.game_id] = [g.id]
              WHERE %and AND [p.tournament_player_id] IN %in
              GROUP BY [p.system], [p.tournament_player_id]
@@ -119,7 +118,6 @@ final readonly class DibiGameStatistics implements GameStatistics
             system            : System::from($row->string('system')),
             games             : $row->int('games'),
             skill             : $row->int('skill'),
-            averageSkill      : $row->float('average_skill'),
             bestAccuracy      : $row->int('accuracy'),
             shots             : $row->int('shots'),
             hitsOwn           : $row->int('hits_own'),

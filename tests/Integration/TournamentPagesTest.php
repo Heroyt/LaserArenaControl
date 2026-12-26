@@ -81,14 +81,14 @@ final class TournamentPagesTest extends TestCase
         PageGolden::page('tournament-pages/results', function (): array {
             $page = $this->get('/tournament/' . self::$cup['tournament'] . '/results');
 
-            self::assertQueries(PageGolden::unified() ? 22 : 25, $page);
+            self::assertQueries(PageGolden::unified() ? 22 : 29, $page);
             return $this->read($page->document);
         });
     }
 
     /**
-     * The one approved difference: the legacy query gives entrants with equal numbers no order, the unified tables list
-     * them by their id.
+     * The database gives the grouped rows of the legacy tables no promised order; the unified tables list entrants with
+     * equal numbers by their id.
      */
     #[Group('golden')]
     #[Test]

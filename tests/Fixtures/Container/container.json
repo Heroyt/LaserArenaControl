@@ -2146,6 +2146,10 @@
             "type": "App\\DataObjects\\Theme",
             "tags": []
         },
+        "tournament.entrantNumbers": {
+            "type": "App\\Competition\\Services\\EntrantNumbers",
+            "tags": []
+        },
         "tournament.gameData": {
             "type": "App\\Competition\\Services\\GameDataExtension",
             "tags": {
@@ -2637,6 +2641,11 @@
         "App\\Competition\\Gate\\Screens\\TournamentStandingsScreen": [
             [
                 "gate.tournament.standings"
+            ]
+        ],
+        "App\\Competition\\Services\\EntrantNumbers": [
+            [
+                "tournament.entrantNumbers"
             ]
         ],
         "App\\Competition\\Services\\GameDataExtension": [

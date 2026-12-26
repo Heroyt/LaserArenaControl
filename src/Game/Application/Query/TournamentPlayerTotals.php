@@ -17,8 +17,6 @@ final readonly class TournamentPlayerTotals
         public int    $games,
         /** Summed over the games */
         public int    $skill,
-        /** As the database rounds an average: four decimals */
-        public float  $averageSkill,
         public int    $bestAccuracy,
         public int    $shots,
         public int    $hitsOwn,

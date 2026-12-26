@@ -3,6 +3,7 @@ import { h } from 'vue';
 import { caption, darkPage, inLanguage } from '../../stories/lac';
 import { NewGamePage } from '../../stories/newGamePage';
 import todayUpright from '../../stories/today/setup-page-834.png';
+import AppNewGameLayout from './AppNewGameLayout.vue';
 
 /** A frame as wide as the window of that screen, with the page's content width inside (StaffLayout's steps). */
 const frame = (window: number, content: number, page = () => h(NewGamePage)) =>
@@ -31,6 +32,18 @@ export const DnesNove: Story = {
             h('div', { style: { display: 'flex', gap: '2rem', alignItems: 'flex-start' } }, [
                 h('div', [caption('Dnes (dva sloupce, vesty 459 px)'), h('img', { src: todayUpright, alt: 'Dnešní vzhled', width: 834 })]),
                 h('div', [caption('Nově (vesty přes celou šířku)'), frame(834, 696)]),
+            ]),
+    }),
+};
+export const JenSystemAVesty: Story = {
+    name: 'Jen systém a vesty',
+    render: () => ({
+        setup: () => () =>
+            h('div', { style: { inlineSize: '296px' } }, [
+                h(AppNewGameLayout, null, {
+                    system: () => h('div', { style: { blockSize: '2rem' } }, 'Systém'),
+                    vests: () => h('div', { style: { blockSize: '2rem' } }, 'Vesty'),
+                }),
             ]),
     }),
 };

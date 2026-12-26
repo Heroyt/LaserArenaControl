@@ -25,12 +25,15 @@
             'random'
             'vests'
             'teams';
-        gap: var(--space-m);
+        column-gap: var(--space-m);
         align-content: start;
+        margin-block-end: calc(-1 * var(--space-m));
     }
 
+    /* The space under each area instead of a row gap: a row whose slot is left out then takes no place at all. */
     .app-new-game-layout__area {
         min-inline-size: 0;
+        margin-block-end: var(--space-m);
     }
 
     .app-new-game-layout__area[data-area='hideResults'] {

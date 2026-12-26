@@ -45,3 +45,12 @@ test('AppNewGameLayout › the vest column: the whole width upright, half on a w
     await openStory(page, 'lac-nová-hra-rozvržení--sirka-1180');
     expect((await area(page, 'vests'))!.width).toBeCloseTo(619, -1);
 });
+
+test('AppNewGameLayout › slots that are left out take no place', async ({ page }) => {
+    await openStory(page, 'lac-nová-hra-rozvržení--jen-system-a-vesty');
+    const box = async (area: string) => (await page.locator(`.app-new-game-layout__area[data-area="${area}"]`).boundingBox())!;
+    const system = await box('system');
+    const vests = await box('vests');
+    // One gap between the two, not one for every row without content.
+    expect(vests.y - (system.y + system.height)).toBeLessThanOrEqual(24);
+});

@@ -8,6 +8,7 @@ use App\Game\Application\Query\GameFilter;
 use App\Game\Application\Query\GameReader;
 use App\Game\Application\Query\GameSort;
 use App\Game\Application\Query\StoredGame;
+use DateTimeInterface;
 use Dibi\Exception;
 use Lsr\Db\Connection;
 use Lsr\LgDomain\Db\GameRows;
@@ -34,6 +35,18 @@ final readonly class DibiGameReader implements GameReader
 
     public function byId(int $id): ?StoredGame {
         return $this->load([...$this->sql->conditions(new GameFilter()), ['[g.id] = %i', $id]], GameSort::Id, true, 1, 0)[0] ?? null;
+    }
+
+    public function byStart(System $system, DateTimeInterface ...$starts): ?StoredGame {
+        if ($starts === []) {
+            return null;
+        }
+        $conditions = [
+            ...$this->sql->conditions(new GameFilter(systems: [$system])),
+            ['[g.start] IN %in', array_map(GameRows::date(...), $starts)],
+        ];
+
+        return $this->load($conditions, GameSort::Id, false, 1, 0)[0] ?? null;
     }
 
     public function find(

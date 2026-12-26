@@ -6,18 +6,21 @@ namespace Tests\Integration;
 
 use App\Competition\Gate\Screens\AbstractTournamentScreen;
 use App\Competition\Gate\Screens\TournamentPlayersScreen;
+use App\Competition\Gate\Screens\TournamentResultsScreen;
 use App\Competition\Models\Game;
 use App\Competition\Models\GameTeam;
 use App\Competition\Models\Player;
 use App\Competition\Models\Team;
 use App\Competition\Models\Tournament;
 use DateTimeImmutable;
+use Lsr\Core\App;
 use Lsr\Db\DB;
 use Lsr\Orm\ModelRepository;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
+use Tests\Support\Pages\GateTypes;
 
 /**
  * What the tournament results read from the database: the aggregates of a team and the players of a tournament.
@@ -73,6 +76,34 @@ final class TournamentResultsDataTest extends TestCase
         $found = $method->invoke($screen, $screen->getTournament());
         sort($found);
         self::assertSame($playerIds, $found);
+    }
+
+    /** A worker keeps one screen for every request. */
+    #[Test]
+    public function a_gate_screen_shows_the_tournament_of_each_request_and_then_the_one_played_latest(): void {
+        [$first, $second] = [$this->createTournament('TEAM'), $this->createTournament('TEAM')];
+        DB::insert(Game::TABLE, ['id_tournament' => $first, 'start' => new DateTimeImmutable('+10 years')]);
+        ModelRepository::clearInstances();
+
+        foreach (GateTypes::TOURNAMENT_SCREENS as $key) {
+            $screen = App::getService('gate.' . $key);
+            self::assertTrue($screen instanceof TournamentResultsScreen || $screen instanceof AbstractTournamentScreen);
+
+            foreach ([$second, $first] as $asked) {
+                $screen->setParams(['tournament' => Tournament::get($asked)]);
+                self::assertSame($asked, $screen->getTournament()->id, $key);
+            }
+
+            // No tournament asked for: the one with the latest match, also when that changes
+            $screen->setParams([]);
+            self::assertSame($first, $screen->getTournament()->id, $key);
+            DB::insert(Game::TABLE, ['id_tournament' => $second, 'start' => new DateTimeImmutable('+11 years')]);
+            $latest = DB::getInsertId();
+            ModelRepository::clearInstances();
+            self::assertSame($second, $screen->getTournament()->id, $key);
+            DB::delete(Game::TABLE, ['[id_game] = %i', $latest]);
+            ModelRepository::clearInstances();
+        }
     }
 
     private function createTournament(string $format): int {

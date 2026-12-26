@@ -59,19 +59,15 @@ class TournamentResultsScreen extends GateScreen
             );
     }
 
+    /**
+     * The tournament set on the screen, the one the request asks for, or else the one with the latest match. Looked up
+     * each time: a worker keeps the screen for every request.
+     */
     public function getTournament(): Tournament {
-        if ( ! isset($this->tournament)) {
-            if (isset($this->params['tournament'])) {
-                $this->tournament = $this->params['tournament'];
-            } else {
-                $lastTournament = Game::query()->orderBy('start')->desc()->first()?->tournament;
-                if ( ! isset($lastTournament)) {
-                    throw new RuntimeException('Cannot find last active tournament');
-                }
-                $this->tournament = $lastTournament;
-            }
-        }
-        return $this->tournament;
+        return $this->tournament
+            ?? $this->params['tournament']
+            ?? Game::query()->orderBy('start')->desc()->first()->tournament
+            ?? throw new RuntimeException('Cannot find last active tournament');
     }
 
     public function setTournament(Tournament $tournament): TournamentResultsScreen {

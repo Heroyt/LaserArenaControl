@@ -1,4 +1,4 @@
-import type { PlayerEntry, SkillLevel, TeamDef, TeamKey } from '@/design-system';
+import type { GroupSelection, PlayerEntry, SkillLevel, TeamDef, TeamKey } from '@/design-system';
 import {
     computed,
     reactive,
@@ -11,7 +11,7 @@ import {
     type WritableComputedRef,
 } from 'vue';
 import { buildExport, buildLoadBody, type FormSnapshot } from './export';
-import { groupGame, type GroupSelection } from './groupGame';
+import { groupGame } from './groupGame';
 import { asSkill, blankPlayer, isActive, isAnotherName, isBirthday, starScale } from './players';
 import type {
     FormCatalog,

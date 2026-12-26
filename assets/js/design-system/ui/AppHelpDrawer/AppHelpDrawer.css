@@ -1,0 +1,90 @@
+/* AppHelpDrawer: today's two tables of shortcuts, the keys as blue caps. */
+@layer reset, tokens, base, layout, components, utilities;
+
+@layer components {
+    .app-help-drawer__content {
+        display: grid;
+        gap: var(--space-m);
+        container: app-help-drawer / inline-size;
+    }
+
+    .app-help-drawer__heading {
+        margin: 0;
+        font-size: var(--step-1);
+    }
+
+    .app-help-drawer__table {
+        inline-size: 100%;
+        border-collapse: collapse;
+    }
+
+    .app-help-drawer__table caption {
+        padding-block-end: var(--space-xs);
+        text-align: start;
+    }
+
+    .app-help-drawer__section {
+        display: block;
+        font-family: var(--font-heading);
+        font-weight: var(--weight-heading);
+    }
+
+    .app-help-drawer__note {
+        display: block;
+        color: var(--text-muted);
+        font-size: var(--step--1);
+    }
+
+    .app-help-drawer__table tbody tr {
+        border-block-end: thin solid var(--border);
+    }
+
+    .app-help-drawer__table th,
+    .app-help-drawer__table td {
+        padding: var(--space-s) var(--space-xs);
+        vertical-align: middle;
+    }
+
+    .app-help-drawer__table th {
+        inline-size: 40%;
+        text-align: center;
+        font-weight: 400;
+    }
+
+    .app-help-drawer__chord {
+        display: inline-flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: center;
+        gap: var(--space-2xs);
+    }
+
+    .app-help-drawer__or {
+        margin-inline: var(--space-2xs);
+    }
+
+    .app-help-drawer__content kbd {
+        display: inline-block;
+        padding: var(--space-2xs) var(--space-xs);
+        border-radius: var(--radius-control);
+        background: var(--accent);
+        color: var(--accent-contrast);
+        font: inherit;
+        font-weight: 700;
+    }
+
+    @container app-help-drawer (width < 22rem) {
+        .app-help-drawer__table tbody tr {
+            display: grid;
+            justify-items: start;
+            padding-block: var(--space-xs);
+        }
+
+        .app-help-drawer__table th,
+        .app-help-drawer__table td {
+            inline-size: auto;
+            padding: var(--space-3xs) 0;
+            text-align: start;
+        }
+    }
+}

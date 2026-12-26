@@ -1,0 +1,76 @@
+/* AppUserSearch: today's field with a joined list of results under it. */
+@layer reset, tokens, base, layout, components, utilities;
+
+@layer components {
+    /* The list grows under the field: the dialog stands at the top third, so that the field does not move. */
+    .app-user-search.app-modal.app-dialog {
+        margin-block: 10dvb auto;
+        max-block-size: calc(90dvb - var(--space-m));
+    }
+
+    .app-user-search__body {
+        display: grid;
+        gap: var(--space-xs);
+    }
+
+    .app-user-search__results {
+        display: grid;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        border: thin solid var(--border);
+        border-radius: var(--radius-control);
+    }
+
+    .app-user-search__results li + li {
+        border-block-start: thin solid var(--border);
+    }
+
+    .app-user-search__result {
+        inline-size: 100%;
+        min-block-size: var(--control-min-block-size);
+        padding: var(--space-xs) var(--space-m);
+        border: 0;
+        background: none;
+        color: var(--text);
+        font: inherit;
+        text-align: start;
+        overflow-wrap: anywhere;
+        cursor: pointer;
+    }
+
+    @media (hover: hover) {
+        .app-user-search__result:hover {
+            background: var(--surface-raised);
+        }
+    }
+
+    .app-user-search__result:focus-visible {
+        outline: 0.125rem solid var(--focus-ring);
+        outline-offset: -0.125rem;
+    }
+
+    .app-user-search__email {
+        color: var(--text-muted);
+    }
+
+    .app-user-search__state {
+        display: flex;
+        align-items: center;
+        gap: var(--space-xs);
+        margin: 0;
+        color: var(--text-muted);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .app-user-search__spinner {
+            animation: app-user-search-spin 1s linear infinite;
+        }
+    }
+
+    @keyframes app-user-search-spin {
+        to {
+            transform: rotate(1turn);
+        }
+    }
+}

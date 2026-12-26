@@ -8,10 +8,39 @@ const parts: [string, Row[]][] = [
     [
         'Celá stránka',
         [
-            ['Rozvržení 834 px', 'iPad na výšku: vesty přes celou šířku', 'lac-nová-hra-rozvržení--vyska-834'],
-            ['Rozvržení 1180 px', 'iPad na šířku', 'lac-nová-hra-rozvržení--sirka-1180'],
-            ['Rozvržení 1366 px', '', 'lac-nová-hra-rozvržení--sirka-1366'],
-            ['Rozvržení 1600 px', 'světle i tmavě, německy, 320 px v postranním panelu', 'lac-nová-hra-rozvržení--sirka-1600'],
+            ['Rozvržení 834 px', 'iPad na výšku: během hry a s otevřenými skupinami', 'lac-nová-hra-rozvržení--vyska-834'],
+            ['Rozvržení 1180 px', 'iPad na šířku, se stoly', 'lac-nová-hra-rozvržení--sirka-1180'],
+            ['Rozvržení 1366 px', 's připravenými hrami', 'lac-nová-hra-rozvržení--sirka-1366'],
+            ['Rozvržení 1600 px', 'se skupinami', 'lac-nová-hra-rozvržení--sirka-1600'],
+            ['Tmavě, německy, 320 px', '', 'lac-nová-hra-rozvržení--sirka-1600-tmave'],
+            ['Stránka přes celé okno', 'během hry, záložky fungují', 'lac-nová-hra-rozvržení--stranka'],
+            ['Před hrou', 's upozorněním na sady', 'lac-nová-hra-rozvržení--stranka-pred-hrou'],
+        ],
+    ],
+    [
+        'Zásuvky na pravém a levém okraji',
+        [
+            ['AppGameDrawers', 'barevné záložky, jedna zásuvka otevřená', 'lac-nová-hra-appgamedrawers--zalozky', true],
+            ['AppPreparedGames', 'připravené hry, smazat vše se ptá', 'lac-nová-hra-apppreparedgames--stavy', true],
+            ['AppGroups', 'skupiny: hráči, týmy, nahrání na vesty', 'lac-nová-hra-appgroups--stavy', true],
+            ['AppTablePlan', 'plánek stolů', 'lac-nová-hra-apptableplan--stavy', true],
+            ['AppHelpDrawer', 'nápověda vlevo', 'lac-nová-hra-apphelpdrawer--stavy', true],
+        ],
+    ],
+    [
+        'Dialogy',
+        [
+            ['AppGroupDetail', 'detail skupiny a platby', 'lac-nová-hra-appgroupdetail--stavy', true],
+            ['AppUserSearch', 'vyhledání hráče', 'lac-nová-hra-appusersearch--stavy', true],
+            ['AppDownloadDialog', 'otázka na stahování, 15 s zámek', 'lac-nová-hra-appdownloaddialog--stavy', true],
+            ['AppMusicModes', 'přehled hudby', 'lac-nová-hra-appmusicmodes--stavy', true],
+        ],
+    ],
+    [
+        'Živý panel a upozornění',
+        [
+            ['AppLivePanel', 'všechny fáze, sbalený, agent odpojený', 'lac-nová-hra-applivepanel--stavy', true],
+            ['AppPackNotice', 'upozornění na sady nad formulářem', 'lac-nová-hra-apppacknotice--stavy', true],
         ],
     ],
     [

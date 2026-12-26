@@ -1,0 +1,141 @@
+/* AppGroupCard: today's card with the name, four joined buttons and the lists of players or teams. */
+@layer reset, tokens, base, layout, components, utilities;
+
+@layer components {
+    .app-group-card {
+        display: grid;
+        gap: var(--space-xs);
+        padding: var(--space-m);
+        border: thin solid var(--border);
+        border-radius: var(--radius-surface);
+    }
+
+    .app-group-card__head {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-xs);
+    }
+
+    /* Today's floating label: the name of the field inside its box. */
+    .app-group-card__name {
+        position: relative;
+        display: flex;
+        flex: 1 1 12rem;
+        min-inline-size: 0;
+    }
+
+    .app-group-card__name label {
+        position: absolute;
+        inset-block-start: var(--space-2xs);
+        inset-inline-start: var(--field-padding-inline);
+        color: var(--text-muted);
+        font-size: 0.85rem;
+        pointer-events: none;
+    }
+
+    .app-group-card__name input {
+        inline-size: 100%;
+        min-block-size: var(--control-large-block-size);
+        padding: var(--space-l) var(--field-padding-inline) var(--space-2xs);
+        border: thin solid var(--border);
+        border-radius: var(--radius-control);
+        background: var(--surface);
+        color: var(--text);
+        font-size: var(--step-1);
+    }
+
+    .app-group-card__actions {
+        display: flex;
+        margin-inline-start: auto;
+    }
+
+    .app-group-card__actions > .app-button {
+        min-block-size: var(--control-large-block-size);
+        border-radius: 0;
+    }
+
+    .app-group-card__actions > .app-button:first-child {
+        border-start-start-radius: var(--radius-control);
+        border-end-start-radius: var(--radius-control);
+    }
+
+    .app-group-card__actions > .app-button:last-child {
+        border-start-end-radius: var(--radius-control);
+        border-end-end-radius: var(--radius-control);
+    }
+
+    .app-group-card__actions > .app-button[aria-expanded='true'] {
+        box-shadow: inset 0 -0.25rem 0 var(--text);
+    }
+
+    .app-group-card__hint {
+        display: flex;
+        align-items: baseline;
+        gap: var(--space-2xs);
+        margin: 0;
+        color: var(--text-muted);
+        font-size: var(--step--1);
+    }
+
+    .app-group-card__panel {
+        display: grid;
+        gap: var(--space-2xs);
+    }
+
+    .app-group-card__switch {
+        justify-self: end;
+    }
+
+    .app-group-card__list {
+        margin: 0;
+        padding: 0;
+        border: thin solid var(--border);
+        border-radius: var(--radius-control);
+        list-style: none;
+    }
+
+    .app-group-card__list li + li,
+    .app-group-card__members > li {
+        border-block-start: thin solid var(--border);
+    }
+
+    .app-group-card__members {
+        border: 0;
+        border-radius: 0;
+    }
+
+    .app-group-card__team-head {
+        display: flex;
+        align-items: center;
+        gap: var(--space-xs);
+        min-block-size: var(--control-min-block-size);
+        padding: var(--space-2xs) var(--space-s);
+        background: var(--team-color, var(--lac-secondary));
+        color: var(--team-text, var(--lac-secondary-contrast));
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .app-group-card__team-head input {
+        flex: none;
+        inline-size: 1.125rem;
+        block-size: 1.125rem;
+        margin: 0;
+        accent-color: var(--accent);
+    }
+
+    .app-group-card__team-name {
+        min-inline-size: 0;
+        overflow-wrap: anywhere;
+    }
+
+    @container app-groups (width < 22rem) {
+        .app-group-card {
+            padding: var(--space-xs);
+        }
+
+        .app-group-card__team-head {
+            padding-inline: var(--space-xs);
+        }
+    }
+}

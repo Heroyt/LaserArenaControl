@@ -1,0 +1,13 @@
+/* AppDownloadDialog: the countdown keeps its line once it is over. */
+@layer reset, tokens, base, layout, components, utilities;
+
+@layer components {
+    .app-download-dialog__wait {
+        margin-block-end: 0;
+        color: var(--text-muted);
+    }
+
+    .app-download-dialog__wait[data-over] {
+        visibility: hidden;
+    }
+}

@@ -71,3 +71,64 @@ export interface ModeVariation {
     /** In the order of the choice; the first one is the default. */
     values: { suffix: string; label: string }[];
 }
+
+/** Where a prepared game came from: the staff, a tablet, the web, or the last load on the vests. */
+export type PreparedGameType = 'prepared' | 'user-local' | 'user-public' | 'loaded';
+
+/** A card of the prepared games. */
+export interface PreparedGame {
+    id: number;
+    type: PreparedGameType;
+    modeName: string;
+    groupName: string | null;
+    players: readonly { name: string; team: TeamKey | null }[];
+}
+
+/** A player of a group, as `/gameGroups` lists them: `key` is the server's `asciiName`. */
+export interface GroupMember {
+    key: string;
+    name: string;
+    /** The rating. */
+    skill: number;
+    /** The favourite vest. */
+    vest: number | string | null;
+}
+
+export interface GroupTeam {
+    key: string;
+    name: string;
+    color: TeamKey;
+    players: readonly GroupMember[];
+}
+
+export interface GroupSummary {
+    id: number;
+    name: string;
+    players: readonly GroupMember[];
+    teams: readonly GroupTeam[];
+}
+
+export interface GroupPlayer {
+    name: string;
+    /** The rating. */
+    skill: number;
+    /** The player's favourite vest. */
+    vest: number | string | null;
+    /** Only when the group's teams are loaded. */
+    team?: { color: TeamKey; name: string };
+}
+
+/** What "load on vests" takes from a group's card. */
+export interface GroupSelection {
+    id: number;
+    name: string;
+    /** The ticked players, in the order of the list. */
+    players: readonly GroupPlayer[];
+}
+
+/** A table on the floor plan: the form's `TableOption` with its place (`Table::$grid`). */
+export interface PlanTable extends TableOption {
+    grid: { row: number; col: number; width: number; height: number };
+}
+
+export type DrawerId = 'prepared' | 'groups' | 'tables';

@@ -1,10 +1,14 @@
-/* AppDrawer: .app-dialog along an edge, full height. data-side start | end, data-size s (25rem) | m (37.5rem) | l (50rem). */
+/*
+ * AppDrawer: .app-dialog along an edge, full height. data-side start | end, data-size s (25rem) | m (37.5rem) | l (50rem).
+ * The panel does not scroll as a whole: its body does, so that the tab on its edge stays where it is.
+ */
 @layer reset, tokens, base, layout, components, utilities;
 
 @layer components {
     .app-drawer.app-dialog {
         --dialog-inline-size: 37.5rem;
 
+        /* One tab's width is left beside the panel. */
         inline-size: min(var(--dialog-inline-size), calc(100% - 3rem));
         max-block-size: 100dvb;
         block-size: 100dvb;
@@ -13,6 +17,12 @@
         border: 0;
         border-radius: 0;
         background: var(--surface);
+        overflow: visible;
+    }
+
+    .app-drawer.app-dialog[open] {
+        display: flex;
+        flex-direction: column;
     }
 
     .app-drawer.app-dialog[data-side='start'] {
@@ -27,14 +37,64 @@
         --dialog-inline-size: 50rem;
     }
 
+    .app-drawer .app-dialog__header {
+        flex: none;
+        justify-content: flex-start;
+        align-items: center;
+        gap: var(--space-xs);
+    }
+
     .app-drawer .app-dialog__title {
+        min-inline-size: 0;
+        overflow-wrap: anywhere;
         font-size: var(--step-1);
         font-weight: var(--weight-heading);
     }
 
     .app-drawer .app-dialog__header .app-button {
-        font-size: var(--step-2);
+        flex: none;
+        color: var(--accent-text);
+        font-size: var(--step-3);
         min-inline-size: var(--control-min-block-size);
         min-block-size: var(--control-min-block-size);
+    }
+
+    .app-drawer .app-dialog__body {
+        flex: 1;
+        min-block-size: 0;
+        overflow: auto;
+        overscroll-behavior: contain;
+    }
+
+    .app-drawer__edge {
+        position: absolute;
+        inset-block-start: var(--drawer-tabs-start);
+        inset-inline-end: 100%;
+    }
+
+    .app-drawer.app-dialog[data-side='start'] .app-drawer__edge {
+        inset-inline: 100% auto;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .app-drawer.app-dialog[open] {
+            animation: app-drawer-in-end 200ms ease-out;
+        }
+
+        .app-drawer.app-dialog[open][data-side='start'] {
+            animation-name: app-drawer-in-start;
+        }
+    }
+
+    @keyframes app-drawer-in-end {
+        from {
+            translate: 100% 0;
+        }
+    }
+
+    @keyframes app-drawer-in-start {
+        from {
+            translate: -100% 0;
+        }
     }
 }

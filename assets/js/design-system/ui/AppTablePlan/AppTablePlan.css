@@ -1,0 +1,118 @@
+/*
+ * AppTablePlan: a grid of the tables' columns and rows (today's look: free light purple, occupied dark purple, chosen green).
+ * Under 30rem of width the places are left out: the tables fill the width in the plan's order.
+ */
+@layer reset, tokens, base, layout, components, utilities;
+
+@layer components {
+    .app-table-plan {
+        container: app-table-plan / inline-size;
+    }
+
+    .app-table-plan__empty {
+        color: var(--text-muted);
+    }
+
+    .app-table-plan__grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 7rem), 1fr));
+        grid-auto-rows: minmax(6rem, auto);
+        gap: var(--space-xs);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    @container app-table-plan (width >= 30rem) {
+        .app-table-plan__grid {
+            grid-template-columns: repeat(var(--columns, 1), minmax(0, 1fr));
+        }
+
+        .app-table-plan__table {
+            grid-column: var(--col, auto) / span var(--width, 1);
+            grid-row: var(--row, auto) / span var(--height, 1);
+        }
+    }
+
+    .app-table-plan__table {
+        --_ground: var(--lac-purple-light);
+        --_text: var(--color-black);
+
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: var(--space-2xs);
+        min-inline-size: 0;
+        padding: var(--space-2xs);
+        border: 0.1875rem solid transparent;
+        border-radius: var(--radius-control);
+        background: var(--_ground);
+        color: var(--_text);
+        text-align: center;
+    }
+
+    .app-table-plan__table[data-occupied] {
+        --_ground: var(--lac-tab-purple);
+        --_text: var(--color-white);
+    }
+
+    .app-table-plan__table[data-selected] {
+        --_ground: var(--success);
+        --_text: var(--lac-success-contrast);
+
+        border-color: var(--text);
+    }
+
+    /* The whole tile chooses: the button's hit area covers it, the load and free buttons stand above. */
+    .app-table-plan__select {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: var(--space-3xs);
+        max-inline-size: 100%;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: inherit;
+        font: inherit;
+        overflow-wrap: anywhere;
+        cursor: pointer;
+    }
+
+    .app-table-plan__select::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+    }
+
+    .app-table-plan__select:focus-visible {
+        outline: none;
+        box-shadow: none;
+    }
+
+    .app-table-plan__table:has(> .app-table-plan__select:focus-visible) {
+        outline: 0.1875rem solid var(--focus-ring);
+        outline-offset: 0.125rem;
+    }
+
+    .app-table-plan__name {
+        font-family: var(--font-heading);
+        font-size: var(--step-1);
+        font-weight: var(--weight-heading);
+    }
+
+    .app-table-plan__state {
+        font-size: 0.75rem;
+    }
+
+    .app-table-plan__actions {
+        position: relative;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: var(--space-3xs);
+    }
+}

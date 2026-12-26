@@ -4,6 +4,14 @@ msgstr ""
 "Plural-Forms: nplurals=3; plural=(n % 10 == 1 && n % 100 != 11) ? 0 : ((n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? 1 : 2);\n"
 "X-Domain: vue\n"
 
+#: texts/catalog/dialogs.neon
+msgctxt "dialogs.search.found"
+msgid "Nalezen %{count} hráč"
+msgid_plural "Nalezeno hráčů: %{count}"
+msgstr[0] "Знайдено %{count} гравця"
+msgstr[1] "Знайдено %{count} гравців"
+msgstr[2] "Знайдено %{count} гравців"
+
 #: texts/catalog/setup.neon
 msgctxt "setup.players"
 msgid "%{count} hráč"
@@ -19,6 +27,381 @@ msgid_plural "%{count} týmů"
 msgstr[0] "%{count} команда"
 msgstr[1] "%{count} команди"
 msgstr[2] "%{count} команд"
+
+#: texts/catalog/dialogs.neon
+msgctxt "dialogs.download.cancel"
+msgid "Zrušit"
+msgstr "Скасувати"
+
+#: texts/catalog/dialogs.neon
+msgctxt "dialogs.download.cancelText"
+msgid "Při kliknutí na „Zrušit“ se výsledky z vest nestáhnou."
+msgstr "Якщо натиснути «Скасувати», результати з жилетів не завантажаться."
+
+#: texts/catalog/dialogs.neon
+msgctxt "dialogs.download.retry"
+msgid "Opakovat"
+msgstr "Повторити"
+
+#: texts/catalog/dialogs.neon
+msgctxt "dialogs.download.text"
+msgid "Systém detekoval nedokončené stahování z výsledků. Zkontrolujte vesty a případně klikněte na „Opakovat“."
+msgstr "Система виявила незавершене завантаження результатів. Перевірте жилети та натисніть «Повторити»."
+
+#: texts/catalog/dialogs.neon
+msgctxt "dialogs.download.title"
+msgid "Stahují se výsledky"
+msgstr "Результати завантажуються"
+
+#: texts/catalog/dialogs.neon
+msgctxt "dialogs.download.unlocked"
+msgid "Tlačítka jsou odemčená."
+msgstr "Кнопки розблоковано."
+
+#: texts/catalog/dialogs.neon
+msgctxt "dialogs.download.wait"
+msgid "Tlačítka se odemknou za %{seconds} s."
+msgstr "Кнопки розблокуються через %{seconds} с."
+
+#: texts/catalog/dialogs.neon
+msgctxt "dialogs.music.empty"
+msgid "Žádná veřejná hudba."
+msgstr "Немає публічної музики."
+
+#: texts/catalog/dialogs.neon
+msgctxt "dialogs.music.title"
+msgid "Hudební módy"
+msgstr "Музичні режими"
+
+#: texts/catalog/dialogs.neon
+msgctxt "dialogs.pack.hide"
+msgid "Skrýt"
+msgstr "Приховати"
+
+#: texts/catalog/dialogs.neon
+msgctxt "dialogs.pack.status"
+msgid "Stav vest"
+msgstr "Стан жилетів"
+
+#: texts/catalog/dialogs.neon
+msgctxt "dialogs.search.label"
+msgid "Hledat..."
+msgstr "Пошук..."
+
+#: texts/catalog/dialogs.neon
+msgctxt "dialogs.search.none"
+msgid "Žádný hráč nenalezen."
+msgstr "Гравців не знайдено."
+
+#: texts/catalog/dialogs.neon
+msgctxt "dialogs.search.placeholder"
+msgid "Jméno, e-mail, kód hráče"
+msgstr "Ім’я, e-mail, код гравця"
+
+#: texts/catalog/dialogs.neon
+msgctxt "dialogs.search.results"
+msgid "Registrovaní hráči"
+msgstr "Зареєстровані гравці"
+
+#: texts/catalog/dialogs.neon
+msgctxt "dialogs.search.searching"
+msgid "Hledá se..."
+msgstr "Пошук триває..."
+
+#: texts/catalog/dialogs.neon
+msgctxt "dialogs.search.title"
+msgid "Vyhledat hráče"
+msgstr "Знайти гравця"
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.game.confirmKeep"
+msgid "Ponechat"
+msgstr "Залишити"
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.game.confirmText"
+msgid "Smažou se všechny připravené hry všech systémů, i ty z tabletů a poslední nahraná na vestách."
+msgstr "Буде видалено всі підготовлені ігри всіх систем, також з планшетів і останню завантажену на жилети."
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.game.confirmTitle"
+msgid "Smazat všechny připravené hry?"
+msgstr "Видалити всі підготовлені ігри?"
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.game.delete"
+msgid "Smazat"
+msgstr "Видалити"
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.game.deleteAll"
+msgid "Smazat vše"
+msgstr "Видалити все"
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.game.empty"
+msgid "Žádné připravené hry."
+msgstr "Немає підготовлених ігор."
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.game.load"
+msgid "Nahrát"
+msgstr "Завантажити"
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.game.title"
+msgid "Připravené hry"
+msgstr "Підготовлені ігри"
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.game.type.loaded"
+msgid "Poslední nahraná na vestách"
+msgstr "Остання завантажена на жилети"
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.game.type.local"
+msgid "Z tabletu"
+msgstr "З планшета"
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.game.type.prepared"
+msgid "Připravená"
+msgstr "Підготовлена"
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.game.type.public"
+msgid "Z webu"
+msgstr "З вебсайту"
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.group.create"
+msgid "Vytvořit"
+msgstr "Створити"
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.group.detail"
+msgid "Zobrazit detail skupiny"
+msgstr "Показати деталі групи"
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.group.disable"
+msgid "Deaktivovat"
+msgstr "Деактивувати"
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.group.empty"
+msgid "Žádné aktivní skupiny."
+msgstr "Немає активних груп."
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.group.load"
+msgid "Nahrát na vesty"
+msgstr "Завантажити на жилети"
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.group.name"
+msgid "Název"
+msgstr "Назва"
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.group.nameRequired"
+msgid "Vyplňte název"
+msgstr "Введіть назву"
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.group.newName"
+msgid "Nová skupina"
+msgstr "Нова група"
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.group.noPlayers"
+msgid "Skupina zatím nemá hráče."
+msgstr "У групі ще немає гравців."
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.group.noTeams"
+msgid "Skupina ještě nehrála v týmech."
+msgstr "Група ще не грала командами."
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.group.pickPlayers"
+msgid "Vyberte hráče, které chcete nahrát."
+msgstr "Виберіть гравців, яких треба завантажити."
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.group.players"
+msgid "Zobrazit hráče skupiny"
+msgstr "Показати гравців групи"
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.group.showPlayers"
+msgid "Zobrazit hráče"
+msgstr "Показати гравців"
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.group.showTeams"
+msgid "Zobrazit týmy"
+msgstr "Показати команди"
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.group.skill"
+msgid "hodnocení %{skill}"
+msgstr "рейтинг %{skill}"
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.group.team"
+msgid "Vybrat tým %{team}"
+msgstr "Вибрати команду %{team}"
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.group.tooMany"
+msgid "Vybráno hráčů: %{count}, vest: %{vests}. Zbylí se nenahrají."
+msgstr "Вибрано гравців: %{count}, жилетів: %{vests}. Решта не завантажиться."
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.group.vest"
+msgid "vesta %{vest}"
+msgstr "жилет %{vest}"
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.groups"
+msgid "Skupiny"
+msgstr "Групи"
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.help.action"
+msgid "Co udělají"
+msgstr "Що роблять"
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.help.clearForm"
+msgid "Smaže celý formulář."
+msgstr "Очищає всю форму."
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.help.clearPlayer"
+msgid "Smaže hráče."
+msgstr "Видаляє гравця."
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.help.global"
+msgid "Globální"
+msgstr "Загальні"
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.help.help"
+msgid "Skryje / Zobrazí nápovědu."
+msgstr "Ховає / показує довідку."
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.help.keys"
+msgid "Klávesy"
+msgstr "Клавіші"
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.help.next"
+msgid "Přepne na dalšího hráče."
+msgstr "Переходить до наступного гравця."
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.help.player"
+msgid "Zadávání hráče"
+msgstr "Введення гравця"
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.help.playerNote"
+msgid "Aktivní pouze při zadávání jména hráče."
+msgstr "Діють лише під час введення імені гравця."
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.help.previous"
+msgid "Přepne na předchozího hráče."
+msgstr "Переходить до попереднього гравця."
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.help.send"
+msgid "Odeslat formulář. Nahraje / Spustí hru."
+msgstr "Надіслати форму. Завантажує / запускає гру."
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.help.sendNote"
+msgid "Jen když není vybrané žádné pole ani tlačítko."
+msgstr "Лише коли не вибрано жодного поля чи кнопки."
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.help.shortcuts"
+msgid "Klávesové zkratky"
+msgstr "Гарячі клавіші"
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.help.skillDown"
+msgid "Sníží herní úroveň hráče."
+msgstr "Знижує рівень гравця."
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.help.skillUp"
+msgid "Zvýší herní úroveň hráče."
+msgstr "Підвищує рівень гравця."
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.help.space"
+msgid "Mezerník"
+msgstr "Пробіл"
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.help.team"
+msgid "Nastaví tým hráče."
+msgstr "Призначає команду гравця."
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.help.title"
+msgid "Nápověda"
+msgstr "Довідка"
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.help.variations"
+msgid "Skryje / Zobrazí variace."
+msgstr "Ховає / показує варіації."
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.help.vip"
+msgid "Přepne nastavení VIP hráče."
+msgstr "Перемикає VIP гравця."
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.prepared"
+msgid "Připravené"
+msgstr "Підготовлені"
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.table.clean"
+msgid "Uvolnit"
+msgstr "Звільнити"
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.table.empty"
+msgid "Nejsou nastavené žádné stoly."
+msgstr "Столи не налаштовані."
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.table.load"
+msgid "Nahrát"
+msgstr "Завантажити"
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.table.occupied"
+msgid "Obsazený"
+msgstr "Зайнятий"
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.table.plan"
+msgid "Plánek stolů"
+msgstr "План столів"
+
+#: texts/catalog/drawers.neon
+msgctxt "drawers.tables"
+msgid "Stoly"
+msgstr "Столи"
 
 #: texts/catalog/game.neon
 msgctxt "game.control.label"
@@ -164,6 +547,161 @@ msgstr "Готово"
 msgctxt "game.ui.tone.warning"
 msgid "Upozornění"
 msgstr "Попередження"
+
+#: texts/catalog/live.neon
+msgctxt "live.agent.failed"
+msgid "Živá data nejsou dostupná"
+msgstr "Дані наживо недоступні"
+
+#: texts/catalog/live.neon
+msgctxt "live.agent.none"
+msgid "Bez agenta"
+msgstr "Без агента"
+
+#: texts/catalog/live.neon
+msgctxt "live.agent.offline"
+msgid "Odpojen"
+msgstr "Від'єднано"
+
+#: texts/catalog/live.neon
+msgctxt "live.agent.online"
+msgid "Připojen"
+msgstr "Під'єднано"
+
+#: texts/catalog/live.neon
+msgctxt "live.approx"
+msgid "Živé údaje jsou orientační, ne všechny zásahy dorazí. Platí výsledky po hře."
+msgstr "Живі дані орієнтовні, доходять не всі влучання. Дійсні результати після гри."
+
+#: texts/catalog/live.neon
+msgctxt "live.deathsColumn"
+msgid "Zasažen"
+msgstr "Уражень"
+
+#: texts/catalog/live.neon
+msgctxt "live.dropped"
+msgid "Zahozené události"
+msgstr "Відкинуті події"
+
+#: texts/catalog/live.neon
+msgctxt "live.droppedHint"
+msgid "Události, které agent zahodil neodeslané (zásahy ztracené jen tímto způsobem)"
+msgstr "Події, які агент відкинув невідправленими (єдиний спосіб втратити влучання)"
+
+#: texts/catalog/live.neon
+msgctxt "live.hitCount"
+msgid "Zásahy v přenosu"
+msgstr "Влучання в трансляції"
+
+#: texts/catalog/live.neon
+msgctxt "live.hitsColumn"
+msgid "Zásahy"
+msgstr "Влучання"
+
+#: texts/catalog/live.neon
+msgctxt "live.incomplete"
+msgid "Neúplné údaje od %{since}"
+msgstr "Неповні дані з %{since}"
+
+#: texts/catalog/live.neon
+msgctxt "live.interrupted"
+msgid "Přenos přerušen, agent neodpovídá"
+msgstr "Передачу перервано, агент не відповідає"
+
+#: texts/catalog/live.neon
+msgctxt "live.lost"
+msgid "Ztracené události"
+msgstr "Втрачені події"
+
+#: texts/catalog/live.neon
+msgctxt "live.lostHint"
+msgid "Události, které agent očísloval, ale nedorazily"
+msgstr "Події, які агент пронумерував, але вони не надійшли"
+
+#: texts/catalog/live.neon
+msgctxt "live.merged"
+msgid "Sloučené snímky"
+msgstr "Об'єднані знімки"
+
+#: texts/catalog/live.neon
+msgctxt "live.mergedHint"
+msgid "Snímky nahrazené novějším před odesláním (neškodné)"
+msgstr "Знімки, замінені новішим перед надсиланням (безпечно)"
+
+#: texts/catalog/live.neon
+msgctxt "live.noRanking"
+msgid "Pořadí zatím není k dispozici"
+msgstr "Рейтинг поки що недоступний"
+
+#: texts/catalog/live.neon
+msgctxt "live.phase.entry"
+msgid "Vstup do arény"
+msgstr "Вхід на арену"
+
+#: texts/catalog/live.neon
+msgctxt "live.phase.idle"
+msgid "Konzole je volná"
+msgstr "Консоль вільна"
+
+#: texts/catalog/live.neon
+msgctxt "live.phase.none"
+msgid "Žádná hra neběží"
+msgstr "Жодна гра не триває"
+
+#: texts/catalog/live.neon
+msgctxt "live.phase.over"
+msgid "Hra skončila"
+msgstr "Гру завершено"
+
+#: texts/catalog/live.neon
+msgctxt "live.phase.playing"
+msgid "Hra běží"
+msgstr "Гра триває"
+
+#: texts/catalog/live.neon
+msgctxt "live.phase.results"
+msgid "Čekání na výsledky"
+msgstr "Очікування результатів"
+
+#: texts/catalog/live.neon
+msgctxt "live.phase.setup"
+msgid "Příprava hry"
+msgstr "Підготовка гри"
+
+#: texts/catalog/live.neon
+msgctxt "live.ranking"
+msgid "Pořadí"
+msgstr "Рейтинг"
+
+#: texts/catalog/live.neon
+msgctxt "live.remaining"
+msgid "Zbývá"
+msgstr "Залишилось"
+
+#: texts/catalog/live.neon
+msgctxt "live.scoreColumn"
+msgid "Body"
+msgstr "Бали"
+
+#: texts/catalog/live.neon
+msgctxt "live.startsIn"
+msgid "Start za"
+msgstr "Старт за"
+
+#: texts/catalog/live.neon
+msgctxt "live.teamHits"
+msgid "Zásahy: %{count}"
+msgstr "Влучання: %{count}"
+
+#: texts/catalog/live.neon
+msgctxt "live.title"
+msgid "Živý přenos hry"
+msgstr "Пряма трансляція гри"
+
+#: texts/catalog/live.neon
+msgctxt "live.unscored"
+msgid "U této hry se body živě nepočítají"
+msgstr "Для цієї гри бали наживо не рахуються"
 
 #: texts/catalog/packs.neon
 msgctxt "packs.batteryHistory"
@@ -409,6 +947,91 @@ msgstr "Скасувати"
 msgctxt "packs.vest"
 msgid "Vesta"
 msgstr "Жилет"
+
+#: texts/catalog/payments.neon
+msgctxt "payments.cancel"
+msgid "Zrušit"
+msgstr "Скасувати"
+
+#: texts/catalog/payments.neon
+msgctxt "payments.counts"
+msgid "Zaplaceno/Odehráno"
+msgstr "Оплачено/Зіграно"
+
+#: texts/catalog/payments.neon
+msgctxt "payments.empty"
+msgid "Skupina zatím nemá hráče."
+msgstr "У групі ще немає гравців."
+
+#: texts/catalog/payments.neon
+msgctxt "payments.paid"
+msgid "Zaplaceno"
+msgstr "Оплачено"
+
+#: texts/catalog/payments.neon
+msgctxt "payments.played"
+msgid "Odehráno:"
+msgstr "Зіграно:"
+
+#: texts/catalog/payments.neon
+msgctxt "payments.player"
+msgid "Hráč"
+msgstr "Гравець"
+
+#: texts/catalog/payments.neon
+msgctxt "payments.priceGroup"
+msgid "Cenová kategorie"
+msgstr "Цінова категорія"
+
+#: texts/catalog/payments.neon
+msgctxt "payments.priceOf"
+msgid "Cenová kategorie hráče %{name}"
+msgstr "Цінова категорія гравця %{name}"
+
+#: texts/catalog/payments.neon
+msgctxt "payments.print"
+msgid "Tisknout"
+msgstr "Друкувати"
+
+#: texts/catalog/payments.neon
+msgctxt "payments.select"
+msgid "Vybrat hráče %{name}"
+msgstr "Вибрати гравця %{name}"
+
+#: texts/catalog/payments.neon
+msgctxt "payments.selectAll"
+msgid "Vybrat všechny"
+msgstr "Вибрати всіх"
+
+#: texts/catalog/payments.neon
+msgctxt "payments.setAll"
+msgid "Nastavit všem"
+msgstr "Встановити всім"
+
+#: texts/catalog/payments.neon
+msgctxt "payments.settled"
+msgid "zaplaceno"
+msgstr "оплачено"
+
+#: texts/catalog/payments.neon
+msgctxt "payments.title"
+msgid "Detail skupiny - %{name}"
+msgstr "Деталі групи - %{name}"
+
+#: texts/catalog/payments.neon
+msgctxt "payments.toPay"
+msgid "Zbývá zaplatit:"
+msgstr "До сплати:"
+
+#: texts/catalog/payments.neon
+msgctxt "payments.total"
+msgid "Celkem:"
+msgstr "Разом:"
+
+#: texts/catalog/payments.neon
+msgctxt "payments.unpaid"
+msgid "Nezaplaceno:"
+msgstr "Не оплачено:"
 
 #: texts/catalog/setup.neon
 msgctxt "setup.clearAll"

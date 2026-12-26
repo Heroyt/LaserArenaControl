@@ -1,0 +1,139 @@
+/* AppPreparedGames: the prepared games as today's cards with a thick border in the source's colour. */
+@layer reset, tokens, base, layout, components, utilities;
+
+@layer components {
+    .app-prepared-games {
+        display: grid;
+        gap: var(--space-m);
+        justify-items: start;
+    }
+
+    .app-prepared-games__empty {
+        color: var(--text-muted);
+    }
+
+    .app-prepared-games__list {
+        display: grid;
+        gap: var(--space-l);
+        justify-self: stretch;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        container: app-prepared-games / inline-size;
+    }
+
+    .app-prepared-games__card {
+        --_tone: var(--text);
+
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas:
+            'type type'
+            'name actions'
+            'players players';
+        align-items: end;
+        gap: var(--space-xs);
+        padding: var(--space-m);
+        border: 0.25rem solid var(--_tone);
+        border-radius: var(--radius-surface);
+    }
+
+    .app-prepared-games__card[data-type='user-local'] {
+        --_tone: var(--accent);
+    }
+
+    .app-prepared-games__card[data-type='user-public'] {
+        --_tone: var(--lac-info);
+    }
+
+    .app-prepared-games__card[data-type='loaded'] {
+        --_tone: var(--success);
+    }
+
+    .app-prepared-games__type {
+        grid-area: type;
+        display: flex;
+        align-items: center;
+        gap: var(--space-2xs);
+        margin: 0;
+        color: var(--text-muted);
+        font-size: var(--step--1);
+        font-weight: 600;
+    }
+
+    .app-prepared-games__name {
+        grid-area: name;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--space-2xs);
+        overflow-wrap: anywhere;
+    }
+
+    .app-prepared-games__group {
+        margin: 0;
+        font-size: var(--step-1);
+        overflow-wrap: anywhere;
+    }
+
+    .app-prepared-games__mode-name {
+        display: flex;
+        align-items: center;
+        min-block-size: var(--control-min-block-size);
+        padding-inline: var(--field-padding-inline);
+        border: thin solid var(--border);
+        border-radius: var(--radius-control);
+        background: var(--surface-raised);
+    }
+
+    .app-prepared-games__actions {
+        grid-area: actions;
+        display: flex;
+    }
+
+    .app-prepared-games__actions > :first-child {
+        border-start-end-radius: 0;
+        border-end-end-radius: 0;
+    }
+
+    .app-prepared-games__actions > :last-child {
+        border-start-start-radius: 0;
+        border-end-start-radius: 0;
+    }
+
+    .app-prepared-games__players {
+        grid-area: players;
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-xs);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .app-prepared-games__player {
+        max-inline-size: 100%;
+        padding: var(--space-3xs) var(--space-xs);
+        border-radius: var(--radius-small);
+        background: var(--team-color, var(--lac-secondary));
+        color: var(--team-text, var(--lac-secondary-contrast));
+        font-size: 0.75rem;
+        font-weight: 700;
+        overflow-wrap: anywhere;
+    }
+
+    /* Narrow panel: the buttons under the name, which gets the whole width. */
+    @container app-prepared-games (width < 18rem) {
+        .app-prepared-games__card {
+            grid-template-areas:
+                'type type'
+                'name name'
+                'players players'
+                'actions actions';
+            padding: var(--space-xs);
+        }
+
+        .app-prepared-games__actions {
+            justify-self: end;
+        }
+    }
+}

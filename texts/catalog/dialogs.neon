@@ -1,0 +1,26 @@
+# Texts of the dialogs of the new game page: player search, downloading of results, music overview, battery pack notice.
+dialogs:
+	search:
+		title: 'Vyhledat hráče'
+		label: 'Hledat...'
+		placeholder: 'Jméno, e-mail, kód hráče'
+		searching: 'Hledá se...'
+		none: 'Žádný hráč nenalezen.'
+		results: 'Registrovaní hráči'
+		found:
+			one: 'Nalezen %{count} hráč'
+			plural: 'Nalezeno hráčů: %{count}'
+	download:
+		title: 'Stahují se výsledky'
+		text: 'Systém detekoval nedokončené stahování z výsledků. Zkontrolujte vesty a případně klikněte na „Opakovat“.'
+		cancelText: 'Při kliknutí na „Zrušit“ se výsledky z vest nestáhnou.'
+		retry: 'Opakovat'
+		cancel: 'Zrušit'
+		wait: 'Tlačítka se odemknou za %{seconds} s.'
+		unlocked: 'Tlačítka jsou odemčená.'
+	music:
+		title: 'Hudební módy'
+		empty: 'Žádná veřejná hudba.'
+	pack:
+		status: 'Stav vest'
+		hide: 'Skrýt'

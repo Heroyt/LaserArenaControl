@@ -1,0 +1,124 @@
+/* AppMusicModes: today's dark cards with blurred art, white icon and name; the whole card picks, a member over it. */
+@layer reset, tokens, base, layout, components, utilities;
+
+@layer components {
+    .app-music-modes__empty {
+        color: var(--text-muted);
+    }
+
+    .app-music-modes__cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+        gap: var(--space-m);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .app-music-modes__card {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--space-2xs);
+        min-block-size: 8rem;
+        padding: var(--space-m);
+        border-radius: 1rem;
+        background: var(--lac-card);
+        color: var(--color-white);
+        overflow: hidden;
+        isolation: isolate;
+    }
+
+    .app-music-modes__background {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        inline-size: 100%;
+        block-size: 100%;
+        object-fit: cover;
+        filter: blur(0.3125rem) brightness(0.6);
+    }
+
+    .app-music-modes__icon {
+        inline-size: 2.5rem;
+        block-size: 2.5rem;
+        background: currentcolor;
+        mask: var(--icon, none) left center / contain no-repeat;
+    }
+
+    .app-music-modes__image-icon {
+        max-inline-size: 100%;
+        block-size: 2.5rem;
+        object-fit: contain;
+    }
+
+    .app-music-modes__name,
+    .app-music-modes__member {
+        padding: 0;
+        border: 0;
+        background: none;
+        color: inherit;
+        font-family: var(--font-body);
+        font-weight: 700;
+        text-align: start;
+        overflow-wrap: anywhere;
+        cursor: pointer;
+    }
+
+    .app-music-modes__name {
+        font-size: var(--step-3);
+        line-height: 1.2;
+    }
+
+    .app-music-modes__name::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+    }
+
+    .app-music-modes__name:focus-visible {
+        box-shadow: none;
+        outline: none;
+    }
+
+    .app-music-modes__card:has(> .app-music-modes__name:focus-visible) {
+        outline: 0.1875rem solid var(--focus-ring);
+        outline-offset: 0.125rem;
+    }
+
+    .app-music-modes__members {
+        display: grid;
+        justify-items: start;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .app-music-modes__member {
+        position: relative;
+        min-block-size: var(--control-min-block-size);
+        font-size: var(--step-1);
+        font-weight: 400;
+    }
+
+    .app-music-modes__member:focus-visible {
+        outline: 0.125rem solid var(--color-white);
+        outline-offset: 0.125rem;
+    }
+
+    @media (hover: hover) {
+        .app-music-modes__member:hover,
+        .app-music-modes__name:hover {
+            text-decoration: underline;
+        }
+    }
+
+    @media (forced-colors: active) {
+        .app-music-modes__icon {
+            forced-color-adjust: none;
+            background-color: var(--system-text);
+        }
+    }
+}

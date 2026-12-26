@@ -1,0 +1,93 @@
+/*
+ * AppGroupRow: order, tick, name, vest and rating in a line. In a narrow list (the container of AppGroups) the vest and
+ * the rating go under the name, so that a name is not cut into pieces.
+ */
+@layer reset, tokens, base, layout, components, utilities;
+
+@layer components {
+    .app-group-row {
+        display: grid;
+        grid-template-columns: 2.5rem auto minmax(0, 1fr) auto auto;
+        align-items: center;
+        gap: var(--space-xs);
+        min-block-size: var(--control-min-block-size);
+        padding: var(--space-2xs) var(--space-s);
+        cursor: pointer;
+    }
+
+    .app-group-row input {
+        inline-size: 1.125rem;
+        block-size: 1.125rem;
+        margin: 0;
+        accent-color: var(--accent);
+    }
+
+    .app-group-row__counter {
+        font-weight: 700;
+    }
+
+    .app-group-row__player {
+        overflow-wrap: anywhere;
+    }
+
+    .app-group-row__vest,
+    .app-group-row__skill {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: var(--space-3xs);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .app-group-row__skill {
+        min-inline-size: 3.5rem;
+    }
+
+    .app-group-row__vest-icon {
+        inline-size: 1rem;
+        block-size: 1rem;
+        background: currentcolor;
+        mask: url('../../../../icons/Vesta.svg') center / contain no-repeat;
+    }
+
+    @media (forced-colors: active) {
+        .app-group-row__vest-icon {
+            forced-color-adjust: none;
+            background-color: var(--system-text);
+        }
+    }
+
+    @container app-groups (width < 22rem) {
+        .app-group-row {
+            grid-template-columns: auto auto minmax(0, 1fr);
+            grid-template-areas:
+                'tick player player'
+                'tick vest skill';
+            row-gap: 0;
+            padding-inline: var(--space-xs);
+        }
+
+        .app-group-row input {
+            grid-area: tick;
+        }
+
+        .app-group-row__counter {
+            display: none;
+        }
+
+        .app-group-row__player {
+            grid-area: player;
+        }
+
+        .app-group-row__vest {
+            grid-area: vest;
+            justify-content: flex-start;
+        }
+
+        .app-group-row__skill {
+            grid-area: skill;
+            justify-content: flex-start;
+            min-inline-size: 0;
+        }
+    }
+}

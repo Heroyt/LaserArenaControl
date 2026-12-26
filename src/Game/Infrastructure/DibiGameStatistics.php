@@ -65,18 +65,17 @@ final readonly class DibiGameStatistics implements GameStatistics
     }
 
     public function places(GameFilter $filter): PlayerPlaces {
-        $rows = QueryRows::fetch(
-            $this->db,
-            'SELECT %n FROM [games] [g] JOIN [game_players] [p] ON [p.game_id] = [g.id] WHERE %and',
-            array_map(static fn (PlayerValue $value): string => 'p.' . $value->value, PlayerValue::cases()),
-            $this->sql->conditions($filter),
-        );
+        // Grouped in the database: a long period has many players but few different amounts
+        $conditions = $this->sql->conditions($filter);
+        $parts = $args = [];
+        foreach (PlayerValue::cases() as $value) {
+            $parts[] = 'SELECT %s AS [value], %n AS [amount], COUNT(*) AS [players]
+                FROM [games] [g] JOIN [game_players] [p] ON [p.game_id] = [g.id] WHERE %and GROUP BY [amount]';
+            array_push($args, $value->value, 'p.' . $value->value, $conditions);
+        }
         $counts = [];
-        foreach ($rows as $row) {
-            foreach (PlayerValue::cases() as $value) {
-                $amount = $row->int($value->value);
-                $counts[$value->value][$amount] = ($counts[$value->value][$amount] ?? 0) + 1;
-            }
+        foreach (QueryRows::fetch($this->db, implode(' UNION ALL ', $parts), ...$args) as $row) {
+            $counts[PlayerValue::from($row->string('value'))->value][$row->int('amount')] = $row->int('players');
         }
 
         return new PlayerPlaces($counts);

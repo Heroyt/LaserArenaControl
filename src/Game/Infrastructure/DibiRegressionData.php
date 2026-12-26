@@ -26,7 +26,8 @@ final readonly class DibiRegressionData implements RegressionData
             $this->db,
             'SELECT AVG(%n) AS [value], [t.size] AS [teammates], [e.size] AS [enemies],
                     TIMESTAMPDIFF(MINUTE, [g.start], [g.end]) AS [game_length]
-             FROM [games] [g]
+             FROM (SELECT [id], [system], [start], [end], [mode_code], [mode_name],
+                          COALESCE(JSON_VALUE([meta], %s), [game_type]) AS [game_type] FROM [games]) [g]
              LEFT JOIN [game_legacy_modes] [m] ON [m.game_id] = [g.id]
              JOIN [game_modes] [mode] ON [mode.id_mode] = COALESCE([m.mode_id], IF([g.game_type] = %s, 1, 2))
              JOIN [game_players] [p] ON [p.game_id] = [g.id]
@@ -37,6 +38,7 @@ final readonly class DibiRegressionData implements RegressionData
              WHERE [g.system] = %s AND [g.end] IS NOT NULL AND [g.game_type] = %s AND %and
              GROUP BY [g.id], [e.size], [t.size]',
             'p.' . $value->value,
+            '$.legacy.gameType',
             GameType::Team->value,
             System::Evo5->value,
             $type->value,

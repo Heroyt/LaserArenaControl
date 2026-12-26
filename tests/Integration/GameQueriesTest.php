@@ -174,8 +174,15 @@ final class GameQueriesTest extends TestCase
             'DELETE FROM [game_legacy_modes] WHERE [game_id] = (SELECT [id] FROM [games] WHERE [code] = %s)',
             $modeless,
         );
+        $without = [$modeless];
+        foreach (array_keys(self::games()) as $name) {
+            $values = $this->legacyValues($name);
+            if ($values['mode'] === null) {
+                $without[] = $values['code'];
+            }
+        }
         self::assertEqualsCanonicalizing(
-            array_unique([...$this->legacyCodes('[id_mode] IN %in', $rankable, fields: ['id_mode']), $modeless]),
+            array_values(array_unique([...$this->legacyCodes('[id_mode] IN %in', $rankable, fields: ['id_mode']), ...$without])),
             $this->codes(new GameFilter(rankable: true, orWithoutMode: true)),
         );
         $mode = (int) DB::select('evo5_games', '[id_mode]')->where('[code] = %s', $paired)->fetchSingle(false);
@@ -321,6 +328,7 @@ final class GameQueriesTest extends TestCase
         DB::update('evo6_games', ['start' => $at('12:00'), 'end' => $at('12:15')], ['code = %s', $world->code('evo6')]);
         DB::update('evo5_games', ['start' => $at('13:00'), 'end' => null], ['code = %s', $world->code('unfinished')]);
         DB::update('evo5_games', ['sync' => true], ['code = %s', $world->code('bases')]);
+        $this->makeEveryoneHisOwnTeam('deathmatch');
 
         DB::insert(GameGroup::TABLE, ['name' => 'Query test', 'active' => true]);
         $group = DB::getInsertId();
@@ -337,6 +345,25 @@ final class GameQueriesTest extends TestCase
 
         ModelRepository::clearInstances();
         return ['group' => $group, 'music' => $music, 'tournament' => $tournament];
+    }
+
+    /**
+     * A team game with a solo title and one player in every team, as old arenas have them: the migration makes it a solo
+     * game, the legacy screens and regression models take it for a team one.
+     */
+    private function makeEveryoneHisOwnTeam(string $name): void {
+        $game = DB::select('evo5_games', '[id_game]')->where('[code] = %s', $this->world()->code($name))->fetchSingle(false);
+        DB::update('evo5_games', ['mode_name' => 'SOLO'], ['[id_game] = %i', $game]);
+        $taken = [];
+        $color = 10;
+        foreach (DB::select('evo5_players', '[id_player], [id_team]')->where('[id_game] = %i', $game)->fetchAll(cache: false) as $player) {
+            if (isset($taken[$player->id_team])) {
+                DB::insert('evo5_teams', ['id_game' => $game, 'color' => $color, 'name' => 'Team ' . $color, 'score' => 0, 'position' => 0]);
+                DB::update('evo5_players', ['id_team' => DB::getInsertId()], ['[id_player] = %i', $player->id_player]);
+                $color++;
+            }
+            $taken[$player->id_team] = true;
+        }
     }
 
     private static function clearCaches(): void {
@@ -422,7 +449,7 @@ final class GameQueriesTest extends TestCase
             'start'    => $game->start?->format('Y-m-d H:i:s'),
             'end'      => $game->end?->format('Y-m-d H:i:s'),
             // The one thing the migration decides anew: a game nobody played in a team becomes a solo game
-            'type'     => $name === 'evo6-noone' ? 'SOLO' : $game->game_type,
+            'type'     => $name === 'evo6-noone' || $name === 'deathmatch' ? 'SOLO' : $game->game_type,
             'modeName' => $game->mode_name,
             'mode'     => $game->id_mode,
             'group'    => $game->id_group,

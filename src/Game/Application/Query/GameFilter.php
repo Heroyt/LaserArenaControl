@@ -14,7 +14,7 @@ use Lsr\LgDomain\Game\System;
 final readonly class GameFilter
 {
     /**
-     * @param list<System>|null $systems
+     * @param list<System>|null $systems Null takes every system the arena supports, an empty list none
      * @param DateTimeInterface|null $from First day the games may start on (the time of day is ignored)
      * @param DateTimeInterface|null $to Last day the games may start on
      * @param bool $finished Only games that have ended

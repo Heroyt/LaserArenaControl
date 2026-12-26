@@ -13,7 +13,13 @@ export class HttpError extends Error {
     }
 }
 
-export type RequestOptions = { method?: 'GET' | 'POST' | 'DELETE'; body?: Record<string, unknown>; signal?: AbortSignal };
+export type RequestOptions = {
+    method?: 'GET' | 'POST' | 'DELETE';
+    body?: Record<string, unknown>;
+    signal?: AbortSignal;
+    /** The request goes on when the page is left (a save made while leaving). */
+    keepalive?: boolean;
+};
 
 /** The decoded JSON (or the text) of a 2xx response; rejects with `HttpError` otherwise. */
 export async function request<T>(url: string, options: RequestOptions = {}): Promise<T> {
@@ -24,6 +30,7 @@ export async function request<T>(url: string, options: RequestOptions = {}): Pro
         headers,
         body: options.body === undefined ? undefined : JSON.stringify(options.body),
         signal: options.signal,
+        keepalive: options.keepalive,
     });
     const body: unknown = response.headers.get('Content-Type')?.includes('application/json') ? await response.json() : await response.text();
     if (response.ok) return body as T;

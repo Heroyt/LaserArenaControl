@@ -33,9 +33,18 @@ test('Vest status › a change is saved at once, the note a moment after typing,
         .toEqual([{ vest: { '102': { status: 'playable', info: '' } } }, { vest: { '102': { status: 'playable', info: 'Řemínek' } } }]);
 });
 
+test('Vest status › a note typed just before the page is left is sent at once', async ({ page }) => {
+    const sent = await open(page);
+    await page.locator('[data-vest="2"]').getByRole('button', { name: /Stav vesty/ }).click();
+    await page.getByRole('dialog', { name: /2/ }).getByRole('textbox').fill('Utržený pásek');
+    // A real reload cannot show it: the browser does not report a request made while it leaves.
+    await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pagehide')));
+    await expect.poll(() => sent.map((request) => request.body), { timeout: 500 }).toEqual([{ vest: { '102': { status: 'ok', info: 'Utržený pásek' } } }]);
+});
+
 test('Players › a suggestion picked under the name makes the row a registered player', async ({ page }) => {
     const asked: string[] = [];
-    await open(page, {
+    const sent = await open(page, {
         answers: {
             '/players/find': (route) => {
                 asked.push(new URL(route.request().url()).searchParams.get('search')!);
@@ -45,11 +54,12 @@ test('Players › a suggestion picked under the name makes the row a registered 
     });
     await name(page, 1).pressSequentially('Alp', { delay: 20 });
     await expect(page.getByRole('listbox').getByRole('option')).toHaveCount(2);
-    // Enter takes the marked suggestion, and never loads the game.
-    await name(page, 1).press('ArrowDown');
+    // As today, the first suggestion is marked: Enter takes it, and never loads the game.
     await name(page, 1).press('Enter');
     await expect(name(page, 1)).toHaveValue('Alpha Test');
+    await page.waitForTimeout(100);
     expect(asked).toEqual(['Alp']);
+    expect(sent).toEqual([]);
 });
 
 test('Players › the search looks here and in LaserLiga, lists a player once, and picks into the row', async ({ page }) => {

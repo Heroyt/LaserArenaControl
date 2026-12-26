@@ -17,11 +17,12 @@
         text-align: center;
     }
 
+    /* A width of its own: following the heading's word, it cut the longer default names (Ukrainian, at 1366). */
     .app-team-names__list {
         display: grid;
         gap: var(--space-xs);
-        inline-size: 100%;
-        max-inline-size: 16rem;
+        inline-size: 14rem;
+        max-inline-size: 100%;
     }
 
     .app-team-names__team {

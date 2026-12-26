@@ -9,12 +9,13 @@
         font-weight: var(--weight-heading);
     }
 
+    /* Joined also in a narrow column: the words wrap inside the buttons, as in today's button group. */
     .app-gates-buttons__group {
         display: flex;
-        flex-wrap: wrap;
     }
 
     .app-gates-buttons__group .app-button {
+        min-inline-size: 0;
         border-radius: 0;
     }
 

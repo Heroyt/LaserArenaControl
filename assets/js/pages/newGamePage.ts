@@ -14,7 +14,8 @@ export type Sent = { method: string; url: string; body: unknown };
 export type Status = 'STANDBY' | 'ARMED' | 'PLAYING' | 'DOWNLOAD' | 'DOWNLOADING';
 
 export interface Server {
-    locale?: 'en_US';
+    /** Czech without it. */
+    locale?: 'en_US' | 'uk_UA' | 'fr_FR';
     theme?: 'light' | 'dark';
     /** What the console says; a change shows with the next read. */
     status?: Status;
@@ -89,7 +90,7 @@ export function props(server: Server = {}) {
             { id: 2, name: 'Evo6' },
         ],
         vests,
-        teams: all.map((key) => ({ key, color: COLOURS[key], textColor: '#000000', defaultName: TEAMS[locale][key] })),
+        teams: all.map((key) => ({ key, color: COLOURS[key], textColor: '#000000', defaultName: (TEAMS[locale] ?? TEAMS.cs_CZ)[key] })),
         modes: [
             {
                 id: 1,

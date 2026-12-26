@@ -69,13 +69,14 @@
         outline-offset: 0.125rem;
     }
 
+    /* Joined also in a narrow column: the words wrap inside the buttons, as in today's button group. */
     .app-random-teams__buttons {
         display: flex;
-        flex-wrap: wrap;
         justify-content: center;
     }
 
     .app-random-teams__buttons .app-button {
+        min-inline-size: 0;
         border-radius: 0;
     }
 

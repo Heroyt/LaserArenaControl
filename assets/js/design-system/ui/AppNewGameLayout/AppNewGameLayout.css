@@ -100,6 +100,27 @@
         max-inline-size: max-content;
     }
 
+    /* Anything wider than a phone keeps all four on one line, as today: the selects and the label give way. */
+    @media (width >= 36rem) {
+        .app-new-game-layout__area[data-area='vestsBar'] {
+            flex-wrap: nowrap;
+        }
+
+        .app-new-game-layout__area[data-area='vestsBar'] > .app-select {
+            flex: 0 1 auto;
+        }
+
+        .app-new-game-layout__area[data-area='vestsBar'] > .app-max-skill {
+            flex: 1 1 auto;
+            min-inline-size: min-content;
+        }
+    }
+
+    /* The game's buttons look how wide they are (AppGameControls). */
+    .app-new-game-layout__area[data-area='controls'] {
+        container-type: inline-size;
+    }
+
     .app-new-game-layout__area[data-area='vests'] {
         grid-area: vests;
     }
@@ -173,7 +194,7 @@
                 'vestsBar vestsBar vestsBar vestsBar vestsBar vestsBar mode mode mode music music music'
                 'vests vests vests vests vests vests variations variations variations variations variations variations'
                 'vests vests vests vests vests vests random random random random random random'
-                'vests vests vests vests vests vests . . teams teams . .'
+                'vests vests vests vests vests vests . teams teams teams teams .'
                 'vests vests vests vests vests vests . . . . . .';
         }
     }

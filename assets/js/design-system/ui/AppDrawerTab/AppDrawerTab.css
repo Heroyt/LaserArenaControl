@@ -9,7 +9,8 @@
         gap: var(--space-2xs);
         inline-size: 2rem;
         min-block-size: 9rem;
-        padding: var(--space-xs) 0;
+        /* The next tab covers this much of its end (below): a long word stays clear of it. */
+        padding: var(--space-xs) 0 1.35rem;
         border: 0;
         border-radius: 1rem 0 0 1rem;
         background: var(--danger);
@@ -46,6 +47,7 @@
     @media (width < 36rem) {
         .app-drawer-tab {
             min-block-size: var(--control-min-block-size);
+            padding-block-end: var(--space-xs);
         }
 
         /* Without the word a tab is short: covering it would leave too little to press. */

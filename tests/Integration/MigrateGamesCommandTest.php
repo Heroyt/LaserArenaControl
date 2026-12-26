@@ -261,11 +261,15 @@ final class MigrateGamesCommandTest extends TestCase
             self::assertNotNull($migrated);
             self::assertSame([$music, $keptGroup, $user], [(int) $migrated->music_id, (int) $migrated->group_id, (int) $migrated->user_id]);
             self::assertSame($code, $match());
-            (new TableGameLinks())->reconcile();
-            self::assertSame($table, (int) $linked(), 'The installer keeps the link taken over');
-
             $verify = $this->run_(['--verify' => true] + $options);
             self::assertSame(Command::SUCCESS, $verify->getStatusCode(), $verify->getDisplay());
+
+            // A game of the same start with another result is no copy: a stale link of it to the same table goes
+            $this->storeCopy($older, 'migration-different', scoreAdded: 100);
+            DB::insert('table_games', ['code' => 'migration-different', 'id_table' => $table]);
+            (new TableGameLinks())->reconcile();
+            self::assertSame($table, (int) $linked(), 'The installer keeps the link taken over');
+            self::assertNull(DB::query('SELECT [id_table] FROM [table_games] WHERE [code] = %s', 'migration-different')->fetchSingle());
         } finally {
             DB::delete('evo5_games', ['1 = 1']);
             DB::query('ALTER TABLE [evo5_games] DROP INDEX [start], ADD UNIQUE INDEX [start] ([start])');

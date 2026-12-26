@@ -1,5 +1,7 @@
 {
   "solid": [
+    "tablet-screen-button",
+    "globe",
     "wrench", "circle-xmark", "battery-empty", "rotate-left", "caret-down", "floppy-disk", "spinner",
     "sort",
     "sort-up",

@@ -26,8 +26,6 @@ class NewGameParams extends TemplateParameters
      */
     public ?Game $loadGame = null;
     public ?System $system = null;
-    /** Whether the system's agent reports its packs, so that the page shows their signs. */
-    public bool $packs = false;
     /** @var System[] */
     public array $systems = [];
     /** @var Vest[] */
@@ -44,8 +42,6 @@ class NewGameParams extends TemplateParameters
     public array $musicGroups = [];
     /** @var Playlist[] */
     public array $playlists = [];
-    /** @var string[] */
-    public array $gateActions = [];
 
     /** @var PriceGroup[] */
     public array $priceGroups = [];

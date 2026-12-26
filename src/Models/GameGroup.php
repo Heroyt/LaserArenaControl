@@ -167,16 +167,6 @@ class GameGroup extends BaseModel implements GameGroupInterface
         return parent::save();
     }
 
-    /**
-     * Hide the group. Only that column is written: a caller whose model was read before a later save (the arena's cron,
-     * cleaning a table) must not write the old payments back with it.
-     */
-    public function deactivate(): void {
-        DB::getConnection()->update(self::TABLE, ['active' => false], ['[id_group] = %i', $this->id]);
-        $this->active = false;
-        $this->clearCache();
-    }
-
     public function jsonSerialize(): array {
         $data = parent::jsonSerialize();
         $data['meta'] = $this->getMeta();

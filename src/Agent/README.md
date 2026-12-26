@@ -182,7 +182,7 @@ transport) reads `GET /api/live/{system id}`, at once when the hub pushes an upd
   starts to be played. The imported result of the game is recognised by the file name the events carry.
 - **Operator panel** on the control page (`assets/js/design-system/ui/AppLivePanel/`, `assets/js/new-game/useLivePanel.ts`): the
   connection state of the system's agent (`GET /api/agents`), phase, clock, ranking and the lost, dropped and merged event counters. It
-  starts polling only for a system that has an agent and folds its body away while no game is in the arena.
+  starts polling only for a system that has an agent, and starts folded on every load until the operator opens it.
 
 ## Result upload
 

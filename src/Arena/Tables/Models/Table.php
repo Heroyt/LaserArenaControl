@@ -71,7 +71,8 @@ class Table extends BaseModel
      */
     public function clean(): bool {
         if (isset($this->group)) {
-            $this->group->deactivate();
+            $this->group->active = false;
+            $this->group->save();
         }
         $this->group = null;
         return $this->save();

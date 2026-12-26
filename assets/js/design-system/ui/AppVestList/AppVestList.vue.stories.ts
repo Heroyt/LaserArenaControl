@@ -219,7 +219,7 @@ export const Stavy: Story = {
                                 }),
                             ]),
                             caption('Mód bez týmů'),
-                            listOf({ vests: [vest(1), vest(12)], players: { 1: player({ name: 'Alpha' }) }, solo: true }),
+                            listOf({ vests: [vest(1), vest(12)], players: { 1: player({ name: 'Alpha', team: 2 }) }, solo: true }),
                             inLanguage('de_DE', () =>
                                 listOf({
                                     vests: [vest(1), vest(2), vest(3)],

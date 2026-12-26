@@ -82,6 +82,13 @@ export function memoryStorage(entries: Record<string, string> = {}): Storage {
     } as Storage;
 }
 
+/** The colour each vest's row shows, '' for none: what the old page wrote on the vest's number cell. */
+export const shownColours = (form: GameForm, offer: FormCatalog = catalog()): string[] =>
+    offer.vests.map(({ num }) => {
+        const team = form.entries.value[num]!.team;
+        return team === null ? '' : offer.teams[team]!.color;
+    });
+
 export const newForm = (offer: MaybeRefOrGetter<FormCatalog> = catalog(), storage: Storage = memoryStorage()): GameForm =>
     useGameForm(offer, storage);
 

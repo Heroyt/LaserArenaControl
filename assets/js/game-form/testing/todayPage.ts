@@ -206,6 +206,8 @@ export function openToday(catalog: FormCatalog) {
         birthday: (vest: number) => check(radio(vest, 'birthday', 1)),
         clearAll: () => element<HTMLButtonElement>('#clear-all').click(),
         clearRow: (vest: number) => element<HTMLButtonElement>(`.vest-row[data-vest="${vest}"] .clear`).click(),
+        /** The colour of the vest's number cell, '' without one. */
+        colour: (vest: number) => element<HTMLElement>(`.vest-row[data-vest="${vest}"] .vest-num`).style.backgroundColor,
         /** A row dragged onto another and dropped; the plugin swaps them 50 ms later. */
         swap(from: number, to: number) {
             const rowOf = (vest: number) => element<HTMLElement>(`.vest-row[data-vest="${vest}"]`);

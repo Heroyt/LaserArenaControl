@@ -13,6 +13,8 @@ export interface GameMode {
     type: 'TEAM' | 'SOLO';
     /** The team colours the mode allows. */
     teams: TeamKey[];
+    /** The colour the mode's own load rule puts every player in, whatever `teams` allow (solo T.M.A.: red). */
+    loadTeam?: TeamKey | null;
     variations: ModeVariation[];
     /** The mode's own rules of the form: `CustomLoadMode::getNewGameScriptToRun()`. */
     script: '' | 'barvicky' | 'gladiator';

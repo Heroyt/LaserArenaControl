@@ -20,7 +20,7 @@ const props = withDefaults(
         player: PlayerEntry;
         teams: TeamDef[];
         allowed?: TeamKey[];
-        /** A mode without teams. */
+        /** A mode without teams: no picker; the vest keeps the colour of `player.team`. */
         solo?: boolean;
         maxSkill?: 3 | 6;
         hideVip?: boolean;
@@ -111,13 +111,7 @@ installTooltips();
         :data-notice="why || (line && error) ? true : undefined"
     >
         <div class="app-player-row__line" data-picker-bounds>
-            <AppVestNumber
-                :vest="vest"
-                :team="solo ? undefined : team"
-                :pack="pack"
-                @open-status="emit('openStatus')"
-                @open-pack="emit('openPack')"
-            />
+            <AppVestNumber :vest="vest" :team="team" :pack="pack" @open-status="emit('openStatus')" @open-pack="emit('openPack')" />
             <button
                 type="button"
                 class="app-player-row__move"

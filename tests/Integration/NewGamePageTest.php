@@ -98,6 +98,10 @@ final class NewGamePageTest extends TestCase
         self::assertSame('gladiator', $modes[$this->gladiator]['script']);
         self::assertSame('barvicky', $modes[$this->barvicky]['script']);
         self::assertSame('', $modes[1]['script']);
+        // Solo T.M.A. loads everybody into the red team, though the seeded mode allows every colour.
+        $tmaSolo = array_column($props['modes'], null, 'name')['T.M.A - solo'];
+        self::assertSame([0, range(0, 5)], [$tmaSolo['loadTeam'], $tmaSolo['teams']]);
+        self::assertNull($modes[1]['loadTeam']);
         self::assertSame([1], $modes[$this->gladiator]['teams']);
         self::assertSame(range(0, 5), $modes[1]['teams']);
         self::assertSame(

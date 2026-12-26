@@ -88,6 +88,19 @@ test('New game › Enter and Space send the game from the page only, never from 
     await expect.poll(() => urls(sent)).toContain('/control/loadSafe/2');
 });
 
+test('New game › a player moved by the keyboard goes nowhere but to another vest', async ({ page }) => {
+    const sent = await open(page);
+    await named(page);
+    const handle = page.locator('[data-vest="1"]').getByRole('button', { name: /Přesunout/ });
+    await handle.focus();
+    for (const key of ['Space', 'ArrowDown', 'ArrowDown', 'Space']) await page.keyboard.press(key);
+    await expect(name(page, 3)).toHaveValue('Alpha');
+    await page.locator('[data-vest="3"]').getByRole('button', { name: /Přesunout/ }).press('Enter');
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(100);
+    expect(urls(sent)).toEqual([]);
+});
+
 test('New game › H, V and Ctrl+Backspace are the page’s, not the fields’', async ({ page }) => {
     await open(page);
     await named(page);

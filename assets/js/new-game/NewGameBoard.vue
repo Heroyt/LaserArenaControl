@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { ConsoleStatus, LastGame, PlayerRecord, TeamKey, Vest } from '@/design-system';
+import type { ConsoleStatus, LastGame, PackSign, PlayerRecord, TeamKey, Vest } from '@/design-system';
 import {
     AppClearAll,
     AppGameControls,
@@ -23,17 +23,18 @@ import {
 import type { GameForm } from '@/game-form/useGameForm';
 import type { RandomTeams } from '@/game-form/useRandomTeams';
 import { useSystemChoice } from '@/game-form/useSystemChoice';
-import type { NewGameProps } from './types';
+import type { ArenaVest, NewGameProps } from './types';
 
 /**
  * The form of the new game page in its grid: every control bound to the form, and what needs the server emitted to the
  * page.
  */
 const props = defineProps<{
-    page: Pick<
-        NewGameProps,
-        'system' | 'systems' | 'modes' | 'vests' | 'teams' | 'playlists' | 'tables' | 'gateActions' | 'printUrls' | 'features' | 'groups'
-    >;
+    page: Pick<NewGameProps, 'system' | 'systems' | 'modes' | 'teams' | 'playlists' | 'tables' | 'gateActions' | 'printUrls' | 'features' | 'groups'>;
+    /** The vests as last marked. */
+    vests: ArenaVest[];
+    packs: Record<number, PackSign>;
+    suggestions: { vest: number; players: PlayerRecord[] } | null;
     form: GameForm;
     random: RandomTeams;
     /** Null without the feature `control` or before the console answers. */
@@ -143,7 +144,7 @@ const system = useSystemChoice(props.page.system);
         </template>
         <template #vests>
             <AppVestList
-                :vests="page.vests"
+                :vests="vests"
                 :players="form.entries.value"
                 :teams="page.teams"
                 :allowed="form.allowedTeams.value"
@@ -152,6 +153,8 @@ const system = useSystemChoice(props.page.system);
                 :hide-vip="!form.showVip.value"
                 :links="form.links.value"
                 :problems="form.problems.value"
+                :packs="packs"
+                :suggestions="suggestions"
                 :packs-url="`/settings/packs?system=${page.system}`"
                 @update="form.update"
                 @step-skill="form.stepSkill"

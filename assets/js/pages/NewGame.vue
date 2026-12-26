@@ -3,7 +3,17 @@ import { useBusy, type BusyKind } from '@/composables/useBusy';
 import { useConsoleControl } from '@/composables/useConsoleControl';
 import { useNotifications } from '@/composables/useNotifications';
 import { langText } from '@/copy';
-import { AppBusy, AppDownloadDialog, AppHelpButton, AppHelpDrawer } from '@/design-system';
+import {
+    AppBusy,
+    AppDownloadDialog,
+    AppHelpButton,
+    AppHelpDrawer,
+    AppLivePanel,
+    AppMusicModes,
+    AppPackNotice,
+    AppUserSearch,
+    type SearchResult,
+} from '@/design-system';
 import type { FormCatalog } from '@/game-form/types';
 import { useGameForm } from '@/game-form/useGameForm';
 import { useGameLoad } from '@/game-form/useGameLoad';
@@ -14,7 +24,11 @@ import NewGameBoard from '@/new-game/NewGameBoard.vue';
 import type { NewGameProps } from '@/new-game/types';
 import { useKeyboard } from '@/new-game/useKeyboard';
 import { useLastGames } from '@/new-game/useLastGames';
+import { useLivePanel } from '@/new-game/useLivePanel';
+import { usePackSigns } from '@/new-game/usePackSigns';
+import { usePlayerSearch } from '@/new-game/usePlayerSearch';
 import { useResultBoard } from '@/new-game/useResultBoard';
+import { useVestStatus } from '@/new-game/useVestStatus';
 import type { ShellProps } from '@/payload/types';
 import { Head, usePage } from '@inertiajs/vue3';
 import { computed, ref, shallowRef, watch } from 'vue';
@@ -102,6 +116,35 @@ function clearAll(): void {
 
 const board = useResultBoard();
 
+const vestStatus = useVestStatus(() => props.vests);
+const packs = props.features.packs ? usePackSigns(props.system, shell.eventsUrl) : null;
+const packsUrl = `/settings/packs?system=${props.system}`;
+function charged(num: number): void {
+    const vest = props.vests.find((item) => item.num === num);
+    if (vest) void packs?.charged(vest.id);
+}
+
+const search = usePlayerSearch();
+function searchFor(vest: number): void {
+    search.start(vest, form.players[vest]?.name ?? '');
+}
+function pickFound(result: SearchResult): void {
+    if (search.vest.value !== null) form.pickPlayer(search.vest.value, result);
+}
+
+const overview = ref(false);
+/** A card of the overview with one mode chooses that mode, one with more its group. */
+function pickCard(name: string): void {
+    const card = props.musicCards.find((item) => item.name === name);
+    if (!card) return;
+    if (card.modes.length === 1) form.music.choose(card.modes[0]!.id);
+    else form.music.pickGroup(card.group);
+}
+
+const live = useLivePanel(props.system, shell.eventsUrl);
+/** Folded on every screen, and kept as the operator left it while the page lives. */
+const liveFolded = ref(true);
+
 const variationsOpen = ref(false);
 const help = ref(false);
 useKeyboard({
@@ -128,6 +171,7 @@ function busyState(kind: BusyKind) {
     <Head :title="shell.appName" />
     <StaffLayout :idle-covered="idleCovered">
         <h1 class="visually-hidden">{{ langText('setup.title') }}</h1>
+        <AppPackNotice v-if="packs?.notice.value" :items="packs.notice.value.items" :overview-url="packsUrl" @dismiss="packs.dismiss()" />
         <NewGameBoard
             v-model:variations-open="variationsOpen"
             :page="props"
@@ -135,6 +179,9 @@ function busyState(kind: BusyKind) {
             :random="random"
             :status="status"
             :command="command"
+            :vests="vestStatus.vests.value"
+            :packs="packs?.signs.value ?? {}"
+            :suggestions="search.suggestions.value"
             :last-games="lastGames.games.value"
             :last-game="lastGame"
             @load="load"
@@ -147,7 +194,30 @@ function busyState(kind: BusyKind) {
             @gate-event="board.gateEvent"
             @start-gates="board.startGates"
             @stop-gates="board.stopGates"
+            @overview="overview = true"
+            @search="searchFor"
+            @query="search.suggest"
+            @pick-player="form.pickPlayer"
+            @vest-status="vestStatus.save"
+            @charged="charged"
         />
+
+        <AppLivePanel
+            v-model:folded="liveFolded"
+            :agent-state="live.agentState.value"
+            :agent-name="live.agentName.value"
+            :snapshot="live.snapshot.value"
+            :teams="teams"
+        />
+        <AppUserSearch
+            v-model:open="search.open.value"
+            :query="search.query.value"
+            :results="search.results.value"
+            :loading="search.loading.value"
+            @update:query="search.type"
+            @pick="pickFound"
+        />
+        <AppMusicModes v-model:open="overview" :cards="musicCards" @pick-group="pickCard" @pick-mode="form.music.pickMode" />
 
         <AppHelpButton @open="help = true" />
         <AppHelpDrawer v-model:open="help" />

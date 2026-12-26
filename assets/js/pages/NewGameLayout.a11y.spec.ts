@@ -75,3 +75,16 @@ test('Layout › the word of a drawer’s tab is not covered by the next tab', a
         expect(label.y + label.height).toBeLessThanOrEqual((await box(tabs[i + 1]!)).y + 1);
     }
 });
+
+for (const width of [1180, 1366, 1600]) {
+    test(`Layout › at ${width} a long mode description never moves the vests`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 });
+        const top = async (description: string) => {
+            await open(page, { description });
+            return (await box(page.locator('.app-new-game-layout__area[data-area="vests"]'))).y;
+        };
+        const short = await top('Krátký popis.');
+        const long = await top('Omezený počet životů (10). Smrt ubírá 2 životy. '.repeat(8));
+        expect(long).toBeCloseTo(short, 0);
+    });
+}

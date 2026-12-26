@@ -117,6 +117,7 @@ export const NewGamePage = defineComponent({
                 print: () => h(AppPrintControls, { actions: ['Testovací obrazovka'] }),
                 mode: () =>
                     h(AppModeSelect, {
+                        plain: true,
                         modes: [
                             { id: 1, label: 'Team deathmatch', description: 'Klasická týmová hra.' },
                             { id: 2, label: 'Deathmatch', description: 'Každý hraje sám za sebe.' },

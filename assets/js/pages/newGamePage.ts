@@ -15,6 +15,8 @@ export type Status = 'STANDBY' | 'ARMED' | 'PLAYING' | 'DOWNLOAD' | 'DOWNLOADING
 
 export interface Server {
     /** Czech without it. */
+    /** The first mode's description. */
+    description?: string;
     locale?: 'en_US' | 'uk_UA' | 'fr_FR';
     theme?: 'light' | 'dark';
     /** What the console says; a change shows with the next read. */
@@ -96,7 +98,7 @@ export function props(server: Server = {}) {
                 id: 1,
                 name: 'Team Deathmatch',
                 label: locale === 'en_US' ? 'Team deathmatch' : 'Týmový deathmatch',
-                description: locale === 'en_US' ? 'Two or more teams.' : 'Dva nebo více týmů.',
+                description: server.description ?? (locale === 'en_US' ? 'Two or more teams.' : 'Dva nebo více týmů.'),
                 type: 'TEAM',
                 teams: all,
                 variations: [

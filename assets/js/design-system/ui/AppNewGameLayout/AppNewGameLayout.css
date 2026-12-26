@@ -19,6 +19,7 @@
             'print'
             'games'
             'mode'
+            'modeInfo'
             'music'
             'variations'
             'vestsBar'
@@ -64,6 +65,17 @@
 
     .app-new-game-layout__area[data-area='music'] {
         grid-area: music;
+    }
+
+    /* What the mode says, apart from its select: in the columns it stands within the vests' height and never moves them. */
+    .app-new-game-layout__area[data-area='modeInfo'] {
+        grid-area: modeInfo;
+        margin-block-start: calc(-0.75 * var(--space-m));
+        color: var(--text-muted);
+    }
+
+    .app-new-game-layout__area[data-area='modeInfo'] > p {
+        margin: 0;
     }
 
     .app-new-game-layout__area[data-area='variations'] {
@@ -143,6 +155,7 @@
                 'controls controls'
                 'games print'
                 'mode music'
+                'modeInfo modeInfo'
                 'variations variations'
                 'vestsBar vestsBar'
                 'random random'
@@ -160,6 +173,7 @@
                 'controls controls controls controls controls controls'
                 'games games games print print print'
                 'mode mode mode music music music'
+                'modeInfo modeInfo modeInfo modeInfo modeInfo modeInfo'
                 'variations variations variations variations variations variations'
                 'vestsBar vestsBar vestsBar vestsBar vestsBar vestsBar'
                 'vests vests vests vests vests vests'
@@ -171,12 +185,13 @@
     @container app-new-game (width >= 58rem) {
         .app-new-game-layout__grid {
             grid-template-columns: repeat(12, minmax(0, 1fr));
-            grid-template-rows: repeat(7, auto) 1fr;
+            grid-template-rows: repeat(8, auto) 1fr;
             grid-template-areas:
                 'hideResults hideResults hideResults hideResults hideResults hideResults hideResults hideResults hideResults system system system'
                 'controls controls controls controls controls controls games games games print print print'
                 'vestsBar vestsBar vestsBar vestsBar vestsBar vestsBar vestsBar vestsBar music music music music'
                 'vests vests vests vests vests vests vests vests mode mode mode mode'
+                'vests vests vests vests vests vests vests vests modeInfo modeInfo modeInfo modeInfo'
                 'vests vests vests vests vests vests vests vests variations variations variations variations'
                 'vests vests vests vests vests vests vests vests random random random random'
                 'vests vests vests vests vests vests vests vests teams teams teams teams'
@@ -187,11 +202,12 @@
     /* Today from 1200 px of window: the vests take half. */
     @container app-new-game (width >= 69rem) {
         .app-new-game-layout__grid {
-            grid-template-rows: repeat(6, auto) 1fr;
+            grid-template-rows: repeat(7, auto) 1fr;
             grid-template-areas:
                 'hideResults hideResults hideResults hideResults hideResults hideResults hideResults hideResults hideResults system system system'
                 'controls controls controls controls controls controls games games games print print print'
                 'vestsBar vestsBar vestsBar vestsBar vestsBar vestsBar mode mode mode music music music'
+                'vests vests vests vests vests vests modeInfo modeInfo modeInfo modeInfo modeInfo modeInfo'
                 'vests vests vests vests vests vests variations variations variations variations variations variations'
                 'vests vests vests vests vests vests random random random random random random'
                 'vests vests vests vests vests vests . teams teams teams teams .'

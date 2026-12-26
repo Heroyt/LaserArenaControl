@@ -6,8 +6,11 @@ import AppSelect from '../AppSelect/AppSelect.vue';
 import AppTooltip from '../AppTooltip/AppTooltip.vue';
 import './AppModeSelect.css';
 
-/** The game mode: the select with a random choice, and the chosen mode's description under it. */
-const props = defineProps<{ modes: readonly { id: number; label: string; description: string }[] }>();
+/**
+ * The game mode: the select with a random choice, and the chosen mode's description under it. `plain` leaves the
+ * description out, for a layout that shows it elsewhere.
+ */
+const props = defineProps<{ modes: readonly { id: number; label: string; description: string }[]; plain?: boolean }>();
 const model = defineModel<number>({ required: true });
 const emit = defineEmits<{ shuffle: [] }>();
 
@@ -24,6 +27,6 @@ const description = computed(() => props.modes.find((mode) => mode.id === model.
                 </AppTooltip>
             </template>
         </AppSelect>
-        <p class="app-mode-select__description">{{ description }}</p>
+        <p v-if="!plain" class="app-mode-select__description">{{ description }}</p>
     </div>
 </template>

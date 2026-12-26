@@ -108,7 +108,7 @@ const system = useSystemChoice(props.page.system);
             />
         </template>
         <template #mode>
-            <AppModeSelect v-model="form.modeId.value" :modes="page.modes" @shuffle="form.shuffleMode()" />
+            <AppModeSelect v-model="form.modeId.value" :modes="page.modes" plain @shuffle="form.shuffleMode()" />
         </template>
         <template #music>
             <AppMusicSelect
@@ -125,6 +125,9 @@ const system = useSystemChoice(props.page.system);
                 @shuffle="music.shuffle()"
                 @overview="emit('overview')"
             />
+        </template>
+        <template v-if="form.mode.value.description" #modeInfo>
+            <p>{{ form.mode.value.description }}</p>
         </template>
         <template v-if="form.mode.value.variations.length || form.mode.value.script === 'barvicky' || page.features.gates" #variations>
             <AppCollapse

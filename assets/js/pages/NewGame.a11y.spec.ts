@@ -55,6 +55,18 @@ test('New game › Start of an armed console sends no form; Stop asks the status
     await expect.poll(() => urls(sent)).toContain('/control/stop/2');
 });
 
+test('New game › without console control Load still writes the game, and nothing goes to the console', async ({ page }) => {
+    const sent = await open(page, { props: { features: { control: false, preparedGames: true, gates: false, packs: false } } });
+    await expect(page.getByRole('button', { name: 'Spustit hru' })).toHaveCount(0);
+    await named(page);
+    await page.getByRole('button', { name: 'Nahrát hru' }).click();
+    await expect.poll(() => urls(sent)).toContain('/api/game/load/2');
+    await page.locator('body').click({ position: { x: 5, y: 200 } });
+    await page.keyboard.press('Enter');
+    await expect.poll(() => urls(sent).filter((url) => url === '/api/game/load/2')).toHaveLength(2);
+    expect(urls(sent).filter((url) => url.startsWith('/control/'))).toEqual([]);
+});
+
 test('New game › Enter and Space send the game from the page only, never from a control or a field', async ({ page }) => {
     const sent = await open(page);
     await named(page);

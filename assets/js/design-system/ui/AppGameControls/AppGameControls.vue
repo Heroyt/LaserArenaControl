@@ -10,7 +10,7 @@ const props = withDefaults(
     defineProps<{
         /** Null until the console answers: nothing but preparing works then. */
         status: ConsoleStatus | null;
-        /** The console takes commands. */
+        /** The console takes commands; without it Load only writes the game file, and there is no Start and Stop. */
         controlEnabled?: boolean;
         /** Feature of prepared games. */
         preparedEnabled?: boolean;
@@ -23,7 +23,7 @@ const emit = defineEmits<{ load: []; start: []; stop: []; prepare: [] }>();
 
 // UNKNOWN allows all, as today's page does: the server decides, and a console that cannot be read must not lock the staff out.
 const allowed = computed(() => ({
-    load: ['STANDBY', 'ARMED', 'UNKNOWN'].includes(props.status ?? ''),
+    load: !props.controlEnabled || ['STANDBY', 'ARMED', 'UNKNOWN'].includes(props.status ?? ''),
     start: ['STANDBY', 'ARMED', 'UNKNOWN'].includes(props.status ?? ''),
     stop: ['ARMED', 'PLAYING', 'UNKNOWN'].includes(props.status ?? ''),
 }));
@@ -39,18 +39,18 @@ function send(command: 'load' | 'start' | 'stop') {
 
 <template>
     <div class="app-game-controls" role="group" :aria-label="langText('game.control.label')">
+        <AppColorButton
+            color="warning"
+            size="l"
+            icon="circle-chevron-up"
+            :aria-disabled="blocked('load') ? 'true' : undefined"
+            :loading="busy === 'load'"
+            :aria-label="langText('game.control.load')"
+            @click="send('load')"
+        >
+            <span class="app-game-controls__text">{{ langText('game.control.load') }}</span>
+        </AppColorButton>
         <template v-if="controlEnabled">
-            <AppColorButton
-                color="warning"
-                size="l"
-                icon="circle-chevron-up"
-                :aria-disabled="blocked('load') ? 'true' : undefined"
-                :loading="busy === 'load'"
-                :aria-label="langText('game.control.load')"
-                @click="send('load')"
-            >
-                <span class="app-game-controls__text">{{ langText('game.control.load') }}</span>
-            </AppColorButton>
             <AppColorButton
                 color="success"
                 size="l"

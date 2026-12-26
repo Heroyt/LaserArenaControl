@@ -32,7 +32,7 @@ export const Stavy: Story = {
                     controls({ status: 'DOWNLOADING' }),
                     caption('Příkaz se odesílá'),
                     controls({ status: 'STANDBY', busy: 'load' }),
-                    caption('Bez ovládání konzole (jen příprava), bez připravených her'),
+                    caption('Bez ovládání konzole (jen nahrání a příprava), bez připravených her'),
                     controls({ controlEnabled: false }),
                     controls({ preparedEnabled: false }),
                     caption('Němčina'),

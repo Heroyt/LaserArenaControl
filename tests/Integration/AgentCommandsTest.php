@@ -154,7 +154,8 @@ final class AgentCommandsTest extends TestCase
             try {
                 usleep(400000);
                 $other = new Redis();
-                $other->connect(App::getContainer()->getParameter('redis')['host'], 6379);
+                $redis = App::getContainer()->getParameter('redis');
+                $other->connect($redis['host'], $redis['port']);
                 $queue = new RedisAgentCommandQueue($other, new NativeClock());
                 $queue->release($id, $old);
                 $queue->push($id, 's-new', new AgentCommand('c-first', AgentCommandType::START), 30);
@@ -228,7 +229,8 @@ final class AgentCommandsTest extends TestCase
             try {
                 usleep(400000);
                 $other = new Redis();
-                $other->connect(App::getContainer()->getParameter('redis')['host'], 6379);
+                $redis = App::getContainer()->getParameter('redis');
+                $other->connect($redis['host'], $redis['port']);
                 (new RedisAgentCommandQueue($other, new NativeClock()))->push($id, 's', new AgentCommand('c-wake', AgentCommandType::END), 30);
             } finally {
                 posix_kill(posix_getpid(), SIGKILL);

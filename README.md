@@ -83,6 +83,7 @@ compiling. The values are read when the container is compiled; after changing th
 | `DB_USER` | `db.user` | string | `root` |
 | `DB_PASSWORD` | `db.password` | string | none: an installation must set it |
 | `REDIS_HOST` | `redis.host` | string | `redis` |
+| `REDIS_PORT` | `redis.port` | int | `6379` |
 | `GOTENBERG_HOST` | `gotenberg.host` | string | `gotenberg` |
 | `GOTENBERG_PORT` | `gotenberg.port` | int | `3000` |
 | `GAMES_SYNC_LIMIT` | `gamesSync.limit` | int | `200` |

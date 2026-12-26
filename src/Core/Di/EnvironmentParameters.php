@@ -35,6 +35,7 @@ final class EnvironmentParameters
         'DB_USER'                                       => ['db.user', 'string'],
         'DB_PASSWORD'                                   => ['db.password', 'string'],
         'REDIS_HOST'                                    => ['redis.host', 'string'],
+        'REDIS_PORT'                                    => ['redis.port', 'int'],
         'GOTENBERG_HOST'                                => ['gotenberg.host', 'string'],
         'GOTENBERG_PORT'                                => ['gotenberg.port', 'int'],
         'GAMES_SYNC_LIMIT'                              => ['gamesSync.limit', 'int'],

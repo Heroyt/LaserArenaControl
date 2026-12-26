@@ -1,11 +1,12 @@
 parameters:
 	redis:
 		host: redis
+		port: 6379
 services:
 	redis:
 		create: \Redis
 		setup:
-			- connect(%redis.host%, 6379, 2.0)
+			- connect(%redis.host%, %redis.port%, 2.0)
 
 #	cache.journal: Lsr\Caching\Redis\RedisJournal(@redis)
 	cache.storage: Lsr\Caching\Redis\RedisStorage(@redis, '', @cache.journal)

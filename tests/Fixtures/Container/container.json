@@ -5302,7 +5302,8 @@
             "mappingFile": ""
         },
         "redis": {
-            "host": "redis"
+            "host": "redis",
+            "port": 6379
         },
         "routing": {
             "controllers": [],

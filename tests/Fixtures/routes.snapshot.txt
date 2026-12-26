@@ -6,7 +6,7 @@ DELETE  /settings/music/{id} -> App\Http\Controllers\Settings\Music::delete [] n
 DELETE  /settings/tables/{id} -> App\Arena\Tables\Controllers\SettingsController::deleteTable [] name=
 DELETE  /settings/tips/{id} -> App\Http\Controllers\Settings\TipsSettings::remove [] name=
 DELETE  /settings/vests/{id} -> App\Http\Controllers\Settings\SystemsSettings::deleteVest [] name=
-GET     / -> App\Http\Controllers\NewGame::show [] name=dashboard
+GET     / -> App\Http\Controllers\NewGame::show [App\Http\Inertia\VuePageMiddleware] name=dashboard
 GET     /api/agents -> App\Http\Controllers\Api\AgentStatus::list [] name=
 GET     /api/debug/glob -> App\Http\Controllers\Api\Debug::glob [] name=
 GET     /api/debug/pwd -> App\Http\Controllers\Api\Debug::pwd [] name=

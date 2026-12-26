@@ -1,5 +1,7 @@
 extensions:
 	lsr: Lsr\Core\DI\LsrExtension
+	# File loggers never write a credential down
+	maskedLoggers: App\Core\Logging\MaskedLoggerExtension
 lsr:
 	appDir: %constants.appDir%
 	tempDir: %constants.tempDir%

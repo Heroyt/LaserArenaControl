@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 use App\Core\App;
 use App\Core\Loader;
+use App\Core\Logging\CredentialMask;
 use Dibi\Bridges\Tracy\Panel;
 use Gettext\Loader\PoLoader;
 use Gettext\Translations;
@@ -54,6 +55,8 @@ if ( ! is_dir(UPLOAD_DIR) && ! mkdir(UPLOAD_DIR) && ( ! file_exists(UPLOAD_DIR) 
 Debugger::$editor = 'phpstorm://open?file=%file&line=%line';
 Debugger::$dumpTheme = 'dark';
 Debugger::setSessionStorage(new NativeSession());
+// The error reports (logs/tracy) hide credentials
+Debugger::getBlueScreen()->scrubber = CredentialMask::isSensitive(...);
 
 // Register custom tracy panels
 Debugger::getBar()

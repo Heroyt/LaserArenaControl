@@ -43,7 +43,6 @@ use Nette\Caching\Cache as NetteCache;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use SplObjectStorage;
-use Symfony\Component\Lock\LockFactory;
 use Throwable;
 
 /**
@@ -58,9 +57,8 @@ use Throwable;
  */
 class UnifiedImport
 {
-    private const string LOCK = 'unified-game-import';
-    /** Longer than any save takes, so that the lock of an import that still runs is not taken over */
-    private const int LOCK_TTL_SECONDS = 120;
+    /** Appended to the name of the database: the names of such locks are the server's */
+    private const string LOCK = ':unified-game-import';
 
     private ?LegacyModeMapping $mapping = null;
 
@@ -72,10 +70,11 @@ class UnifiedImport
         private readonly DibiGameSnapshots  $snapshots,
         private readonly DibiLoadSnapshots  $loads,
         private readonly Connection         $db,
-        private readonly LockFactory        $locks,
         private readonly Cache              $cache,
         private readonly LoggerInterface    $logger,
         private readonly string             $mappingFile = '',
+        /** Well under the time an import of one file may take, so that it gives up before it has written anything */
+        private readonly int                $lockWaitSeconds = 20,
     ) {
     }
 
@@ -86,13 +85,16 @@ class UnifiedImport
      * @throws Throwable When nothing of the game was stored
      */
     public function store(LaserMaxxGame $parsed): void {
-        $lock = $this->locks->createLock(self::LOCK, self::LOCK_TTL_SECONDS);
-        $lock->acquire(true);
+        // A lock of the database connection: a process that dies while it holds it leaves nothing behind.
+        $locked = $this->db->query('SELECT GET_LOCK(CONCAT(DATABASE(), %s), %i)', self::LOCK, $this->lockWaitSeconds)->fetchSingle();
+        if ((int) $locked !== 1) {
+            throw new RuntimeException('Another import holds the games; this one was not stored.');
+        }
         $id = null;
         try {
             $id = GameSaver::whole(fn (): int => $this->write($parsed));
         } finally {
-            $lock->release();
+            $this->db->query('SELECT RELEASE_LOCK(CONCAT(DATABASE(), %s))', self::LOCK);
             // A process that read the game while the transaction was open may have cached the old one.
             $parsed->clearCache();
             $tags = [...GameIndex::CACHE_TAGS, 'games/' . $parsed::SYSTEM];
@@ -144,11 +146,8 @@ class UnifiedImport
         $id = $game->id ?? throw new RuntimeException('The stored game has no id.');
         $this->modeNumbers->store([$id => $parsed->mode?->id]);
         if ($snapshot !== null) {
+            // The load's own snapshot stays: a second game may be played from it, and its file may be read again.
             $this->snapshots->save($id, $snapshot);
-            $loadId = DibiLoadSnapshots::loadId($parsed->getMeta());
-            if ( ! $snapshot->manual && $loadId !== null) {
-                $this->loads->forget($loadId);
-            }
         }
         $this->saveExtensions($parsed);
 

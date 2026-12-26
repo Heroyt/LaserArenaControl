@@ -15,7 +15,7 @@ use Lsr\LgDomain\Mode\SettingsSnapshot;
 /**
  * The settings of a load, from the load until its result file is imported (`mode_load_snapshots`, LAC's own table: a
  * load has no row in `games` yet). `game_snapshots` holds them once there is a game: the import into the unified tables
- * moves them there. The legacy import does not, so there a load a game was played from stays.
+ * copies them there. A load stays, as further games may be played from it.
  */
 final readonly class DibiLoadSnapshots
 {
@@ -49,8 +49,8 @@ final readonly class DibiLoadSnapshots
 
     /**
      * Drop the loads older than the given days that no imported game was played from, matched as the import will: by the
-     * load id in the meta data of the game. A load with a game of the legacy tables stays, with the code of the game;
-     * the import into the unified tables has moved its loads away already.
+     * load id in the meta data of the game. A load with a game of the legacy tables stays, with the code of the game.
+     * A game of the unified tables has its own copy of the snapshot, so its load is dropped with the unplayed ones.
      *
      * A played load is dropped too when its game cannot be matched: the console's clock is more than a day behind (the
      * game starts before the search does), or the import did not take the meta data of the load (the roster changed and
@@ -103,15 +103,6 @@ final readonly class DibiLoadSnapshots
         }
 
         return count($unplayed);
-    }
-
-    /**
-     * Once the snapshot of the load is stored with its game.
-     *
-     * @throws Exception
-     */
-    public function forget(string $loadId): void {
-        $this->db->delete('mode_load_snapshots', ['[load_id] = %s', $loadId]);
     }
 
     /**

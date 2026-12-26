@@ -25,9 +25,9 @@ going back needed the old code and a matching image.
 
 **2026-12-26:** the images are built and published by the ordinary pipeline (`Jenkinsfile`, eSoul's shared
 `lsrPipeline`), not by a release job of their own: no staging namespace, no promotion by digest, no Trivy gate. A build of
-`next` publishes the tag `next` and, as versions, the Git tags on its commit. The registry cannot keep a tag from being
-moved by a later build, so "a version is never overwritten" is no longer something a job enforces; an arena still pins
-version and digest. No build moves a `stable` tag.
+`next` publishes the tag `next` and, as versions, the Git tags on its commit, once the pushed images pass their smoke
+test. The registry cannot keep a tag from being moved by a later build, so "a version is never overwritten" is no longer
+something a job enforces; an arena still pins version and digest. No build moves a `stable` tag.
 
 ## Consequences
 
@@ -44,5 +44,5 @@ to the images as a new stack beside the old one ([docker/README.md](../../docker
 ## Implementation status as of 2026-12-26
 
 `docker/Dockerfile`, `docker/production/`, `docker-compose.arena.yml`, `docker-compose.ci.yml`, `Jenkinsfile`.
-Gaps: publication is switched off (`deploy: []`), and until it is on no build builds the images; the pipeline passes the
-build no version, so a published image calls itself `dev`; no arena runs the images yet (No issue).
+Gaps: publication is switched off (`deploy: []`), and until it is on no build builds the images; no arena runs the images
+yet (No issue).

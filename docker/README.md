@@ -55,9 +55,9 @@ gives it to `php` as a directory, `/srv/lmx:/var/www/lmx:rslave`.
 
 ## The running version and updates
 
-The version is shown at the foot of every page and lies in `build.json`. The pipeline passes the build no version yet, so
-an image it publishes calls itself `dev`: the digest in `.env` says which release runs. There is no update from inside
-the application: an update is a new image.
+The version is shown at the foot of every page and lies in `build.json`: the Git tag on the commit the image was built
+from, without one `next-<short commit>` (an image built by hand without `--build-arg LAC_VERSION=…` says `dev`). There is
+no update from inside the application: an update is a new image.
 
 1. Note the current `LAC_IMAGE` and `LAC_WEB_IMAGE` lines of `.env`; back up the database and `upload/`.
 2. Set both to the new release, `name:version@sha256:digest` (`docker buildx imagetools inspect name:version` shows the
@@ -108,15 +108,16 @@ pushes an image, and none uses that credential. Switched on it is one line, and 
 
 `deploy: [[branches: ['next'], tags: ['next']]]`
 
-- A build of `next` that changes more than documentation then builds both images for amd64 and arm64, pushes them as
-  `next` and as every Git tag on its commit (and a `smoke-…` tag of its own), and runs `docker-compose.ci.yml` with the
-  pushed digests and its `http-smoke` checks. Pull requests build no image.
-- **The tags are public before those checks run:** a failed build can leave a broken image behind them.
+- A build of `next` that changes more than documentation, or whose commit has a Git tag, then builds both images for
+  amd64 and arm64, pushes them under a `smoke-…` tag of its own and runs `docker-compose.ci.yml` with the pushed digests
+  and its `http-smoke` checks. Pull requests build no image.
+- Only after green checks do `next` and every Git tag on the commit move onto exactly those images (stage `Release tags`).
+  A failed build moves none of them; its `smoke-…` tag stays in the registry.
+- Of several Git tags on one commit, the highest version is the one the application shows.
 - A later build of the same commit moves its tags, and the registry cannot forbid that: an arena pins version and digest.
   No build moves a `stable` tag.
 - Tag commits of `next` only. `stable`, `staging` and old commits of `next` hold a GitHub workflow that publishes to
   Docker Hub on any tag.
-- The library keeps a build cache `buildcache-arm64` beside each image, with the layers of every build stage.
 
 ## Moving an arena from the old layout (`heroyt/laser-arena-control`)
 

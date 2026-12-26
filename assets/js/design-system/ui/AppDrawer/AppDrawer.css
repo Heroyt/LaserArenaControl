@@ -76,66 +76,50 @@
         inset-inline: 100% auto;
     }
 
-    /* Slides in and out, in every engine: a closed panel stays laid out, unseen (`visibility`), and takes no press.
-       `overlay` keeps it in the top layer while it leaves, where the browser has it. */
-    .app-drawer.app-dialog {
-        display: flex;
-        visibility: hidden;
-        position: fixed;
-        z-index: var(--z-overlay);
-        translate: 100% 0;
-        pointer-events: none;
-        animation: none;
-    }
-
-    .app-drawer.app-dialog[data-side='start'] {
-        translate: -100% 0;
-    }
-
-    .app-drawer.app-dialog[open] {
-        visibility: visible;
-        translate: none;
-        pointer-events: auto;
-    }
-
-    .app-drawer.app-dialog::backdrop {
-        opacity: 0;
-    }
-
-    .app-drawer.app-dialog[open]::backdrop {
-        opacity: 1;
-    }
-
+    /* Slides in from its side and out again; leaving it takes no press. */
     @media (prefers-reduced-motion: no-preference) {
-        .app-drawer.app-dialog,
-        .app-drawer.app-dialog::backdrop {
-            transition:
-                translate 200ms ease,
-                opacity 200ms ease,
-                overlay 200ms allow-discrete,
-                visibility 200ms;
-        }
-
-        /* Shown at once on opening, or the autofocus finds it still hidden. */
         .app-drawer.app-dialog[open] {
-            transition:
-                translate 200ms ease,
-                opacity 200ms ease,
-                overlay 200ms allow-discrete;
-        }
-    }
-
-    @starting-style {
-        .app-drawer.app-dialog[open] {
-            translate: 100% 0;
+            animation: app-drawer-in-end 200ms ease-out;
         }
 
         .app-drawer.app-dialog[open][data-side='start'] {
+            animation-name: app-drawer-in-start;
+        }
+    }
+
+    .app-drawer.app-dialog[data-leaving]:not([open]) {
+        display: flex;
+        position: fixed;
+        z-index: var(--z-overlay);
+        pointer-events: none;
+        animation: app-drawer-out-end 200ms ease-in forwards;
+    }
+
+    .app-drawer.app-dialog[data-leaving][data-side='start']:not([open]) {
+        animation-name: app-drawer-out-start;
+    }
+
+    @keyframes app-drawer-in-end {
+        from {
+            translate: 100% 0;
+        }
+    }
+
+    @keyframes app-drawer-in-start {
+        from {
             translate: -100% 0;
         }
+    }
 
-        .app-drawer.app-dialog[open]::backdrop {
-            opacity: 0;
+    @keyframes app-drawer-out-end {
+        to {
+            translate: 100% 0;
+        }
+    }
+
+    @keyframes app-drawer-out-start {
+        to {
+            translate: -100% 0;
         }
     }
 
@@ -148,14 +132,6 @@
 
         .app-drawer.app-dialog > * {
             cursor: auto;
-        }
-    }
-
-    /* The reset's 0.01 ms transition would keep the opening dialog hidden for a frame, level by level: no autofocus. */
-    @media (prefers-reduced-motion: reduce) {
-        .app-drawer.app-dialog,
-        .app-drawer.app-dialog * {
-            transition: none;
         }
     }
 }

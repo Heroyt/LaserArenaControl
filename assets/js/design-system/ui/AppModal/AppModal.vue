@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import { langText } from '../../../copy';
 import AppDialog from '../AppDialog/AppDialog.vue';
+import { useLeave } from '../useLeave';
 import './AppModal.css';
 
 /**
@@ -18,10 +19,12 @@ const props = withDefaults(defineProps<{ title: string; size?: 'md' | 'xl'; dism
 const closedby = computed(() => (!props.dismissible ? 'none' : props.keepOnBackdrop ? 'closerequest' : 'any'));
 const open = defineModel<boolean>('open', { default: false });
 const emit = defineEmits<{ close: [] }>();
+useLeave('dialog');
 </script>
 
 <template>
     <AppDialog
+        ref="dialog"
         v-model:open="open"
         class="app-modal"
         :title="title"

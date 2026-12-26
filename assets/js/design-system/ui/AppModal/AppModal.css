@@ -70,61 +70,20 @@
         }
     }
 
-    /* Fades in and out as it appears; the closed dialog stays drawn while it leaves and takes no press meanwhile. */
-    .app-modal.app-dialog {
+    /* Fades out as it fades in (the kit's `app-dialog-in`); leaving it takes no press. */
+    .app-modal.app-dialog[data-leaving]:not([open]) {
         display: block;
-        visibility: hidden;
         position: fixed;
         inset: 0;
         z-index: var(--z-overlay);
-        opacity: 0;
-        translate: 0 var(--space-xs);
         pointer-events: none;
-        animation: none;
+        animation: app-modal-out 150ms ease-in forwards;
     }
 
-    .app-modal.app-dialog[open] {
-        visibility: visible;
-        opacity: 1;
-        translate: none;
-        pointer-events: auto;
-    }
-
-    .app-modal.app-dialog::backdrop {
-        opacity: 0;
-    }
-
-    .app-modal.app-dialog[open]::backdrop {
-        opacity: 1;
-    }
-
-    @media (prefers-reduced-motion: no-preference) {
-        .app-modal.app-dialog,
-        .app-modal.app-dialog::backdrop {
-            transition:
-                translate 150ms ease,
-                opacity 150ms ease,
-                overlay 150ms allow-discrete,
-                visibility 150ms;
-        }
-
-        /* Shown at once on opening, or the autofocus finds it still hidden. */
-        .app-modal.app-dialog[open] {
-            transition:
-                translate 150ms ease,
-                opacity 150ms ease,
-                overlay 150ms allow-discrete;
-        }
-    }
-
-    @starting-style {
-        .app-modal.app-dialog[open] {
+    @keyframes app-modal-out {
+        to {
             opacity: 0;
             translate: 0 var(--space-xs);
-        }
-
-        .app-modal.app-dialog[open]::backdrop {
-            opacity: 0;
         }
     }
 
@@ -136,14 +95,6 @@
 
         .app-modal.app-dialog[closedby='any'] > * {
             cursor: auto;
-        }
-    }
-
-    /* The reset's 0.01 ms transition would keep the opening dialog hidden for a frame, level by level: no autofocus. */
-    @media (prefers-reduced-motion: reduce) {
-        .app-modal.app-dialog,
-        .app-modal.app-dialog * {
-            transition: none;
         }
     }
 }

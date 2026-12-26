@@ -64,9 +64,10 @@ both runs).
 With the switch on, result files are stored by `App\Game\Application\UnifiedImport`, from `ResultFileImporter`.
 
 - A file written again finds its game by the start (also `timing.before` later), and one import at a time looks and
-  writes: nothing in the schema refuses a second game with the same start.
+  writes (a lock of the database connection): nothing in the schema refuses a second game with the same start.
 - The stored game keeps its ids and code, the mode and group (`StaffChoices`, the one place of that rule), and the
-  players, teams and hits the file no longer has, as the legacy tables keep them.
+  players, teams and hits the file no longer has, as the legacy tables keep them. The file renews the results; where the
+  mode was changed by hand, the scores are counted by that mode.
 - There is no rule about games that look solo: a team game stays one until the staff changes it.
 - What a save of a legacy game writes beside it (table link, tournament match, LaserLiga outbox) is written by the same
   game data extensions, in the same transaction.

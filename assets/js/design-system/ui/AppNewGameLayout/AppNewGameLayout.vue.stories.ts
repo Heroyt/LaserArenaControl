@@ -3,8 +3,8 @@ import { h } from 'vue';
 import { caption, inLanguage, stack, storyFrame } from '../../stories/lac';
 import { NewGamePage } from '../../stories/newGamePage';
 import todayUpright from '../../stories/today/setup-page-834.png';
-import AppNewGameLayout from './AppNewGameLayout.vue';
 import type { DrawerId } from '../gameTypes';
+import AppNewGameLayout from './AppNewGameLayout.vue';
 
 const meta = { title: 'LAC/Nová hra/Rozvržení', parameters: { layout: 'fullscreen' } } satisfies Meta;
 export default meta;

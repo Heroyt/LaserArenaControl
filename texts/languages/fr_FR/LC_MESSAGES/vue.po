@@ -666,24 +666,9 @@ msgid "Variace"
 msgstr "Variations"
 
 #: texts/catalog/setup.neon
-msgctxt "setup.vest.broken"
-msgid "Nefunkční"
-msgstr "En panne"
-
-#: texts/catalog/setup.neon
 msgctxt "setup.vest.note"
 msgid "Poznámka"
 msgstr "Note"
-
-#: texts/catalog/setup.neon
-msgctxt "setup.vest.ok"
-msgid "V pořádku"
-msgstr "En ordre"
-
-#: texts/catalog/setup.neon
-msgctxt "setup.vest.playable"
-msgid "Hratelná"
-msgstr "Jouable"
 
 #: texts/catalog/setup.neon
 msgctxt "setup.vest.title"

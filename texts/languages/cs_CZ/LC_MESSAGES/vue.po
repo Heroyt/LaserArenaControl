@@ -9,7 +9,7 @@ msgctxt "setup.players"
 msgid "%{count} hráč"
 msgid_plural "%{count} hráčů"
 msgstr[0] "%{count} hráč"
-msgstr[1] "%{count} hráčů"
+msgstr[1] "%{count} hráči"
 msgstr[2] "%{count} hráčů"
 
 #: texts/catalog/setup.neon
@@ -17,7 +17,7 @@ msgctxt "setup.teamsCount"
 msgid "%{count} tým"
 msgid_plural "%{count} týmů"
 msgstr[0] "%{count} tým"
-msgstr[1] "%{count} týmů"
+msgstr[1] "%{count} týmy"
 msgstr[2] "%{count} týmů"
 
 #: texts/catalog/game.neon
@@ -666,24 +666,9 @@ msgid "Variace"
 msgstr "Variace"
 
 #: texts/catalog/setup.neon
-msgctxt "setup.vest.broken"
-msgid "Nefunkční"
-msgstr "Nefunkční"
-
-#: texts/catalog/setup.neon
 msgctxt "setup.vest.note"
 msgid "Poznámka"
 msgstr "Poznámka"
-
-#: texts/catalog/setup.neon
-msgctxt "setup.vest.ok"
-msgid "V pořádku"
-msgstr "V pořádku"
-
-#: texts/catalog/setup.neon
-msgctxt "setup.vest.playable"
-msgid "Hratelná"
-msgstr "Hratelná"
 
 #: texts/catalog/setup.neon
 msgctxt "setup.vest.title"

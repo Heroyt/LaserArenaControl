@@ -531,7 +531,7 @@ msgstr "Target: vest %{vest}"
 #: texts/catalog/setup.neon
 msgctxt "setup.music.group"
 msgid "Slučovat hudební skupiny"
-msgstr "Group music modes"
+msgstr "Merge music groups"
 
 #: texts/catalog/setup.neon
 msgctxt "setup.music.label"
@@ -664,24 +664,9 @@ msgid "Variace"
 msgstr "Variations"
 
 #: texts/catalog/setup.neon
-msgctxt "setup.vest.broken"
-msgid "Nefunkční"
-msgstr "Broken"
-
-#: texts/catalog/setup.neon
 msgctxt "setup.vest.note"
 msgid "Poznámka"
 msgstr "Note"
-
-#: texts/catalog/setup.neon
-msgctxt "setup.vest.ok"
-msgid "V pořádku"
-msgstr "OK"
-
-#: texts/catalog/setup.neon
-msgctxt "setup.vest.playable"
-msgid "Hratelná"
-msgstr "Playable"
 
 #: texts/catalog/setup.neon
 msgctxt "setup.vest.title"

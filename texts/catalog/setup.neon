@@ -16,9 +16,6 @@ setup:
 		hint: '↑ ↓ vybrat vestu, Enter prohodit, Esc zrušit'
 	vest:
 		title: 'Stav vesty'
-		ok: 'V pořádku'
-		playable: 'Hratelná'
-		broken: 'Nefunkční'
 		note: 'Poznámka'
 	pack:
 		charged: 'Nabitá'
@@ -36,9 +33,11 @@ setup:
 		choose: 'Vybrat hru'
 	players:
 		one: '%{count} hráč'
+		few: '%{count} hráči'
 		plural: '%{count} hráčů'
 	teamsCount:
 		one: '%{count} tým'
+		few: '%{count} týmy'
 		plural: '%{count} týmů'
 	table:
 		label: 'Stůl'

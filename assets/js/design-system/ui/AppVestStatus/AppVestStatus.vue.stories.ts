@@ -17,8 +17,9 @@ const panel = (status: Vest['status'], info: string) =>
                         h('p', { class: 'app-popover__title' }, 'Stav vesty'),
                         h('div', { class: 'app-popover__body' }, [
                             h(AppVestStatus, {
+                                vest: 3,
                                 ...value.value,
-                                onChange: (next: { status: Vest['status']; info: string }) => (value.value = next),
+                                onChange: (_vest: number, next: { status: Vest['status']; info: string }) => (value.value = next),
                             }),
                         ]),
                     ]),

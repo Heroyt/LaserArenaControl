@@ -123,6 +123,8 @@ function teamAt(position: number) {
                 :aria-pressed="!!grabbed"
                 @pointerdown="emit('movePointerdown', $event)"
                 @keydown="emit('moveKeydown', $event)"
+                @keyup.enter.stop.prevent
+                @keyup.space.stop.prevent
                 @blur="emit('moveBlur')"
                 @contextmenu.prevent
             >

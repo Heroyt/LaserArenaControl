@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, useTemplateRef } from 'vue';
+import { computed, ref, useTemplateRef, watch } from 'vue';
 import { langText } from '../../../copy';
 import { announce } from '../announce';
 import AppPackReasons from '../AppPackReasons/AppPackReasons.vue';
@@ -28,8 +28,8 @@ const props = withDefaults(
         solo?: boolean;
         maxSkill?: 3 | 6;
         hideVip?: boolean;
-        /** By vest number (the form's `links`): players of one colour have their results merged. */
-        links?: Record<number, { color: string } | undefined>;
+        /** By vest number (the form's `links`): players of one `hash` have their results merged. */
+        links?: Record<number, { hash: number; color: string } | undefined>;
         packs?: Record<number, PackSign | undefined>;
         /** The form's `problems`: what stops the load shows on the first row, the rows of players without a team on themselves. */
         problems?: { rows: 'no-players' | 'two-teams' | null; missingTeam: readonly number[] };
@@ -79,6 +79,13 @@ function rowError(num: number): { text: string; tone: 'danger' | 'warning' } | u
 }
 const list = useTemplateRef<HTMLOListElement>('list');
 const { drag, press, grab, aim, drop, cancel } = useSwapDrag(list, (from, to) => emit('swap', from, to));
+// A row that goes away takes its drag with it.
+watch(
+    () => props.vests,
+    (vests) => {
+        if (drag.value && !vests.some((vest) => vest.num === drag.value!.from)) cancel();
+    },
+);
 
 function errorProps(num: number) {
     const error = rowError(num);
@@ -89,11 +96,15 @@ function errorProps(num: number) {
     };
 }
 
+// Numbered by who is merged, not by colour: two groups can draw the same one.
 const linkGroups = computed(() => {
-    const colors = [...new Set(props.vests.flatMap((vest) => props.links[vest.num]?.color ?? []))];
-    return colors.length > 1 ? colors : [];
+    const hashes = [...new Set(props.vests.flatMap((vest) => props.links[vest.num]?.hash ?? []))];
+    return hashes.length > 1 ? hashes : [];
 });
-const linkGroup = (num: number) => linkGroups.value.indexOf(props.links[num]?.color ?? '') + 1 || undefined;
+const linkGroup = (num: number) => {
+    const hash = props.links[num]?.hash;
+    return hash === undefined ? undefined : linkGroups.value.indexOf(hash) + 1 || undefined;
+};
 
 const describe = (num: number) => {
     const name = props.players[num]?.name.trim();
@@ -103,8 +114,14 @@ const describe = (num: number) => {
 function onHandleKeydown(num: number, event: KeyboardEvent) {
     const state = drag.value;
     const choose = event.key === 'Enter' || event.key === ' ';
+    // A held key neither puts the player down again nor reaches the page.
+    if (choose && event.repeat) {
+        event.preventDefault();
+        event.stopPropagation();
+        return;
+    }
     if (state?.by !== 'key') {
-        if (!choose || event.repeat) return;
+        if (!choose) return;
         grab(num);
         announce(langText('setup.move.grabbed', { vest: describe(num) }));
     } else if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
@@ -213,9 +230,10 @@ function charged(vest: number) {
             <AppVestStatus
                 v-if="panelVest"
                 :key="panelVest.num"
+                :vest="panelVest.num"
                 :status="panelVest.status"
                 :info="panelVest.info"
-                @change="emit('vestStatus', panelVest.num, $event)"
+                @change="(vest, value) => emit('vestStatus', vest, value)"
             />
         </AppPopover>
         <AppPopover :open="!!panelSign" :anchor="anchor" :label="panelSign?.label ?? ''" side="right" @update:open="!$event && (panel = null)">

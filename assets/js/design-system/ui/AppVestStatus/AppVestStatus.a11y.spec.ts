@@ -35,3 +35,8 @@ test.describe('by touch', () => {
         await expect(option.getByRole('radio')).toBeChecked();
     });
 });
+
+test('AppVestStatus › the marks are named as on the page of the vests', async ({ page }) => {
+    await openStory(page, 'lac-hra-appveststatus--stavy');
+    await expect(page.getByRole('radio', { name: 'Funktioniert nicht' })).toHaveCount(2);
+});

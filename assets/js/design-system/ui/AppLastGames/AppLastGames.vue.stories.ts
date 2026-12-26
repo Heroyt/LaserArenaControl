@@ -50,3 +50,7 @@ export const DnesNove: Story = {
     name: 'Dnes | nově',
     render: () => ({ setup: () => () => compare('Poslední hry', [{ src: today, scale: 2 }], () => one(games)) }),
 };
+export const Sklonovani: Story = {
+    name: 'Skloňování počtů',
+    render: () => ({ setup: () => () => one([{ ...games[0]!, playerCount: 4, teamCount: 3 }]) }),
+};

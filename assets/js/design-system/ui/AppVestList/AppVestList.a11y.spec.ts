@@ -208,3 +208,88 @@ test('AppVestList › warnings of rows one below another cover no row', async ({
     expect(boxes).toHaveLength(10);
     for (let i = 1; i < boxes.length; i++) expect(boxes[i]![0]).toBeGreaterThanOrEqual(boxes[i - 1]![1]! - 0.5);
 });
+
+const said = (page: Page) => page.locator('p[role="status"]');
+const note = (page: Page) => page.getByRole('textbox', { name: 'Poznámka' });
+const openStatus = (page: Page, vest: number) => item(page, vest).locator('.app-vest-number__button').click();
+
+for (const [how, leave] of [
+    ['Esc', (page: Page) => page.keyboard.press('Escape')],
+    ['a press beside it', (page: Page) => page.mouse.click(5, 5)],
+    [
+        // The dimmed popover takes the press: it closes, and the press does not reach vest 5.
+        'a press on another vest',
+        async (page: Page) => {
+            const box = (await item(page, 5).locator('.app-vest-number__button').boundingBox())!;
+            await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+        },
+    ],
+    ['leaving the page', (page: Page) => page.evaluate(() => window.dispatchEvent(new Event('pagehide')))],
+] as const) {
+    test(`AppVestList › a note typed just before ${how} is saved to its own vest`, async ({ page }) => {
+        const errors: string[] = [];
+        page.on('pageerror', (error) => errors.push(error.message));
+        await openStory(page, STORY);
+        await openStatus(page, 3);
+        await note(page).fill('Kabel');
+        await leave(page);
+        await expect(said(page)).toHaveText('stav vesty 3: playable Kabel');
+        expect(errors).toEqual([]);
+    });
+}
+
+test('AppVestList › a late answer with older text does not replace what was typed since', async ({ page }) => {
+    await openStory(page, 'lac-hra-appvestlist--pomala');
+    await openStatus(page, 3);
+    await note(page).fill('ab');
+    await expect(said(page)).toHaveText('stav vesty 3: playable ab');
+    await note(page).press('End');
+    await note(page).pressSequentially('c');
+    await expect(said(page)).toHaveText('odpověď: ab', { timeout: 5000 });
+    await expect(note(page)).toHaveValue('abc');
+});
+
+test('AppVestList › a keyboard move lets no Enter or Space through to the page shortcuts, held keys neither', async ({ page }) => {
+    await openStory(page, STORY);
+    await page.evaluate(() => {
+        const seen: string[] = [];
+        Object.assign(window, { seen });
+        for (const type of ['keydown', 'keyup'] as const)
+            document.addEventListener(type, (event) => {
+                if (event.key === 'Enter' || event.key === ' ') seen.push(`${type} ${event.key}`);
+            });
+    });
+    await handle(page, 1).focus();
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await expect(said(page)).toHaveText('prohozeno 1 a 2');
+    // Held: the repeats neither put the player down nor reach the page.
+    await page.keyboard.down('Space');
+    await page.keyboard.down('Space');
+    await page.keyboard.down('Space');
+    await page.keyboard.up('Space');
+    await expect(page.locator('.app-vest-list')).toHaveAttribute('data-dragging', 'key');
+    await page.keyboard.press('Space');
+    expect(await page.evaluate(() => (window as unknown as { seen: string[] }).seen)).toEqual([]);
+});
+
+test('AppVestList › a drag ends when its row is taken away', async ({ page }) => {
+    await openStory(page, STORY);
+    const from = await middle(page, 1);
+    const to = await middle(page, 3);
+    await page.mouse.move(from.x, from.y);
+    await page.mouse.down();
+    await page.mouse.move(to.x, to.y, { steps: 4 });
+    await page.evaluate(() => window.dispatchEvent(new CustomEvent('story:remove-vest', { detail: 1 })));
+    await page.mouse.up();
+    await expect(page.locator('.app-vest-list')).not.toHaveAttribute('data-dragging');
+    await expect(said(page)).toHaveText('');
+});
+
+test('AppVestList › two merged groups of one colour are numbered apart', async ({ page }) => {
+    await openStory(page, 'lac-hra-appvestlist--stejna-barva');
+    await expect(handle(page, 1)).toHaveAccessibleName(/ 1$/);
+    await expect(handle(page, 2)).toHaveAccessibleName(/ 1$/);
+    await expect(handle(page, 3)).toHaveAccessibleName(/ 2$/);
+});

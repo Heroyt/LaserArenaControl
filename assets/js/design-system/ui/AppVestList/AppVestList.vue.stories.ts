@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/vue3';
-import { h, ref } from 'vue';
+import { h, onBeforeUnmount, onMounted, ref } from 'vue';
 import { caption, inLanguage, stack, teams, themes } from '../../stories/lac';
 import type { PackSign, PlayerEntry, PlayerRecord, Vest } from '../gameTypes';
 import AppVestList from './AppVestList.vue';
@@ -28,10 +28,11 @@ const found: PlayerRecord[] = [
 
 /** A list that keeps its own players, so that typing, swapping and the vest status work in the Storybook. */
 const listOf = (options: {
+    slow?: boolean;
     vests: ListVest[];
     players: Record<number, PlayerEntry>;
     problems?: { rows: 'no-players' | 'two-teams' | null; missingTeam: number[] };
-    links?: Record<number, { color: string }>;
+    links?: Record<number, { hash: number; color: string }>;
     warningPlace?: 'line' | 'bubble';
     packs?: Record<number, PackSign>;
     solo?: boolean;
@@ -43,6 +44,11 @@ const listOf = (options: {
             const players = ref({ ...options.players });
             const suggestions = ref<{ vest: number; players: PlayerRecord[] } | null>(null);
             const said = ref('');
+            // Lets a test take a vest away, as a change of the system would.
+            const remove = (event: Event) => (vests.value = vests.value.filter((item) => item.num !== (event as CustomEvent<number>).detail));
+            onMounted(() => window.addEventListener('story:remove-vest', remove));
+            onBeforeUnmount(() => window.removeEventListener('story:remove-vest', remove));
+            let answers = 0;
             const set = (num: number, patch: Partial<PlayerEntry>) =>
                 (players.value = { ...players.value, [num]: { ...(players.value[num] ?? player()), ...patch } });
             return () =>
@@ -70,8 +76,13 @@ const listOf = (options: {
                                 players: found.filter((item) => item.nickname.toLowerCase().startsWith(text.toLowerCase())),
                             }),
                         onPickPlayer: (num: number, item: PlayerRecord) => set(num, { name: item.nickname, registered: true }),
-                        onVestStatus: (num: number, value: { status: Vest['status']; info: string }) =>
-                            (vests.value = vests.value.map((item) => (item.num === num ? { ...item, ...value } : item))),
+                        onVestStatus: (num: number, value: { status: Vest['status']; info: string }) => {
+                            const apply = () => (vests.value = vests.value.map((item) => (item.num === num ? { ...item, ...value } : item)));
+                            said.value = `stav vesty ${num}: ${value.status} ${value.info}`;
+                            if (!options.slow) apply();
+                            // A slow server: only the answer to the first save arrives, late, when newer text is typed.
+                            else if (!answers++) setTimeout(() => (apply(), (said.value = `odpověď: ${value.info}`)), 2000);
+                        },
                         onCharged: (num: number) => (said.value = `nabitá ${num}`),
                     }),
                     h('p', { role: 'status', style: { fontSize: 'var(--step--1)', margin: 0 } }, said.value),
@@ -93,7 +104,7 @@ const filled = {
         7: player({ name: 'Hotel', team: 4 }),
     },
     problems: { rows: null, missingTeam: [4] },
-    links: { 5: { color: '#f58231' }, 6: { color: '#f58231' } },
+    links: { 5: { hash: 5, color: '#f58231' }, 6: { hash: 5, color: '#f58231' } },
     packs: { 5: sign },
 };
 
@@ -111,7 +122,8 @@ export const Prazdny: Story = {
         setup: () => () => listOf({ vests: Array.from({ length: 20 }, (_, i) => vest(i + 1)), players: {} }),
     }),
 };
-const link = (color: string) => ({ color });
+// A colour of its own for each group here: its number stands for the hash.
+const link = (color: string) => ({ hash: parseInt(color.slice(1), 16), color });
 /** Six rows, one of each team colour, in three groups of merged results. */
 const linked = {
     vests: [1, 2, 3, 4, 5, 6].map((num) => vest(num)),
@@ -249,4 +261,26 @@ export const PanelSady: Story = {
 export const PanelStavuNemecky: Story = {
     name: 'Panel stavu vesty německy',
     render: () => ({ setup: () => () => h('div', { style: { minBlockSize: '28rem' } }, [inLanguage('de_DE', () => listOf(filled))]) }),
+};
+export const Pomala: Story = { name: 'Pomalá odpověď', render: () => ({ setup: () => () => listOf({ ...filled, slow: true }) }) };
+export const StejnaBarva: Story = {
+    name: 'Dvě skupiny stejné barvy',
+    render: () => ({
+        setup: () => () =>
+            listOf({
+                vests: [1, 2, 3, 4].map((num) => vest(num)),
+                players: {
+                    1: player({ name: 'Alpha', team: 0 }),
+                    2: player({ name: 'Alpha', team: 0 }),
+                    3: player({ name: 'Golf', team: 0 }),
+                    4: player({ name: 'Golf', team: 0 }),
+                },
+                links: {
+                    1: { color: '#f58231', hash: 11 },
+                    2: { color: '#f58231', hash: 11 },
+                    3: { color: '#f58231', hash: 22 },
+                    4: { color: '#f58231', hash: 22 },
+                },
+            }),
+    }),
 };

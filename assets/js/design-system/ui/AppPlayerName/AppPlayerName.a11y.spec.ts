@@ -15,7 +15,8 @@ test('AppPlayerName › the arrows and Enter take a suggestion, Esc closes the l
     await input.pressSequentially('p');
     await expect(page.getByRole('option')).toHaveCount(3);
     await expectNoAxeViolations(page, 'open suggestions');
-    await page.keyboard.press('ArrowDown');
+    // The first is marked as the list opens, as on today's page.
+    await expect(page.getByRole('option').first()).toHaveAttribute('aria-selected', 'true');
     await page.keyboard.press('ArrowDown');
     const second = page.getByRole('option', { name: '9-TST02: Alpine' });
     await expect(second).toHaveAttribute('aria-selected', 'true');
@@ -75,4 +76,23 @@ test.describe('at 320 px', () => {
         await field(page).pressSequentially('Alp');
         await expectContained(page.getByRole('listbox').first(), 'suggestions');
     });
+});
+
+test('AppPlayerName › Enter takes the first suggestion and never acts on the page', async ({ page }) => {
+    await openStory(page, STORY);
+    const input = field(page);
+    await input.evaluate((element) => {
+        element.addEventListener('keydown', (event) => ((window as unknown as { prevented?: boolean }).prevented = event.defaultPrevented));
+    });
+    const prevented = () => page.evaluate(() => (window as unknown as { prevented?: boolean }).prevented);
+    // Without a list Enter does nothing, and it does not submit.
+    await input.pressSequentially('Zz');
+    await input.press('Enter');
+    expect(await prevented()).toBe(true);
+    await input.fill('');
+    await input.pressSequentially('Alp');
+    await expect(page.getByRole('option')).toHaveCount(3);
+    const first = (await page.getByRole('option').first().textContent())!.split(': ')[1]!.trim();
+    await input.press('Enter');
+    await expect(input).toHaveValue(first);
 });

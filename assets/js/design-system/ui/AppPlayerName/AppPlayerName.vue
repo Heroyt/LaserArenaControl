@@ -43,9 +43,10 @@ const focused = ref(false);
 const dismissed = ref(true);
 const active = shallowRef(-1);
 const open = computed(() => focused.value && !dismissed.value && props.suggestions.length > 0);
+// The first is marked as the list arrives, so that Enter takes it, as on today's page.
 watch(
     () => props.suggestions,
-    () => (active.value = -1),
+    () => (active.value = props.suggestions.length ? 0 : -1),
 );
 
 let timer: ReturnType<typeof setTimeout> | undefined;
@@ -82,7 +83,11 @@ async function move(step: 1 | -1) {
 
 function onKeydown(event: KeyboardEvent) {
     if (event.isComposing) return;
-    if (event.ctrlKey) {
+    if (event.key === 'Enter') {
+        // Never the page's: with a list it takes the marked suggestion, without one it does nothing.
+        if (open.value && active.value >= 0 && !(event.ctrlKey || event.altKey || event.metaKey || event.shiftKey))
+            pick(props.suggestions[active.value]!);
+    } else if (event.ctrlKey) {
         const digit = /^Digit([1-9])$/.exec(event.code);
         if (digit) emit('team', Number(digit[1]));
         else if (event.code === 'KeyS') emit('toggleVip');
@@ -96,8 +101,7 @@ function onKeydown(event: KeyboardEvent) {
         if (open.value) void move(step);
         // Today's keys: up raises the stars.
         else emit('skill', step === 1 ? -1 : 1);
-    } else if (event.key === 'Enter' && open.value && active.value >= 0) pick(props.suggestions[active.value]!);
-    else if (event.key === 'Escape' && open.value) close();
+    } else if (event.key === 'Escape' && open.value) close();
     else return;
     event.preventDefault();
     // The page's own shortcuts must not see a key the field used.

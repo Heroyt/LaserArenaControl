@@ -979,11 +979,7 @@ class TournamentController extends Controller
             $this->params->musicGroups[$group]->music[] = $music;
         }
 
-        $gateActionScreens = GateScreenModel::query()->where('trigger_value IS NOT NULL')->get();
-        $this->params->gateActions = [];
-        foreach ($gateActionScreens as $gateActionScreen) {
-            $this->params->gateActions[$gateActionScreen->triggerValue] = $gateActionScreen->triggerValue;
-        }
+        $this->params->gateActions = $this->gateActions();
         $this->params->teamColors = $this::EVO5_TEAM_COLORS;
         $this->params->addJs = ['modules/tournament/play.js'];
         $this->params->addCss = ['modules/tournament/play.css'];
@@ -1009,8 +1005,18 @@ class TournamentController extends Controller
         )->limit(20)->get();
         $this->params['musicModes'] = MusicMode::getAll();
         $this->params['teamColors'] = $this::EVO5_TEAM_COLORS;
+        $this->params['gateActions'] = $this->gateActions();
         $view = $this->latte->viewToString('competition/components/play', $this->params);
         return $this->respond(['status' => 'results', 'view' => $view]);
+    }
+
+    /** @return array<string,string> The custom events of the gate screens, which the page of a match offers to show */
+    private function gateActions(): array {
+        $actions = [];
+        foreach (GateScreenModel::query()->where('trigger_value IS NOT NULL')->get() as $screen) {
+            $actions[(string) $screen->triggerValue] = (string) $screen->triggerValue;
+        }
+        return $actions;
     }
 
     public function playProcess(Tournament $tournament, Game $game, Request $request): ResponseInterface {

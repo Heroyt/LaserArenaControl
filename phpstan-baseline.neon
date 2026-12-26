@@ -385,18 +385,6 @@ parameters:
 			path: src/Competition/Controllers/TournamentController.php
 
 		-
-			rawMessage: Possibly invalid array key type string|null.
-			identifier: offsetAccess.invalidOffset
-			count: 1
-			path: src/Competition/Controllers/TournamentController.php
-
-		-
-			rawMessage: 'Property App\Competition\Templates\TournamentPlayTemplate::$gateActions (array<string, string>) does not accept array<string, string|null>.'
-			identifier: assign.propertyType
-			count: 1
-			path: src/Competition/Controllers/TournamentController.php
-
-		-
 			rawMessage: 'Property App\Competition\Templates\TournamentPlayTemplate::$system (App\Models\System) does not accept App\Models\System|null.'
 			identifier: assign.propertyType
 			count: 4

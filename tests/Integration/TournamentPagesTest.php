@@ -11,6 +11,8 @@ use App\Competition\Models\Player;
 use App\Competition\Models\Progression;
 use App\Competition\Models\Team;
 use App\Competition\Models\Tournament;
+use App\Gate\Logic\ScreenTriggerType;
+use App\Gate\Models\GateScreenModel;
 use DateTimeImmutable;
 use Dom\Element;
 use Dom\HTMLDocument;
@@ -18,6 +20,7 @@ use Lsr\Db\DB;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use Tests\Support\Pages\GateTypes;
 use Tests\Support\Pages\PageGolden;
 use Tests\Support\Pages\PageProbe;
 use Tests\Support\Pages\PageText;
@@ -138,8 +141,8 @@ final class TournamentPagesTest extends TestCase
     public function a_match_answers_its_result_once_it_was_played(): void {
         PageGolden::page('tournament-pages/play-results', function (): array {
             $queries = PageGolden::unified()
-                ? ['10:00' => 23, '10:30' => 23, '11:00' => 2, '11:30' => 3]
-                : ['10:00' => 38, '10:30' => 35, '11:00' => 2, '11:30' => 3];
+                ? ['10:00' => 24, '10:30' => 24, '11:00' => 2, '11:30' => 3]
+                : ['10:00' => 39, '10:30' => 36, '11:00' => 2, '11:30' => 3];
             $answers = [];
             foreach (self::$cup['matches'] ?? [] as $time => $match) {
                 $page = $this->get('/tournament/' . self::$cup['tournament'] . '/play/' . $match . '/results');
@@ -152,6 +155,27 @@ final class TournamentPagesTest extends TestCase
             }
             return $answers;
         });
+    }
+
+    #[Group('golden')]
+    #[Test]
+    public function the_refreshed_result_of_a_match_offers_the_gate_actions_of_its_page(): void {
+        $gates = GateTypes::create(['vests']);
+        try {
+            $screen = GateScreenModel::get((int) DB::select(GateScreenModel::TABLE, 'MAX([id_screen])')->fetchSingle(false));
+            self::assertTrue($screen->setTrigger(ScreenTriggerType::CUSTOM)->setTriggerValue('page-test-event')->save());
+            $path = '/tournament/' . (self::$cup['tournament'] ?? 0) . '/play/' . (self::$cup['matches']['10:00'] ?? 0);
+
+            $page = $this->get($path)->document;
+            $refreshed = json_decode($this->get($path . '/results')->body, true, flags: JSON_THROW_ON_ERROR);
+            $view = HTMLDocument::createFromString((string) ($refreshed['view'] ?? ''), LIBXML_NOERROR);
+
+            foreach ([$page, $view] as $document) {
+                self::assertCount(1, $document->querySelectorAll('[data-event="page-test-event"]'));
+            }
+        } finally {
+            $gates->destroy();
+        }
     }
 
     #[Group('golden')]

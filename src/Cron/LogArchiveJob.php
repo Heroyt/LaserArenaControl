@@ -24,7 +24,11 @@ final readonly class LogArchiveJob extends CronJob
     protected function execute(): void {
         $this->metrics->add('cron_job_started', 1, [$this->metricLabel()]);
         $logger = Telemetry::logger(LOG_DIR, 'cron');
-        $errors = $this->archiver->archive(LOG_DIR, LOG_DIR . 'archive/');
+        // The expired request logs go first, so that they are not packed once more
+        $errors = [
+            ...$this->archiver->removeExpired(LOG_DIR),
+            ...$this->archiver->archive(LOG_DIR, LOG_DIR . 'archive/'),
+        ];
         foreach ($errors as $error) {
             $logger->warning('Log archive failed, the files were kept: ' . $error);
         }

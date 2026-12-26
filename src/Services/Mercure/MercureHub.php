@@ -8,6 +8,7 @@ use CurlHandle;
 use Lsr\Core\Config;
 use Psr\Log\LoggerInterface;
 use Redis;
+use SensitiveParameter;
 use Throwable;
 
 /**
@@ -100,7 +101,7 @@ class MercureHub
      *
      * @return string|null What went wrong, null when the hub accepted the update
      */
-    private function post(string $url, string $token, string $body): ?string {
+    private function post(string $url, #[SensitiveParameter] string $token, string $body): ?string {
         $this->curl ??= curl_init();
         curl_setopt_array($this->curl, [
             CURLOPT_URL               => $url,
@@ -126,7 +127,7 @@ class MercureHub
     /**
      * A short-lived access token (RFC 9068), signed with the publisher key, that may publish any topic.
      */
-    private function token(string $key): string {
+    private function token(#[SensitiveParameter] string $key): string {
         $now = time();
         $unsigned = $this->base64Url(json_encode(['alg' => 'HS256', 'typ' => 'at+jwt'], JSON_THROW_ON_ERROR))
             . '.' . $this->base64Url(

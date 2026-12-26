@@ -18,15 +18,47 @@ use ZipArchive;
  * A log file is deleted only when it is older than the retention period (a file from today or yesterday is never
  * touched) and only after its copy in the archive was read back with the same size. A week that cannot be archived
  * keeps all its files and is reported, the other weeks are still archived.
+ *
+ * The request logs hold whole requests and responses, so they are not kept: {@see removeExpired()} deletes them.
  */
 final readonly class LogFileArchiver
 {
     /**
      * @param  string  $maxLogLife  Relative time (`strtotime()`): the files older than that are archived.
+     * @param  string  $maxRequestLogLife  Relative time: the request logs and their archives older than that are deleted.
      */
     public function __construct(
         private string $maxLogLife = '-2 days',
+        private string $maxRequestLogLife = '-1 month',
     ) {
+    }
+
+    /**
+     * Deletes the request logs (`guzzle-*.log`), their archives and the `logs.zip` of the last download that were not
+     * written to for longer than the retention period of request logs.
+     *
+     * @param  non-empty-string  $logDir
+     * @return list<string>  Messages about the files that could not be deleted.
+     */
+    public function removeExpired(string $logDir, ?int $now = null): array {
+        $cutoff = strtotime($this->maxRequestLogLife, $now ?? time());
+        if ($cutoff === false) {
+            return ['Invalid log retention "' . $this->maxRequestLogLife . '".'];
+        }
+
+        $logDir = rtrim($logDir, '/') . '/';
+        $files = [
+            ...(glob($logDir . 'guzzle-*.log') ?: []),
+            ...(glob($logDir . 'archive/guzzle-*.zip') ?: []),
+            $logDir . 'logs.zip',
+        ];
+        $errors = [];
+        foreach ($files as $file) {
+            if (is_file($file) && filemtime($file) < $cutoff && ! @unlink($file)) {
+                $errors[] = 'Cannot delete ' . basename($file) . '.';
+            }
+        }
+        return $errors;
     }
 
     /**

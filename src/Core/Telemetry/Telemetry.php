@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Core\Telemetry;
 
+use App\Core\Logging\MaskedLogger;
 use Lsr\Core\App;
 use Lsr\Logging\Interface\StorageInterface;
 use Lsr\Logging\Logger;
@@ -100,7 +101,7 @@ final class Telemetry
      * loggers of the DI container only, so these have to be created here to be exported as well.
      */
     public static function logger(string $path, string $name): Logger {
-        $logger = new Logger($path, $name);
+        $logger = new MaskedLogger($path, $name);
         $container = App::getContainer();
         /** @var array{telemetry?: array{enabled: bool}} $parameters */
         $parameters = $container->getParameters();

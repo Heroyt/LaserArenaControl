@@ -970,7 +970,7 @@
             "tags": []
         },
         "db.logger": {
-            "type": "Lsr\\Logging\\Logger",
+            "type": "App\\Core\\Logging\\MaskedLogger",
             "tags": []
         },
         "deviceRegistry": {
@@ -982,7 +982,7 @@
             "tags": []
         },
         "domainImport.logger": {
-            "type": "Lsr\\Logging\\Logger",
+            "type": "App\\Core\\Logging\\MaskedLogger",
             "tags": []
         },
         "events": {
@@ -1395,7 +1395,7 @@
             "tags": []
         },
         "logging.loggers.app": {
-            "type": "Lsr\\Logging\\Logger",
+            "type": "App\\Core\\Logging\\MaskedLogger",
             "tags": []
         },
         "lsr.app": {
@@ -1469,7 +1469,7 @@
             }
         },
         "lsr.logger": {
-            "type": "Lsr\\Logging\\Logger",
+            "type": "App\\Core\\Logging\\MaskedLogger",
             "tags": {
                 "core": true,
                 "lsr": true
@@ -1517,7 +1517,7 @@
             "tags": []
         },
         "modeSnapshot.logger": {
-            "type": "Lsr\\Logging\\Logger",
+            "type": "App\\Core\\Logging\\MaskedLogger",
             "tags": []
         },
         "otel.globalSdkRegistration": {
@@ -1702,7 +1702,7 @@
             "tags": []
         },
         "results.logger": {
-            "type": "Lsr\\Logging\\Logger",
+            "type": "App\\Core\\Logging\\MaskedLogger",
             "tags": []
         },
         "resultsDirectoryScanner": {
@@ -1768,11 +1768,11 @@
             }
         },
         "roadrunner.logger.http": {
-            "type": "Lsr\\Logging\\Logger",
+            "type": "App\\Core\\Logging\\MaskedLogger",
             "tags": []
         },
         "roadrunner.logger.jobs": {
-            "type": "Lsr\\Logging\\Logger",
+            "type": "App\\Core\\Logging\\MaskedLogger",
             "tags": []
         },
         "roadrunner.queue": {
@@ -2697,6 +2697,20 @@
                 "tournament.menuExtension"
             ]
         ],
+        "App\\Core\\Logging\\MaskedLogger": {
+            "0": [
+                "logging.loggers.app"
+            ],
+            "2": [
+                "db.logger",
+                "domainImport.logger",
+                "lsr.logger",
+                "modeSnapshot.logger",
+                "results.logger",
+                "roadrunner.logger.http",
+                "roadrunner.logger.jobs"
+            ]
+        },
         "App\\Core\\RedisSession": [
             [
                 "lsr.session"

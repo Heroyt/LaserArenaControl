@@ -20,9 +20,11 @@ final readonly class GameFilter
      * @param bool $finished Only games that have ended
      * @param list<string>|null $codes
      * @param list<int>|null $modeNumbers Legacy mode numbers (`game_modes.id_mode`)
-     * @param bool|null $rankable Whether the game's legacy mode is rankable; a game without a mode is in neither
+     * @param bool|null $rankable Whether the game's legacy mode is rankable; a game without a mode is in neither, unless
+     *                            $orWithoutMode takes it
      * @param bool|null $synced Whether the game was sent to LaserLiga
      * @param bool|null $inTournament Whether a tournament match points to the game
+     * @param bool $orWithoutMode With $rankable: take the games without a legacy mode too
      */
     public function __construct(
         public ?array             $systems = null,
@@ -36,6 +38,7 @@ final readonly class GameFilter
         public ?bool              $rankable = null,
         public ?bool              $synced = null,
         public ?bool              $inTournament = null,
+        public bool               $orWithoutMode = false,
     ) {
     }
 }

@@ -52,11 +52,12 @@ final readonly class GameFilterSql
             ];
         }
         if ($filter->rankable !== null) {
-            $conditions[] = [
-                'EXISTS (SELECT 1 FROM [game_legacy_modes] [rm] JOIN [game_modes] [mode] ON [mode.id_mode] = [rm.mode_id]
-                 WHERE [rm.game_id] = [g.id] AND [mode.rankable] = %i)',
-                (int) $filter->rankable,
-            ];
+            $rankable = 'EXISTS (SELECT 1 FROM [game_legacy_modes] [rm] JOIN [game_modes] [mode] ON [mode.id_mode] = [rm.mode_id]
+                 WHERE [rm.game_id] = [g.id] AND [mode.rankable] = %i)';
+            if ($filter->orWithoutMode) {
+                $rankable = '(' . $rankable . ' OR NOT EXISTS (SELECT 1 FROM [game_legacy_modes] [nm] WHERE [nm.game_id] = [g.id]))';
+            }
+            $conditions[] = [$rankable, (int) $filter->rankable];
         }
         if ($filter->synced !== null) {
             $conditions[] = [$filter->synced ? '[g.synced_at] IS NOT NULL' : '[g.synced_at] IS NULL'];

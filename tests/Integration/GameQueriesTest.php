@@ -169,6 +169,15 @@ final class GameQueriesTest extends TestCase
             $this->legacyCodes('[id_mode] IN %in', $rankable, fields: ['id_mode']),
             $this->codes(new GameFilter(rankable: true)),
         );
+        $modeless = $this->world()->code('evo6');
+        DB::getConnection()->query(
+            'DELETE FROM [game_legacy_modes] WHERE [game_id] = (SELECT [id] FROM [games] WHERE [code] = %s)',
+            $modeless,
+        );
+        self::assertEqualsCanonicalizing(
+            array_unique([...$this->legacyCodes('[id_mode] IN %in', $rankable, fields: ['id_mode']), $modeless]),
+            $this->codes(new GameFilter(rankable: true, orWithoutMode: true)),
+        );
         $mode = (int) DB::select('evo5_games', '[id_mode]')->where('[code] = %s', $paired)->fetchSingle(false);
         self::assertSame(
             $this->legacyCodes('[id_mode] = %i', $mode, fields: ['id_mode']),

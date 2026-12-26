@@ -29,4 +29,14 @@ interface GameStatistics
 
     /** @return array<int,int> Games by their music mode id, the most played first */
     public function musicCounts(GameFilter $filter): array;
+
+    /**
+     * What each of the tournament players did in their games of the filter: one entry per system and player, ordered
+     * by both.
+     *
+     * @param list<int> $tournamentPlayerIds
+     *
+     * @return list<TournamentPlayerTotals>
+     */
+    public function tournamentPlayers(GameFilter $filter, array $tournamentPlayerIds): array;
 }

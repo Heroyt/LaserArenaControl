@@ -39,6 +39,8 @@ final readonly class GameFilter
         public ?bool              $synced = null,
         public ?bool              $inTournament = null,
         public bool               $orWithoutMode = false,
+        /** Only the games that a match of this tournament points to */
+        public ?int               $tournamentId = null,
     ) {
     }
 }

@@ -68,6 +68,14 @@ final readonly class GameFilterSql
                 TournamentGame::TABLE,
             ];
         }
+        if ($filter->tournamentId !== null) {
+            // IN, not EXISTS: the matches of the tournament are read first and the games by their code
+            $conditions[] = [
+                '[g.code] IN (SELECT [match.code] FROM %n [match] WHERE [match.id_tournament] = %i)',
+                TournamentGame::TABLE,
+                $filter->tournamentId,
+            ];
+        }
 
         return $conditions;
     }

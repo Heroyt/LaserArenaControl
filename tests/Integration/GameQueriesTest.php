@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Integration;
 
 use App\Competition\Models\Game as TournamentGame;
+use App\Competition\Models\Player as TournamentPlayer;
 use App\Competition\Models\Tournament;
 use App\Game\Application\GameMigration;
 use App\Game\Application\GameMigrationOptions;
@@ -19,6 +20,7 @@ use App\Game\Application\Query\RegressionData;
 use App\Game\Application\Query\RegressionSample;
 use App\Game\Application\Query\RegressionValue;
 use App\Game\Application\Query\StoredGame;
+use App\Game\Application\Query\TournamentPlayerTotals;
 use App\GameModels\Factory\GameFactory;
 use App\GameModels\Game\Today;
 use App\Models\GameGroup;
@@ -167,6 +169,9 @@ final class GameQueriesTest extends TestCase
         $paired = $this->world()->code('tma');
         self::assertSame([$paired], $this->codes(new GameFilter(inTournament: true)));
         self::assertSame(array_values(array_diff($this->legacyCodes(), [$paired])), $this->codes(new GameFilter(inTournament: false)));
+        $tournament = self::$arranged['tournament'] ?? 0;
+        self::assertSame([$paired], $this->codes(new GameFilter(tournamentId: $tournament)));
+        self::assertSame([], $this->codes(new GameFilter(tournamentId: $tournament + 1)));
 
         $solo = [];
         foreach (array_keys(self::games()) as $name) {
@@ -303,6 +308,45 @@ final class GameQueriesTest extends TestCase
     }
 
     #[Test]
+    public function tournament_players_have_the_numbers_of_their_games_per_system(): void {
+        $entrants = self::$arranged['entrants'] ?? [];
+        $expected = [];
+        foreach ([System::Evo5, System::Evo6] as $system) {
+            $rows = DB::select(
+                $system->value . '_players',
+                '[id_tournament_player] as [player], COUNT(*) as [games], SUM([skill]) as [skill], AVG([skill]) as [average],
+                 MAX([accuracy]) as [accuracy], SUM([shots]) as [shots], SUM([hits_own]) as [hits_own]',
+            )
+                ->where('[id_tournament_player] IN %in', $entrants)
+                ->groupBy('id_tournament_player')
+                ->orderBy('id_tournament_player')
+                ->fetchAll(cache: false);
+            foreach ($rows as $row) {
+                $expected[] = new TournamentPlayerTotals(
+                    (int) $row->player,
+                    $system,
+                    (int) $row->games,
+                    (int) $row->skill,
+                    (float) $row->average,
+                    (int) $row->accuracy,
+                    (int) $row->shots,
+                    (int) $row->hits_own,
+                );
+            }
+        }
+        self::assertCount(3, $expected);
+
+        $actual = null;
+        $queries = $this->queries(function () use ($entrants, &$actual): void {
+            $actual = $this->statistics()->tournamentPlayers(new GameFilter(), $entrants);
+        });
+
+        self::assertEquals($expected, $actual);
+        self::assertSame(1, $queries);
+        self::assertSame([], $this->statistics()->tournamentPlayers(new GameFilter(), []));
+    }
+
+    #[Test]
     public function regression_samples_are_those_of_the_legacy_view(): void {
         $data = App::getServiceByType(RegressionData::class);
         self::assertNotNull($data);
@@ -337,7 +381,7 @@ final class GameQueriesTest extends TestCase
         self::assertGreaterThan(0, $samples);
     }
 
-    /** @return array{group:int,music:int,tournament:int} */
+    /** @return array{group:int,music:int,tournament:int,entrants:list<int>} */
     private function arrange(): array {
         $world = $this->world();
         $at = static fn (string $time): DateTimeImmutable => new DateTimeImmutable(self::DAY . ' ' . $time);
@@ -359,8 +403,24 @@ final class GameQueriesTest extends TestCase
         $tournament = DB::getInsertId();
         DB::insert(TournamentGame::TABLE, ['id_tournament' => $tournament, 'code' => $world->code('tma'), 'start' => $at('10:00')]);
 
+        // One entrant who played both systems and one who played one game of one
+        $entrants = [];
+        foreach (['Query both', 'Query one', 'Query none'] as $nickname) {
+            DB::insert(TournamentPlayer::TABLE, ['id_tournament' => $tournament, 'nickname' => $nickname]);
+            $entrants[] = DB::getInsertId();
+        }
+        foreach ([['evo5', 'tma', 0], ['evo5', 'bases', 0], ['evo6', 'evo6', 0], ['evo5', 'survival', 1]] as [$system, $name, $entrant]) {
+            $player = (int) DB::select([$system . '_players', 'p'], '[p.id_player]')
+                ->join($system . '_games', 'g')
+                ->on('[g.id_game] = [p.id_game]')
+                ->where('[g.code] = %s', $world->code($name))
+                ->orderBy('[p.vest]')
+                ->fetchSingle(false);
+            DB::update($system . '_players', ['id_tournament_player' => $entrants[$entrant]], ['[id_player] = %i', $player]);
+        }
+
         ModelRepository::clearInstances();
-        return ['group' => $group, 'music' => $music, 'tournament' => $tournament];
+        return ['group' => $group, 'music' => $music, 'tournament' => $tournament, 'entrants' => $entrants];
     }
 
     /**

@@ -10,6 +10,7 @@ use App\Game\Application\Query\GameTotals;
 use App\Game\Application\Query\PlayerPlaces;
 use App\Game\Application\Query\PlayerStanding;
 use App\Game\Application\Query\PlayerValue;
+use App\Game\Application\Query\TournamentPlayerTotals;
 use DateTimeImmutable;
 use Lsr\Db\Connection;
 use Lsr\LgDomain\Db\QueryRows;
@@ -94,5 +95,34 @@ final readonly class DibiGameStatistics implements GameStatistics
         }
 
         return $counts;
+    }
+
+    public function tournamentPlayers(GameFilter $filter, array $tournamentPlayerIds): array {
+        if ($tournamentPlayerIds === []) {
+            return [];
+        }
+        $rows = QueryRows::fetch(
+            $this->db,
+            'SELECT [p.tournament_player_id], [p.system], COUNT(*) AS [games], SUM([p.skill]) AS [skill],
+                    AVG([p.skill]) AS [average_skill], MAX([p.accuracy]) AS [accuracy], SUM([p.shots]) AS [shots],
+                    SUM([p.hits_own]) AS [hits_own]
+             FROM [games] [g] JOIN [game_players] [p] ON [p.game_id] = [g.id]
+             WHERE %and AND [p.tournament_player_id] IN %in
+             GROUP BY [p.system], [p.tournament_player_id]
+             ORDER BY [p.system], [p.tournament_player_id]',
+            $this->sql->conditions($filter),
+            $tournamentPlayerIds,
+        );
+
+        return array_map(static fn (LegacyRow $row): TournamentPlayerTotals => new TournamentPlayerTotals(
+            tournamentPlayerId: $row->int('tournament_player_id'),
+            system            : System::from($row->string('system')),
+            games             : $row->int('games'),
+            skill             : $row->int('skill'),
+            averageSkill      : $row->float('average_skill'),
+            bestAccuracy      : $row->int('accuracy'),
+            shots             : $row->int('shots'),
+            hitsOwn           : $row->int('hits_own'),
+        ), $rows);
     }
 }

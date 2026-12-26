@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Competition\Models;
 
+use App\Competition\Services\MatchGames;
+use App\Core\App;
+use App\Game\Application\View\GameView;
 use App\GameModels\Factory\GameFactory;
 use App\Models\BaseModel;
 use DateTimeInterface;
@@ -103,7 +106,22 @@ class Game extends BaseModel
     }
 
     public function hasScores(): bool {
-        return $this->game !== null;
+        return self::matchGames()->isPlayed($this);
+    }
+
+    /**
+     * The game the match was played as, to show its result
+     *
+     * @return \App\GameModels\Game\Game<*, *>|GameView|null
+     */
+    public function results(): \App\GameModels\Game\Game|GameView|null {
+        return self::matchGames()->of($this);
+    }
+
+    private static function matchGames(): MatchGames {
+        $games = App::getServiceByType(MatchGames::class);
+        assert($games instanceof MatchGames);
+        return $games;
     }
 
     public function hasTeam(Team $team): bool {

@@ -2,8 +2,8 @@
 
 {varType App\Competition\Models\Tournament $tournament}
 {varType App\Competition\Models\Game[] $games}
-{varType App\GameModels\Game\Game[] $unpairedGames}
-{varType App\GameModels\Game\Game|null $selectedResultGame}
+{varType App\GameModels\Game\Game[]|App\Game\Application\View\GameView[] $unpairedGames}
+{varType App\GameModels\Game\Game|App\Game\Application\View\GameView|null $selectedResultGame}
 {varType App\Competition\Models\Game|null $selectedTournamentGame}
 {varType string $selectedResultCode}
 {varType int $selectedGameId}
@@ -87,7 +87,7 @@
                                         <option value="">{_'Nepárovat', domain: 'tournament'}</option>
                                         <option n:foreach="$selectedTournamentGame->teams as $slot"
                                                 value="{$slot->id}"
-                                                n:attr="selected: $sourceTeam->tournamentTeam?->id === $slot->team?->id">
+                                                n:attr="selected: ($sourceTeam instanceof App\Game\Application\View\TeamView ? $sourceTeam->tournamentTeamId : $sourceTeam->tournamentTeam?->id) === $slot->team?->id">
                                             {$slot->name}
                                         </option>
                                     </select>
@@ -127,7 +127,7 @@
                                         <option value="">{_'Nepárovat', domain: 'tournament'}</option>
                                         <option n:foreach="$tournament->players as $player"
                                                 value="{$player->id}"
-                                                n:attr="selected: $sourcePlayer->tournamentPlayer?->id === $player->id">
+                                                n:attr="selected: ($sourcePlayer instanceof App\Game\Application\View\PlayerView ? $sourcePlayer->tournamentPlayerId : $sourcePlayer->tournamentPlayer?->id) === $player->id">
                                             {$player->nickname}
                                         </option>
                                     </select>

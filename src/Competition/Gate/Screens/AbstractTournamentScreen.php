@@ -8,15 +8,27 @@ use App\Competition\Models\Game;
 use App\Competition\Models\Player as TournamentPlayer;
 use App\Competition\Models\Team;
 use App\Competition\Models\Tournament;
+use App\Game\Application\Query\GameFilter;
+use App\Game\Application\Query\GameStatistics;
+use App\Game\Application\UnifiedGamesSwitch;
 use App\GameModels\Game\Lasermaxx\Evo5\Player as Evo5Player;
 use App\GameModels\Game\Lasermaxx\Evo6\Player as Evo6Player;
 use App\Gate\Screens\GateScreen;
+use Lsr\Core\Templating\Latte;
 use Lsr\Db\DB;
 use RuntimeException;
 
 abstract class AbstractTournamentScreen extends GateScreen
 {
     private Tournament $tournament;
+
+    public function __construct(
+        Latte                               $latte,
+        private readonly UnifiedGamesSwitch $unified,
+        private readonly GameStatistics     $statistics,
+    ) {
+        parent::__construct($latte);
+    }
 
     public static function getGroup(): string {
         return lang('Turnaj', domain: 'gate', context: 'screens.groups');
@@ -71,13 +83,15 @@ abstract class AbstractTournamentScreen extends GateScreen
         }
 
         $cacheTag = 'tournament/' . $tournament->id . '/players/results';
-        $values = match ($metric) {
-            'skill' => $this->fetchAveragePlayerValues($playerIds, 'skill', $cacheTag),
-            'accuracy' => $this->fetchMaxPlayerValues($playerIds, 'accuracy', $cacheTag),
-            'shots' => $this->fetchSumPlayerValues($playerIds, 'shots', $cacheTag),
-            'hitsOwn' => $this->fetchSumPlayerValues($playerIds, 'hits_own', $cacheTag),
-            default => [],
-        };
+        $values = $this->unified->enabled
+            ? $this->unifiedPlayerValues($playerIds, $metric)
+            : match ($metric) {
+                'skill' => $this->fetchAveragePlayerValues($playerIds, 'skill', $cacheTag),
+                'accuracy' => $this->fetchMaxPlayerValues($playerIds, 'accuracy', $cacheTag),
+                'shots' => $this->fetchSumPlayerValues($playerIds, 'shots', $cacheTag),
+                'hitsOwn' => $this->fetchSumPlayerValues($playerIds, 'hits_own', $cacheTag),
+                default => [],
+            };
 
         arsort($values);
 
@@ -90,6 +104,38 @@ abstract class AbstractTournamentScreen extends GateScreen
         }
 
         return $players;
+    }
+
+    /**
+     * The values of the entrants over their games of both systems, from the unified tables.
+     *
+     * @param int[] $playerIds
+     * @return array<int,int|float>
+     */
+    private function unifiedPlayerValues(array $playerIds, string $metric): array {
+        if ( ! in_array($metric, ['skill', 'accuracy', 'shots', 'hitsOwn'], true)) {
+            return [];
+        }
+        $values = [];
+        $games = [];
+        foreach ($this->statistics->tournamentPlayers(new GameFilter(), array_values($playerIds)) as $player) {
+            $id = $player->tournamentPlayerId;
+            $value = $values[$id] ?? 0;
+            $games[$id] = ($games[$id] ?? 0) + $player->games;
+            $values[$id] = match ($metric) {
+                'skill' => $value + $player->skill,
+                'accuracy' => max($value, $player->bestAccuracy),
+                'shots' => $value + $player->shots,
+                'hitsOwn' => $value + $player->hitsOwn,
+            };
+        }
+        if ($metric === 'skill') {
+            foreach ($values as $id => $sum) {
+                $values[$id] = $sum / max(1, $games[$id]);
+            }
+        }
+
+        return $values;
     }
 
     /**

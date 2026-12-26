@@ -69,14 +69,15 @@ final class TournamentGateScreensTest extends TestCase
     }
 
     public static function screens(): Generator {
-        // Screen, tournament => queries today
+        // Screen => queries of a full and of an empty tournament, with the legacy tables and with the unified ones
         $expected = [
-            'tournament.results'   => [67, 35],
-            'tournament.games'     => [63, 34],
-            'tournament.standings' => [62, 38],
-            'tournament.players'   => [42, 37],
+            'tournament.results'   => [[67, 35], [34, 17]],
+            'tournament.games'     => [[63, 34], [24, 16]],
+            'tournament.standings' => [[62, 38], [27, 20]],
+            'tournament.players'   => [[42, 37], [20, 19]],
         ];
-        foreach ($expected as $screen => [$full, $empty]) {
+        foreach ($expected as $screen => [$legacy, $unified]) {
+            [$full, $empty] = PageGolden::unified() ? $unified : $legacy;
             yield $screen => [$screen, 'full', $full];
             yield $screen . ' of an empty tournament' => [$screen, 'empty', $empty];
         }
@@ -95,6 +96,7 @@ final class TournamentGateScreensTest extends TestCase
         });
     }
 
+    #[Group('golden')]
     #[Test]
     #[DataProvider('screens')]
     public function a_tournament_screen_runs_no_more_queries_than_today(

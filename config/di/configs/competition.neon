@@ -27,6 +27,7 @@ services:
 		tags:
 			- ligaApiExtension
 	tournamentProvider: App\Competition\Services\TournamentProvider
+	tournament.matchGames: App\Competition\Services\MatchGames
 	randomTeamNames: App\Competition\Services\RandomTeamNames
 
 	gate.tournament.results: App\Competition\Gate\Screens\TournamentResultsScreen

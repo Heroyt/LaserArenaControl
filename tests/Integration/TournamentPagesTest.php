@@ -81,7 +81,7 @@ final class TournamentPagesTest extends TestCase
         PageGolden::page('tournament-pages/results', function (): array {
             $page = $this->get('/tournament/' . self::$cup['tournament'] . '/results');
 
-            self::assertQueries(PageGolden::unified() ? 0 : 25, $page);
+            self::assertQueries(PageGolden::unified() ? 22 : 25, $page);
             return $this->read($page->document);
         });
     }
@@ -90,7 +90,7 @@ final class TournamentPagesTest extends TestCase
     #[Test]
     public function the_page_of_a_played_match_shows_its_result(): void {
         // Match, queries with the legacy tables, queries with the unified ones
-        foreach ([['tma', '10:00', 46, 0], ['bases', '10:30', 43, 0]] as [$name, $time, $legacy, $unified]) {
+        foreach ([['tma', '10:00', 46, 32], ['bases', '10:30', 43, 32]] as [$name, $time, $legacy, $unified]) {
             PageGolden::page('tournament-pages/play-' . $name, function () use ($time, $legacy, $unified): array {
                 $page = $this->get('/tournament/' . self::$cup['tournament'] . '/play/' . self::$cup['matches'][$time]);
 
@@ -105,7 +105,7 @@ final class TournamentPagesTest extends TestCase
     public function a_match_answers_its_result_once_it_was_played(): void {
         PageGolden::page('tournament-pages/play-results', function (): array {
             $queries = PageGolden::unified()
-                ? ['10:00' => 0, '10:30' => 0, '11:00' => 0, '11:30' => 0]
+                ? ['10:00' => 23, '10:30' => 23, '11:00' => 2, '11:30' => 3]
                 : ['10:00' => 38, '10:30' => 35, '11:00' => 2, '11:30' => 3];
             $answers = [];
             foreach (self::$cup['matches'] ?? [] as $time => $match) {
@@ -129,9 +129,9 @@ final class TournamentPagesTest extends TestCase
             $pages = [];
             $cases = [
                 // Chosen game, queries with the legacy tables, queries with the unified ones
-                'nothing chosen' => [null, 54, 0],
-                'a paired game'  => ['tma', 77, 0],
-                'a free game'    => ['unpaired', 56, 0],
+                'nothing chosen' => [null, 54, 28],
+                'a paired game'  => ['tma', 77, 39],
+                'a free game'    => ['unpaired', 56, 39],
             ];
             foreach ($cases as $case => [$name, $legacy, $unified]) {
                 $page = $this->get(
@@ -152,7 +152,7 @@ final class TournamentPagesTest extends TestCase
         PageGolden::page('tournament-pages/rozlos', function (): array {
             $page = $this->get('/tournament/' . self::$cup['tournament'] . '/rozlos');
 
-            self::assertQueries(PageGolden::unified() ? 0 : 78, $page);
+            self::assertQueries(PageGolden::unified() ? 27 : 78, $page);
             return $this->read($page->document) + [
                 'disabled' => count($page->document->body->querySelectorAll('select[disabled]')),
             ];

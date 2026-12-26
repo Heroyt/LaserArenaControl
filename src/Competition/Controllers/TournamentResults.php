@@ -8,6 +8,10 @@ use App\Competition\Models\Player as TournamentPlayer;
 use App\Competition\Models\Team;
 use App\Competition\Models\Tournament;
 use App\Competition\Services\TournamentProvider;
+use App\Game\Application\Query\GameFilter;
+use App\Game\Application\Query\GameStatistics;
+use App\Game\Application\Query\TournamentPlayerTotals;
+use App\Game\Application\UnifiedGamesSwitch;
 use App\GameModels\Game\Lasermaxx\Evo5\Player;
 use App\Gate\Gate;
 use App\Gate\Models\GateType;
@@ -16,6 +20,7 @@ use Lsr\Core\Requests\Dto\ErrorResponse;
 use Lsr\Core\Requests\Enums\ErrorType;
 use Lsr\Core\Requests\Request;
 use Lsr\Db\DB;
+use Lsr\LgDomain\Game\System;
 use Lsr\ObjectValidation\Exceptions\ValidationException;
 use Psr\Http\Message\ResponseInterface;
 use Throwable;
@@ -25,6 +30,8 @@ class TournamentResults extends Controller
     public function __construct(
         private readonly Gate               $gate,
         private readonly TournamentProvider $tournamentProvider,
+        private readonly UnifiedGamesSwitch $unified,
+        private readonly GameStatistics     $statistics,
     ) {
     }
 
@@ -54,6 +61,11 @@ class TournamentResults extends Controller
             foreach ($team->players as $player) {
                 $playerIds[] = $player->id;
             }
+        }
+
+        if ($this->unified->enabled) {
+            $this->addUnifiedPlayerRanks($playerIds);
+            return $this->view('competition/results');
         }
 
         $bestPlayers = DB::select(Player::TABLE, '[id_tournament_player], [name], AVG([skill]) as [skill]')
@@ -113,6 +125,34 @@ class TournamentResults extends Controller
         }
 
         return $this->view('competition/results');
+    }
+
+    /**
+     * The rankings of the entrants from the unified tables. As from the legacy ones, only EVO-5 games count here.
+     *
+     * @param list<int|null> $playerIds
+     */
+    private function addUnifiedPlayerRanks(array $playerIds): void {
+        $totals = $this->statistics->tournamentPlayers(
+            new GameFilter(systems: [System::Evo5]),
+            array_values(array_filter($playerIds)),
+        );
+        $values = [
+            'bestPlayers'     => static fn (TournamentPlayerTotals $player): float => $player->averageSkill,
+            'accuracyPlayers' => static fn (TournamentPlayerTotals $player): int => $player->bestAccuracy,
+            'shotsPlayers'    => static fn (TournamentPlayerTotals $player): int => $player->shots,
+            'hitsOwnPlayers'  => static fn (TournamentPlayerTotals $player): int => $player->hitsOwn,
+        ];
+        foreach ($values as $list => $value) {
+            $ranked = $totals;
+            usort($ranked, static fn (TournamentPlayerTotals $a, TournamentPlayerTotals $b): int => $value($b) <=> $value($a));
+            foreach ($ranked as $player) {
+                $this->params[$list][] = [
+                    'player' => TournamentPlayer::get($player->tournamentPlayerId),
+                    'value'  => $value($player),
+                ];
+            }
+        }
     }
 
     public function updateTeamPoints(Tournament $tournament, Request $request): ResponseInterface {

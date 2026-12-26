@@ -2158,6 +2158,10 @@
                 "ligaApiExtension": true
             }
         },
+        "tournament.matchGames": {
+            "type": "App\\Competition\\Services\\MatchGames",
+            "tags": []
+        },
         "tournament.menuExtension": {
             "type": "App\\Competition\\Services\\MenuExtension",
             "tags": {
@@ -2643,6 +2647,11 @@
         "App\\Competition\\Services\\LigaApiExtension": [
             [
                 "tournament.ligaExtension"
+            ]
+        ],
+        "App\\Competition\\Services\\MatchGames": [
+            [
+                "tournament.matchGames"
             ]
         ],
         "App\\Competition\\Services\\MenuExtension": [

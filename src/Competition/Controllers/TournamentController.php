@@ -15,12 +15,15 @@ use App\Competition\Models\Team as TournamentTeam;
 use App\Competition\Models\Tournament;
 use App\Competition\Models\TournamentPresetType;
 use App\Competition\Services\FairTeams;
+use App\Competition\Services\MatchGames;
 use App\Competition\Services\RandomTeamNames;
 use App\Competition\Services\TournamentProvider;
 use App\Competition\Templates\TournamentPlayTemplate;
 use App\Core\App;
 use App\Core\Info;
 use App\Core\Telemetry\Telemetry;
+use App\Game\Application\UnifiedGamesSwitch;
+use App\Game\Application\View\GameViews;
 use App\GameModels\Game\Team;
 use App\GameModels\Vest;
 use App\Gate\Models\GateScreenModel;
@@ -68,6 +71,9 @@ class TournamentController extends Controller
         private readonly GameLoader         $gameLoader,
         private readonly SessionInterface   $session,
         private readonly RandomTeamNames    $teamNames,
+        private readonly UnifiedGamesSwitch $unified,
+        private readonly MatchGames         $matchGames,
+        private readonly GameViews          $gameViews,
     ) {
         $this->logger = Telemetry::logger(LOG_DIR . 'controllers/', 'tournament');
     }
@@ -276,12 +282,17 @@ class TournamentController extends Controller
     public function ops(Tournament $tournament, Request $request): ResponseInterface {
         $this->params['tournament'] = $tournament;
         $this->params['games'] = $tournament->getGames();
-        $this->params['unpairedGames'] = $this->tournamentProvider->getUnpairedResultGames($tournament);
+        $unified = $this->unified->enabled;
+        $this->params['unpairedGames'] = $unified
+            ? $this->matchGames->unpaired($tournament)
+            : $this->tournamentProvider->getUnpairedResultGames($tournament);
         $this->params['selectedResultCode'] = (string)$request->getGet('result', '');
         $this->params['selectedGameId'] = (int)$request->getGet('tournament_game', 0);
-        $this->params['selectedResultGame'] = ! empty($this->params['selectedResultCode'])
-            ? $this->tournamentProvider->getResultGameByCode($this->params['selectedResultCode'])
-            : null;
+        $this->params['selectedResultGame'] = match (true) {
+            empty($this->params['selectedResultCode']) => null,
+            $unified => $this->gameViews->byCode($this->params['selectedResultCode']),
+            default => $this->tournamentProvider->getResultGameByCode($this->params['selectedResultCode']),
+        };
         $this->params['selectedTournamentGame'] = null;
         if ($this->params['selectedGameId'] > 0) {
             try {
@@ -987,7 +998,7 @@ class TournamentController extends Controller
     }
 
     public function playResults(Tournament $tournament, Game $game): ResponseInterface {
-        if ($game->game === null) {
+        if ( ! $game->hasScores()) {
             return $this->respond(['status' => 'not yet finished']);
         }
         $this->params['tournament'] = $tournament;

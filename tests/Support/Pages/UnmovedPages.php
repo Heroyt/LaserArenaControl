@@ -13,9 +13,5 @@ final class UnmovedPages
 {
     /** @var list<string> Names as under `tests/Golden/pages/` */
     public const array NAMES = [
-        // Tournament screens
-        'tournament-gate/full-tournament.games',
-        'tournament-gate/full-tournament.standings',
-        'tournament-gate/full-tournament.players',
     ];
 }

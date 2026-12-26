@@ -7,6 +7,7 @@ namespace App\Game\Application;
 use App\Game\Infrastructure\EachMappedGame;
 use App\Game\Infrastructure\LacGuns;
 use App\Game\Infrastructure\LacLegacyMetaDecoder;
+use App\Game\Infrastructure\LegacyGamesWithoutSecondCopies;
 use App\Game\Infrastructure\LegacyRegressionModels;
 use App\Game\Infrastructure\SnapshotComparison;
 use App\GameModels\Tools\Lasermaxx\RegressionStatCalculator;
@@ -16,7 +17,6 @@ use Lsr\Db\Connection;
 use Lsr\LgDomain\Db\DibiGameRepository;
 use Lsr\LgDomain\Db\DibiGameSnapshots;
 use Lsr\LgDomain\Db\Migration\DibiGameWriter;
-use Lsr\LgDomain\Db\Migration\DibiLegacyGameSource;
 use Lsr\LgDomain\Db\Migration\DibiLegacyIdMap;
 use Lsr\LgDomain\Db\Migration\DibiLegacyModeCatalogue;
 use Lsr\LgDomain\Db\Migration\DryRunGameWriter;
@@ -58,12 +58,21 @@ final readonly class GameMigration
     }
 
     /**
+     * The legacy games a run works with: second copies of games stored twice are left out. Read once for a run.
+     *
+     * @throws Exception
+     */
+    public function source(System $system): LegacyGamesWithoutSecondCopies {
+        return LegacyGamesWithoutSecondCopies::of($this->db, $system);
+    }
+
+    /**
      * The games not migrated yet: the new ones, and the ones left out before. A run that stopped continues after its last batch.
      *
      * @param int|null $limit Stop after this many games
      */
-    public function backfill(System $system, GameMigrationOptions $options, ?int $limit = null): GameMigrationResult {
-        return $this->run($options, static fn (LegacyMigrator $migrator): MigrationReport => $migrator->migrateNew($system, $limit));
+    public function backfill(LegacyGamesWithoutSecondCopies $source, GameMigrationOptions $options, ?int $limit = null): GameMigrationResult {
+        return $this->run($source, $options, static fn (LegacyMigrator $migrator): MigrationReport => $migrator->migrateNew($source->system, $limit));
     }
 
     /**
@@ -71,8 +80,8 @@ final readonly class GameMigration
      *
      * @param list<int> $legacyIds
      */
-    public function refresh(System $system, GameMigrationOptions $options, array $legacyIds): GameMigrationResult {
-        return $this->run($options, static fn (LegacyMigrator $migrator): MigrationReport => $migrator->refresh($system, $legacyIds));
+    public function refresh(LegacyGamesWithoutSecondCopies $source, GameMigrationOptions $options, array $legacyIds): GameMigrationResult {
+        return $this->run($source, $options, static fn (LegacyMigrator $migrator): MigrationReport => $migrator->refresh($source->system, $legacyIds));
     }
 
     /**
@@ -115,9 +124,9 @@ final readonly class GameMigration
      *
      * @throws Exception
      */
-    public function unmigrated(System $system, int $moreThan = 0): bool {
+    public function unmigrated(LegacyGamesWithoutSecondCopies $source, int $moreThan = 0): bool {
         $count = 0;
-        foreach (LegacyIds::unmapped(new DibiLegacyGameSource($this->db), new DibiLegacyIdMap($this->db), $system) as $ignored) {
+        foreach (LegacyIds::unmapped($source, new DibiLegacyIdMap($this->db), $source->system) as $ignored) {
             if (++$count > $moreThan) {
                 return true;
             }
@@ -131,11 +140,11 @@ final readonly class GameMigration
      *
      * @return array{VerificationReport, list<string>} The games, and the ones whose snapshot differs
      */
-    public function verify(System $system, GameMigrationOptions $options): array {
+    public function verify(LegacyGamesWithoutSecondCopies $source, GameMigrationOptions $options): array {
         $ids = new DibiLegacyIdMap($this->db);
         $snapshots = new SnapshotComparison($this->snapshots);
         $verifier = new MigrationVerifier(
-            new DibiLegacyGameSource($this->db),
+            $source,
             LegacyGameMapper::lasermaxx(),
             $ids,
             $this->games,
@@ -143,7 +152,7 @@ final readonly class GameMigration
             SchemaNotNullColumns::fromNeon(ROOT . 'vendor/lsr/lg-domain/migrations.neon'),
             [...$this->heartbeat($options), $this->modeStage($options), $snapshots],
         );
-        $report = $verifier->verify($system, batchSize: $options->batch);
+        $report = $verifier->verify($source->system, batchSize: $options->batch);
 
         return [$report, $snapshots->differing];
     }
@@ -151,12 +160,12 @@ final readonly class GameMigration
     /**
      * @param Closure(LegacyMigrator): MigrationReport $migrate
      */
-    private function run(GameMigrationOptions $options, Closure $migrate): GameMigrationResult {
+    private function run(LegacyGamesWithoutSecondCopies $source, GameMigrationOptions $options, Closure $migrate): GameMigrationResult {
         $ids = new DibiLegacyIdMap($this->db);
         $models = new LegacyRegressionModels($this->regression);
         $unstorable = new UnstorableGames(UnifiedColumnLimits::fromNeon(ROOT . 'vendor/lsr/lg-domain/migrations.neon'));
         $migrator = new LegacyMigrator(
-            new DibiLegacyGameSource($this->db),
+            $source,
             LegacyGameMapper::lasermaxx(),
             $ids,
             $options->write

@@ -7,6 +7,7 @@ namespace App\Cli\Commands\Games;
 use App\Game\Application\GameMigration;
 use App\Game\Application\GameMigrationOptions;
 use App\Game\Application\GameMigrationResult;
+use App\Game\Infrastructure\LegacyGamesWithoutSecondCopies;
 use App\Game\Infrastructure\LegacyModeMappingFile;
 use App\Game\Infrastructure\MigrationLock;
 use App\Game\Infrastructure\MigrationLockLost;
@@ -80,6 +81,10 @@ class MigrateGamesCommand extends Command implements SignalableCommandInterface
             those as gone): at the cutover, empty the unified game tables and migrate everything again. Once something
             else changes the migrated games, <info>--delta</info> and <info>--refresh</info> write over those changes
             (only roster links are kept).
+
+            Of a game stored twice (same start, same players with the same results) one copy is migrated: the one
+            migrated already, else the one sent to LaserLiga, else the older one. The others are left out, counted and
+            listed; they are no reason for exit code 1.
 
             Exit code: <info>0</info> everything moved (a dry run: nothing would be left out) or, with <info>--verify</info>,
             matched; <info>1</info> finished, but games were left out, are not migrated (<info>--limit</info> too), differ or
@@ -172,24 +177,47 @@ class MigrateGamesCommand extends Command implements SignalableCommandInterface
         $complete = true;
         foreach ($systems as $system) {
             $leftOut = 0;
+            $source = $migration->source($system);
+            $this->listSecondCopies($source, $output);
             if ($input->getOption('refresh')) {
-                $result = $migration->refresh($system, $options, $migration->legacyGames($system));
+                $result = $migration->refresh($source, $options, $migration->legacyGames($system));
                 $leftOut += $this->report($system, 'refresh', $result, $output);
             } else {
                 if ($input->getOption('delta')) {
-                    $changed = $migration->refresh($system, $options, $migration->changedGames($system));
+                    $changed = $migration->refresh($source, $options, $migration->changedGames($system));
                     $leftOut += $this->report($system, 'changed', $changed, $output);
                 }
-                $result = $migration->backfill($system, $options, $limit);
+                $result = $migration->backfill($source, $options, $limit);
                 $leftOut += $this->report($system, 'new', $result, $output);
             }
             // A dry run stores nothing: there the games it read do not count as left behind
             $complete = $leftOut === 0
-                && ! $migration->unmigrated($system, $options->write ? 0 : $result->report->read)
+                && ! $migration->unmigrated($source, $options->write ? 0 : $result->report->read)
                 && $complete;
         }
 
         return $complete ? self::SUCCESS : self::FAILURE;
+    }
+
+    private function listSecondCopies(LegacyGamesWithoutSecondCopies $source, OutputInterface $output): void {
+        if ($source->secondCopies === []) {
+            return;
+        }
+        $output->writeln(
+            sprintf('%s second copies of games stored twice, left out: %d', $source->system->value, count($source->secondCopies)),
+        );
+        foreach ($this->shown(array_values($source->secondCopies), $output) as $copy) {
+            $output->writeln(
+                sprintf(
+                    '  game %d (%s), a second copy of game %d (%s)%s',
+                    $copy->id,
+                    $copy->code,
+                    $copy->keptId,
+                    $copy->keptCode,
+                    $copy->sent ? ', sent to LaserLiga too' : '',
+                ),
+            );
+        }
     }
 
     /**
@@ -304,12 +332,13 @@ class MigrateGamesCommand extends Command implements SignalableCommandInterface
     private function verify(GameMigration $migration, array $systems, GameMigrationOptions $options, OutputInterface $output): int {
         $clean = true;
         foreach ($systems as $system) {
-            [$report, $snapshots] = $migration->verify($system, $options);
+            $source = $migration->source($system);
+            [$report, $snapshots] = $migration->verify($source, $options);
             // Anomalies are no differences, but they are games that did not move
             $clean = $clean && $report->isClean() && $report->anomalies === 0 && $snapshots === [];
             $output->writeln(
                 sprintf(
-                    '%s: checked %d, match %d, mismatches %d, missing %d, gone %d, snapshots differing %d, anomalies %d, deviations %s, NULLs %s',
+                    '%s: checked %d, match %d, mismatches %d, missing %d, gone %d, snapshots differing %d, anomalies %d, second copies left out %d, deviations %s, NULLs %s',
                     $system->value,
                     $report->checked,
                     $report->matching,
@@ -318,6 +347,7 @@ class MigrateGamesCommand extends Command implements SignalableCommandInterface
                     count($report->gone),
                     count($snapshots),
                     $report->anomalies,
+                    count($source->secondCopies),
                     json_encode($report->deviations),
                     json_encode($report->nulls),
                 ),

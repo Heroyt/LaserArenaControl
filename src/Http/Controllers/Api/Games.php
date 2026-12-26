@@ -7,6 +7,8 @@ namespace App\Http\Controllers\Api;
 use App\CQRS\Commands\SetGameGroupCommand;
 use App\CQRS\Queries\Games\GameListQuery;
 use App\CQRS\Queries\Games\GameRowListQuery;
+use App\Game\Application\Query\GameReader;
+use App\Game\Application\UnifiedGamesSwitch;
 use App\Http\Controllers\WithGameCodeParam;
 use App\Http\Requests\Api\Games\ListRequest;
 use App\Models\GameGroup;
@@ -14,6 +16,7 @@ use App\Services\Evo5\GameSimulator;
 use App\Services\GameHighlight\GameHighlightService;
 use App\Services\GameSaver;
 use App\Services\LaserLiga\Outbox\LaserLigaOutbox;
+use App\Services\LaserLiga\StoredGameSender;
 use App\Services\SyncService;
 use Dibi\Exception;
 use Lsr\Core\Controllers\ApiController;
@@ -41,6 +44,9 @@ class Games extends ApiController
         private readonly GameHighlightService $highlightService,
         private readonly CommandBus           $commandBus,
         private readonly LaserLigaOutbox      $outbox,
+        private readonly UnifiedGamesSwitch   $unified,
+        private readonly StoredGameSender     $sender,
+        private readonly GameReader           $reader,
     ) {
     }
 
@@ -110,6 +116,17 @@ class Games extends ApiController
      * @throws Throwable
      */
     public function syncGame(string $code): ResponseInterface {
+        if ($this->unified->enabled) {
+            if ($this->reader->byCode($code) === null) {
+                $error = new ErrorResponse('Game not found', ErrorType::NOT_FOUND);
+                return $this->respond($error, $error->type->httpCode());
+            }
+            // As the sync command does: unsent until LaserLiga took it
+            return $this->sender->resend($code)
+                ? $this->respond(['status' => 'ok'])
+                : $this->respond(['error' => 'Synchronization failed'], 500);
+        }
+
         $game = $this->getGameFromCode($code);
         if ($game instanceof ErrorResponse) {
             return $this->respond($game, $game->type->httpCode());

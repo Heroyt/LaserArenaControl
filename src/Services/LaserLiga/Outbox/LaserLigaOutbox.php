@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\LaserLiga\Outbox;
 
+use App\Game\Application\UnifiedGamesSwitch;
 use App\Services\FeatureConfig;
 use App\Services\GameSaver;
 use Dibi\Exception;
@@ -24,11 +25,12 @@ class LaserLigaOutbox
     private const int UNWRAPPED_SAVE_DELAY_SECONDS = 60;
 
     public function __construct(
-        private readonly Config           $config,
-        private readonly FeatureConfig    $features,
-        private readonly OutboxRepository $repository,
-        private readonly ClockInterface   $clock,
-        private readonly LoggerInterface  $logger,
+        private readonly Config             $config,
+        private readonly FeatureConfig      $features,
+        private readonly OutboxRepository   $repository,
+        private readonly ClockInterface     $clock,
+        private readonly LoggerInterface    $logger,
+        private readonly UnifiedGamesSwitch $unified,
     ) {
     }
 
@@ -38,13 +40,14 @@ class LaserLigaOutbox
     }
 
     /**
-     * Queue a game that is being saved.
+     * Queue a game that is being saved. With the unified game tables, call it in the transaction that saves the game.
      *
      * @throws Exception
      */
     public function enqueueGame(string $code): void {
         $from = $this->clock->now();
-        if ( ! GameSaver::isSaving()) {
+        // Only a legacy save can commit a game in parts, outside GameSaver
+        if ( ! $this->unified->enabled && ! GameSaver::isSaving()) {
             // The save commits the game before its players: hold the row back until the save has surely ended.
             $this->logger->error(
                 'LaserLiga outbox: a game is saved without GameSaver, its delivery is delayed.',

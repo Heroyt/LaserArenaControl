@@ -10,6 +10,9 @@ services:
 	ligaOutbox.repository: App\Services\LaserLiga\Outbox\OutboxRepository
 	ligaOutbox: App\Services\LaserLiga\Outbox\LaserLigaOutbox
 	ligaOutbox.delivery: App\Services\LaserLiga\Outbox\OutboxDelivery
+	# Games of the unified tables (LAC_UNIFIED_GAMES): sent in the v1 format, their sync mark and accounts
+	ligaState: App\Game\Infrastructure\DibiLigaState
+	ligaStoredGames: App\Services\LaserLiga\StoredGameSender
 	ligaOutbox.gameData:
 		type: App\Services\LaserLiga\Outbox\OutboxGameExtension
 		tags:

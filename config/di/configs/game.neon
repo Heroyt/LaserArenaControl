@@ -19,6 +19,9 @@ services:
 	game.statistics: App\Game\Infrastructure\DibiGameStatistics
 	game.regressionData: App\Game\Infrastructure\DibiRegressionData
 	game.modeNumbers: App\Game\Infrastructure\DibiModeNumbers
+	game.legacyLookup: App\Game\Infrastructure\DibiLegacyLookup
+	# Stored games in the JSON of the legacy models, for LaserLiga's v1 API and LAC's own
+	game.legacyData: App\Game\Application\LegacyFormat\LegacyGameData
 
 	# Persistence of the unified game schema (lsr/lg-domain ports, LAC-30)
 	game.repository: Lsr\LgDomain\Db\DibiGameRepository

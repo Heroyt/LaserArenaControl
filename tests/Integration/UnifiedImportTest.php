@@ -16,6 +16,8 @@ use App\DataObjects\Import\ImportResultFileCommandResult;
 use App\DataObjects\Import\ResultFileImportStatus;
 use App\Game\Application\GameMigration;
 use App\Game\Application\GameMigrationOptions;
+use App\Game\Application\LegacyFormat\SentAtImport;
+use App\Game\Application\Query\GameReader;
 use App\Game\Application\UnifiedGamesSwitch;
 use App\Game\Application\UnifiedImport;
 use App\Game\Infrastructure\DibiLoadSnapshots;
@@ -24,8 +26,8 @@ use App\GameModels\Factory\GameFactory;
 use App\GameModels\Factory\GameModeFactory;
 use App\GameModels\Game\Game;
 use App\Services\ImportService;
-use App\Services\LaserLiga\Outbox\OutboxDelivery;
 use App\Services\LaserLiga\Outbox\OutboxRepository;
+use App\Services\LaserLiga\StoredGameSender;
 use App\Services\ResultFileImporter;
 use App\Services\ResultFileImportFinalizer;
 use App\Services\ResultFileImportStateRepository;
@@ -41,6 +43,7 @@ use Lsr\Core\Requests\Dto\SuccessResponse;
 use Lsr\CQRS\CommandBus;
 use Lsr\Db\DB;
 use Lsr\LgDomain\Db\DibiGameSnapshots;
+use Lsr\LgDomain\Game\Stats\LaserMaxxPlayerStats;
 use Lsr\LgDomain\Game\System;
 use Lsr\LgDomain\Migration\NoLegacyModeMapping;
 use Lsr\LgDomain\Mode\SettingsSnapshot;
@@ -53,6 +56,8 @@ use PHPUnit\Framework\TestCase;
 use Redis;
 use ReflectionProperty;
 use RuntimeException;
+use Spiral\RoadRunner\Metrics\Metrics;
+use Tests\Support\LigaStub;
 use Tests\Support\Unified\StoredGames;
 
 /**
@@ -230,14 +235,16 @@ final class UnifiedImportTest extends TestCase
 
     #[Test]
     public function a_file_written_again_updates_its_game_and_keeps_the_mode_and_group_the_staff_set(): void {
-        $file = $this->file((string) file_get_contents(self::TEAM));
+        // One time of writing: a second passing between the writes would change the stored file time
+        $written = time() - 60;
+        $file = $this->file((string) file_get_contents(self::TEAM), $written);
         $this->import($file);
         $first = $this->stored();
         $all = StoredGames::all();
         $imported = array_values($all)[0];
         self::assertSame('TEAM', $imported['game_type']);
 
-        $this->import($this->file((string) file_get_contents(self::TEAM) . "\n"));
+        $this->import($this->file((string) file_get_contents(self::TEAM) . "\n", $written));
         self::assertEquals($first, $this->stored());
         self::assertSame($all, StoredGames::all());
 
@@ -251,7 +258,7 @@ final class UnifiedImportTest extends TestCase
         App::getServiceByType(DibiModeNumbers::class)?->store([(int) $first['id'] => $solo]);
         self::clearCaches();
 
-        $this->import($this->file((string) file_get_contents(self::TEAM) . "\n\n"));
+        $this->import($this->file((string) file_get_contents(self::TEAM) . "\n\n", $written));
 
         self::assertEquals($first, $this->stored());
         $again = array_values(StoredGames::all())[0];
@@ -266,19 +273,20 @@ final class UnifiedImportTest extends TestCase
 
         DB::update('games', ['group_id' => null], ['id = %i', $first['id']]);
         self::clearCaches();
-        $this->import($this->file((string) file_get_contents(self::TEAM) . "\n\n\n"));
+        $this->import($this->file((string) file_get_contents(self::TEAM) . "\n\n\n", $written));
         self::assertNull(array_values(StoredGames::all())[0]['group_id']);
     }
 
     #[Test]
     public function the_file_of_a_stored_game_is_read_again_by_its_code(): void {
-        $this->import($this->file((string) file_get_contents(self::TEAM)));
+        $written = time() - 60;
+        $this->import($this->file((string) file_get_contents(self::TEAM), $written));
         $code = $this->stored()['code'];
         $all = StoredGames::all();
         $service = App::getContainer()->getByType(ImportService::class);
         $game = $service->findGame($code);
         self::assertNotNull($game);
-        $this->file((string) file_get_contents(self::TEAM) . "\n");
+        $this->file((string) file_get_contents(self::TEAM) . "\n", $written);
 
         $response = $service->importGame($game, $this->dir);
 
@@ -507,31 +515,6 @@ final class UnifiedImportTest extends TestCase
     }
 
     #[Test]
-    public function a_stored_game_waits_in_the_outbox_until_something_can_send_it(): void {
-        $config = App::getServiceByType(Config::class);
-        self::assertInstanceOf(Config::class, $config);
-        $property = new ReflectionProperty(Config::class, 'config');
-        $values = $property->getValue($config);
-        $on = $values;
-        $on['ENV']['LIGA_OUTBOX'] = 'true';
-        $property->setValue($config, $on);
-        DB::delete(OutboxRepository::TABLE, ['1 = 1']);
-        try {
-            $this->import($this->file((string) file_get_contents(self::TEAM)));
-            $delivery = App::getContainer()->createInstance(OutboxDelivery::class);
-
-            self::assertSame(0, $delivery->deliver(10));
-
-            self::assertSame(
-                [$this->stored()['code']],
-                array_values(DB::select(OutboxRepository::TABLE, '[entity]')->fetchPairs(cache: false)),
-            );
-        } finally {
-            $property->setValue($config, $values);
-        }
-    }
-
-    #[Test]
     public function a_game_that_cannot_be_stored_whole_leaves_nothing_and_a_stored_one_is_queued_for_laserliga(): void {
         $config = App::getServiceByType(Config::class);
         self::assertInstanceOf(Config::class, $config);
@@ -628,6 +611,203 @@ final class UnifiedImportTest extends TestCase
         return $expected;
     }
 
+    #[Test]
+    public function with_the_outbox_off_an_imported_game_is_sent_at_once_and_marked(): void {
+        $stub = LigaStub::start($this->createStub(Metrics::class));
+        try {
+            // Made again, with the stub's client
+            $this->unified(true);
+            $this->import($this->file((string) file_get_contents(self::TEAM)));
+
+            $games = array_values(array_filter($stub->requests(), static fn (array $request): bool => $request[1] === '/api/games'));
+            self::assertCount(1, $games);
+            /** @var array{system:string,games:list<array{players:list<mixed>}>} $body */
+            $body = json_decode($games[0][2], true, flags: JSON_THROW_ON_ERROR);
+            self::assertSame('evo5', $body['system']);
+            self::assertCount(5, $body['games'][0]['players']);
+            self::assertNotNull(DB::query('SELECT [synced_at] FROM [games]')->fetchSingle());
+        } finally {
+            $stub->stop();
+        }
+    }
+
+    /**
+     * What LaserLiga gets: right after an import and when the game is sent later from the database, each as the same
+     * send of the legacy tables has it. Ids and codes aside, only what the unified import stores differs, the skill and,
+     * later, the relative values ({@see SentAtImport} holds what tells the two sends
+     * apart).
+     */
+    #[Test]
+    public function every_golden_file_goes_to_liga_as_it_does_today_both_at_once_and_later(): void {
+        $files = glob(self::GOLDEN . '/*.game') ?: [];
+        $compared = 0;
+        $refused = [];
+        set_error_handler(static fn (): bool => true, E_WARNING);
+        try {
+            foreach ($files as $source) {
+                $old = $this->sendBothWays($source, false);
+                $new = $this->sendBothWays($source, true);
+                $name = basename($source, '.game');
+                if ($old === null) {
+                    if ($new !== null) {
+                        $refused[] = $name;
+                    }
+                    continue;
+                }
+                self::assertNotNull($new, $name);
+                self::assertSame(
+                    self::withStored($old['at'], $new['stored'], relative: false),
+                    $new['at'],
+                    $name . ' right after the import',
+                );
+                self::assertSame(
+                    self::withStored($old['later'], $new['stored'], relative: true),
+                    $new['later'],
+                    $name . ' sent later',
+                );
+                $compared++;
+            }
+        } finally {
+            restore_error_handler();
+        }
+
+        self::assertSame([], $refused, 'sent by the unified import only');
+        // The rest of the 82 files neither import takes
+        self::assertSame(70, $compared);
+    }
+
+    /**
+     * Imports the file with the switch off or on and sends the game the two ways, from the same database each time.
+     *
+     * @return array{at:string,later:string,stored:array<int,array{skill:int,hits:?float,deaths:?float}>}|null
+     *         The two requests as JSON with names for ids, null when the import sent nothing
+     */
+    private function sendBothWays(string $source, bool $unified): ?array {
+        DB::getConnection()->begin('both_ways');
+        $stub = LigaStub::start($this->createStub(Metrics::class));
+        try {
+            $this->unified($unified);
+            $file = $this->dir . '/' . basename($source);
+            copy($source, $file);
+            touch($file, 1_700_000_000);
+            $result = $this->handle($file, true, null);
+            unlink($file);
+            $at = self::gamesRequest($stub);
+            if ($at === null || $result->gameCode === null) {
+                return null;
+            }
+            $code = $result->gameCode;
+            $stored = [];
+            self::clearCaches();
+            // Unsent again, as a game whose send at the import failed
+            if ($unified) {
+                DB::query('UPDATE [games] SET [synced_at] = NULL WHERE [code] = %s', $code);
+                $game = App::getServiceByType(GameReader::class)?->byCode($code)?->game;
+                self::assertNotNull($game);
+                foreach ($game->players() as $player) {
+                    $stats = $player->stats;
+                    self::assertInstanceOf(LaserMaxxPlayerStats::class, $stats);
+                    $stored[$player->vest] = ['skill' => $player->skill, 'hits' => $stats->relativeHits, 'deaths' => $stats->relativeDeaths];
+                }
+                self::assertTrue(App::getServiceByType(StoredGameSender::class)?->send([$code]), basename($source));
+            } else {
+                $game = GameFactory::getByCode($code);
+                self::assertNotNull($game);
+                $game->sync = false;
+                self::assertTrue($stub->api->syncGames($game::SYSTEM, [$game]), basename($source));
+            }
+            $later = self::gamesRequest($stub);
+            self::assertNotNull($later);
+
+            return ['at' => self::named($at, $code), 'later' => self::named($later, $code), 'stored' => $stored];
+        } finally {
+            $stub->stop();
+            DB::getConnection()->rollback('both_ways');
+            self::clearCaches();
+        }
+    }
+
+    private static function gamesRequest(LigaStub $stub): ?string {
+        foreach ($stub->requests() as [$method, $path, $body]) {
+            if ($method === 'POST' && $path === '/api/games') {
+                return $body;
+            }
+        }
+
+        return null;
+    }
+
+    /** The request with the game's code and the ids the database gave replaced by what they stand for. */
+    private static function named(string $body, string $code): string {
+        /** @var array{system:string,games:list<array<string,mixed>>} $data */
+        $data = json_decode(str_replace($code, '<code>', $body), true, flags: JSON_THROW_ON_ERROR);
+        foreach ($data['games'] as &$game) {
+            $game['id'] = '<game>';
+            foreach (['group', 'music', 'table'] as $relation) {
+                if (isset($game[$relation]['id'])) {
+                    $game[$relation]['id'] = '<' . $relation . '>';
+                }
+            }
+            foreach ($game['teams'] as &$team) {
+                $team['id'] = '<team ' . $team['color'] . '>';
+            }
+            unset($team);
+            foreach ($game['players'] as &$player) {
+                $player = self::namedPlayer($player);
+            }
+            unset($player);
+        }
+        unset($game);
+
+        return json_encode($data, JSON_THROW_ON_ERROR | JSON_PRESERVE_ZERO_FRACTION | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    }
+
+    /**
+     * @param array<string,mixed> $player
+     *
+     * @return array<string,mixed>
+     */
+    private static function namedPlayer(array $player): array {
+        $player['id'] = '<player ' . $player['vest'] . '>';
+        if (isset($player['team'])) {
+            $player['team']['id'] = '<team ' . $player['team']['color'] . '>';
+        }
+        foreach ($player['hitPlayers'] as $vest => $hit) {
+            $player['hitPlayers'][$vest]['shot'] = '<player ' . $hit['shotVest'] . '>';
+            $player['hitPlayers'][$vest]['target'] = '<player ' . $hit['targetVest'] . '>';
+        }
+        foreach ($player['players'] ?? [] as $index => $linked) {
+            $player['players'][$index] = self::namedPlayer($linked);
+        }
+
+        return $player;
+    }
+
+    /**
+     * The legacy request with the values the unified import stores otherwise.
+     *
+     * @param array<int,array{skill:int,hits:?float,deaths:?float}> $stored By vest
+     * @param bool $relative Whether the relative values are the stored ones too: sent later, they come from the database
+     */
+    private static function withStored(string $body, array $stored, bool $relative): string {
+        /** @var array{system:string,games:list<array{players:array<int,array<string,mixed>>}>} $data */
+        $data = json_decode($body, true, flags: JSON_THROW_ON_ERROR);
+        foreach ($data['games'] as &$game) {
+            foreach ($game['players'] as &$player) {
+                $values = $stored[$player['vest']];
+                $player['skill'] = $player['avgSkill'] = $values['skill'];
+                if ($relative) {
+                    $player['relativeHits'] = $values['hits'];
+                    $player['relativeDeaths'] = $values['deaths'];
+                }
+            }
+            unset($player);
+        }
+        unset($game);
+
+        return json_encode($data, JSON_THROW_ON_ERROR | JSON_PRESERVE_ZERO_FRACTION | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    }
+
     private function migrate(): void {
         $migration = App::getServiceByType(GameMigration::class);
         self::assertNotNull($migration);
@@ -673,6 +853,8 @@ final class UnifiedImportTest extends TestCase
         assert($cache instanceof Cache);
         $cache->clean([NetteCache::All => true]);
         ModelRepository::clearInstances();
+        // Holds the regression coefficients a test writes
+        Info::clearStaticCache();
     }
 
     /**

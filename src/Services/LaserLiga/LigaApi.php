@@ -12,6 +12,7 @@ use App\Core\App;
 use App\Core\Extensions\LigaApiExtensionInterface;
 use App\Core\Info;
 use App\Core\Telemetry\Telemetry;
+use App\Game\Application\LegacyFormat\LegacyGameData;
 use App\GameModels\Game\Game;
 use App\GameModels\Vest;
 use App\Models\MusicMode;
@@ -177,30 +178,16 @@ class LigaApi
             }
             // Check assigned users
             try {
-                // Get user data from game
-                $response = $this->client->get('games/' . $game->code . '/users');
-                if ($response->getStatusCode() === 200) {
-                    $response->getBody()->rewind();
-
-                    /** @var LigaPlayerData[] $users */
-                    $users = $this->serializer->deserialize(
-                        $response->getBody()->getContents(),
-                        LigaPlayerData::class . '[]',
-                        'json',
-                    );
-                    if ( ! empty($users)) {
-                        // Assign user objects for each user got
-                        foreach ($users as $vest => $userData) {
-                            $player = $game->getVestPlayer($vest);
-                            if (isset($player) && ! isset($player->user)) {
-                                $player->user = $playerProvider->getPlayerObjectFromData($userData);
-                                // Sync new user
-                                if ( ! isset($player->user->id)) {
-                                    $player->user->save();
-                                }
-                                $player->save();
-                            }
+                // Assign user objects for each user LaserLiga has for the game
+                foreach ($this->getGameUsers($game->code) as $vest => $userData) {
+                    $player = $game->getVestPlayer($vest);
+                    if (isset($player) && ! isset($player->user)) {
+                        $player->user = $playerProvider->getPlayerObjectFromData($userData);
+                        // Sync new user
+                        if ( ! isset($player->user->id)) {
+                            $player->user->save();
                         }
+                        $player->save();
                     }
                 }
             } catch (GuzzleException | ValidationException) {
@@ -213,11 +200,57 @@ class LigaApi
             $gamesData[] = $game;
         }
 
+        if ( ! $this->postGames($system, $gamesData, $timeout)) {
+            return false;
+        }
+
+        foreach ($this->getExtensions() as $extension) {
+            $extension->afterGameSync($system, $games);
+        }
+
+        return true;
+    }
+
+    /**
+     * The accounts LaserLiga holds for the players of a game it knows, by vest. Asked before the game is sent, so that
+     * a player who registered it there keeps the account.
+     *
+     * @return array<int|string, LigaPlayerData> Empty when LaserLiga does not answer 200
+     *
+     * @throws GuzzleException
+     * @throws ValidationException
+     */
+    public function getGameUsers(string $code): array {
+        $response = $this->client->get('games/' . $code . '/users');
+        if ($response->getStatusCode() !== 200) {
+            return [];
+        }
+        $response->getBody()->rewind();
+
+        /** @var array<int|string, LigaPlayerData> $users */
+        $users = $this->serializer->deserialize(
+            $response->getBody()->getContents(),
+            LigaPlayerData::class . '[]',
+            'json',
+        );
+
+        return $users;
+    }
+
+    /**
+     * Send prepared games of one system to LaserLiga's `games`: legacy game models, or games in their JSON
+     * ({@see LegacyGameData}).
+     *
+     * @param list<Game<*, *>>|list<array<string, mixed>> $games
+     *
+     * @return bool Whether LaserLiga accepted them
+     */
+    public function postGames(string $system, array $games, ?float $timeout = null): bool {
         // Build a request
         try {
-            $this->logger->debug('Syncing ' . count($gamesData) . ' games');
+            $this->logger->debug('Syncing ' . count($games) . ' games');
             $config = [
-                'body' => $this->serializer->serialize(['system' => $system, 'games' => $gamesData], 'json'),
+                'body' => $this->serializer->serialize(['system' => $system, 'games' => $games], 'json'),
             ];
             $config['headers']['Content-Type'] = 'application/json';
             $config['headers']['Content-Length'] = strlen($config['body']);
@@ -242,11 +275,7 @@ class LigaApi
             return false;
         }
 
-        $this->metrics->add('games_synced', count($gamesData));
-
-        foreach ($this->getExtensions() as $extension) {
-            $extension->afterGameSync($system, $games);
-        }
+        $this->metrics->add('games_synced', count($games));
 
         return true;
     }

@@ -1045,6 +1045,14 @@
             "type": "App\\Game\\Infrastructure\\DibiGameIndex",
             "tags": []
         },
+        "game.legacyData": {
+            "type": "App\\Game\\Application\\LegacyFormat\\LegacyGameData",
+            "tags": []
+        },
+        "game.legacyLookup": {
+            "type": "App\\Game\\Infrastructure\\DibiLegacyLookup",
+            "tags": []
+        },
         "game.loadSnapshotRecorder": {
             "type": "App\\Game\\Application\\LoadSnapshotRecorder",
             "tags": []
@@ -1332,6 +1340,14 @@
         },
         "ligaOutbox.repository": {
             "type": "App\\Services\\LaserLiga\\Outbox\\OutboxRepository",
+            "tags": []
+        },
+        "ligaState": {
+            "type": "App\\Game\\Infrastructure\\DibiLigaState",
+            "tags": []
+        },
+        "ligaStoredGames": {
+            "type": "App\\Services\\LaserLiga\\StoredGameSender",
             "tags": []
         },
         "logArchiver": {
@@ -2801,6 +2817,11 @@
                 "game.migration"
             ]
         ],
+        "App\\Game\\Application\\LegacyFormat\\LegacyGameData": [
+            [
+                "game.legacyData"
+            ]
+        ],
         "App\\Game\\Application\\LoadSnapshotRecorder": [
             [
                 "game.loadSnapshotRecorder"
@@ -2824,6 +2845,11 @@
         "App\\Game\\Application\\Query\\GameStatistics": [
             [
                 "game.statistics"
+            ]
+        ],
+        "App\\Game\\Application\\Query\\LegacyLookup": [
+            [
+                "game.legacyLookup"
             ]
         ],
         "App\\Game\\Application\\Query\\RegressionData": [
@@ -2854,6 +2880,16 @@
         "App\\Game\\Infrastructure\\DibiGameStatistics": [
             [
                 "game.statistics"
+            ]
+        ],
+        "App\\Game\\Infrastructure\\DibiLegacyLookup": [
+            [
+                "game.legacyLookup"
+            ]
+        ],
+        "App\\Game\\Infrastructure\\DibiLigaState": [
+            [
+                "ligaState"
             ]
         ],
         "App\\Game\\Infrastructure\\DibiLoadSnapshots": [
@@ -3592,6 +3628,11 @@
         "App\\Services\\LaserLiga\\PlayerSynchronizationService": [
             [
                 "playersSynchronization"
+            ]
+        ],
+        "App\\Services\\LaserLiga\\StoredGameSender": [
+            [
+                "ligaStoredGames"
             ]
         ],
         "App\\Services\\LogFileArchiver": [

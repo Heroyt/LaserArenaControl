@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace App\Services\LaserLiga\Outbox;
 
+use App\Game\Application\Query\GameReader;
 use App\Game\Application\UnifiedGamesSwitch;
+use App\Game\Infrastructure\DibiLigaState;
 use App\GameModels\Factory\GameFactory;
 use App\Services\LaserLiga\LigaApi;
+use App\Services\LaserLiga\StoredGameSender;
 use Lsr\Db\DB;
 use Lsr\Orm\ModelRepository;
 use Psr\Clock\ClockInterface;
@@ -41,7 +44,10 @@ class OutboxDelivery
         private readonly LockFactory        $lockFactory,
         private readonly ClockInterface     $clock,
         private readonly LoggerInterface    $logger,
-        private readonly ?UnifiedGamesSwitch $unified = null,
+        private readonly UnifiedGamesSwitch $unified,
+        private readonly StoredGameSender   $sender,
+        private readonly GameReader         $games,
+        private readonly DibiLigaState      $state,
     ) {
     }
 
@@ -64,10 +70,7 @@ class OutboxDelivery
 
             $delivered = 0;
             $failures = 0;
-            // Nothing sends a game of the unified tables yet, and its row must not be taken for one of a deleted game:
-            // game rows wait.
-            $waiting = $this->unified?->enabled === true ? OutboxKind::GAME : null;
-            foreach ($this->repository->due($this->clock->now(), $limit, $waiting) as $entry) {
+            foreach ($this->repository->due($this->clock->now(), $limit) as $entry) {
                 $lock->refresh();
                 try {
                     $this->send($entry);
@@ -114,6 +117,10 @@ class OutboxDelivery
     }
 
     private function sendGame(OutboxEntry $entry): void {
+        if ($this->unified->enabled) {
+            $this->sendStoredGame($entry);
+            return;
+        }
         // Read it as it is committed: a cache may hold what another process read while the game was being saved.
         GameFactory::getByCode($entry->entity)?->clearCache();
         ModelRepository::clearInstances();
@@ -136,5 +143,33 @@ class OutboxDelivery
             return $this->repository->delivered($entry);
         });
         $game->clearCache();
+    }
+
+    /** {@see sendGame()} for a game of the unified tables, which the reader takes from the database, not from a cache. */
+    private function sendStoredGame(OutboxEntry $entry): void {
+        $stored = $this->games->byCode($entry->entity);
+        if ($stored === null) {
+            // Deleted meanwhile, or a second copy the migration left out: said, so that no game is lost silently
+            $this->logger->warning('LaserLiga outbox: a queued game is not in the unified tables, its row is dropped.', ['code' => $entry->entity]);
+            $this->repository->delivered($entry);
+            return;
+        }
+        if ( ! $stored->game->isFinished($this->clock->now())) {
+            // Nothing of it can be sent (no end or import time): it stays unsent, and its row goes
+            $this->logger->warning('LaserLiga outbox: a queued game is not finished, it is not sent.', ['code' => $entry->entity]);
+            $this->repository->delivered($entry);
+            return;
+        }
+
+        $accepted = $this->sender->deliver([$stored], self::GAME_TIMEOUT_SECONDS);
+        if ($accepted === []) {
+            throw new RuntimeException('LaserLiga did not accept the game.');
+        }
+
+        DB::getConnection()->transaction(function () use ($entry, $accepted): bool {
+            // The game's row first, as above
+            $this->state->markSynced($accepted, $this->clock->now());
+            return $this->repository->delivered($entry);
+        });
     }
 }

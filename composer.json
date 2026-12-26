@@ -73,7 +73,7 @@
     "psr/log": "^3.0",
     "dibi/dibi": "^5",
     "gettext/gettext": "^5.7",
-    "guzzlehttp/guzzle": "^7.9",
+    "guzzlehttp/guzzle": "^7.19.1",
     "latte/latte": "^3.0",
     "nette/di": "^3.0",
     "nette/http": "^3.3",

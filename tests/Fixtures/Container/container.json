@@ -1113,6 +1113,10 @@
             "type": "App\\Game\\Application\\UnifiedGamesSwitch",
             "tags": []
         },
+        "game.views": {
+            "type": "App\\Game\\Application\\View\\GameViews",
+            "tags": []
+        },
         "gameHighlight": {
             "type": "App\\Services\\GameHighlight\\GameHighlightService",
             "tags": []
@@ -2865,6 +2869,11 @@
         "App\\Game\\Application\\UnifiedImport": [
             [
                 "game.unifiedImport"
+            ]
+        ],
+        "App\\Game\\Application\\View\\GameViews": [
+            [
+                "game.views"
             ]
         ],
         "App\\Game\\Infrastructure\\DibiGameIndex": [

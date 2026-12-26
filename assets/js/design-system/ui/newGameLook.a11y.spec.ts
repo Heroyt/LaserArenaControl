@@ -178,3 +178,11 @@ test('9 › the arrow of a select is in the middle of the field and off its edge
         expect(box.width - arrow.right, 'gap to the edge').toBeGreaterThanOrEqual(10);
     }
 });
+
+test('9 › the small label of a floating select is seen over the field', async ({ page }) => {
+    await openStory(page, 'lac-základ-appselect--stavy');
+    const label = page.locator('.app-select[data-floating] .app-select__label').first();
+    // Painted, not only in the document: something in the label's box differs from the field behind it.
+    const arrow = await ink(page, label, (width, height) => [0, 0, width, height]);
+    expect(arrow.right).toBeGreaterThan(20);
+});

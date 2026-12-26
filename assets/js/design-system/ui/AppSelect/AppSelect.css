@@ -63,6 +63,8 @@
 
     .app-select[data-floating] .app-select__label {
         position: absolute;
+        /* Over the field, which is positioned for the value written on it and comes after the label. */
+        z-index: 1;
         inset-block-start: var(--space-2xs);
         inset-inline-start: var(--field-padding-inline);
         font-size: 0.85rem;
@@ -79,8 +81,11 @@
         -webkit-text-fill-color: currentcolor;
     }
 
+    /* Why not `appearance: none` with a caret of our own: the owner keeps the browser's own arrow. The browser centres it in
+       the field only without block padding, and WebKit ignores padding on it anyway, so the value is written here. */
     .app-select__value {
         position: absolute;
+        user-select: none;
         inset-block-start: 1.625rem;
         inset-inline: calc(var(--field-padding-inline) + 0.0625rem) 2.25rem;
         overflow: hidden;
@@ -124,6 +129,17 @@
     @media (pointer: coarse) {
         .app-select[data-size='s'] .app-select__control {
             block-size: var(--control-min-block-size);
+        }
+    }
+
+    /* System colours paint the select's own text; the written one would double it. */
+    @media (forced-colors: active) {
+        .app-select[data-floating] .app-select__control {
+            -webkit-text-fill-color: currentcolor;
+        }
+
+        .app-select__value {
+            display: none;
         }
     }
 }

@@ -86,6 +86,39 @@ final class TournamentPagesTest extends TestCase
         });
     }
 
+    /**
+     * The one approved difference: the legacy query gives entrants with equal numbers no order, the unified tables list
+     * them by their id.
+     */
+    #[Group('golden')]
+    #[Test]
+    public function entrants_with_equal_numbers_are_all_ranked_and_in_a_fixed_order_with_the_unified_tables(): void {
+        $players = array_keys(self::$cup['players'] ?? []);
+        $before = DB::select('evo5_players', '[id_player], [hits_own]')->where('[id_tournament_player] IN %in', $players)->fetchPairs(cache: false);
+        DB::update('evo5_players', ['hits_own' => 0], ['[id_tournament_player] IN %in', $players]);
+        try {
+            $text = $this->read($this->get('/tournament/' . (self::$cup['tournament'] ?? 0) . '/results')->document)['text'];
+        } finally {
+            foreach ($before as $id => $hits) {
+                DB::update('evo5_players', ['hits_own' => $hits], ['[id_player] = %i', $id]);
+            }
+        }
+
+        // The last ranking of the page is that of the hits of the own team
+        $ranked = [];
+        foreach (array_slice($text, -count($players) - 2) as $line) {
+            if (preg_match('/^\d+\. \| (.+) \| 0$/', $line, $match) === 1) {
+                $ranked[] = $match[1];
+            }
+        }
+        $entrants = array_values(self::$cup['players'] ?? []);
+        if (PageGolden::unified()) {
+            self::assertSame($entrants, $ranked);
+        } else {
+            self::assertEqualsCanonicalizing($entrants, $ranked);
+        }
+    }
+
     #[Group('golden')]
     #[Test]
     public function the_page_of_a_played_match_shows_its_result(): void {

@@ -13,12 +13,6 @@ final class UnmovedPages
 {
     /** @var list<string> Names as under `tests/Golden/pages/` */
     public const array NAMES = [
-        // Lists, public pages, game API
-        'lists/staff-day',
-        'lists/public-day',
-        'lists/public-game',
-        'lists/api-rows',
-        'lists/api-expanded',
         // Gate screens
         'gate/timer',
         'gate/live_game',

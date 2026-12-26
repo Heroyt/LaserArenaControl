@@ -61,7 +61,7 @@
 					</label>
 				</td>
                 <td>{$game->start?->format('H:i')}</td>
-				<td data-mode="{$game->mode::class}">{$game->mode?->getName()}</td>
+				<td data-mode="{$game->mode instanceof App\Game\Application\View\ModeView ? $game->mode->mode::class : $game->mode::class}">{$game->mode?->getName()}</td>
 				<td>
 				<span n:foreach="$game->playersSorted as $player"
 						data-toggle="tooltip"

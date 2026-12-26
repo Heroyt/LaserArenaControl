@@ -116,3 +116,14 @@ With the switch on, result files are stored by `App\Game\Application\UnifiedImpo
 - There is no rule about games that look solo: a team game stays one until the staff changes it.
 - What a save of a legacy game writes beside it (table link, tournament match, LaserLiga outbox) is written by the same
   game data extensions, in the same transaction.
+
+## Game API with the switch on
+
+`GET /api/games` and `GET /api/games/{code}` answer with the same keys as before. A game is identified by its `code`,
+which the migration keeps. `id_game` (rows), `id` (whole game) and the ids of its players and teams, also in
+`hitPlayers`, are ids of the unified tables: they differ from the legacy ids and are unique across the systems, and
+`orderBy=id_game` sorts by them. `POST /gate/set/{system}` and `POST /gate/loaded/{system}` take the same id.
+
+No consumer outside this application was found to read them: the new game page reads the list by code, the console's
+scripts and the agent read no games, the venue backend that sends prepared games only writes, and LaserLiga gets games
+pushed. A consumer that stored a legacy id finds the new one in `game_legacy_ids`.

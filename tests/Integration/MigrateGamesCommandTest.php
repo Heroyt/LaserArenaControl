@@ -123,6 +123,39 @@ final class MigrateGamesCommandTest extends TestCase
     }
 
     #[Test]
+    public function the_mapped_base_mode_decides_about_team_mates_not_the_mode_row_of_the_arena(): void {
+        $this->store('evo5', self::TEAM_GAME);
+        $row = DB::query('SELECT [id_game] FROM [evo5_games] ORDER BY [id_game] DESC LIMIT 1')->fetchSingle();
+        $type = DB::query('SELECT [type] FROM [game_modes] WHERE [id_mode] = 5')->fetchSingle(false);
+        // An arena whose own row of the colour switching mode says team, and a title that does not name it
+        DB::update('game_modes', ['type' => 'TEAM'], ['[id_mode] = 5']);
+        DB::update('evo5_games', ['id_mode' => 5, 'mode_name' => 'SHUFFLE'], ['[id_game] = %i', $row]);
+        DB::update('evo5_players', ['hits_own' => 5], ['[id_game] = %i', $row]);
+
+        try {
+            $skills = function (string $code, array $extra = []): array {
+                file_put_contents($this->mapping, '{"byTitle": {"SHUFFLE": ["' . $code . '", null]}}');
+                $run = $this->run_(['--write' => true, '--mode-mapping' => $this->mapping] + $extra);
+                self::assertSame(Command::SUCCESS, $run->getStatusCode(), $run->getDisplay());
+                return DB::query(
+                    'SELECT [p.vest], [p.skill] FROM [game_players] [p] JOIN [games] [g] ON [g.id] = [p.game_id]
+                     WHERE [g.mode_name] = %s',
+                    'SHUFFLE',
+                )->fetchPairs('vest', 'skill', false);
+            };
+            $teams = $skills('tdm');
+            $switching = $skills('barvicky', ['--refresh' => true]);
+        } finally {
+            DB::update('game_modes', ['type' => $type], ['[id_mode] = 5']);
+        }
+
+        self::assertNotSame([], $teams);
+        foreach ($teams as $vest => $skill) {
+            self::assertGreaterThan($skill, $switching[$vest], 'Vest ' . $vest);
+        }
+    }
+
+    #[Test]
     public function a_delta_run_takes_over_a_game_imported_again_and_keeps_its_roster_link(): void {
         $options = ['--write' => true, '--mode-mapping' => $this->mapping];
         $this->run_($options);

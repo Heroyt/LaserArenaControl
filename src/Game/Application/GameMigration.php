@@ -171,7 +171,8 @@ final readonly class GameMigration
                 )
                 : new DryRunGameWriter($this->db, $unstorable, $options->uniqueKeys),
             $this->context($ids, $options),
-            [...$this->heartbeat($options), $models, new RecalculationStage(new SkillCalculator($models, new LacGuns())), $this->modeStage($options)],
+            // The mode stage before the recalculation: the base mode decides whether a game has team mates
+            [...$this->heartbeat($options), $this->modeStage($options), $models, new RecalculationStage(new SkillCalculator($models, new LacGuns()))],
             $options->batch,
         );
 

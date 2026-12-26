@@ -32,6 +32,7 @@ use Lsr\LgDomain\Db\Migration\UnifiedColumnLimits;
 use Lsr\LgDomain\Db\Migration\UnstorableGames;
 use Lsr\LgDomain\Db\QueryRows;
 use Lsr\LgDomain\Game\System;
+use Lsr\LgDomain\Migration\Legacy\LegacyRow;
 use Lsr\LgDomain\Migration\LegacyGameMapper;
 use Lsr\LgDomain\Migration\LegacyIds;
 use Lsr\LgDomain\Migration\LegacyMigrator;
@@ -231,6 +232,25 @@ final readonly class GameMigration
         }
 
         return new GameMigrationResult($report, $unstorable->messages);
+    }
+
+    /**
+     * Tournament matches that point to a code no stored game has. They show as not played.
+     *
+     * @return list<int> Match ids
+     *
+     * @throws Exception
+     */
+    public function matchesWithoutGame(): array {
+        $rows = QueryRows::fetch(
+            $this->db,
+            'SELECT [m.id_game] FROM %n [m]
+             WHERE [m.code] IS NOT NULL AND NOT EXISTS (SELECT 1 FROM [games] [g] WHERE [g.code] = [m.code])
+             ORDER BY [m.id_game]',
+            TournamentGame::TABLE,
+        );
+
+        return array_map(static fn (LegacyRow $row): int => $row->int('id_game'), $rows);
     }
 
     /**

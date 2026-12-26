@@ -128,6 +128,28 @@ final class MigrateGamesCommandTest extends TestCase
     }
 
     #[Test]
+    public function verify_lists_the_tournament_matches_whose_game_is_not_stored(): void {
+        $this->run_(['--write' => true, '--mode-mapping' => $this->mapping]);
+        DB::insert('tournaments', ['name' => 'Verify test', 'start' => new DateTimeImmutable('2026-12-01 10:00:00')]);
+        $tournament = DB::getInsertId();
+        try {
+            $code = (string) DB::query('SELECT [code] FROM [games] LIMIT 1')->fetchSingle();
+            DB::insert('tournament_games', ['id_tournament' => $tournament, 'code' => $code]);
+            DB::insert('tournament_games', ['id_tournament' => $tournament, 'code' => 'g-no-game']);
+            $gone = DB::getInsertId();
+            DB::insert('tournament_games', ['id_tournament' => $tournament, 'code' => null]);
+
+            $verify = $this->run_(['--verify' => true, '--mode-mapping' => $this->mapping]);
+
+            self::assertSame(Command::SUCCESS, $verify->getStatusCode(), $verify->getDisplay());
+            self::assertStringContainsString('tournament matches whose game is not stored: 1', $verify->getDisplay());
+            self::assertStringContainsString('matches: ' . $gone . "\n", $verify->getDisplay());
+        } finally {
+            DB::delete('tournaments', ['[id_tournament] = %i', $tournament]);
+        }
+    }
+
+    #[Test]
     public function the_legacy_mode_number_is_kept_verified_and_read_again_by_a_refresh(): void {
         $options = ['--write' => true, '--mode-mapping' => $this->mapping, '--system' => 'evo5'];
         $legacy = DB::query('SELECT [id_game], [id_mode] FROM [evo5_games]')->fetch(false);

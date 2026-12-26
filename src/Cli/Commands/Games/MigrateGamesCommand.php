@@ -398,6 +398,13 @@ class MigrateGamesCommand extends Command implements SignalableCommandInterface
             }
         }
 
+        // The data's own gap, not a difference of the migration: it changes no exit code
+        $matches = $migration->matchesWithoutGame();
+        if ($matches !== []) {
+            $output->writeln(sprintf('tournament matches whose game is not stored: %d', count($matches)));
+            $output->writeln('  matches: ' . implode(', ', $this->shown($matches, $output)));
+        }
+
         return $clean ? self::SUCCESS : self::FAILURE;
     }
 

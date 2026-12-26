@@ -1,7 +1,7 @@
 {parameters
-	App\GameModels\Game\Game $game,
-	App\GameModels\Game\Team $team,
-	App\GameModels\Game\Team|null $win = null,
+	App\GameModels\Game\Game|App\Game\Application\View\GameView $game,
+	App\GameModels\Game\Team|App\Game\Application\View\TeamView $team,
+	App\GameModels\Game\Team|App\Game\Application\View\TeamView|null $win = null,
 	int $totalScore = 0,
 }
 <div class="team text-bg-team-{$game::SYSTEM}-{$team->color}"

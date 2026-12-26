@@ -24,7 +24,7 @@
 		{/foreach}
     </section>
     <section class="teams" n:if="$includeTeams">
-		{var int $totalScore = array_sum(array_map(function(App\GameModels\Game\Team $team){ return $team->score > 0 ? $team->score : 0;},$game->teams->getAll()))}
+		{var int $totalScore = array_sum(array_map(function(App\GameModels\Game\Team|App\Game\Application\View\TeamView $team){ return $team->score > 0 ? $team->score : 0;},$game->teams->getAll()))}
 		{var App\GameModels\Game\Team|null $win = $game->mode?->getWin($game)}
 		{foreach $game->teamsSorted as $team}
 			{include 'lasermaxxRankableTeam.latte', $game, $team, $win, $totalScore}

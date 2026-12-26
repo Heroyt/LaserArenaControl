@@ -59,8 +59,6 @@ that asks about no game (a day without games, an empty state) can pass while it 
 - A new recorded page goes through `PageGolden::page()` in a test of group `golden`. Record it with
   `UPDATE_PAGE_GOLDEN=1`, which records from the legacy tables only.
 - A request that only prepares the test's data passes `prepare: true` to `PageProbe::get()`.
-- Gate results screens can pass while unmoved: they render the game stored by "show on the gate", not the tables. Move
-  what stores it too.
 - The migration makes a game that nobody played in a team a solo game, so such a page may differ from its recording.
   Get the difference approved before recording one for the second run.
 

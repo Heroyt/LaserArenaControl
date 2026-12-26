@@ -12,10 +12,7 @@ use DateTimeInterface;
 
 class Highlights implements WidgetInterface
 {
-    /**
-     * @var HighlightDto[]
-     * @phpstan-ignore missingType.generics
-     */
+    /** @var HighlightDto[] */
     private ?array $highlights = null;
 
     private ?string $hash = null;
@@ -34,7 +31,6 @@ class Highlights implements WidgetInterface
     /**
      * @param  DateTimeInterface  $date
      * @return HighlightDto[]
-     * @phpstan-ignore missingType.generics
      */
     private function getHighlights(DateTimeInterface $date): array {
         if ( ! isset($this->highlights)) {

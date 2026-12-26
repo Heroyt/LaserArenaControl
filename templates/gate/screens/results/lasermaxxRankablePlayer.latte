@@ -1,6 +1,6 @@
 {parameters
-	App\GameModels\Game\Game $game,
-	App\GameModels\Game\Player $player,
+	App\GameModels\Game\Game|App\Game\Application\View\GameView $game,
+	App\GameModels\Game\Player|App\Game\Application\View\PlayerView $player,
 	int $playerCount,
 	int $counter = 0,
 }

@@ -59,7 +59,7 @@
         <div class="accuracy">
             <svg viewBox="0 0 500 500" xmlns="http://www.w3.org/2000/svg"
                  class="accuracy" xml:space="preserve"
-                 style="--color:var(--team-{$player::SYSTEM|lower}-{$player->color});fill-rule:evenodd;clip-rule:evenodd;stroke-linejoin:round;stroke-miterlimit:2;">
+                 style="--color:var(--team-{$game::SYSTEM|lower}-{$player->color});fill-rule:evenodd;clip-rule:evenodd;stroke-linejoin:round;stroke-miterlimit:2;">
 					{var int $circleRadius = 98}
                 <circle class="fill-circle" r="{$circleRadius}" cx="250" cy="250" fill="transparent" stroke="tomato"
                         stroke-width="{2*$circleRadius}"
@@ -110,7 +110,7 @@
 {/define}
 
 {define partTeams}
-    {var int $totalScore = array_sum(array_map(function(App\GameModels\Game\Team $team){ return $team->score > 0 ? $team->score : 0;},$game->teams->getAll()))}
+    {var int $totalScore = array_sum(array_map(function(App\GameModels\Game\Team|App\Game\Application\View\TeamView $team){ return $team->score > 0 ? $team->score : 0;},$game->teams->getAll()))}
     {var App\GameModels\Game\Team|null $win = $mode->getWin($game)}
     <div n:foreach="$game->teamsSorted as $team" class="team text-bg-team-{$game::SYSTEM}-{$team->color}"
                                                       style="height:calc({100*($team->score > 0 ? $team->score : 0) / ($totalScore > 0 ? $totalScore : 1)|noescape}% - .2rem);">

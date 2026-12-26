@@ -35,7 +35,7 @@ class LaserMaxxCSGOResultsScreen extends AbstractResultsScreen
 
     public function isActive(): bool {
         try {
-            return parent::isActive() && $this->game?->mode instanceof CSGO;
+            return parent::isActive() && $this->legacyMode() instanceof CSGO;
         } catch (GameModeNotFoundException) {
             return false;
         }

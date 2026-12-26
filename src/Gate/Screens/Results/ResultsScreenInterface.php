@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Gate\Screens\Results;
 
+use App\Game\Application\View\GameView;
 use App\GameModels\Game\Game;
 use App\Gate\Screens\GateScreen;
 use App\Gate\Screens\WithSettings;
@@ -21,5 +22,5 @@ interface ResultsScreenInterface extends WithSettings
      * @param  G|null  $game
      * @return GateScreen
      */
-    public function setGame(?Game $game): GateScreen;
+    public function setGame(Game|GameView|null $game): GateScreen;
 }

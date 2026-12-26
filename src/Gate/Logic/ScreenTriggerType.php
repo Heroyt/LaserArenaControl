@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Gate\Logic;
 
+use App\Game\Application\View\GameView;
 use App\GameModels\Game\Game;
 use App\GameModels\Game\Player;
 use App\GameModels\Game\Team;
@@ -31,7 +32,7 @@ enum ScreenTriggerType: string
      * @param  Game<T,P>  $game
      * @return int -1 if invalid, or UNIX timestamp
      */
-    public function getReloadTimeFrom(Game $game): int {
+    public function getReloadTimeFrom(Game|GameView $game): int {
         return match ($this) {
             self::GAME_LOADED                      => $game->fileTime?->getTimestamp() ?? -1,
             self::GAME_PLAYING                     => $game->start?->getTimestamp() ?? -1,

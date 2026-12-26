@@ -205,6 +205,35 @@ final class TournamentPagesTest extends TestCase
 
     #[Group('golden')]
     #[Test]
+    public function every_page_shows_a_match_whose_game_is_gone_as_one_not_played(): void {
+        $base = '/tournament/' . (self::$cup['tournament'] ?? 0);
+        $match = self::$cup['matches']['11:30'] ?? 0;
+        $gates = GateTypes::create(GateTypes::TOURNAMENT_SCREENS);
+        try {
+            // get() asserts that the page answered
+            foreach (['', '/rozlos', '/results', '/ops', '/teams', '/players', '/play', '/play/list'] as $page) {
+                $this->get($base . $page);
+            }
+            $this->get('/tournament');
+            $this->get($base . '/ops?result=g-page-test-gone&tournament_game=' . $match);
+            foreach (GateTypes::TOURNAMENT_SCREENS as $screen) {
+                $this->get($base . '/gate/' . GateTypes::slug($screen));
+            }
+        } finally {
+            $gates->destroy();
+        }
+
+        // Its own page offers to load and play it, and shows no result
+        $page = $this->get($base . '/play/' . $match)->document;
+        self::assertNotNull($page->querySelector('#tournament-settings'));
+        self::assertNull($page->querySelector('#results'));
+        self::assertNull($page->querySelector('#reset-game'));
+        $answer = json_decode($this->get($base . '/play/' . $match . '/results')->body, true, flags: JSON_THROW_ON_ERROR);
+        self::assertSame(['status' => 'not yet finished'], $answer);
+    }
+
+    #[Group('golden')]
+    #[Test]
     public function the_draw_locks_the_matches_that_were_played(): void {
         PageGolden::page('tournament-pages/rozlos', function (): array {
             $page = $this->get('/tournament/' . self::$cup['tournament'] . '/rozlos');

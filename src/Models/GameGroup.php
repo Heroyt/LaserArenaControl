@@ -265,8 +265,8 @@ class GameGroup extends BaseModel implements GameGroupInterface
         }
         $pending = [];
         foreach ($groups as $group) {
-            if ( ! $group->storedPlayersRead) {
-                assert($group->id !== null);
+            // A group not stored yet (a result file asking for a new one) has no game
+            if ($group->id !== null && ! $group->storedPlayersRead) {
                 $pending[$group->id] = $group;
             }
         }

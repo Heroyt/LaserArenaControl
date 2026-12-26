@@ -8,6 +8,7 @@ use Dom\Element;
 use Generator;
 use Lsr\Db\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Tests\Support\InProcessClient;
@@ -66,13 +67,15 @@ final class ResultsPageTest extends TestCase
         }
     }
 
+    #[Group('golden')]
     #[Test]
     #[DataProvider('prints')]
     public function the_print_of_a_game_shows_what_it_showed(string $game, string $template): void {
-        $page = $this->printPage($game, 'cs_CZ', $template);
-
-        self::assertSame(200, $page->status, $page->body);
-        PageGolden::assert('game-results/print-' . $game . '-' . $template, $this->world()->anonymise($this->printed($page)));
+        PageGolden::page('game-results/print-' . $game . '-' . $template, function () use ($game, $template): array {
+            $page = $this->printPage($game, 'cs_CZ', $template);
+            self::assertSame(200, $page->status, $page->body);
+            return $this->world()->anonymise($this->printed($page));
+        });
     }
 
     public static function languages(): Generator {
@@ -83,16 +86,15 @@ final class ResultsPageTest extends TestCase
         }
     }
 
+    #[Group('golden')]
     #[Test]
     #[DataProvider('languages')]
     public function the_print_is_translated(string $language, string $template): void {
-        $page = $this->printPage('evo5-bases', $language, $template);
-
-        self::assertSame(200, $page->status, $page->body);
-        PageGolden::assert(
-            'game-results/print-' . $language . '-' . $template,
-            $this->world()->anonymise($this->printed($page)),
-        );
+        PageGolden::page('game-results/print-' . $language . '-' . $template, function () use ($language, $template): array {
+            $page = $this->printPage('evo5-bases', $language, $template);
+            self::assertSame(200, $page->status, $page->body);
+            return $this->world()->anonymise($this->printed($page));
+        });
     }
 
     #[Test]
@@ -167,13 +169,15 @@ final class ResultsPageTest extends TestCase
         yield 'a game without a mode' => ['no-mode', 'evo5-no-mode'];
     }
 
+    #[Group('golden')]
     #[Test]
     #[DataProvider('resultPages')]
     public function the_results_page_lists_the_games_and_shows_the_selected_one(string $case, ?string $game): void {
-        $page = PageProbe::get('/results' . ($game === null ? '' : '/' . $this->world()->code($game)));
-
-        self::assertSame(200, $page->status, $page->body);
-        PageGolden::assert('game-results/page-' . $case, $this->world()->anonymise($this->resultsPage($page)));
+        PageGolden::page('game-results/page-' . $case, function () use ($game): array {
+            $page = PageProbe::get('/results' . ($game === null ? '' : '/' . $this->world()->code($game)));
+            self::assertSame(200, $page->status, $page->body);
+            return $this->world()->anonymise($this->resultsPage($page));
+        });
     }
 
     #[Test]

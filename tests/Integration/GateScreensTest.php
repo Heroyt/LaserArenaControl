@@ -15,6 +15,7 @@ use Generator;
 use Lsr\Db\DB;
 use Lsr\Orm\ModelRepository;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -121,15 +122,18 @@ final class GateScreensTest extends TestCase
         }
     }
 
+    #[Group('golden')]
     #[Test]
     #[DataProvider('screens')]
     public function a_screen_with_data_shows_what_it_showed(string $screen, ?string $game, int $queries): void {
-        $page = $this->screen($screen, $game);
+        PageGolden::page('gate/' . $screen, function () use ($screen, $game): array {
+            $page = $this->screen($screen, $game);
 
-        self::assertSame(200, $page->status, $page->body);
-        // The timer shows its only child.
-        self::assertSame('gate.screens.' . ($screen === 'timer' ? 'idle.stats' : $screen), $this->shown($page, $screen));
-        PageGolden::assert('gate/' . $screen, $this->world()->anonymise($this->text($page)));
+            self::assertSame(200, $page->status, $page->body);
+            // The timer shows its only child.
+            self::assertSame('gate.screens.' . ($screen === 'timer' ? 'idle.stats' : $screen), $this->shown($page, $screen));
+            return $this->world()->anonymise($this->text($page));
+        });
     }
 
     #[Test]
@@ -150,15 +154,18 @@ final class GateScreensTest extends TestCase
         yield 'survival' => ['survival', 'gate.screens.results.lasermaxx.survival'];
     }
 
+    #[Group('golden')]
     #[Test]
     #[DataProvider('resultsByMode')]
     public function the_results_screen_of_a_game_follows_its_mode(string $game, string $child): void {
-        $page = $this->screen('results', $game);
+        PageGolden::page('gate/results-' . $game, function () use ($game, $child): array {
+            $page = $this->screen('results', $game);
 
-        self::assertSame(200, $page->status, $page->body);
-        // The screen of the mode names itself first, then the results screen that chose it.
-        self::assertStringStartsWith($child . ' - ', $page->headers['X-Screen']);
-        PageGolden::assert('gate/results-' . $game, $this->world()->anonymise($this->text($page)));
+            self::assertSame(200, $page->status, $page->body);
+            // The screen of the mode names itself first, then the results screen that chose it.
+            self::assertStringStartsWith($child . ' - ', $page->headers['X-Screen']);
+            return $this->world()->anonymise($this->text($page));
+        });
     }
 
     public static function dayScreens(): Generator {
@@ -168,13 +175,16 @@ final class GateScreensTest extends TestCase
         yield 'top players of a month without games' => ['idle.month.top_players', '?date=2022-08-15'];
     }
 
+    #[Group('golden')]
     #[Test]
     #[DataProvider('dayScreens')]
     public function a_statistics_screen_counts_only_the_games_of_its_day_or_month(string $screen, string $query): void {
-        $page = PageProbe::get('/gate/' . GateTypes::slug($screen) . $query, ajax: true);
+        PageGolden::page('gate/no-games-' . $screen, function () use ($screen, $query): array {
+            $page = PageProbe::get('/gate/' . GateTypes::slug($screen) . $query, ajax: true);
 
-        self::assertSame(200, $page->status, $page->body);
-        PageGolden::assert('gate/no-games-' . $screen, PageText::lines($page->document->body));
+            self::assertSame(200, $page->status, $page->body);
+            return PageText::lines($page->document->body);
+        });
     }
 
     public static function states(): Generator {
@@ -189,6 +199,7 @@ final class GateScreensTest extends TestCase
         yield 'results asked for by the staff' => ['manual', 'gate.screens.results', 'results_manual'];
     }
 
+    #[Group('golden')]
     #[Test]
     #[DataProvider('states')]
     public function the_default_gate_chooses_a_screen_by_the_state_of_the_game(
@@ -196,15 +207,15 @@ final class GateScreensTest extends TestCase
         string $screen,
         string $trigger,
     ): void {
-        $page = $this->defaultGate($state);
+        PageGolden::page('gate/state-' . $state, function () use ($state, $screen, $trigger): ?array {
+            $page = $this->defaultGate($state);
 
-        self::assertSame(200, $page->status, $page->body);
-        self::assertStringEndsWith($screen, $page->headers['X-Screen']);
-        self::assertStringEndsWith($trigger, $page->headers['X-Trigger']);
-        // The idle screens rotate with the clock; the others show the game.
-        if ($screen !== 'gate.screens.timer') {
-            PageGolden::assert('gate/state-' . $state, $this->world()->anonymise(PageText::lines($page->document->body)));
-        }
+            self::assertSame(200, $page->status, $page->body);
+            self::assertStringEndsWith($screen, $page->headers['X-Screen']);
+            self::assertStringEndsWith($trigger, $page->headers['X-Trigger']);
+            // The idle screens rotate with the clock; the others show the game.
+            return $screen === 'gate.screens.timer' ? null : $this->world()->anonymise(PageText::lines($page->document->body));
+        });
     }
 
     public static function stateQueries(): Generator {
@@ -375,7 +386,7 @@ final class GateScreensTest extends TestCase
         }
         // Highlights are generated on the first request for them, as here.
         foreach (['tma', 'survival', 'bases'] as $name) {
-            $response = PageProbe::get('/api/games/' . $this->world()->code($name) . '/highlights');
+            $response = PageProbe::get('/api/games/' . $this->world()->code($name) . '/highlights', prepare: true);
             self::assertSame(200, $response->status, $response->body);
         }
         ModelRepository::clearInstances();

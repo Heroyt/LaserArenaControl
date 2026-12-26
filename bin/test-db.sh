@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 #
 # The tests that need a database: throwaway MariaDB and Redis containers on free ports, an installed schema and
-# PHPUnit (tests/Integration unless the arguments name other tests).
+# PHPUnit (tests/Integration unless the arguments name other tests), then the recorded pages once more with the switch
+# to the unified game tables on.
 #
 #   composer test:db
 #   composer test:db -- --filter LigaApiTest
@@ -93,10 +94,13 @@ export LAC_TEST_DB=1 LIGA_API_URL=http://127.0.0.1:9/
 # Game settings of the shell would change the game codes and times the tests expect
 unset GAME_PREFIX GAME_LOADED_TIME GAME_RESULTS_TIME GAME_STARTED_TIME
 
-if ! "$php" bin/console install >logs/test-db-install.log 2>&1; then
-	tail -n 40 logs/test-db-install.log >&2
-	fail "the database installation failed"
-fi
+install() {
+	if ! "$php" bin/console install >logs/test-db-install.log 2>&1; then
+		tail -n 40 logs/test-db-install.log >&2
+		fail "the database installation failed"
+	fi
+}
+install
 
 # Arguments that name tests replace the default directory; absolute paths must point into the copy
 arguments=()
@@ -112,6 +116,16 @@ done
 
 status=0
 "$php" -d memory_limit=2G vendor/bin/phpunit ${arguments[@]+"${arguments[@]}"} ${tests:+"$tests"} || status=$?
+
+# The second run of the recorded pages: with the switch to the unified game tables on (tests/Support/Pages)
+if [[ ${UPDATE_PAGE_GOLDEN:-} != 1 ]]; then
+	echo "test-db: the recorded pages with LAC_UNIFIED_GAMES on"
+	# As the first run found it: some page tests need tables no earlier test has filled
+	docker exec "$name-mariadb" mysql -h127.0.0.1 -uroot -proot -e 'DROP DATABASE lac_test; CREATE DATABASE lac_test'
+	docker exec "$name-redis" redis-cli flushall >/dev/null
+	install
+	LAC_TEST_UNIFIED=1 "$php" -d memory_limit=2G vendor/bin/phpunit ${arguments[@]+"${arguments[@]}"} ${tests:+"$tests"} --group golden --do-not-fail-on-empty-test-suite || status=$?
+fi
 
 # The recorded pages are the one thing a run is meant to change
 if [[ ${UPDATE_PAGE_GOLDEN:-} == 1 ]]; then

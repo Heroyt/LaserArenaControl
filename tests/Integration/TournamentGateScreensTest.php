@@ -13,6 +13,7 @@ use DateTimeImmutable;
 use Generator;
 use Lsr\Db\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Tests\Support\Pages\GateTypes;
@@ -81,14 +82,17 @@ final class TournamentGateScreensTest extends TestCase
         }
     }
 
+    #[Group('golden')]
     #[Test]
     #[DataProvider('screens')]
     public function a_tournament_screen_shows_what_it_showed(string $screen, string $tournament, int $queries): void {
-        $page = $this->screen($tournament, $screen);
+        PageGolden::page('tournament-gate/' . $tournament . '-' . $screen, function () use ($screen, $tournament): array {
+            $page = $this->screen($tournament, $screen);
 
-        self::assertSame(200, $page->status, $page->body);
-        self::assertSame('gate.' . $screen, $page->headers['X-Screen']);
-        PageGolden::assert('tournament-gate/' . $tournament . '-' . $screen, PageText::lines($page->document->body));
+            self::assertSame(200, $page->status, $page->body);
+            self::assertSame('gate.' . $screen, $page->headers['X-Screen']);
+            return PageText::lines($page->document->body);
+        });
     }
 
     #[Test]

@@ -27,15 +27,18 @@ final readonly class PageProbe
         $this->document = HTMLDocument::createFromString($body === '' ? '<!DOCTYPE html>' : $body, LIBXML_NOERROR);
     }
 
-    /** @param bool $ajax Asked the way the page's own script reloads it, for the content alone */
-    public static function get(string $path, bool $ajax = false): self {
+    /**
+     * @param bool $ajax Asked the way the page's own script reloads it, for the content alone
+     * @param bool $prepare A request that prepares the test's data: with the legacy tables in the second run too
+     */
+    public static function get(string $path, bool $ajax = false, bool $prepare = false): self {
         $output = tempnam(sys_get_temp_dir(), 'lac-page');
         if ($output === false) {
             throw new RuntimeException('Cannot create a temporary file');
         }
         $process = proc_open(
             // As in production: a PHP warning goes to the log, not into the page.
-            [PHP_BINARY, '-d', 'display_errors=0', ROOT . 'tests/bin/page-probe.php', $path, $output, $ajax ? 'ajax' : ''],
+            [PHP_BINARY, '-d', 'display_errors=0', ROOT . 'tests/bin/page-probe.php', $path, $output, $ajax ? 'ajax' : '', $prepare ? 'prepare' : ''],
             [1 => ['pipe', 'w'], 2 => ['redirect', 1]],
             $pipes,
             ROOT,

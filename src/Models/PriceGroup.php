@@ -39,6 +39,7 @@ class PriceGroup extends BaseModel
     }
 
     public function setPrice(float|int $price): void {
-        $this->price = (int) ($price * 100);
+        // Not truncated: 0.29 * 100 is 28.999999999999996.
+        $this->price = (int) round($price * 100);
     }
 }

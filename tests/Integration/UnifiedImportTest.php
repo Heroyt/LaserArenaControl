@@ -37,6 +37,8 @@ use App\Services\ResultFileRewriteCheck;
 use App\Services\ResultFileVersionFactory;
 use App\Services\ResultPrintService;
 use App\Services\ResultsPrecacheService;
+use App\Tasks\GameHighlightsTask;
+use App\Tasks\Payloads\GameHighlightsPayload;
 use DateTimeImmutable;
 use Dibi\Connection;
 use GuzzleHttp\Psr7\Response;
@@ -60,6 +62,7 @@ use Psr\Http\Message\ResponseInterface;
 use Redis;
 use ReflectionProperty;
 use RuntimeException;
+use Spiral\RoadRunner\Jobs\Task\ReceivedTask;
 use Spiral\RoadRunner\Metrics\Metrics;
 use Tests\Support\LigaStub;
 use Tests\Support\Unified\StoredGames;
@@ -88,6 +91,7 @@ final class UnifiedImportTest extends TestCase
         ImportService::class,
         CommandBus::class,
         ResultPrintService::class,
+        GameHighlightsTask::class,
     ];
 
     private string $dir;
@@ -919,6 +923,26 @@ final class UnifiedImportTest extends TestCase
                 unlink($printed);
             }
         }
+    }
+
+    #[Test]
+    public function the_highlights_job_of_an_imported_game_reads_it_from_the_unified_tables(): void {
+        $this->import($this->file((string) file_get_contents(self::TEAM)));
+        $code = (string) DB::query('SELECT [code] FROM [games]')->fetchSingle();
+        $job = App::getServiceByType(GameHighlightsTask::class);
+        self::assertNotNull($job);
+        $task = $this->createMock(ReceivedTask::class);
+        $task->expects($this->once())->method('ack');
+        $task->expects($this->never())->method('nack');
+
+        ob_start();
+        try {
+            $job->process($task, new GameHighlightsPayload($code));
+        } finally {
+            ob_end_clean();
+        }
+
+        self::assertGreaterThan(0, (int) DB::query('SELECT COUNT(*) FROM [game_highlights] WHERE [code] = %s', $code)->fetchSingle());
     }
 
     private function migrate(): void {

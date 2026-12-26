@@ -50,7 +50,7 @@ onBeforeUnmount(() => {
         @cancel.prevent
     >
         <span class="visually-hidden" role="status">{{ spoken() }}</span>
-        <progress v-if="state === 'loading'" class="app-busy__ring" aria-hidden="true"></progress>
+        <span v-if="state === 'loading'" class="app-busy__ring" aria-hidden="true"></span>
         <svg v-else-if="state === 'success'" class="app-busy__mark" viewBox="0 0 70 70" aria-hidden="true">
             <circle cx="35" cy="35" r="24" pathLength="1" />
             <path d="M23 34 34 43 47 27" pathLength="1" />

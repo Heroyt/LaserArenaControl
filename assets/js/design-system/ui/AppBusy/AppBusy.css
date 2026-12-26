@@ -43,7 +43,7 @@
 
     .app-busy__ring {
         display: block;
-        appearance: none;
+        box-sizing: border-box;
         inline-size: var(--_size);
         block-size: var(--_size);
         border: var(--_stroke) solid var(--color-grey-300);
@@ -51,14 +51,6 @@
         border-radius: 50%;
         background: transparent;
         animation: app-busy-turn 2s cubic-bezier(0.14, 0.74, 0.83, 0.29) infinite;
-    }
-
-    .app-busy__ring::-webkit-progress-bar {
-        display: none;
-    }
-
-    .app-busy__ring::-moz-progress-bar {
-        display: none;
     }
 
     .app-busy__mark {

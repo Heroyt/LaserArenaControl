@@ -59,3 +59,7 @@ export const Prepnuti: Story = {
         },
     }),
 };
+export const NahravaniVRohu: Story = {
+    name: 'Nahrávání v rohu',
+    render: () => ({ setup: () => () => h(AppBusy, { state: 'loading', variant: 'corner' }) }),
+};

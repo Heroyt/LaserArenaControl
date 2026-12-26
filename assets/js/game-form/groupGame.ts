@@ -1,22 +1,5 @@
-import type { TeamKey } from '@/design-system';
+import type { GroupSelection, TeamKey } from '@/design-system';
 import type { GameImport, ImportedPlayer } from './types';
-
-export interface GroupPlayer {
-    name: string;
-    /** The rating. */
-    skill: number;
-    /** The player's favourite vest. */
-    vest: number | string | null;
-    /** Only when the group's teams are loaded. */
-    team?: { color: TeamKey; name: string };
-}
-
-export interface GroupSelection {
-    id: number;
-    name: string;
-    /** The ticked players, in the order of the list. */
-    players: readonly GroupPlayer[];
-}
 
 /**
  * A group's ticked players on the vests: each on the favourite one if it is free, the others, from the end of the

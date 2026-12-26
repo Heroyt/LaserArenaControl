@@ -5,7 +5,7 @@ import { announce } from '../announce';
 import '../AppField/AppField.css';
 import AppModal from '../AppModal/AppModal.vue';
 import AppTextField from '../AppTextField/AppTextField.vue';
-import type { PlayerSuggestion } from '../gameTypes';
+import type { PlayerRecord } from '../gameTypes';
 import './AppUserSearch.css';
 
 /**
@@ -13,7 +13,7 @@ import './AppUserSearch.css';
  * the typing) and hands the answers in; the query starts as the row's name. ↓ goes from the field into the list, ↑ ↓
  * move in it, Enter or a press picks; Enter in the field does nothing. A tap beside the dialog does not close it.
  */
-export interface SearchResult extends PlayerSuggestion {
+export interface SearchResult extends PlayerRecord {
     email?: string | null;
 }
 

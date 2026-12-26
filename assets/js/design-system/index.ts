@@ -85,6 +85,7 @@ export type {
     DrawerId,
     GroupChoice,
     GroupMember,
+    GroupPlayer,
     GroupSelection,
     GroupSummary,
     GroupTeam,

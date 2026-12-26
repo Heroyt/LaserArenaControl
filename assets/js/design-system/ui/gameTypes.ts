@@ -108,12 +108,22 @@ export interface GroupSummary {
     teams: readonly GroupTeam[];
 }
 
-/** The ticked players of a group for the vests: the form's `GroupSelection` of `loadGroup()`. */
+export interface GroupPlayer {
+    name: string;
+    /** The rating. */
+    skill: number;
+    /** The player's favourite vest. */
+    vest: number | string | null;
+    /** Only when the group's teams are loaded. */
+    team?: { color: TeamKey; name: string };
+}
+
+/** What "load on vests" takes from a group's card. */
 export interface GroupSelection {
     id: number;
     name: string;
-    /** In the order of the list; with a team only when the group's teams are loaded. */
-    players: readonly { name: string; skill: number; vest: number | string | null; team?: { color: TeamKey; name: string } }[];
+    /** The ticked players, in the order of the list. */
+    players: readonly GroupPlayer[];
 }
 
 /** A table on the floor plan: the form's `TableOption` with its place (`Table::$grid`). */

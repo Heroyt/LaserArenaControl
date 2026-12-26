@@ -96,6 +96,46 @@ test('Packs › a sign on its vest, "Charged" sends it, the notice hides until a
     await expect(page.locator('.app-pack-notice')).toBeHidden();
 });
 
+for (const [theme, locale] of [
+    ['light', undefined],
+    ['dark', 'uk_UA'],
+] as const) {
+    test(`Version › ${theme} › from 320 to 1600 px the line under the page is whole, clear of what floats over the page`, async ({ page }) => {
+        await open(page, {
+            theme,
+            locale,
+            answers: {
+                '/api/agents': json({ agents: [{ system: { id: 2 }, state: 'online', agent: 'Agent A', lastSeenAt: null }] }),
+                '/api/live/2': json(idle),
+            },
+        });
+        const footer = page.locator('.staff-layout__footer');
+        await expect(footer).toHaveText('Laser Arena Control next-0123abc (0123abcd)');
+        await expect(page.locator('.app-live-panel__toggle')).toBeVisible();
+        for (const width of [320, 390, 768, 1180, 1600]) {
+            // Low enough for the drawers' tabs to reach the end of the page.
+            await page.setViewportSize({ width, height: 500 });
+            // Again until the page has settled at the new width and is scrolled to its end.
+            await expect(async () => {
+                await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+                // The words themselves, not the block: it is as wide as the window.
+                const words = await footer.evaluate((element) => {
+                    const range = document.createRange();
+                    range.selectNodeContents(element);
+                    return range.getBoundingClientRect().toJSON() as DOMRect;
+                });
+                expect(words.left, `${width}`).toBeGreaterThanOrEqual(0);
+                expect(words.right, `${width}`).toBeLessThanOrEqual(width);
+                for (const floating of ['.app-help-button', '.app-live-panel', '.app-game-drawers__dock']) {
+                    const box = (await page.locator(floating).boundingBox())!;
+                    const covered = box.x < words.right && box.x + box.width > words.left && box.y < words.bottom && box.y + box.height > words.top;
+                    expect(covered, `${floating} at ${width}`).toBe(false);
+                }
+            }).toPass({ timeout: 5000 });
+        }
+    });
+}
+
 test('Live panel › starts folded, shows the agent and keeps its keys', async ({ page }) => {
     const sent = await open(page, {
         answers: {

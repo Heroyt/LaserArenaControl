@@ -14,7 +14,8 @@ import './StaffLayout.css';
 
 /**
  * The frame of the staff's Vue pages: the header with the clock of the running game, theme and language (stored in the cookies
- * the Latte pages read), and the server's notices. The page's own content is the default slot.
+ * the Latte pages read), and the server's notices. The page's own content is the default slot; the running version is
+ * written under it, as at the foot of the Latte pages.
  */
 defineProps<{
     /**
@@ -111,6 +112,7 @@ const restart = async (event: MouseEvent) => {
     <main id="main" class="staff-layout__main" tabindex="-1">
         <slot />
     </main>
+    <footer class="staff-layout__footer">Laser Arena Control {{ shell.version }}</footer>
     <div class="staff-layout__toasts">
         <NotificationStack />
         <slot name="toasts" />

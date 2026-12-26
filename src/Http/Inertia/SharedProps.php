@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Inertia;
 
 use App\Core\App;
+use App\Core\BuildInfo;
 use App\Core\Info;
 use App\Http\Templates\Inertia\LanguageProps;
 use App\Http\Templates\Inertia\MenuItemProps;
@@ -59,6 +60,7 @@ final readonly class SharedProps
             notices  : self::notices($errors, $notices, $flash),
             eventsUrl: $this->hub->subscribeUrl(EventService::TOPIC),
             timer    : new TimerProps((int) $offset, $onIdle ? (int) $showAfter : 30),
+            version  : BuildInfo::label(),
         );
     }
 

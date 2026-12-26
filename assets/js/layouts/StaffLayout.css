@@ -49,6 +49,25 @@
         }
     }
 
+    /* The running version, as the Latte pages' footer: small, muted, at the right edge. */
+    .staff-layout__footer {
+        padding: var(--space-2xs) var(--space-xs);
+        color: var(--text-muted);
+        font-size: 0.875em;
+        text-align: end;
+        overflow-wrap: anywhere;
+    }
+
+    /* The live panel floats over the end of the page: the line stays above its folded header, two lines at the most. */
+    .staff-layout__main:has(.app-live-panel) ~ .staff-layout__footer {
+        padding-block-end: calc(var(--space-m) + 2 * var(--control-min-block-size));
+    }
+
+    /* Nor do the tabs of the drawers at the right edge: in a low window they reach the end of the page. */
+    .staff-layout__main:has(.app-game-drawers__dock) ~ .staff-layout__footer {
+        padding-inline-end: calc(var(--control-min-block-size) + var(--space-xs));
+    }
+
     .staff-layout__toasts {
         position: fixed;
         inset-block-end: var(--space-m);

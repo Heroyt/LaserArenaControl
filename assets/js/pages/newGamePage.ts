@@ -183,6 +183,7 @@ export async function open(page: Page, server: Server = {}, address = '/'): Prom
             errors: {},
             shell: {
                 appName: 'LAC',
+                version: 'next-0123abc (0123abcd)',
                 locale,
                 theme: server.theme ?? 'light',
                 languages: [{ id: 'cs_CZ', country: 'Czech Republic', flag: '/assets/flags/Czech%20Republic.png', current: true }],

@@ -7,7 +7,7 @@ namespace App\Game\Application\View;
 use Lsr\Lg\Results\LaserMaxx\Evo5\BonusCounts;
 
 /**
- * Stored players who are one person (the same user, else the same name and colour), shown as one, as the legacy
+ * Stored players who are one person (the same name and colour), shown as one, as the legacy
  * `LinkedPlayer` does: the numbers add up, the rest is the first player's.
  */
 final class LinkedPlayerView extends PlayerView

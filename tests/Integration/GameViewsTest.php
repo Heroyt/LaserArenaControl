@@ -118,6 +118,12 @@ final class GameViewsTest extends TestCase
                 DB::update($system . '_players', ['name' => $players[0]->name], ['id_player = %i', $player->id_player]);
             }
         }
+        // Two players of one user keep their rows: the legacy models do not link by user
+        DB::insert('players', ['id_user' => 999999, 'code' => '9-VIEWS', 'nickname' => 'Views', 'email' => 'views@example.com']);
+        DB::update('evo5_players', ['id_user' => 999999], [
+            'id_game = (SELECT id_game FROM evo5_games WHERE code = %s)',
+            $this->world()->code('evo5-0504006-0616_archive-3-team-tma'),
+        ]);
         $cache = App::getService('cache');
         self::assertInstanceOf(Cache::class, $cache);
         $cache->clean([NetteCache::All => true]);

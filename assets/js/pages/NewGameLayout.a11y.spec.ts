@@ -88,3 +88,14 @@ for (const width of [1180, 1366, 1600]) {
         expect(long).toBeCloseTo(short, 0);
     });
 }
+
+for (const width of [1180, 1366]) {
+    test(`Layout › at ${width} no select's value is cut`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 });
+        await open(page);
+        const cut = await page
+            .locator('.app-select__value')
+            .evaluateAll((all) => all.filter((value) => value.scrollWidth > value.clientWidth).map((value) => value.textContent));
+        expect(cut).toEqual([]);
+    });
+}

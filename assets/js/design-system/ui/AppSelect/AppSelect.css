@@ -87,7 +87,7 @@
         position: absolute;
         user-select: none;
         inset-block-start: 1.625rem;
-        inset-inline: calc(var(--field-padding-inline) + 0.0625rem) 2.25rem;
+        inset-inline: calc(var(--field-padding-inline) + 0.0625rem) 1.75rem;
         overflow: hidden;
         white-space: nowrap;
         text-overflow: ellipsis;

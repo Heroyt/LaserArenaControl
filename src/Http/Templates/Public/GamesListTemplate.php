@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Templates\Public;
 
+use App\Game\Application\View\GameView;
 use App\GameModels\Game\Game;
 use App\Http\Templates\AutoFillParameters;
 use DateTimeInterface;
@@ -15,9 +16,6 @@ class GamesListTemplate extends TemplateParameters
 
     public DateTimeInterface $date;
 
-    /**
-     * @var Game[]
-     * @phpstan-ignore missingType.generics
-     */
+    /** @var array<Game<*, *>|GameView> */
     public array $games;
 }

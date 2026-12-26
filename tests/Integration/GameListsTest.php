@@ -76,7 +76,8 @@ final class GameListsTest extends TestCase
             // A day without games: the page asks the database for nothing else that depends on them
             $page = PageProbe::get('/list?date=2022-09-19');
             self::assertSame(200, $page->status, $page->body);
-            self::assertCount(5, $page->queries, implode("\n", $page->queries));
+            // The unified run also has the two statements of the savepoint whole games are read in
+            self::assertCount(PageGolden::unified() ? 7 : 5, $page->queries, implode("\n", $page->queries));
             return $this->calendar($page);
         });
     }
@@ -111,6 +112,7 @@ final class GameListsTest extends TestCase
         yield 'the public list of today' => ['/public/games', 'Dnes se nehrály žádné hry.'];
     }
 
+    #[Group('golden')]
     #[Test]
     #[DataProvider('days')]
     public function a_list_of_a_day_without_games_says_so(string $path, string $message): void {
@@ -149,6 +151,7 @@ final class GameListsTest extends TestCase
         }
     }
 
+    #[Group('golden')]
     #[Test]
     public function the_api_refuses_an_order_it_does_not_know(): void {
         foreach (['orderBy=name', 'orderBy=name&expand=1'] as $query) {
@@ -176,6 +179,7 @@ final class GameListsTest extends TestCase
     }
 
     /** @param list<string> $games */
+    #[Group('golden')]
     #[Test]
     #[DataProvider('apiFilters')]
     public function the_api_lists_the_games_its_filters_ask_for(string $query, array $games): void {
@@ -200,6 +204,7 @@ final class GameListsTest extends TestCase
     }
 
     /** @param list<string> $games */
+    #[Group('golden')]
     #[Test]
     #[DataProvider('apiOrders')]
     public function the_api_sorts_and_pages_the_games(string $query, array $games): void {
@@ -214,6 +219,7 @@ final class GameListsTest extends TestCase
         }
     }
 
+    #[Group('golden')]
     #[Test]
     #[DataProvider('apiKeys')]
     public function the_api_sorts_by_code_and_id(string $key, bool $desc): void {
@@ -258,24 +264,79 @@ final class GameListsTest extends TestCase
         });
     }
 
-    public static function queryCounts(): Generator {
-        // The `evo6` game is in a group: its name is read for the list, the players' skill in it for the whole games.
-        yield 'the staff list of a day' => ['/list?date=' . self::DAY, 66];
-        yield 'the staff list of a day without games' => ['/list?date=2022-09-19', 5];
-        yield 'the public list of a day' => ['/public/games?date=' . self::DAY, 61];
-        yield 'the public list of a day without games' => ['/public/games?date=2022-09-19', 2];
-        yield 'the public page of a game' => ['/public/games/{tma}', 18];
-        yield 'the api list' => ['/api/games', 1];
-        yield 'the api list, expanded' => ['/api/games?expand=1', 155];
+    #[Group('golden')]
+    #[Test]
+    public function the_api_answers_with_the_game_of_a_code_and_does_not_know_others(): void {
+        // Approved difference: the unified tables keep no remaining lives of games before April 2025, when the
+        // legacy column came; it holds 0 for them in an arena. These games are imported now from older files, so they are
+        // given what an arena of their time holds.
+        foreach (['tma' => 'evo5', 'evo6' => 'evo6'] as $name => $system) {
+            DB::update(
+                $system . '_players',
+                ['lives_rest' => 0],
+                ['id_game = %i', $this->world()->game($name)->id],
+            );
+        }
+        PageGolden::page('lists/api-game', function (): array {
+            $games = [];
+            foreach (['tma', 'evo6'] as $name) {
+                $page = PageProbe::get('/api/games/' . $this->world()->code($name), ajax: true);
+                self::assertSame(200, $page->status, $page->body);
+                $games[$name] = $this->withoutRunValues(json_decode($page->body, true, flags: JSON_THROW_ON_ERROR));
+            }
+            $unknown = PageProbe::get('/api/games/unknown', ajax: true);
+            self::assertSame(404, $unknown->status, $unknown->body);
+            self::assertStringContainsString('Game not found', $unknown->body);
+            return $this->world()->anonymise($games);
+        });
     }
 
+    /**
+     * Ids of stored rows, the paths and times of an import and the id of the group it made differ from run to run. They
+     * are replaced, not left out, so that a missing value still differs.
+     *
+     * @param array<array-key, mixed> $data
+     * @param list<string> $keys The keys whose values differ from run to run
+     * @return array<array-key, mixed>
+     */
+    private function withoutRunValues(array $data, array $keys = ['id', 'fileTime', 'importTime', 'resultsFile']): array {
+        foreach ($data as $key => $value) {
+            // The mode is stored apart from the games: its id is the same in every run
+            if ($key === 'mode' || $value === null) {
+                continue;
+            }
+            if (in_array($key, $keys, true)) {
+                $data[$key] = '<' . $key . '>';
+            } elseif (is_array($value)) {
+                // A hit names its two players by their ids
+                $data[$key] = $this->withoutRunValues($value, $key === 'hitPlayers' ? [...$keys, 'shot', 'target'] : $keys);
+            }
+        }
+        return $data;
+    }
+
+    public static function queryCounts(): Generator {
+        // Path => queries from the legacy tables, and from the unified ones. Whole games are read in a transaction, a
+        // savepoint inside the second run's: two statements, which is all a day without games costs more.
+        // The `evo6` game is in a group: its name is read for the list, the players' skill in it for the whole games.
+        yield 'the staff list of a day' => ['/list?date=' . self::DAY, 66, 23];
+        yield 'the staff list of a day without games' => ['/list?date=2022-09-19', 5, 7];
+        yield 'the public list of a day' => ['/public/games?date=' . self::DAY, 61, 18];
+        yield 'the public list of a day without games' => ['/public/games?date=2022-09-19', 2, 4];
+        yield 'the public page of a game' => ['/public/games/{tma}', 18, 12];
+        yield 'the api list' => ['/api/games', 1, 1];
+        yield 'the api list, expanded' => ['/api/games?expand=1', 155, 52];
+        yield 'the api game' => ['/api/games/{tma}', 30, 16];
+    }
+
+    #[Group('golden')]
     #[Test]
     #[DataProvider('queryCounts')]
-    public function a_list_runs_no_more_queries_than_today(string $path, int $queries): void {
+    public function a_list_runs_no_more_queries_than_today(string $path, int $legacy, int $unified): void {
         $page = PageProbe::get(str_replace('{tma}', $this->world()->code('tma'), $path));
 
         self::assertSame(200, $page->status, $page->body);
-        self::assertCount($queries, $page->queries, implode("\n", $page->queries));
+        self::assertCount(PageGolden::unified() ? $unified : $legacy, $page->queries, implode("\n", $page->queries));
     }
 
     /** @return list<array<string, mixed>> */

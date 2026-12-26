@@ -7,6 +7,8 @@ namespace App\Http\Controllers;
 use App\Game\Application\Query\GameFilter;
 use App\Game\Application\Query\GameIndex;
 use App\Game\Application\UnifiedGamesSwitch;
+use App\Game\Application\View\GameView;
+use App\Game\Application\View\GameViews;
 use App\GameModels\Factory\GameFactory;
 use App\GameModels\Game\Game;
 use DateTimeImmutable;
@@ -25,17 +27,22 @@ class GamesList extends Controller
     public function __construct(
         private readonly UnifiedGamesSwitch $unified,
         private readonly GameIndex          $games,
+        private readonly GameViews          $views,
     ) {
     }
 
     public function show(Request $request): ResponseInterface {
         /** @var string $date */
         $date = $request->getGet('date', 'now');
-        $this->params['date'] = new DateTimeImmutable($date);
-        $this->params['games'] = GameFactory::getByDate($this->params['date'], true);
-        $this->params['gameCountsPerDay'] = $this->unified->enabled
-            ? $this->countsPerDay()
-            : GameFactory::getGamesCountPerDay('d.m.Y', true);
+        $day = new DateTimeImmutable($date);
+        $this->params['date'] = $day;
+        if ($this->unified->enabled) {
+            $this->params['games'] = $this->views->find(new GameFilter(from: $day, to: $day, finished: true));
+            $this->params['gameCountsPerDay'] = $this->countsPerDay();
+        } else {
+            $this->params['games'] = GameFactory::getByDate($day, true);
+            $this->params['gameCountsPerDay'] = GameFactory::getGamesCountPerDay('d.m.Y', true);
+        }
         return $this->view('pages/games-list/index');
     }
 
@@ -53,14 +60,13 @@ class GamesList extends Controller
     }
 
     /**
-     * @template G of Game
-     * @param  G  $game
+     * @param  Game<*, *>|GameView  $game
      *
      * @return bool
      * @throws ValidationException
      * @throws DirectoryCreationException
      */
-    public function checkGameTeamScores(Game $game): bool {
+    public function checkGameTeamScores(Game|GameView $game): bool {
         if ($game->gameType !== GameModeType::TEAM) {
             return true;
         }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Gate\Widgets;
 
 use App\Game\Application\Query\GameFilter;
+use App\Game\Application\Query\GameIndex;
 use App\Game\Application\Query\GameReader;
 use App\Game\Application\Query\PlayerStanding;
 use App\Game\Application\Query\StoredGame;
@@ -14,7 +15,7 @@ use Lsr\Caching\Cache;
 
 /**
  * The players a statistics query found, as templates read them: in their games, which are loaded in one go and cached
- * until a writer cleans the tag of one of them, so a screen that polls does not load them again.
+ * until a game is written, so a screen that polls does not load them again.
  */
 final readonly class StandingPlayers
 {
@@ -30,7 +31,7 @@ final readonly class StandingPlayers
      *
      * @param array<K,PlayerStanding> $standings
      *
-     * @return array<K,PlayerView> In the order given
+     * @return array<K,PlayerView> In the order given; one the cached games do not have yet is left out
      */
     public function of(array $standings): array {
         if ($standings === []) {
@@ -45,7 +46,15 @@ final readonly class StandingPlayers
             }
         }
 
-        return array_map(static fn (PlayerStanding $standing): PlayerView => $players[$standing->gameId][$standing->vest], $standings);
+        $found = [];
+        foreach ($standings as $key => $standing) {
+            $player = $players[$standing->gameId][$standing->vest] ?? null;
+            if ($player !== null) {
+                $found[$key] = $player;
+            }
+        }
+
+        return $found;
     }
 
     /**
@@ -60,7 +69,8 @@ final readonly class StandingPlayers
             'gate.players.' . md5(implode(',', $codes)),
             fn (): array => $this->reader->find(new GameFilter(codes: $codes)),
             [
-                'tags'   => ['gate', ...array_map(static fn (string $code): string => 'games/' . $code, $codes)],
+                // Every writer of games cleans the tags of the index, whatever else it cleans
+                'tags'   => ['gate', ...GameIndex::CACHE_TAGS, ...array_map(static fn (string $code): string => 'games/' . $code, $codes)],
                 'expire' => '1 days',
             ],
         );

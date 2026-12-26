@@ -17,15 +17,23 @@ use App\DataObjects\Import\ResultFileImportStatus;
 use App\Game\Application\GameMigration;
 use App\Game\Application\GameMigrationOptions;
 use App\Game\Application\LegacyFormat\SentAtImport;
+use App\Game\Application\Query\GameFilter;
+use App\Game\Application\Query\GameIndex;
 use App\Game\Application\Query\GameReader;
+use App\Game\Application\Query\GameStatistics;
+use App\Game\Application\Query\PlayerValue;
 use App\Game\Application\UnifiedGamesSwitch;
 use App\Game\Application\UnifiedImport;
+use App\Game\Application\View\GameViews;
+use App\Game\Application\View\PlayerView;
 use App\Game\Infrastructure\DibiLoadSnapshots;
 use App\Game\Infrastructure\DibiModeNumbers;
 use App\GameModels\Factory\GameFactory;
 use App\GameModels\Factory\GameModeFactory;
 use App\GameModels\Game\Game;
 use App\GameModels\Game\PrintStyle;
+use App\Gate\GateGames;
+use App\Gate\Widgets\StandingPlayers;
 use App\Services\GotenbergService;
 use App\Services\ImportService;
 use App\Services\LaserLiga\Outbox\OutboxRepository;
@@ -39,6 +47,7 @@ use App\Services\ResultPrintService;
 use App\Services\ResultsPrecacheService;
 use App\Tasks\GameHighlightsTask;
 use App\Tasks\Payloads\GameHighlightsPayload;
+use Closure;
 use DateTimeImmutable;
 use Dibi\Connection;
 use GuzzleHttp\Psr7\Response;
@@ -55,6 +64,7 @@ use Lsr\LgDomain\Mode\SettingsSnapshot;
 use Lsr\Orm\ModelRepository;
 use Lsr\Roadrunner\Tasks\TaskProducer;
 use Nette\Caching\Cache as NetteCache;
+use Nette\Caching\Storage;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -241,6 +251,97 @@ final class UnifiedImportTest extends TestCase
             [1 => $game['teams']['1']['tournament_team_id'], 2 => $game['teams']['2']['tournament_team_id']],
         );
         self::assertSame($player, $game['players'][2]['tournament_player_id']);
+    }
+
+    #[Test]
+    public function a_polled_gate_follows_the_games_as_they_are_written_again(): void {
+        $restore = $this->withCache();
+        try {
+            $complete = (string) file_get_contents(self::TEAM);
+            // The console first knows nothing of the pack of vest 3
+            $fewer = (string) preg_replace('/^(PACK[XYZ]?|HITS)\{3,[^\r\n]*\R/m', '', $complete);
+            $fewer = (string) preg_replace('/^(HITS\{\d+,\d+),\d+,/m', '$1,', $fewer);
+            $written = time() - 60;
+
+            $this->import($this->file($fewer, $written));
+            $first = $this->poll();
+            self::assertCount(4, $first['shown']);
+            self::assertEqualsCanonicalizing($first['shown'], $first['best']);
+            self::assertSame($first, $this->poll());
+
+            $this->import($this->file($complete, $written), force: true);
+            $again = $this->poll();
+            self::assertCount(5, $again['shown']);
+            self::assertEqualsCanonicalizing($again['shown'], $again['best']);
+
+            // A write that cleans only what every writer of games cleans, as `games:migrate --delta` does
+            DB::update('game_players', ['name' => 'Renamed'], ['[vest] = %i', 3]);
+            App::getService('cache')->clean([NetteCache::Tags => GameIndex::CACHE_TAGS]);
+            $renamed = $this->poll();
+            self::assertContains('Renamed', $renamed['shown']);
+            self::assertContains('Renamed', $renamed['best']);
+
+            // A write that cleans nothing: the gate is behind, and leaves out a player its cached game does not have
+            $player = DB::select('game_players', '*')->where('[vest] = %i', 3)->fetch(cache: false)?->toArray() ?? [];
+            unset($player['id']);
+            DB::insert('game_players', ['vest' => 9, 'name' => 'Latecomer', 'score' => 99999] + $player);
+            self::assertEquals($renamed, $this->poll());
+        } finally {
+            $restore();
+        }
+    }
+
+    /**
+     * What the gate shows of the last game and of the best players, as a poll of it asks.
+     *
+     * @return array{shown:list<string>,best:list<string>} Their names, sorted
+     */
+    private function poll(): array {
+        $reader = App::getServiceByType(GameReader::class);
+        $index = App::getServiceByType(GameIndex::class);
+        $views = App::getServiceByType(GameViews::class);
+        $statistics = App::getServiceByType(GameStatistics::class);
+        $cache = App::getService('cache');
+        self::assertNotNull($reader);
+        self::assertNotNull($index);
+        self::assertNotNull($views);
+        self::assertNotNull($statistics);
+        self::assertInstanceOf(Cache::class, $cache);
+        $game = new GateGames($reader, $index, $views, $cache)->lastFinished([]);
+        self::assertNotNull($game);
+        $best = new StandingPlayers($reader, $views, $cache)->of($statistics->top(new GameFilter(), PlayerValue::Score, 10));
+        $names = static function (array $players): array {
+            $names = array_values(array_map(static fn (PlayerView $player): string => $player->name, $players));
+            sort($names);
+
+            return $names;
+        };
+
+        return ['shown' => $names($game->players->getAll()), 'best' => $names($best)];
+    }
+
+    /**
+     * Gives the application its cache, which the tests run without (tests/bootstrap.php), until the returned call.
+     *
+     * @return Closure(): void
+     */
+    private function withCache(): Closure {
+        $container = App::getContainer();
+        $without = $container->getService('cache');
+        $storage = $container->getService('cache.storage');
+        self::assertInstanceOf(Storage::class, $storage);
+        $use = function (object $cache) use ($container): void {
+            $container->removeService('cache');
+            $container->addService('cache', $cache);
+            // What holds the cache it was made with
+            foreach ($container->findByType(UnifiedImport::class) as $name) {
+                $container->removeService($name);
+            }
+            $this->unified(true);
+        };
+        $use(new Cache($storage, null, false));
+
+        return static fn () => $use($without);
     }
 
     #[Test]

@@ -23,8 +23,8 @@ use Throwable;
  * The games a gate shows, with the switch to the unified tables on.
  *
  * A game of the tables is stored for a gate or for a console by its code ({@see reference()}), never as an object: a
- * stored object must be readable by every later version. Games are cached until a writer cleans their tag, so a gate
- * that has nothing new to show asks only which game ended last.
+ * stored object must be readable by every later version. Games are cached until a game is written, so a gate that has
+ * nothing new to show asks only which game ended last.
  */
 final readonly class GateGames
 {
@@ -110,7 +110,8 @@ final readonly class GateGames
         return $this->cache->load(
             'gate.game.' . $code,
             fn (): ?StoredGame => $this->reader->byCode($code),
-            ['tags' => ['gate', 'games/' . $code], 'expire' => '1 days'],
+            // Every writer of games cleans the tags of the index, whatever else it cleans
+            ['tags' => ['gate', 'games/' . $code, ...GameIndex::CACHE_TAGS], 'expire' => '1 days'],
         );
     }
 

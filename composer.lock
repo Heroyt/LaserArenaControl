@@ -4,7 +4,7 @@
     "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
     "This file is @generated automatically"
   ],
-  "content-hash": "4f7f48896315290f31daaf940a4d3308",
+  "content-hash": "10dd7bfe4e0b5ce6e0c7984298674167",
   "packages": [
     {
       "name": "ayesh/php-timer",
@@ -1590,16 +1590,16 @@
     },
     {
       "name": "lsr/core",
-      "version": "0.7.5",
+      "version": "0.7.7",
       "source": {
         "type": "git",
         "url": "https://github.com/Heroyt/lsr-core.git",
-        "reference": "ec69507df6ab5a4431fe3db1af82e296fb280fc5"
+        "reference": "0307a5a6c424dc82b3a42a29d5541aacab609d4b"
       },
       "dist": {
         "type": "zip",
-        "url": "https://api.github.com/repos/Heroyt/lsr-core/zipball/ec69507df6ab5a4431fe3db1af82e296fb280fc5",
-        "reference": "ec69507df6ab5a4431fe3db1af82e296fb280fc5",
+        "url": "https://api.github.com/repos/Heroyt/lsr-core/zipball/0307a5a6c424dc82b3a42a29d5541aacab609d4b",
+        "reference": "0307a5a6c424dc82b3a42a29d5541aacab609d4b",
         "shasum": ""
       },
       "require": {
@@ -1612,10 +1612,10 @@
         "latte/latte": "^3.0.24",
         "lsr/caching": "^0.3",
         "lsr/db": "^0.3",
-        "lsr/interfaces": "^0.3.16",
+        "lsr/interfaces": "^0.3.24",
         "lsr/logging": "^0.3",
         "lsr/orm": "^0.3 || ^0.4",
-        "lsr/request": "^0.3",
+        "lsr/request": "^0.3.14",
         "lsr/routing": "^0.5 || ^0.6",
         "lsr/serializer": "^0.3",
         "lsr/translations": "^0.1 || ^0.2",
@@ -1685,10 +1685,10 @@
       ],
       "description": "Laser framework core.",
       "support": {
-        "source": "https://github.com/Heroyt/lsr-core/tree/v0.7.5",
+        "source": "https://github.com/Heroyt/lsr-core/tree/v0.7.7",
         "issues": "https://github.com/Heroyt/lsr-core/issues"
       },
-      "time": "2026-12-22T10:27:55+00:00"
+      "time": "2026-12-26T10:55:16+00:00"
     },
     {
       "name": "lsr/cqrs",
@@ -2020,16 +2020,16 @@
     },
     {
       "name": "lsr/interfaces",
-      "version": "0.3.23",
+      "version": "0.3.24",
       "source": {
         "type": "git",
         "url": "https://github.com/Heroyt/lsr-interfaces.git",
-        "reference": "b9a8a0fc01cd6089a69ba3cfc5b557461d097582"
+        "reference": "b59a3852c57f0c98810b53d91fc2cda6a06d3b5d"
       },
       "dist": {
         "type": "zip",
-        "url": "https://api.github.com/repos/Heroyt/lsr-interfaces/zipball/b9a8a0fc01cd6089a69ba3cfc5b557461d097582",
-        "reference": "b9a8a0fc01cd6089a69ba3cfc5b557461d097582",
+        "url": "https://api.github.com/repos/Heroyt/lsr-interfaces/zipball/b59a3852c57f0c98810b53d91fc2cda6a06d3b5d",
+        "reference": "b59a3852c57f0c98810b53d91fc2cda6a06d3b5d",
         "shasum": ""
       },
       "require": {
@@ -2078,10 +2078,10 @@
       ],
       "description": "Laser framework core - Interfaces.",
       "support": {
-        "source": "https://github.com/Heroyt/lsr-interfaces/tree/v0.3.23",
+        "source": "https://github.com/Heroyt/lsr-interfaces/tree/v0.3.24",
         "issues": "https://github.com/Heroyt/lsr-interfaces/issues"
       },
-      "time": "2026-12-15T21:49:22+00:00"
+      "time": "2026-12-22T12:17:30+00:00"
     },
     {
       "name": "lsr/laser-liga-api",
@@ -2658,16 +2658,16 @@
     },
     {
       "name": "lsr/request",
-      "version": "0.3.13",
+      "version": "0.3.14",
       "source": {
         "type": "git",
         "url": "https://github.com/Heroyt/lsr-requests.git",
-        "reference": "6f72e7eea4cb348d59f61e2f3eac02d691a6e221"
+        "reference": "8481fb71334fe839d2f327a0dcb066f22729c0de"
       },
       "dist": {
         "type": "zip",
-        "url": "https://api.github.com/repos/Heroyt/lsr-requests/zipball/6f72e7eea4cb348d59f61e2f3eac02d691a6e221",
-        "reference": "6f72e7eea4cb348d59f61e2f3eac02d691a6e221",
+        "url": "https://api.github.com/repos/Heroyt/lsr-requests/zipball/8481fb71334fe839d2f327a0dcb066f22729c0de",
+        "reference": "8481fb71334fe839d2f327a0dcb066f22729c0de",
         "shasum": ""
       },
       "require": {
@@ -2738,23 +2738,23 @@
       ],
       "description": "Laser framework core - Requests.",
       "support": {
-        "source": "https://github.com/Heroyt/lsr-requests/tree/v0.3.13",
+        "source": "https://github.com/Heroyt/lsr-requests/tree/v0.3.14",
         "issues": "https://github.com/Heroyt/lsr-requests/issues"
       },
-      "time": "2026-12-22T10:00:08+00:00"
+      "time": "2026-12-26T10:55:16+00:00"
     },
     {
       "name": "lsr/roadrunner",
-      "version": "0.1.23",
+      "version": "0.1.24",
       "source": {
         "type": "git",
         "url": "https://github.com/Heroyt/lsr-roadrunner.git",
-        "reference": "71dcc51a75c698ce5627a7d75c811d3e5089d132"
+        "reference": "4a6864e6d02d18ef3f484cc3baa87d99587dde52"
       },
       "dist": {
         "type": "zip",
-        "url": "https://api.github.com/repos/Heroyt/lsr-roadrunner/zipball/71dcc51a75c698ce5627a7d75c811d3e5089d132",
-        "reference": "71dcc51a75c698ce5627a7d75c811d3e5089d132",
+        "url": "https://api.github.com/repos/Heroyt/lsr-roadrunner/zipball/4a6864e6d02d18ef3f484cc3baa87d99587dde52",
+        "reference": "4a6864e6d02d18ef3f484cc3baa87d99587dde52",
         "shasum": ""
       },
       "require": {
@@ -2840,10 +2840,10 @@
       ],
       "description": "Laser framework roadrunner connection.",
       "support": {
-        "source": "https://github.com/Heroyt/lsr-roadrunner/tree/v0.1.23",
+        "source": "https://github.com/Heroyt/lsr-roadrunner/tree/v0.1.24",
         "issues": "https://github.com/Heroyt/lsr-roadrunner/issues"
       },
-      "time": "2026-12-21T21:57:36+00:00"
+      "time": "2026-12-26T10:57:21+00:00"
     },
     {
       "name": "lsr/routing",

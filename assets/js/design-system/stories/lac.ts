@@ -124,7 +124,8 @@ export function darkPage(content: () => VNodeChild) {
     return h(
         defineComponent({
             setup() {
-                onMounted(() => (document.documentElement.dataset.theme = 'dark'));
+                // Before the first render: switched afterwards, inherited colours change one level a frame (the reset's transitions).
+                document.documentElement.dataset.theme = 'dark';
                 onBeforeUnmount(() => delete document.documentElement.dataset.theme);
                 return () => h('div', { style: { background: 'var(--surface)', color: 'var(--text)', padding: '1rem' } }, [content()]);
             },

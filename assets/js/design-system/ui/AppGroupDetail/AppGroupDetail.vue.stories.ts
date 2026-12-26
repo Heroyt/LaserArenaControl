@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/vue3';
-import { defineComponent, h, ref, shallowRef } from 'vue';
+import { defineComponent, h, onMounted, ref, shallowRef } from 'vue';
 import { allPriceGroups, longName, opener, paymentFixture, priceGroups } from '../../stories/drawersData';
 import { compare, darkPage, inLanguage, row, stack, storyFrame } from '../../stories/lac';
 import todayPaid from '../../stories/today/group-detail-paid.png';
@@ -8,13 +8,26 @@ import AppGroupDetail from './AppGroupDetail.vue';
 import { cancelPaid, markPaid, setPriceGroup, type PaymentRow } from './payments';
 
 /** The dialog with its own rows, changed the way the page changes them. */
-const detail = (options: { priced?: boolean; rows?: PaymentRow[]; name?: string; initially?: boolean; label?: string; selectAll?: boolean } = {}) =>
+const detail = (
+    options: {
+        priced?: boolean;
+        rows?: PaymentRow[];
+        name?: string;
+        initially?: boolean;
+        label?: string;
+        selectAll?: boolean;
+        ticked?: boolean;
+    } = {},
+) =>
     h(
         defineComponent({
             setup() {
                 const priced = options.priced ?? true;
                 const players = shallowRef(options.rows ?? paymentFixture(priced));
                 const log = ref<string[]>([]);
+                // Ticked as the dialog opens, not from a `play`: the axe scan would meet the buttons while they light up.
+                if (options.ticked)
+                    onMounted(() => setTimeout(() => document.querySelector<HTMLInputElement>('dialog[open] .app-group-detail__all input')?.click()));
                 return () =>
                     stack([
                         opener(
@@ -58,11 +71,6 @@ const many: PaymentRow[] = Array.from({ length: 30 }, (_, i) => ({
     priceGroupId: (i % 3) + 1,
 }));
 
-const tick = async (canvas: HTMLElement) => {
-    await new Promise((resolve) => setTimeout(resolve, 50));
-    canvas.ownerDocument.querySelector<HTMLInputElement>('dialog[open] .app-group-detail__all input')?.click();
-};
-
 const meta = { title: 'LAC/Nová hra/AppGroupDetail' } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -82,8 +90,7 @@ export const Stavy: Story = {
 export const Otevreny: Story = { name: 'Otevřený', render: () => ({ setup: () => () => detail({ initially: true }) }) };
 export const Vybrani: Story = {
     name: 'Vybraní hráči a součet',
-    render: () => ({ setup: () => () => detail({ initially: true }) }),
-    play: async ({ canvasElement }) => tick(canvasElement),
+    render: () => ({ setup: () => () => detail({ initially: true, ticked: true }) }),
 };
 export const Dlouhy: Story = {
     name: 'Dlouhý seznam a jména',
@@ -91,8 +98,7 @@ export const Dlouhy: Story = {
 };
 export const Tmavy: Story = {
     name: 'Tmavý',
-    render: () => ({ setup: () => () => darkPage(() => detail({ initially: true })) }),
-    play: async ({ canvasElement }) => tick(canvasElement),
+    render: () => ({ setup: () => () => darkPage(() => detail({ initially: true, ticked: true })) }),
 };
 export const Nemecky: Story = {
     name: 'Německy',

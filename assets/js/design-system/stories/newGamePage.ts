@@ -1,5 +1,5 @@
 /** The whole new game page from its components, filled with test data, at the width it is given. */
-import { computed, defineComponent, h, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue';
+import { computed, defineComponent, h, onBeforeUnmount, ref, shallowRef } from 'vue';
 import '../../layouts/StaffLayout.css';
 import AppClearAll from '../ui/AppClearAll/AppClearAll.vue';
 import AppDownloadDialog from '../ui/AppDownloadDialog/AppDownloadDialog.vue';
@@ -75,7 +75,7 @@ export const NewGamePage = defineComponent({
         const dismissed = ref(false);
         const theme = ref<'light' | 'dark'>(props.dark ? 'dark' : 'light');
         if (props.dark) {
-            onMounted(() => (document.documentElement.dataset.theme = 'dark'));
+            document.documentElement.dataset.theme = 'dark';
             onBeforeUnmount(() => delete document.documentElement.dataset.theme);
         }
         const live = snapshot();

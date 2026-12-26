@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Public;
 
 use App\Core\Info;
+use App\Game\Application\Query\GameFilter;
+use App\Game\Application\UnifiedGamesSwitch;
+use App\Game\Application\View\GameViews;
 use App\GameModels\Factory\GameFactory;
 use App\Http\Templates\Public\GamesDetailTemplate;
 use App\Http\Templates\Public\GamesListTemplate;
@@ -22,13 +25,22 @@ use Throwable;
 
 class GamesList extends Controller
 {
+    public function __construct(
+        private readonly UnifiedGamesSwitch $unified,
+        private readonly GameViews          $views,
+    ) {
+    }
+
     public function show(Request $request): ResponseInterface {
         $this->params = new GamesListTemplate($this->params);
 
         /** @var string $date */
         $date = $request->getGet('date', 'now');
-        $this->params->date = new DateTimeImmutable($date);
-        $this->params->games = GameFactory::getByDate($this->params->date, true);
+        $day = new DateTimeImmutable($date);
+        $this->params->date = $day;
+        $this->params->games = $this->unified->enabled
+            ? $this->views->find(new GameFilter(from: $day, to: $day, finished: true))
+            : GameFactory::getByDate($day, true);
 
         return $this->view('pages/public/list');
     }
@@ -46,7 +58,7 @@ class GamesList extends Controller
 
         $this->params->publicUrl = trailingSlashIt(Info::get('liga_api_url', 'https://laserliga.cz')) . 'g/' . $code;
         $this->params->code = $code;
-        $game = GameFactory::getByCode($code);
+        $game = $this->unified->enabled ? $this->views->byCode($code) : GameFactory::getByCode($code);
         if ($game === null) {
             return $this->view('pages/public/notFound')->withStatus(404);
         }

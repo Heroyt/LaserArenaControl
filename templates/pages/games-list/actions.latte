@@ -55,13 +55,14 @@
 {/define}
 
 {define gameActionSwitchToSolo, App\GameModels\Game\Game $game}
+	{var $mode = $game->mode instanceof App\Game\Application\View\ModeView ? $game->mode->mode : $game->mode}
 	<button n:if="!$page->checkGameTeamScores($game)"
 			type="button"
 			class="btn btn-secondary solo-switch"
 			data-toggle="tooltip"
             title="{_'Přepnout na sólo mód'}"
 			data-code="{$game->code}"
-			data-mode="{\App\GameModels\Factory\GameModeFactory::getIdByObject($game->mode?->getSoloAlternative())}">
+			data-mode="{\App\GameModels\Factory\GameModeFactory::getIdByObject($mode?->getSoloAlternative())}">
 		{faSolid 'wrench'}
 	</button>
 {/define}

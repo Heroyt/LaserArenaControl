@@ -7,6 +7,14 @@ namespace App\Http\Controllers\Api;
 use App\CQRS\Commands\SetGameGroupCommand;
 use App\CQRS\Queries\Games\GameListQuery;
 use App\CQRS\Queries\Games\GameRowListQuery;
+use App\DataObjects\Db\Games\MinimalGameRow;
+use App\Game\Application\LegacyFormat\LegacyGameData;
+use App\Game\Application\Query\GameFilter;
+use App\Game\Application\Query\GameIndex;
+use App\Game\Application\Query\GameReader;
+use App\Game\Application\Query\GameRow;
+use App\Game\Application\Query\GameSort;
+use App\Game\Application\UnifiedGamesSwitch;
 use App\Http\Controllers\WithGameCodeParam;
 use App\Http\Requests\Api\Games\ListRequest;
 use App\Models\GameGroup;
@@ -23,6 +31,7 @@ use Lsr\Core\Requests\Enums\ErrorType;
 use Lsr\Core\Requests\Request;
 use Lsr\Core\Requests\Validation\RequestValidationMapper;
 use Lsr\CQRS\CommandBus;
+use Lsr\LgDomain\Game\System;
 use Lsr\Logging\Exceptions\DirectoryCreationException;
 use Lsr\Orm\Exceptions\ModelNotFoundException;
 use Lsr\Serializer\Mapper;
@@ -41,6 +50,10 @@ class Games extends ApiController
         private readonly GameHighlightService $highlightService,
         private readonly CommandBus           $commandBus,
         private readonly LaserLigaOutbox      $outbox,
+        private readonly UnifiedGamesSwitch   $unified,
+        private readonly GameIndex            $games,
+        private readonly GameReader           $reader,
+        private readonly LegacyGameData       $gameData,
     ) {
     }
 
@@ -152,6 +165,10 @@ class Games extends ApiController
                 400,
             );
         }
+        if ($this->unified->enabled) {
+            return $this->respond($this->unifiedList($filters));
+        }
+
         $query = new $queryClass($filters->excludeFinished, $filters->date);
 
         if ( ! empty($filters->limit)) {
@@ -176,11 +193,64 @@ class Games extends ApiController
      * @return ResponseInterface
      */
     public function getGame(string $code): ResponseInterface {
+        if ($this->unified->enabled) {
+            $stored = $this->reader->byCode($code);
+            if ($stored === null) {
+                $error = new ErrorResponse('Game not found', ErrorType::NOT_FOUND);
+                return $this->respond($error, $error->type->httpCode());
+            }
+            return $this->respond($this->gameData->of($stored));
+        }
         $game = $this->getGameFromCode($code);
         if ($game instanceof ErrorResponse) {
             return $this->respond($game, $game->type->httpCode());
         }
         return $this->respond($game);
+    }
+
+    /**
+     * The list of `GET /api/games` from the unified tables. Rows keep their keys: `id_game` is the id of the unified
+     * `games` table, `code` is what identifies a game.
+     *
+     * @return list<mixed>
+     * @throws Throwable
+     */
+    private function unifiedList(ListRequest $filters): array {
+        $systems = null;
+        if ( ! empty($filters->system)) {
+            // The legacy column compared without case; a system nobody knows lists nothing
+            $system = System::tryFrom(strtolower($filters->system));
+            $systems = $system === null ? [] : [$system];
+        }
+        $filter = new GameFilter(
+            systems : $systems,
+            from    : $filters->date,
+            to      : $filters->date,
+            finished: $filters->excludeFinished,
+        );
+        [$sort, $descending] = match (empty($filters->orderBy) ? null : $filters->orderBy) {
+            'start'   => [GameSort::Start, $filters->desc],
+            'end'     => [GameSort::End, $filters->desc],
+            'code'    => [GameSort::Code, $filters->desc],
+            'id_game' => [GameSort::Id, $filters->desc],
+            default   => [GameSort::Id, false],
+        };
+        $limit = $filters->limit === null || $filters->limit <= 0 ? null : $filters->limit;
+        $offset = max(0, $filters->offset ?? 0);
+
+        if ($filters->expand) {
+            return $this->gameData->ofAll($this->reader->find($filter, $sort, $descending, $limit, $offset));
+        }
+
+        return array_map(static function (GameRow $row): MinimalGameRow {
+            $game = new MinimalGameRow();
+            $game->id_game = $row->id;
+            $game->system = $row->system->value;
+            $game->code = $row->code;
+            $game->start = $row->start;
+            $game->end = $row->end;
+            return $game;
+        }, $this->games->rows($filter, $sort, $descending, $limit, $offset));
     }
 
     /**

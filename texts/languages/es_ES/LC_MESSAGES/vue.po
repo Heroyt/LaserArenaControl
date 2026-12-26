@@ -1049,6 +1049,11 @@ msgid "Hráč nemá tým, do hry se nenahraje."
 msgstr "El jugador no tiene equipo y no se cargará."
 
 #: texts/catalog/setup.neon
+msgctxt "setup.error.noLoadName"
+msgid "Herní mód nemá název pro nahrání do konzole, hra se do konzole neposlala."
+msgstr "El modo de juego no tiene nombre para cargarlo en la consola, la partida no se ha enviado a la consola."
+
+#: texts/catalog/setup.neon
 msgctxt "setup.error.noPlayers"
 msgid "Vyplňte alespoň dva hráče."
 msgstr "Introduzca al menos dos jugadores."
@@ -1259,6 +1264,11 @@ msgid "%{name} - Obsazený"
 msgstr "%{name} - Ocupada"
 
 #: texts/catalog/setup.neon
+msgctxt "setup.table.taken"
+msgid "U stolu té hry teď sedí jiná skupina, stůl proto není vybraný."
+msgstr "En la mesa de esa partida hay ahora otro grupo, por eso no se ha elegido la mesa."
+
+#: texts/catalog/setup.neon
 msgctxt "setup.teamNames.count"
 msgid "Počet hráčů: %{count}"
 msgstr "Jugadores: %{count}"
@@ -1282,6 +1292,11 @@ msgstr "Nombre del equipo %{number}"
 msgctxt "setup.teamNames.title"
 msgid "Týmy"
 msgstr "Equipos"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.title"
+msgid "Nová hra"
+msgstr "Nueva partida"
 
 #: texts/catalog/setup.neon
 msgctxt "setup.variations"

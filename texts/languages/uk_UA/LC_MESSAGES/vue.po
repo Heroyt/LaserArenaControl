@@ -1049,6 +1049,11 @@ msgid "Hráč nemá tým, do hry se nenahraje."
 msgstr "У гравця немає команди, його не буде завантажено."
 
 #: texts/catalog/setup.neon
+msgctxt "setup.error.noLoadName"
+msgid "Herní mód nemá název pro nahrání do konzole, hra se do konzole neposlala."
+msgstr "Режим гри не має назви для завантаження в консоль, гру не надіслано в консоль."
+
+#: texts/catalog/setup.neon
 msgctxt "setup.error.noPlayers"
 msgid "Vyplňte alespoň dva hráče."
 msgstr "Заповніть щонайменше двох гравців."
@@ -1259,6 +1264,11 @@ msgid "%{name} - Obsazený"
 msgstr "%{name} - Зайнятий"
 
 #: texts/catalog/setup.neon
+msgctxt "setup.table.taken"
+msgid "U stolu té hry teď sedí jiná skupina, stůl proto není vybraný."
+msgstr "За столом цієї гри зараз сидить інша група, тому стіл не вибрано."
+
+#: texts/catalog/setup.neon
 msgctxt "setup.teamNames.count"
 msgid "Počet hráčů: %{count}"
 msgstr "Гравців: %{count}"
@@ -1282,6 +1292,11 @@ msgstr "Назва команди %{number}"
 msgctxt "setup.teamNames.title"
 msgid "Týmy"
 msgstr "Команди"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.title"
+msgid "Nová hra"
+msgstr "Нова гра"
 
 #: texts/catalog/setup.neon
 msgctxt "setup.variations"

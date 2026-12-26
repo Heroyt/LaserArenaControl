@@ -33,6 +33,7 @@
         "assets/js/payload/**/*.ts",
         "assets/js/composables/**/*.ts",
         "assets/js/game-form/**/*.ts",
+        "assets/js/new-game/**/*.ts",
         "assets/js/utils/**/*.ts",
         "assets/js/design-system/**/*.ts",
         "assets/js/design-system/**/*.vue",

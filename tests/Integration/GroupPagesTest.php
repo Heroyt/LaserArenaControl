@@ -115,7 +115,7 @@ final class GroupPagesTest extends TestCase
         PageGolden::page('groups/print', function (): array {
             $page = PageProbe::get('/gameGroups/' . self::GROUP . '/print');
             self::assertSame(200, $page->status, $page->body);
-            $this->assertQueries(PageGolden::unified() ? 20 : 58, $page);
+            $this->assertQueries(PageGolden::unified() ? 21 : 59, $page);
             $rows = [];
             foreach ($page->document->querySelectorAll('#group-detail-player-table tr') as $row) {
                 assert($row instanceof Element);

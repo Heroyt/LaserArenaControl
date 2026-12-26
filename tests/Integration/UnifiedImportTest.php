@@ -878,6 +878,8 @@ final class UnifiedImportTest extends TestCase
             // A new installation has no background images
             DB::update('print_styles', ['bg' => 'assets/favicon/favicon-32x32.png', 'bg_landscape' => 'assets/favicon/favicon-32x32.png'], ['1 = 1']);
             Info::set('default_print_template', $template);
+            // The print's QR code needs it, and another test may have left it unset; reset with the transaction
+            Info::set('liga_api_url', 'http://liga.invalid/');
             self::clearCaches();
             $print = App::getServiceByType(ResultPrintService::class);
             $redis = App::getServiceByType(Redis::class);

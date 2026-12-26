@@ -17,7 +17,8 @@ use Lsr\Orm\Exceptions\ModelNotFoundException;
 /**
  * What the staff may have changed of a stored game stays when its result file is written again: the mode (its legacy
  * number, title, type and catalogue code, with the teams a change to a solo mode left) and the group, also a group the
- * game was taken out of. The file sets them only for a game that is not stored yet. This is the one place of that rule.
+ * game was taken out of. The file sets them only for a game that is not stored yet; it renews the results and the hits,
+ * with the scores of the mode that is set. This is the one place of that rule.
  */
 final class StaffChoices
 {
@@ -29,6 +30,7 @@ final class StaffChoices
      */
     public static function keep(LaserMaxxGame $parsed, StoredGame $stored): void {
         $game = $stored->game;
+        $fileMode = $parsed->mode?->id;
         if ($stored->modeNumber !== null) {
             $parsed->mode = GameModeFactory::getById($stored->modeNumber, ['system' => $parsed::SYSTEM]) ?? $parsed->mode;
         }
@@ -45,6 +47,11 @@ final class StaffChoices
                     $player->team = $team;
                 }
             }
+        }
+        if ($parsed->mode?->id !== $fileMode) {
+            // The file's scores are those of its own mode: take the ones of the stored mode, as a change of mode does.
+            $parsed->dropScoreBonus();
+            $parsed->recalculateScores();
         }
         try {
             $parsed->group = $game->groupId === null ? null : GameGroup::get($game->groupId);

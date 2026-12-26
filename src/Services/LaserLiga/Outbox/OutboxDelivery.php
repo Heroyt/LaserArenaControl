@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\LaserLiga\Outbox;
 
+use App\Game\Application\UnifiedGamesSwitch;
 use App\GameModels\Factory\GameFactory;
 use App\Services\LaserLiga\LigaApi;
 use Lsr\Db\DB;
@@ -40,6 +41,7 @@ class OutboxDelivery
         private readonly LockFactory        $lockFactory,
         private readonly ClockInterface     $clock,
         private readonly LoggerInterface    $logger,
+        private readonly ?UnifiedGamesSwitch $unified = null,
     ) {
     }
 
@@ -62,7 +64,10 @@ class OutboxDelivery
 
             $delivered = 0;
             $failures = 0;
-            foreach ($this->repository->due($this->clock->now(), $limit) as $entry) {
+            // Nothing sends a game of the unified tables yet, and its row must not be taken for one of a deleted game:
+            // game rows wait.
+            $waiting = $this->unified?->enabled === true ? OutboxKind::GAME : null;
+            foreach ($this->repository->due($this->clock->now(), $limit, $waiting) as $entry) {
                 $lock->refresh();
                 try {
                     $this->send($entry);

@@ -41,3 +41,5 @@ services:
 		create: Lsr\Logging\Logger(%logger.dir%, 'domain-import')
 		autowired: false
 	game.domainImportShadow: App\Game\Application\DomainImportShadow(logger: @domainImport.logger, enabled: %domainImport.shadow%)
+	# The import into the unified tables (LAC_UNIFIED_GAMES)
+	game.unifiedImport: App\Game\Application\UnifiedImport(logger: @domainImport.logger, mappingFile: %modeSnapshot.mappingFile%)

@@ -6,6 +6,7 @@ namespace App\Services;
 
 use App\GameModels\Game\Game;
 use App\Models\GameGroup;
+use Closure;
 use Dibi\Row;
 use Lsr\Db\DB;
 use Throwable;
@@ -23,6 +24,32 @@ final class GameSaver
     /** Whether a game is being saved through {@see save()}, so what it writes commits with the whole game. */
     public static function isSaving(): bool {
         return self::$saving > 0;
+    }
+
+    /**
+     * Run a write of a whole game in one transaction, so that what the game data extensions write commits with it.
+     *
+     * @template T
+     * @param Closure(): T $write
+     *
+     * @return T
+     * @throws Throwable When it failed; then nothing of it is stored
+     */
+    public static function whole(Closure $write): mixed {
+        $db = DB::getConnection();
+        $db->begin();
+        self::$saving++;
+        try {
+            $result = $write();
+            $db->commit();
+        } catch (Throwable $e) {
+            $db->rollback();
+            throw $e;
+        } finally {
+            self::$saving--;
+        }
+
+        return $result;
     }
 
     /**

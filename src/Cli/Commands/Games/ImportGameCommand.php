@@ -15,7 +15,6 @@ use App\DataObjects\Import\ResultFileImportState;
 use App\DataObjects\Import\ResultFileImportStatus;
 use App\DataObjects\Import\ResultsScanError;
 use App\DataObjects\Import\ResultsScanResult;
-use App\GameModels\Factory\GameFactory;
 use App\Services\ImportService;
 use App\Services\ResultFileImportStateRepository;
 use App\Services\ResultsDirectoryScanner;
@@ -161,7 +160,7 @@ class ImportGameCommand extends Command
                 OutputInterface::VERBOSITY_VERBOSE,
             );
             try {
-                $game = GameFactory::getByCode($gameCode);
+                $game = $this->importService->findGame($gameCode);
             } catch (Throwable $e) {
                 $output->writeln(
                     '<error>Error: Game not found - ' . $e->getMessage() . '.</error>',

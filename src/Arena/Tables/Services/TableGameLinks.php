@@ -16,8 +16,8 @@ use Lsr\LgDomain\Game\System;
  * Which table a game was played at, by game code (LAC-30): `table_games` outlives the legacy game tables, whose
  * `id_table` column is still written and read beside it.
  *
- * Until the legacy tables go, their column is the truth: a game saved by the application writes both, and the installer
- * reconciles the links of everything else (games stored before, games deleted since).
+ * Until the switch to the unified game tables, the legacy column is the truth: a game saved by the application writes
+ * both, and the installer reconciles the links of everything else (games stored before, games deleted since).
  */
 final class TableGameLinks
 {

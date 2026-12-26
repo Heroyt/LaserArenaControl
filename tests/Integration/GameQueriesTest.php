@@ -118,6 +118,19 @@ final class GameQueriesTest extends TestCase
     }
 
     #[Test]
+    public function a_game_is_found_by_any_of_the_times_it_may_have_started(): void {
+        $stored = $this->reader()->byCode($this->world()->code(array_key_first(self::games())));
+        self::assertNotNull($stored);
+        $start = DateTimeImmutable::createFromInterface($stored->game->start);
+        $earlier = $start->modify('-20 seconds');
+
+        self::assertEquals($stored, $this->reader()->byStart($stored->game->system, $earlier, $start));
+        self::assertNull($this->reader()->byStart($stored->game->system, $earlier));
+        $other = $stored->game->system === System::Evo5 ? System::Evo6 : System::Evo5;
+        self::assertNull($this->reader()->byStart($other, $start));
+    }
+
+    #[Test]
     public function lists_take_filter_order_and_page_the_games_as_the_legacy_query_does(): void {
         $day = new DateTimeImmutable(self::DAY);
         $all = new GameFilter();
@@ -223,6 +236,9 @@ final class GameQueriesTest extends TestCase
         $code = $this->world()->code('tma');
         // Games, settings, statistics, teams, players, hits, and the two statements of the transaction
         self::assertSame(8, $this->queries(fn () => $this->reader()->byCode($code)));
+        $started = $this->reader()->byCode($code)?->game;
+        self::assertNotNull($started);
+        self::assertSame(8, $this->queries(fn () => $this->reader()->byStart($started->system, $started->start)));
         // Settings and statistics once more for the second system
         self::assertSame(10, $this->queries(fn () => $this->reader()->find(new GameFilter())));
         self::assertSame(1, $this->queries(fn () => $this->index()->rows(new GameFilter(), limit: 10)));

@@ -166,7 +166,7 @@ class Results extends ApiController
         $resultsDir = trailingSlashIt($dir);
 
         try {
-            $gameObj = GameFactory::getByCode($game);
+            $gameObj = $this->importService->findGame($game);
         } catch (Throwable $e) {
             return $this->respond(
                 new ErrorResponse(

@@ -10,8 +10,11 @@ use App\Cli\Enums\ForegroundColors;
 use App\Core\Info;
 use App\DataObjects\Import\ResultFileImportResult;
 use App\Game\Application\DomainImportShadow;
+use App\Game\Application\UnifiedGamesSwitch;
+use App\Game\Application\UnifiedImport;
 use App\GameModels\Factory\GameFactory;
 use App\GameModels\Game\Game;
+use App\GameModels\Game\Lasermaxx\Game as LaserMaxxGame;
 use DateTimeInterface;
 use Dibi\Exception;
 use Lsr\Caching\Cache;
@@ -29,6 +32,8 @@ readonly class ResultFileImporter
         private Cache               $cache,
         private ?DomainImportShadow $domainImport = null,
         private ?LiveEventIntake    $live = null,
+        private ?UnifiedGamesSwitch $unified = null,
+        private ?UnifiedImport      $unifiedImport = null,
     ) {
     }
 
@@ -214,7 +219,14 @@ readonly class ResultFileImporter
             'Starting game save from import loop',
             ['file' => $file, 'system' => $system, 'code' => $this->getGameCode($game)],
         );
-        if ( ! GameSaver::save($game)) {
+        // The one place of the import where the legacy tables and the unified ones part (LAC_UNIFIED_GAMES).
+        $unified = $this->unified?->enabled === true;
+        if ($unified) {
+            if ( ! $game instanceof LaserMaxxGame || $this->unifiedImport === null) {
+                throw new RuntimeException('No import into the unified tables for a game of ' . $system . '.');
+            }
+            $this->unifiedImport->store($game);
+        } elseif ( ! GameSaver::save($game)) {
             $logger->error('Failed saving game into DB. ' . $file);
             $output?->writeln(
                 Colors::color(ForegroundColors::RED) .
@@ -227,11 +239,13 @@ readonly class ResultFileImporter
             'Finished game save from import loop',
             ['file' => $file, 'system' => $system, 'code' => $this->getGameCode($game)],
         );
-        $this->domainImport?->run($game);
+        if ( ! $unified) {
+            $this->domainImport?->run($game);
+        }
 
         $this->clearImportedGameState($game, $system, $logger);
 
-        $gameModel = GameFactory::getById($game->id ?? 0, ['system' => $system]);
+        $gameModel = $unified ? null : GameFactory::getById($game->id ?? 0, ['system' => $system]);
         return ResultFileImportResult::imported($gameModel ?? $game);
     }
 

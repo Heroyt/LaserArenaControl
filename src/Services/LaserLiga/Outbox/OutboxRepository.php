@@ -51,13 +51,18 @@ readonly class OutboxRepository
     }
 
     /**
+     * @param OutboxKind|null $except Rows of this kind stay waiting
+     *
      * @return list<OutboxEntry> Rows due for an attempt, the longest waiting first
      * @throws Exception
      */
-    public function due(DateTimeInterface $now, int $limit): array {
+    public function due(DateTimeInterface $now, int $limit, ?OutboxKind $except = null): array {
+        $query = DB::select(self::TABLE, '*')->where('[next_attempt_at] <= %dt', $now);
+        if ($except !== null) {
+            $query->where('[kind] <> %s', $except->value);
+        }
         /** @var Row[] $rows */
-        $rows = DB::select(self::TABLE, '*')
-            ->where('[next_attempt_at] <= %dt', $now)
+        $rows = $query
             ->orderBy('next_attempt_at')
             ->orderBy('id_outbox')
             ->limit($limit)

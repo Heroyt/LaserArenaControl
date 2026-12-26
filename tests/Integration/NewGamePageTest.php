@@ -104,7 +104,7 @@ final class NewGamePageTest extends TestCase
             [['name' => 'Miny', 'values' => [['suffix' => '', 'label' => 'Ne'], ['suffix' => '-BM', 'label' => 'Ano']]]],
             array_map(static fn (array $v): array => ['name' => $v['name'], 'values' => $v['values']], $modes[1]['variations']),
         );
-        self::assertArrayNotHasKey('variations', $modes[$this->gladiator]['variations']);
+        self::assertSame([], $modes[$this->gladiator]['variations']);
 
         // Music in the arena's order; a mode without a group has none.
         self::assertSame(

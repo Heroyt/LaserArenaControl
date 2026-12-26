@@ -27,10 +27,10 @@ export function useTables(initial: readonly PlanTable[] | null, eventsUrl: strin
     const busy = useBusy();
     const list = shallowRef(initial);
     let latest = 0;
-    let newest = Promise.resolve();
+    let newest = Promise.resolve(true);
 
-    /** Resolves when the list is at least as new as this call. */
-    function refresh(): Promise<void> {
+    /** Resolves when the list is at least as new as this call; false when it could not be read. */
+    function refresh(): Promise<boolean> {
         if (initial === null) return newest;
         const read = ++latest;
         newest = (async () => {
@@ -38,8 +38,10 @@ export function useTables(initial: readonly PlanTable[] | null, eventsUrl: strin
                 const { tables } = await request<{ tables: ServerTable[] }>('/tables');
                 if (read !== latest) return newest;
                 list.value = tables.map(({ id, name, grid, group }) => ({ id, name, grid, groupId: group?.id ?? null })).sort(byName);
+                return true;
             } catch (error) {
                 useNotifications().notifyError(error);
+                return false;
             }
         })();
         return newest;

@@ -40,3 +40,11 @@ describe('payments changed here over payments stored by now', () => {
         expect(shownRows([row('ann', 1)], settleEdits(paid, unsaved(paid), ['ann']))).toEqual([row('ann', 1)]);
     });
 });
+
+describe('a change taken back', () => {
+    it('shows what is stored by now, not the value it started from', () => {
+        const there = edit([row('ann', 0, 1)], [row('ann', 0, 2)]);
+        const back = edit([row('ann', 0, 2)], [row('ann', 0, 1)], there);
+        expect(shownRows([row('ann', 0, 3)], back)).toEqual([row('ann', 0, 3)]);
+    });
+});

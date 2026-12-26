@@ -108,7 +108,8 @@ export function useGameGroups(initial: readonly GroupOption[] | null, eventsUrl:
         create: (name: string) => write('/gameGroups', { name }, read, 'full'),
         rename(id: number, name: string): void {
             change(id, { name });
-            void write(`/gameGroups/${id}`, { name }, () => undefined);
+            // Again once it is written: a list asked for before the write may have brought the old name back.
+            void write(`/gameGroups/${id}`, { name }, () => change(id, { name }));
         },
         disable: (id: number) => void write(`/gameGroups/${id}`, { active: false }, () => change(id, null)),
     };

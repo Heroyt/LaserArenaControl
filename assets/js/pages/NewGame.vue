@@ -135,12 +135,13 @@ async function bring(game: GameImport, skills: 'stars' | 'rating'): Promise<void
     form.import(game, skills);
     const table = form.tableId.value;
     const group = form.group.value;
-    await tables.refresh();
+    const read = await tables.refresh();
     if (table === null || form.tableId.value !== table || form.group.value !== group) return;
     const sitting = tables.groupAt(table);
-    if (sitting === null || sitting === group) return;
+    if (read && (sitting === null || sitting === group)) return;
+    // Without a fresh read nobody can tell who sits there; the failed read has said why.
     form.tableId.value = null;
-    notifications.notify({ type: 'warning', content: langText('setup.table.taken') });
+    if (read) notifications.notify({ type: 'warning', content: langText('setup.table.taken') });
 }
 async function selectLastGame(code: string): Promise<void> {
     const game = lastGames.find(code);

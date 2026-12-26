@@ -16,8 +16,9 @@ export function shownRows(rows: readonly PaymentRow[], edits: PaymentEdits): Pay
         if (!edit) return row;
         return {
             ...row,
-            paid: edit.paid ? edit.paid.to! : row.paid,
-            priceGroupId: edit.priceGroupId ? edit.priceGroupId.to : row.priceGroupId,
+            // A field changed and changed back is no change: what is stored by now shows.
+            paid: edit.paid && edit.paid.from !== edit.paid.to ? edit.paid.to! : row.paid,
+            priceGroupId: edit.priceGroupId && edit.priceGroupId.from !== edit.priceGroupId.to ? edit.priceGroupId.to : row.priceGroupId,
         };
     });
 }

@@ -193,3 +193,37 @@ test('Review › a reload keeps a chosen group with its table', async ({ page })
     await expect(tableSelect(page)).toHaveValue('3');
     await expect(groupSelect(page)).toHaveValue('4');
 });
+
+test('Review › a new name stays when a list asked for before it arrives', async ({ page }) => {
+    const gate = Promise.withResolvers<void>();
+    let slow = false;
+    await open(page, {
+        answers: {
+            '/gameGroups': async (route) => {
+                // The answer as the server had it when it was asked: the old name.
+                if (slow) await gate.promise;
+                await route.fulfill({ json: [group(4, 'Testers', [groupPlayer('Alpha')])] });
+            },
+            '/gameGroups/4': (route) => route.fulfill({ json: { status: 'ok' } }),
+        },
+    });
+    await expect(groupSelect(page).locator('option', { hasText: 'Testers' })).toHaveCount(1);
+    slow = true;
+    await page.getByRole('button', { name: 'Skupiny', exact: true }).click();
+    const field = page.getByRole('dialog', { name: 'Skupiny' }).getByRole('textbox', { name: /Název/ }).first();
+    await field.fill('Renamed');
+    await field.press('Enter');
+    gate.resolve();
+    await page.waitForTimeout(300);
+    await expect(groupSelect(page).locator('option', { hasText: 'Renamed' })).toHaveCount(1);
+});
+
+test('Review › a game brings no table when the tables cannot be read', async ({ page }) => {
+    await open(page, {
+        games: games(2),
+        answers: { '/tables': (route) => route.fulfill({ status: 500, json: { title: 'No' } }) },
+    });
+    await lastGames(page).selectOption('g1');
+    await expect(name(page, 1)).toHaveValue('Carol');
+    await expect(tableSelect(page)).toHaveValue('');
+});

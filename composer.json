@@ -63,7 +63,7 @@
     "lsr/lg-result-parsing": "^0.1.6",
     "lsr/lg-domain": "0.1.0-alpha.5",
     "lsr/roadrunner": "^0.1.24",
-    "lsr/orm": "^0.4.3",
+    "lsr/orm": "^0.4.4",
     "lsr/object-validation": "^0.3.11",
     "lsr/serializer": "^0.3.7",
     "lsr/cqrs": "^0.1.9",

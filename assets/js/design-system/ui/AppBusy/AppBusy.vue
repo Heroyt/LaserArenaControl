@@ -23,7 +23,8 @@ function spoken() {
 
 function sync() {
     const element = dialog.value;
-    if (!(element instanceof HTMLDialogElement)) return;
+    // The corner mark is no dialog, and the overlay it replaced went without closing: the lock is read again.
+    if (!(element instanceof HTMLDialogElement)) return syncScrollLock();
     if (props.state !== 'idle' && !element.open) element.showModal();
     else if (props.state === 'idle' && element.open) element.close();
     else return;

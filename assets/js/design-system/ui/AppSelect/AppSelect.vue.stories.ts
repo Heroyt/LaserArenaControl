@@ -61,3 +61,19 @@ export const DnesNove: Story = {
             ),
     }),
 };
+export const PoradiSkupin: Story = {
+    name: 'Pořadí se skupinami',
+    render: () => ({
+        setup: () => () =>
+            h(AppSelect, {
+                label: 'Hudební mód',
+                modelValue: 'intro',
+                options: [
+                    { value: 'intro', label: 'Intro' },
+                    { value: 'r1', label: 'Rock 1', group: 'Rock' },
+                    { value: 'r2', label: 'Rock 2', group: 'Rock' },
+                    { value: 'outro', label: 'Outro' },
+                ],
+            }),
+    }),
+};

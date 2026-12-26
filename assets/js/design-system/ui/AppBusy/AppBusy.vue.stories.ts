@@ -45,3 +45,17 @@ export const Tmavy: Story = { name: 'Tmavý', render: () => ({ setup: () => () =
 export const Nahravani: Story = { name: 'Nahrávání', render: () => ({ setup: () => () => h(AppBusy, { state: 'loading' }) }) };
 export const Hotovo: Story = { render: () => ({ setup: () => () => h(AppBusy, { state: 'success' }) }) };
 export const Chyba: Story = { render: () => ({ setup: () => () => h(AppBusy, { state: 'error' }) }) };
+export const Prepnuti: Story = {
+    name: 'Z překryvu do rohu',
+    render: () => ({
+        setup: () => {
+            const variant = ref<'overlay' | 'corner'>('overlay');
+            const state = ref<State>('idle');
+            const start = () => {
+                state.value = 'loading';
+                setTimeout(() => (variant.value = 'corner'), 500);
+            };
+            return () => [h('button', { type: 'button', onClick: start }, 'Spustit'), h(AppBusy, { state: state.value, variant: variant.value })];
+        },
+    }),
+};

@@ -6,6 +6,7 @@ namespace App\Cli\Commands\Games;
 
 use App\Cli\Colors;
 use App\Cli\Enums\ForegroundColors;
+use App\Game\Application\UnifiedGamesSwitch;
 use App\GameModels\Factory\GameFactory;
 use App\Services\GameSaver;
 use Symfony\Component\Console\Command\Command;
@@ -15,6 +16,10 @@ use Symfony\Component\Console\Output\OutputInterface;
 
 class RecalculateSkillsGameCommand extends Command
 {
+    public function __construct(private readonly UnifiedGamesSwitch $unifiedGames) {
+        parent::__construct('regression:skills');
+    }
+
     public static function getDefaultName(): ?string {
         return 'regression:skills';
     }
@@ -29,6 +34,14 @@ class RecalculateSkillsGameCommand extends Command
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int {
+        // It reads and saves the legacy games, which nothing shows once the switch is on
+        if ($this->unifiedGames->enabled) {
+            $output->writeln(
+                '<error>Skills cannot be recalculated with LAC_UNIFIED_GAMES on yet: this command works with the legacy game tables only. Nothing was changed.</error>',
+            );
+            return self::FAILURE;
+        }
+
         $limit = (int) $input->getArgument('limit');
         $offset = (int) $input->getArgument('offset');
 

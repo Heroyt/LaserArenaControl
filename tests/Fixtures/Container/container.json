@@ -1332,8 +1332,12 @@
             "type": "App\\Http\\Inertia\\ViteBuild",
             "tags": []
         },
-        "lasermaxx.regression": {
+        "lasermaxx.legacyRegression": {
             "type": "App\\GameModels\\Tools\\Lasermaxx\\RegressionStatCalculator",
+            "tags": []
+        },
+        "lasermaxx.regression": {
+            "type": "App\\Game\\Application\\SwitchedRegressionStatCalculator",
             "tags": []
         },
         "liga": {
@@ -2831,11 +2835,14 @@
                 "deviceStore"
             ]
         ],
-        "App\\GameModels\\Tools\\Lasermaxx\\RegressionStatCalculator": [
-            [
+        "App\\GameModels\\Tools\\Lasermaxx\\RegressionStatCalculator": {
+            "0": [
                 "lasermaxx.regression"
+            ],
+            "2": [
+                "lasermaxx.legacyRegression"
             ]
-        ],
+        },
         "App\\Game\\Application\\DomainImport": [
             [
                 "game.domainImport"
@@ -2889,6 +2896,11 @@
         "App\\Game\\Application\\Query\\RegressionData": [
             [
                 "game.regressionData"
+            ]
+        ],
+        "App\\Game\\Application\\SwitchedRegressionStatCalculator": [
+            [
+                "lasermaxx.regression"
             ]
         ],
         "App\\Game\\Application\\UnifiedGamesSwitch": [

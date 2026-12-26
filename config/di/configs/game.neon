@@ -36,7 +36,11 @@ services:
 		create: Lsr\Logging\Logger(%logger.dir%, 'modes')
 		autowired: false
 	game.loadSnapshotRecorder: App\Game\Application\LoadSnapshotRecorder(logger: @modeSnapshot.logger, enabled: %modeSnapshot.enabled%, mappingFile: %modeSnapshot.mappingFile%)
-	game.migration: App\Game\Application\GameMigration
+	# The migration fits missing models on the legacy games it moves, whatever the switch says
+	game.migration: App\Game\Application\GameMigration(regression: @lasermaxx.legacyRegression)
+	lasermaxx.legacyRegression:
+		create: App\GameModels\Tools\Lasermaxx\RegressionStatCalculator
+		autowired: false
 	game.migrationLock: App\Game\Infrastructure\MigrationLock(@redis)
 	game.readOnlyRun: App\Game\Infrastructure\ReadOnlyRun
 

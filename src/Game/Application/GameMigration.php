@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Game\Application;
 
+use App\Arena\Tables\Services\TableGameLinks;
+use App\Competition\Models\Game as TournamentGame;
 use App\Game\Infrastructure\EachMappedGame;
 use App\Game\Infrastructure\LacGuns;
 use App\Game\Infrastructure\LacLegacyMetaDecoder;
@@ -49,12 +51,13 @@ final readonly class GameMigration
         private DibiGameRepository       $games,
         private DibiGameSnapshots        $snapshots,
         private RegressionStatCalculator $regression,
+        private TableGameLinks           $tables,
     ) {
     }
 
     /** The same migration over another connection, for the runs that must only read. */
     public function on(Connection $db): self {
-        return new self($db, new DibiGameRepository($db), new DibiGameSnapshots($db), $this->regression);
+        return new self($db, new DibiGameRepository($db), new DibiGameSnapshots($db), $this->regression, $this->tables);
     }
 
     /**
@@ -189,8 +192,26 @@ final readonly class GameMigration
         // The library counts what it gave the writer as written
         $report->updated -= $unstorable->updates;
         $report->inserted -= count($unstorable->messages) - $unstorable->updates;
+        if ($options->write) {
+            $this->linkSecondCopies($source);
+        }
 
         return new GameMigrationResult($report, $unstorable->messages);
+    }
+
+    /**
+     * Links by code, which the unified tables do not store: the table of a left-out copy goes to the kept code, and a
+     * tournament match of a left-out copy points to the kept one.
+     *
+     * @throws Exception
+     */
+    private function linkSecondCopies(LegacyGamesWithoutSecondCopies $source): void {
+        foreach ($source->tableLinks as $code => $table) {
+            $this->tables->link((string) $code, $table);
+        }
+        foreach ($source->tournamentCodes as $left => $kept) {
+            $this->db->query('UPDATE %n SET [code] = %s WHERE [code] = %s', TournamentGame::TABLE, $kept, (string) $left);
+        }
     }
 
     /** @return list<EachMappedGame> */

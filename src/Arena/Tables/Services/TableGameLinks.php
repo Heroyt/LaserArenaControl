@@ -44,6 +44,9 @@ final class TableGameLinks
     /**
      * Make the links say what the legacy columns say. Changes nothing when they already do.
      *
+     * A game without a table of its own keeps the link to the table of a copy of it (the same start): `games:migrate`
+     * migrates one copy of a game stored twice and links it to the table only the other one has.
+     *
      * @throws Exception
      */
     public function reconcile(): void {
@@ -51,9 +54,17 @@ final class TableGameLinks
         DB::query(
             'DELETE [l] FROM %n [l]
              WHERE NOT EXISTS (SELECT 1 FROM %n [g] WHERE [g.code] = [l.code] AND [g.id_table] = [l.id_table])
-               AND NOT EXISTS (SELECT 1 FROM %n [g] WHERE [g.code] = [l.code] AND [g.id_table] = [l.id_table])',
+               AND NOT EXISTS (SELECT 1 FROM %n [g] WHERE [g.code] = [l.code] AND [g.id_table] = [l.id_table])
+               AND NOT EXISTS (SELECT 1 FROM %n [g] JOIN %n [c] ON [c.start] = [g.start]
+                               WHERE [g.code] = [l.code] AND [g.id_table] IS NULL AND [c.id_table] = [l.id_table])
+               AND NOT EXISTS (SELECT 1 FROM %n [g] JOIN %n [c] ON [c.start] = [g.start]
+                               WHERE [g.code] = [l.code] AND [g.id_table] IS NULL AND [c.id_table] = [l.id_table])',
             self::TABLE,
             $evo5,
+            $evo6,
+            $evo5,
+            $evo5,
+            $evo6,
             $evo6,
         );
         foreach (self::GAME_TABLES as $games) {

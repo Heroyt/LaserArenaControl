@@ -86,6 +86,11 @@ class MigrateGamesCommand extends Command implements SignalableCommandInterface
             migrated already, else the one sent to LaserLiga, else the older one. The others are left out, counted and
             listed; they are no reason for exit code 1.
 
+            The migrated copy takes over what it lacks and another copy has: the account of a player, the group, music,
+            mode, table, photo code and tournament links. Where both have a value and they differ, the migrated copy's
+            stays. Both are counted and listed. Values are taken over when the migrated copy is read: by a run over games
+            not migrated yet, or by <info>--refresh</info>.
+
             Exit code: <info>0</info> everything moved (a dry run: nothing would be left out) or, with <info>--verify</info>,
             matched; <info>1</info> finished, but games were left out, are not migrated (<info>--limit</info> too), differ or
             are gone; <info>2</info> aborted (wrong options, another run holds the lock, stopped, or an error). Any other
@@ -217,6 +222,16 @@ class MigrateGamesCommand extends Command implements SignalableCommandInterface
                     $copy->sent ? ', sent to LaserLiga too' : '',
                 ),
             );
+        }
+        $lists = [
+            'values taken over from second copies'          => $source->takenOver,
+            'values in which copies differ (kept one wins)' => $source->conflicts,
+        ];
+        foreach ($lists as $title => $lines) {
+            $output->writeln(sprintf('%s %s: %d', $source->system->value, $title, count($lines)));
+            foreach ($this->shown($lines, $output) as $line) {
+                $output->writeln('  ' . $line);
+            }
         }
     }
 

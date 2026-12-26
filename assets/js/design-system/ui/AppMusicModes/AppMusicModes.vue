@@ -64,7 +64,15 @@ function mode(id: number) {
                     <!-- The icon's place is kept whether it loads or not: every name stands at the same height. -->
                     <span v-if="card.icon" class="app-music-modes__icon-place" aria-hidden="true">
                         <span v-if="isSvg(card.icon)" class="app-music-modes__icon" :style="{ '--icon': `url('${card.icon}')` }"></span>
-                        <img v-else-if="shown(card.icon)" class="app-music-modes__image-icon" :src="card.icon" alt="" @error="fail(card.icon!)" />
+                        <!-- Neither lazy nor decoded later: the icon comes with its card. -->
+                        <img
+                            v-else-if="shown(card.icon)"
+                            class="app-music-modes__image-icon"
+                            :src="card.icon"
+                            alt=""
+                            decoding="sync"
+                            @error="fail(card.icon!)"
+                        />
                     </span>
                     <button type="button" class="app-music-modes__name" @click="group(card.name)">{{ card.name }}</button>
                     <ul v-if="card.modes.length > 1" class="app-music-modes__members">

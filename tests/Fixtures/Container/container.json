@@ -1097,6 +1097,10 @@
             "type": "Lsr\\LgDomain\\Db\\DibiTimelineRepository",
             "tags": []
         },
+        "game.unifiedImport": {
+            "type": "App\\Game\\Application\\UnifiedImport",
+            "tags": []
+        },
         "game.unifiedSwitch": {
             "type": "App\\Game\\Application\\UnifiedGamesSwitch",
             "tags": []
@@ -2830,6 +2834,11 @@
         "App\\Game\\Application\\UnifiedGamesSwitch": [
             [
                 "game.unifiedSwitch"
+            ]
+        ],
+        "App\\Game\\Application\\UnifiedImport": [
+            [
+                "game.unifiedImport"
             ]
         ],
         "App\\Game\\Infrastructure\\DibiGameIndex": [

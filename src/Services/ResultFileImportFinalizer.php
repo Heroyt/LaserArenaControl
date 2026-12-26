@@ -7,6 +7,7 @@ namespace App\Services;
 use App\Cli\Colors;
 use App\Cli\Enums\ForegroundColors;
 use App\Core\App;
+use App\Game\Application\UnifiedGamesSwitch;
 use App\GameModels\Game\Game;
 use App\Services\LaserLiga\LigaApi;
 use App\Services\LaserLiga\Outbox\LaserLigaOutbox;
@@ -23,6 +24,7 @@ readonly class ResultFileImportFinalizer
         private FeatureConfig    $featureConfig,
         private GameStateStorage $gameStateStorage,
         private LaserLigaOutbox  $outbox,
+        private ?UnifiedGamesSwitch $unified = null,
     ) {
     }
 
@@ -114,7 +116,10 @@ readonly class ResultFileImportFinalizer
         }
 
         // With the outbox on, saving the games has queued them already.
-        if ($this->featureConfig->isFeatureEnabled('liga') && ! $this->outbox->isEnabled()) {
+        $send = $this->featureConfig->isFeatureEnabled('liga') && ! $this->outbox->isEnabled();
+        if ($send && $this->unified?->enabled === true) {
+            $this->sendStored(array_map(static fn (Game $game): string => $game->code, $finishedGames), $logger);
+        } elseif ($send) {
             $gamesBySystem = [];
             foreach ($finishedGames as $finishedGame) {
                 $gamesBySystem[$finishedGame::SYSTEM][] = $finishedGame;
@@ -157,5 +162,16 @@ readonly class ResultFileImportFinalizer
         $precacheService->prepareGamePrecache(
             ...array_map(static fn (Game $game): string => $game->code, $finishedGames),
         );
+    }
+
+    /**
+     * Send games stored in the unified tables: LaserLiga's payload is built from the stored game, not from the parsed
+     * one. Until there is a sender of stored games, they stay unsent (`games.synced_at` empty) for the next
+     * synchronization.
+     *
+     * @param list<string> $codes
+     */
+    private function sendStored(array $codes, Logger $logger): void {
+        $logger->info('Games stored in the unified tables wait for the synchronization to public.', ['codes' => $codes]);
     }
 }

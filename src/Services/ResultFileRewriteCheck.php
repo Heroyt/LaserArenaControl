@@ -4,9 +4,14 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Game\Application\Query\GameReader;
+use App\Game\Application\UnifiedGamesSwitch;
 use App\GameModels\Game\Game;
+use Closure;
+use DateTimeImmutable;
 use Dibi\Exception;
 use Lsr\Db\DB;
+use Lsr\LgDomain\Game\System;
 
 /**
  * The console sometimes writes a finished result file again after a second download that lost a pack: the vest's PACK
@@ -26,6 +31,12 @@ use Lsr\Db\DB;
  */
 readonly class ResultFileRewriteCheck
 {
+    public function __construct(
+        private ?UnifiedGamesSwitch $unified = null,
+        private ?GameReader         $games = null,
+    ) {
+    }
+
     /**
      * The vests whose results the imported game of this file would lose by importing the parsed version, when the
      * version is a pure loss. Empty when the version is to be imported.
@@ -41,18 +52,12 @@ readonly class ResultFileRewriteCheck
         if ($game->start === null || $game->resultsFile === null) {
             return [];
         }
-        // The same game as the save looks for, of the same file
-        $storedId = DB::select($game::TABLE, $game::getPrimaryKey())
-            ->where(
-                '(start = %dt OR start = %dt) AND results_file = %s',
-                $game->start,
-                $game->start->getTimestamp() + ($game->timing->before ?? 20),
-                $game->resultsFile,
-            )
-            ->fetchSingle(false);
-        if ($storedId === null) {
+        // The one place of the check where the legacy tables and the unified ones part (LAC_UNIFIED_GAMES).
+        $stored = $this->unified?->enabled === true ? $this->storedGame($game, $system) : $this->legacyGame($game, $system);
+        if ($stored === null) {
             return [];
         }
+        [$shots, $storedHits] = $stored;
 
         $file = $content();
         // [vest, score, shots, ...]
@@ -62,20 +67,6 @@ readonly class ResultFileRewriteCheck
             return [];
         }
         $fileShots = array_combine($vests, $matches[2]);
-
-        /** @var array<int, int> $shots Shots of the stored players that have any result, by vest */
-        $shots = [];
-        $rows = DB::select($system . '_players', '[vest], [score], [shots], [hits], [deaths], [position]')
-            ->where('%n = %i', $game::getPrimaryKey(), $storedId)
-            ->fetchAll(cache: false);
-        foreach ($rows as $row) {
-            if (
-                (int) $row->score !== 0 || (int) $row->shots !== 0 || (int) $row->hits !== 0
-                || (int) $row->deaths !== 0 || (int) $row->position !== 0
-            ) {
-                $shots[(int) $row->vest] = (int) $row->shots;
-            }
-        }
 
         $lost = array_values(array_diff(array_keys($shots), $vests));
         // Nothing missing, a vest the stored game did not have, or a preliminary stored version
@@ -89,12 +80,87 @@ readonly class ResultFileRewriteCheck
             }
         }
         preg_match_all('/^\s*PACK\{\s*(\d+)\s*,/m', $file, $packs);
-        $stored = $this->storedHits($system, $game::getPrimaryKey(), (int) $storedId);
-        if ( ! $this->sameHits($file, $vests, array_map(intval(...), $packs[1]), $shots, $stored)) {
+        if ( ! $this->sameHits($file, $vests, array_map(intval(...), $packs[1]), $shots, $storedHits())) {
             return [];
         }
 
         return $lost;
+    }
+
+    /**
+     * The imported game of the file in the legacy tables: the same game as the save looks for.
+     *
+     * @template G of Game
+     * @param G $game
+     *
+     * @return array{array<int, int>, Closure(): array<int, array<int, int>>}|null Shots of the stored players that have
+     *                                                                        any result by vest, and the stored hits
+     * @throws Exception
+     */
+    private function legacyGame(Game $game, string $system): ?array {
+        assert($game->start !== null);
+        $gameId = DB::select($game::TABLE, $game::getPrimaryKey())
+            ->where(
+                '(start = %dt OR start = %dt) AND results_file = %s',
+                $game->start,
+                $game->start->getTimestamp() + ($game->timing->before ?? 20),
+                $game->resultsFile,
+            )
+            ->fetchSingle(false);
+        if ($gameId === null) {
+            return null;
+        }
+
+        $shots = [];
+        $rows = DB::select($system . '_players', '[vest], [score], [shots], [hits], [deaths], [position]')
+            ->where('%n = %i', $game::getPrimaryKey(), $gameId)
+            ->fetchAll(cache: false);
+        foreach ($rows as $row) {
+            if (
+                (int) $row->score !== 0 || (int) $row->shots !== 0 || (int) $row->hits !== 0
+                || (int) $row->deaths !== 0 || (int) $row->position !== 0
+            ) {
+                $shots[(int) $row->vest] = (int) $row->shots;
+            }
+        }
+
+        return [$shots, fn (): array => $this->storedHits($system, $game::getPrimaryKey(), (int) $gameId)];
+    }
+
+    /**
+     * The same from the unified tables.
+     *
+     * @template G of Game
+     * @param G $game
+     *
+     * @return array{array<int, int>, Closure(): array<int, array<int, int>>}|null
+     */
+    private function storedGame(Game $game, string $system): ?array {
+        assert($game->start !== null && $this->games !== null);
+        $start = DateTimeImmutable::createFromInterface($game->start);
+        $stored = $this->games->byStart(
+            System::from($system),
+            $start,
+            $start->modify('+' . ($game->timing->before ?? 20) . ' seconds'),
+        )?->game;
+        if ($stored === null || $stored->resultsFile !== $game->resultsFile) {
+            return null;
+        }
+
+        $shots = $hits = [];
+        foreach ($stored->players() as $player) {
+            if (
+                $player->score !== 0 || $player->shots !== 0 || $player->hits !== 0
+                || $player->deaths !== 0 || $player->position !== 0
+            ) {
+                $shots[$player->vest] = $player->shots;
+            }
+            foreach ($player->hitsOnPlayers() as $hit) {
+                $hits[$player->vest][$hit->target->vest] = $hit->count;
+            }
+        }
+
+        return [$shots, static fn (): array => $hits];
     }
 
     /**

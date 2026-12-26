@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\DataObjects\Highlights;
 
+use App\Game\Application\View\GameView;
 use App\GameModels\Game\Game;
 use JsonSerializable;
 use OpenApi\Attributes as OA;
@@ -33,12 +34,11 @@ class GameHighlight implements JsonSerializable
     }
 
     /**
-     * @template G of Game
      * @param  array{type:string,score:int,value:string,description:string}  $data
-     * @param  G  $game
      * @return static
+     * @phpstan-ignore missingType.generics
      */
-    public static function fromJson(array $data, Game $game): static {
+    public static function fromJson(array $data, Game|GameView $game): static {
         /** @phpstan-ignore new.static */
         return new static(
             GameHighlightType::from($data['type']),

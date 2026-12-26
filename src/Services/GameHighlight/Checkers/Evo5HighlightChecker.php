@@ -7,6 +7,9 @@ namespace App\Services\GameHighlight\Checkers;
 use App\DataObjects\Highlights\GameHighlight;
 use App\DataObjects\Highlights\GameHighlightType;
 use App\DataObjects\Highlights\HighlightCollection;
+use App\Game\Application\View\Evo5GameView;
+use App\Game\Application\View\GameView;
+use App\Game\Application\View\PlayerView;
 use App\GameModels\Game\Game;
 use App\GameModels\Game\Lasermaxx\Evo5\Player;
 use App\Helpers\Gender;
@@ -20,8 +23,8 @@ class Evo5HighlightChecker implements GameHighlightChecker
     /**
      * @inheritDoc
      */
-    public function checkGame(Game $game, HighlightCollection $highlights): void {
-        if ( ! $game instanceof \App\GameModels\Game\Lasermaxx\Evo5\Game) {
+    public function checkGame(Game|GameView $game, HighlightCollection $highlights): void {
+        if ( ! $game instanceof \App\GameModels\Game\Lasermaxx\Evo5\Game && ! $game instanceof Evo5GameView) {
             return;
         }
 
@@ -30,12 +33,13 @@ class Evo5HighlightChecker implements GameHighlightChecker
         $powersMaxPlayer = null;
         $powersMax = 0;
         $powersSecondMax = 0;
-        /** @var Player $player */
+        /** @var Player|PlayerView $player */
         foreach ($game->players->getAll() as $player) {
             if ($player->minesHits > 0) {
                 $mineDeaths[] = $player;
             }
-            if (($bonusCount = $player->bonus->getSum()) > 0) {
+            // Every EVO-5 player has bonus counts; a view of one without statistics has none
+            if (($bonusCount = $player->bonus?->getSum() ?? 0) > 0) {
                 $powers[] = $player;
                 if ($bonusCount > $powersMax) {
                     $powersSecondMax = $powersMax;

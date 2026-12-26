@@ -4,22 +4,12 @@ declare(strict_types=1);
 
 namespace App\DataObjects\Highlights;
 
-use App\GameModels\Factory\GameFactory;
-use App\GameModels\Game\Game;
+use App\GameModels\Game\PlayerTrophy;
 use App\Services\GameHighlight\GameHighlightService;
 use DateTimeInterface;
-use Throwable;
 
-/**
- * @template G of Game
- */
 class HighlightDto
 {
-    /**
-     * @var G|null
-     */
-    private ?Game $game;
-
     /**
      * @param  string  $code
      * @param  DateTimeInterface  $datetime
@@ -40,17 +30,6 @@ class HighlightDto
     ) {
     }
 
-    /**
-     * @return G|null
-     * @throws Throwable
-     */
-    public function getGame(): ?Game {
-        /** @phpstan-ignore assign.propertyType */
-        $this->game ??= GameFactory::getByCode($this->code);
-        /** @phpstan-ignore return.type */
-        return $this->game;
-    }
-
     public function getFormattedDescription(): string {
         return preg_replace_callback(
             GameHighlightService::PLAYER_REGEXP,
@@ -66,7 +45,7 @@ class HighlightDto
 
     public function getIcon(): string {
         if (isset($this->object) && $this->object instanceof TrophyHighlight) {
-            return $this->object->player->trophy::getFields()[$this->object->value]['icon'];
+            return PlayerTrophy::getFields()[$this->object->value]['icon'];
         }
         return $this->type->getIcon();
     }

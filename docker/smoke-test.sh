@@ -3,7 +3,8 @@
 #
 #   docker/smoke-test.sh APP_IMAGE WEB_IMAGE                       # an empty database
 #   docker/smoke-test.sh APP_IMAGE WEB_IMAGE copy-of-arena.sql.gz  # a copy of a real database
-#   docker/smoke-test.sh --down    # removes the stack an interrupted run of this build left behind (BUILD_TAG)
+#
+# Run by hand: a release build only runs the `http-smoke` service of the compose file, which checks much less.
 #
 # Checks: first start, /health, a Latte page, the files of the Vue entry, the import of result files, a print through
 # Gotenberg, a second start that changes nothing in the database, a stop and a power cut in the middle of the import,
@@ -11,18 +12,11 @@
 # it are ever printed. Run from the repository root.
 set -eu
 
-# Of this build and architecture, so that what an interrupted run left can be found again.
-PROJECT="lac-smoke-$(echo "${BUILD_TAG:-$$}" | cksum | cut -d" " -f1)-$(uname -m)"
+PROJECT="lac-smoke-$$"
 dc() { docker compose -p "$PROJECT" -f docker-compose.ci.yml "$@"; }
 remove_stack() { dc down --timeout 0 --volumes --remove-orphans >/dev/null 2>&1; }
 
-if [ "${1:-}" = --down ]; then
-  # The compose file asks for the images, `down` does not use them.
-  export APP_IMAGE=none WEB_IMAGE=none
-  remove_stack
-  exit
-fi
-[ $# -ge 2 ] || { sed -n '2,12p' "$0"; exit 2; }
+[ $# -ge 2 ] || { sed -n '2,13p' "$0"; exit 2; }
 APP_IMAGE="$1"
 WEB_IMAGE="$2"
 DUMP="${3:-}"
@@ -36,8 +30,7 @@ GOLDEN="tests/Golden/games"
 say() { echo "== $*"; }
 fail() { echo "FAIL: $*" >&2; exit 1; }
 
-# An aborted Jenkins step sends TERM to one process after the other and KILL a few seconds later: once the cleaning up
-# has started, no further signal stops it.
+# Once the cleaning up has started, no further signal stops it.
 cleanup() {
   status=$?
   trap '' INT TERM

@@ -474,7 +474,7 @@
             "ammo": 9999,
             "infectHits": 4,
             "lives": 10,
-            "on": false,
+            "on": true,
             "zombieSpecial": false,
             "zombieTeamNumber": 0
         }
@@ -1787,7 +1787,7 @@
                     "ammo": 9999,
                     "infectHits": 4,
                     "lives": 10,
-                    "on": false,
+                    "on": true,
                     "zombieSpecial": false,
                     "zombieTeamNumber": 0
                 }

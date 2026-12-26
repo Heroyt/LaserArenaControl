@@ -208,6 +208,18 @@ final class MigrateGamesCommandTest extends TestCase
     }
 
     #[Test]
+    public function a_team_score_beyond_mediumint_is_migrated(): void {
+        $this->store('evo5', self::TEAM_GAME);
+        $team = (int) DB::query('SELECT MAX([id_team]) FROM [evo5_teams]')->fetchSingle();
+        DB::update('evo5_teams', ['score' => 10_584_180], ['[id_team] = %i', $team]);
+
+        $run = $this->run_(['--write' => true, '--mode-mapping' => $this->mapping, '--system' => 'evo5']);
+
+        self::assertSame(Command::SUCCESS, $run->getStatusCode(), $run->getDisplay());
+        self::assertSame(10_584_180, (int) DB::query('SELECT MAX([score]) FROM [game_teams]')->fetchSingle());
+    }
+
+    #[Test]
     public function a_delta_run_takes_over_a_game_imported_again_and_keeps_its_roster_link(): void {
         $options = ['--write' => true, '--mode-mapping' => $this->mapping];
         $this->run_($options);

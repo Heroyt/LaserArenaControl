@@ -1,0 +1,248 @@
+{
+    "team": {
+        "gameType": "TEAM",
+        "mode": {
+            "id": 10,
+            "name": "Survival",
+            "type": "TEAM"
+        },
+        "modeName": "04-T-SURVIVAL-BM",
+        "group": null,
+        "sync": false,
+        "teams": {
+            "1": {
+                "name": "Zelený tým",
+                "score": 950,
+                "position": 4
+            },
+            "3": {
+                "name": "Růžový tým",
+                "score": 3950,
+                "position": 1
+            },
+            "4": {
+                "name": "Žlutý tým",
+                "score": 3750,
+                "position": 2
+            },
+            "5": {
+                "name": "Oceánový tým",
+                "score": 3000,
+                "position": 3
+            }
+        },
+        "players": {
+            "1": {
+                "name": "Player 01",
+                "user": null,
+                "team": 4,
+                "score": 2000,
+                "scoreBonus": 1000,
+                "scorePowers": 0,
+                "scoreMines": 0,
+                "skill": 197,
+                "position": 2
+            },
+            "2": {
+                "name": "Player 02",
+                "user": null,
+                "team": 5,
+                "score": 1450,
+                "scoreBonus": 1000,
+                "scorePowers": 0,
+                "scoreMines": 0,
+                "skill": -5,
+                "position": 6
+            },
+            "3": {
+                "name": "Player 03",
+                "user": null,
+                "team": 1,
+                "score": 25,
+                "scoreBonus": 0,
+                "scorePowers": 0,
+                "scoreMines": 0,
+                "skill": -198,
+                "position": 7
+            },
+            "4": {
+                "name": "Player 04",
+                "user": null,
+                "team": 4,
+                "score": 1750,
+                "scoreBonus": 1000,
+                "scorePowers": 0,
+                "scoreMines": 0,
+                "skill": -214,
+                "position": 4
+            },
+            "6": {
+                "name": "Player 05",
+                "user": null,
+                "team": 1,
+                "score": 925,
+                "scoreBonus": 1000,
+                "scorePowers": 0,
+                "scoreMines": 0,
+                "skill": -45,
+                "position": 8
+            },
+            "7": {
+                "name": "Player 06",
+                "user": null,
+                "team": 3,
+                "score": 1750,
+                "scoreBonus": 1000,
+                "scorePowers": 0,
+                "scoreMines": 0,
+                "skill": 79,
+                "position": 3
+            },
+            "8": {
+                "name": "Player 07",
+                "user": null,
+                "team": 5,
+                "score": 1550,
+                "scoreBonus": 1000,
+                "scorePowers": 0,
+                "scoreMines": 0,
+                "skill": 29,
+                "position": 5
+            },
+            "9": {
+                "name": "Player 08",
+                "user": null,
+                "team": 3,
+                "score": 2200,
+                "scoreBonus": 1000,
+                "scorePowers": 0,
+                "scoreMines": 0,
+                "skill": 189,
+                "position": 1
+            }
+        }
+    },
+    "solo": {
+        "gameType": "SOLO",
+        "mode": {
+            "id": 9,
+            "name": "Survival",
+            "type": "SOLO"
+        },
+        "modeName": "04-T-SURVIVAL-BM",
+        "group": null,
+        "sync": false,
+        "teams": {
+            "1": {
+                "name": "Zelený tým",
+                "score": 12250,
+                "position": 4
+            },
+            "3": {
+                "name": "Růžový tým",
+                "score": 0,
+                "position": 1
+            },
+            "4": {
+                "name": "Žlutý tým",
+                "score": 0,
+                "position": 2
+            },
+            "5": {
+                "name": "Oceánový tým",
+                "score": 0,
+                "position": 3
+            }
+        },
+        "players": {
+            "1": {
+                "name": "Player 01",
+                "user": null,
+                "team": 1,
+                "score": 2050,
+                "scoreBonus": 1000,
+                "scorePowers": 0,
+                "scoreMines": 0,
+                "skill": 503,
+                "position": 2
+            },
+            "2": {
+                "name": "Player 02",
+                "user": null,
+                "team": 1,
+                "score": 1450,
+                "scoreBonus": 1000,
+                "scorePowers": 0,
+                "scoreMines": 0,
+                "skill": 276,
+                "position": 6
+            },
+            "3": {
+                "name": "Player 03",
+                "user": null,
+                "team": 1,
+                "score": 200,
+                "scoreBonus": 0,
+                "scorePowers": 0,
+                "scoreMines": 0,
+                "skill": 168,
+                "position": 8
+            },
+            "4": {
+                "name": "Player 04",
+                "user": null,
+                "team": 1,
+                "score": 2100,
+                "scoreBonus": 1000,
+                "scorePowers": 0,
+                "scoreMines": 0,
+                "skill": 444,
+                "position": 3
+            },
+            "6": {
+                "name": "Player 05",
+                "user": null,
+                "team": 1,
+                "score": 950,
+                "scoreBonus": 1000,
+                "scorePowers": 0,
+                "scoreMines": 0,
+                "skill": 170,
+                "position": 7
+            },
+            "7": {
+                "name": "Player 06",
+                "user": null,
+                "team": 1,
+                "score": 1750,
+                "scoreBonus": 1000,
+                "scorePowers": 0,
+                "scoreMines": 0,
+                "skill": 408,
+                "position": 4
+            },
+            "8": {
+                "name": "Player 07",
+                "user": null,
+                "team": 1,
+                "score": 1550,
+                "scoreBonus": 1000,
+                "scorePowers": 0,
+                "scoreMines": 0,
+                "skill": 298,
+                "position": 5
+            },
+            "9": {
+                "name": "Player 08",
+                "user": null,
+                "team": 1,
+                "score": 2200,
+                "scoreBonus": 1000,
+                "scorePowers": 0,
+                "scoreMines": 0,
+                "skill": 572,
+                "position": 1
+            }
+        }
+    }
+}

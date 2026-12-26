@@ -1,0 +1,240 @@
+{
+    "before": {
+        "gameType": "SOLO",
+        "mode": {
+            "id": 2,
+            "name": "Deathmatch",
+            "type": "SOLO"
+        },
+        "modeName": "2-SOLO-DEATHMACH",
+        "group": null,
+        "sync": true,
+        "teams": {
+            "4": {
+                "name": "Yellow team",
+                "score": 33500,
+                "position": 0
+            }
+        },
+        "players": {
+            "1": {
+                "name": "Player 01",
+                "user": null,
+                "team": 4,
+                "score": 6650,
+                "scoreBonus": 0,
+                "scorePowers": 0,
+                "scoreMines": 0,
+                "skill": 748,
+                "position": 3
+            },
+            "2": {
+                "name": "Player 02",
+                "user": null,
+                "team": 4,
+                "score": 3600,
+                "scoreBonus": 0,
+                "scorePowers": 0,
+                "scoreMines": 0,
+                "skill": 630,
+                "position": 6
+            },
+            "3": {
+                "name": "Player 03",
+                "user": null,
+                "team": 4,
+                "score": 6000,
+                "scoreBonus": 0,
+                "scorePowers": 0,
+                "scoreMines": 0,
+                "skill": 706,
+                "position": 4
+            },
+            "4": {
+                "name": "Player 04",
+                "user": null,
+                "team": 4,
+                "score": 1000,
+                "scoreBonus": 0,
+                "scorePowers": 0,
+                "scoreMines": 0,
+                "skill": 474,
+                "position": 7
+            },
+            "5": {
+                "name": "Player 05",
+                "user": null,
+                "team": 4,
+                "score": 5000,
+                "scoreBonus": 0,
+                "scorePowers": 0,
+                "scoreMines": 0,
+                "skill": 692,
+                "position": 5
+            },
+            "6": {
+                "name": "Player 06",
+                "user": null,
+                "team": 4,
+                "score": -1200,
+                "scoreBonus": 0,
+                "scorePowers": 0,
+                "scoreMines": 0,
+                "skill": 373,
+                "position": 8
+            },
+            "7": {
+                "name": "Player 07",
+                "user": null,
+                "team": 4,
+                "score": -4700,
+                "scoreBonus": 0,
+                "scorePowers": 0,
+                "scoreMines": 0,
+                "skill": 108,
+                "position": 9
+            },
+            "8": {
+                "name": "Player 08",
+                "user": null,
+                "team": 4,
+                "score": 7800,
+                "scoreBonus": 0,
+                "scorePowers": 0,
+                "scoreMines": 0,
+                "skill": 791,
+                "position": 2
+            },
+            "9": {
+                "name": "Player 09",
+                "user": null,
+                "team": 4,
+                "score": 9350,
+                "scoreBonus": 0,
+                "scorePowers": 0,
+                "scoreMines": 0,
+                "skill": 990,
+                "position": 1
+            }
+        }
+    },
+    "after": {
+        "gameType": "SOLO",
+        "mode": {
+            "id": 9,
+            "name": "Survival",
+            "type": "SOLO"
+        },
+        "modeName": "2-SOLO-DEATHMACH",
+        "group": null,
+        "sync": false,
+        "teams": {
+            "4": {
+                "name": "Yellow team",
+                "score": 42500,
+                "position": 0
+            }
+        },
+        "players": {
+            "1": {
+                "name": "Player 01",
+                "user": null,
+                "team": 4,
+                "score": 7650,
+                "scoreBonus": 1000,
+                "scorePowers": 0,
+                "scoreMines": 0,
+                "skill": 693,
+                "position": 3
+            },
+            "2": {
+                "name": "Player 02",
+                "user": null,
+                "team": 4,
+                "score": 4600,
+                "scoreBonus": 1000,
+                "scorePowers": 0,
+                "scoreMines": 0,
+                "skill": 522,
+                "position": 6
+            },
+            "3": {
+                "name": "Player 03",
+                "user": null,
+                "team": 4,
+                "score": 7000,
+                "scoreBonus": 1000,
+                "scorePowers": 0,
+                "scoreMines": 0,
+                "skill": 634,
+                "position": 4
+            },
+            "4": {
+                "name": "Player 04",
+                "user": null,
+                "team": 4,
+                "score": 2000,
+                "scoreBonus": 1000,
+                "scorePowers": 0,
+                "scoreMines": 0,
+                "skill": 341,
+                "position": 7
+            },
+            "5": {
+                "name": "Player 05",
+                "user": null,
+                "team": 4,
+                "score": 6000,
+                "scoreBonus": 1000,
+                "scorePowers": 0,
+                "scoreMines": 0,
+                "skill": 602,
+                "position": 5
+            },
+            "6": {
+                "name": "Player 06",
+                "user": null,
+                "team": 4,
+                "score": -200,
+                "scoreBonus": 1000,
+                "scorePowers": 0,
+                "scoreMines": 0,
+                "skill": 212,
+                "position": 8
+            },
+            "7": {
+                "name": "Player 07",
+                "user": null,
+                "team": 4,
+                "score": -3700,
+                "scoreBonus": 1000,
+                "scorePowers": 0,
+                "scoreMines": 0,
+                "skill": -70,
+                "position": 9
+            },
+            "8": {
+                "name": "Player 08",
+                "user": null,
+                "team": 4,
+                "score": 8800,
+                "scoreBonus": 1000,
+                "scorePowers": 0,
+                "scoreMines": 0,
+                "skill": 750,
+                "position": 2
+            },
+            "9": {
+                "name": "Player 09",
+                "user": null,
+                "team": 4,
+                "score": 10350,
+                "scoreBonus": 1000,
+                "scorePowers": 0,
+                "scoreMines": 0,
+                "skill": 946,
+                "position": 1
+            }
+        }
+    }
+}

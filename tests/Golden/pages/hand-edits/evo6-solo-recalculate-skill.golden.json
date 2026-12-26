@@ -1,0 +1,75 @@
+{
+    "gameType": "SOLO",
+    "mode": {
+        "id": null,
+        "name": "Team deathmatch",
+        "type": "TEAM"
+    },
+    "modeName": "02-S-DM-BM",
+    "group": "Skupina 19.12.2026 09:56",
+    "sync": true,
+    "teams": {
+        "2": {
+            "name": "Modrý tým",
+            "score": 11350,
+            "position": 0
+        }
+    },
+    "players": {
+        "1": {
+            "name": "Player 01",
+            "user": null,
+            "team": 2,
+            "score": 2700,
+            "scoreBonus": 0,
+            "scorePowers": 0,
+            "scoreMines": 0,
+            "skill": 511,
+            "position": 2
+        },
+        "2": {
+            "name": "Player 02",
+            "user": null,
+            "team": 2,
+            "score": 850,
+            "scoreBonus": 0,
+            "scorePowers": 0,
+            "scoreMines": 0,
+            "skill": 304,
+            "position": 5
+        },
+        "3": {
+            "name": "Player 03",
+            "user": null,
+            "team": 2,
+            "score": 5350,
+            "scoreBonus": 0,
+            "scorePowers": 0,
+            "scoreMines": 0,
+            "skill": 716,
+            "position": 1
+        },
+        "4": {
+            "name": "Player 04",
+            "user": null,
+            "team": 2,
+            "score": 850,
+            "scoreBonus": 0,
+            "scorePowers": 0,
+            "scoreMines": 0,
+            "skill": 290,
+            "position": 4
+        },
+        "5": {
+            "name": "Player 05",
+            "user": null,
+            "team": 2,
+            "score": 1600,
+            "scoreBonus": 0,
+            "scorePowers": 0,
+            "scoreMines": 0,
+            "skill": 397,
+            "position": 3
+        }
+    }
+}

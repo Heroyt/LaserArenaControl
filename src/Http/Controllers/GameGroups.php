@@ -7,11 +7,14 @@ namespace App\Http\Controllers;
 use App\Models\GameGroup;
 use App\Models\Group\PlayerPayInfoDto;
 use App\Models\PriceGroup;
+use Dibi\Row;
 use JsonException;
 use Lsr\Core\Controllers\Controller;
 use Lsr\Core\Requests\Request;
+use Lsr\Db\DB;
 use Lsr\Exceptions\TemplateDoesNotExistException;
 use Lsr\ObjectValidation\Exceptions\ValidationException;
+use Lsr\Orm\ModelRepository;
 use Psr\Http\Message\ResponseInterface;
 use Throwable;
 
@@ -91,13 +94,44 @@ class GameGroups extends Controller
     }
 
     /**
+     * Change a group: its name, whether it is active, its `meta` (the payments).
+     *
+     * `meta` replaces the stored one. With `expectedPayment`, the payments as the client read them, nothing is written
+     * when somebody saved them since: the answer is 409 with the group's `meta` as it is now.
+     *
      * @param  GameGroup  $group
      * @param  Request  $request
      *
      * @return ResponseInterface
      * @throws JsonException
+     * @throws Throwable
      */
     public function update(GameGroup $group, Request $request): ResponseInterface {
+        $connection = DB::getConnection();
+        $connection->begin();
+        try {
+            // Locked until the commit: two saves of one group are written one after the other, each over what the
+            // other stored, not over what its request read before.
+            $row = DB::query('SELECT * FROM %n WHERE [id_group] = %i FOR UPDATE', GameGroup::TABLE, $group->id)->fetch();
+            ModelRepository::clearInstances(GameGroup::class);
+            $response = $row instanceof Row
+                ? $this->change(GameGroup::get((int) $group->id, $row), $request)
+                : $this->respond(['error' => 'Group not found'], 404);
+            $connection->commit();
+        } catch (Throwable $e) {
+            $connection->rollback();
+            throw $e;
+        }
+        // Once more, now that the change can be seen: a read made before the commit may have cached the old row.
+        $group->clearCache();
+        return $response;
+    }
+
+    /**
+     * @throws JsonException
+     * @throws Throwable
+     */
+    private function change(GameGroup $group, Request $request): ResponseInterface {
         /** @var string $name */
         $name = $request->getPost('name', '');
         if ( ! empty($name)) {
@@ -109,6 +143,19 @@ class GameGroups extends Controller
             $group->active = (is_bool($active) && $active) || (is_numeric(
                 $active,
             ) && ((int)$active) === 1) || $active === 'true';
+        }
+
+        // The payments as the client read them: they are written over only if nobody saved them since.
+        $expected = $request->getPost('expectedPayment');
+        if (is_array($expected)) {
+            $stored = array_map(
+                static fn (PlayerPayInfoDto $payment): array => $payment->jsonSerialize(),
+                $group->getMeta()['payment'] ?? [],
+            );
+            // Loose comparison: the order of the players and of their fields does not matter.
+            if ($stored != $expected) {
+                return $this->respond(['error' => 'Payments changed meanwhile', 'meta' => $group->getMeta()], 409);
+            }
         }
 
         /** @var null|array{payment?:array<string,array<string,mixed>>|mixed}|string $meta */

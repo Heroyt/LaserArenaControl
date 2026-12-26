@@ -14,6 +14,7 @@ use App\Models\Group\Team;
 use DateTimeImmutable;
 use DateTimeInterface;
 use Lsr\Caching\Cache;
+use Lsr\Db\DB;
 use Lsr\Helpers\Tools\Strings;
 use Lsr\Lg\Results\Interface\Models\GameGroupInterface;
 use Lsr\Lg\Results\Interface\Models\GroupPlayerInterface;
@@ -164,6 +165,16 @@ class GameGroup extends BaseModel implements GameGroupInterface
     public function save(): bool {
         $this->createdAt ??= new DateTimeImmutable();
         return parent::save();
+    }
+
+    /**
+     * Hide the group. Only that column is written: a caller whose model was read before a later save (the arena's cron,
+     * cleaning a table) must not write the old payments back with it.
+     */
+    public function deactivate(): void {
+        DB::getConnection()->update(self::TABLE, ['active' => false], ['[id_group] = %i', $this->id]);
+        $this->active = false;
+        $this->clearCache();
     }
 
     public function jsonSerialize(): array {

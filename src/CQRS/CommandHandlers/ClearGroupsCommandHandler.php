@@ -52,11 +52,7 @@ class ClearGroupsCommandHandler implements CommandHandlerInterface
             }
             if ($lastDate < $twoDaysAgo) {
                 // Hide groups with games older than 2 days
-                $group->active = false;
-                if ( ! $group->save()) {
-                    $logger->error('Failed to hide group: ' . $group->id);
-                    continue;
-                }
+                $group->deactivate();
                 $response->hidden++;
             }
         }

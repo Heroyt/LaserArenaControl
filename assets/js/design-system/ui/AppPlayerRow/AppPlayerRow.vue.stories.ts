@@ -5,7 +5,7 @@ import broken from '../../stories/today/row-broken.png';
 import packBad from '../../stories/today/row-pack-bad.png';
 import red from '../../stories/today/row-red.png';
 import vip from '../../stories/today/row-vip.png';
-import type { PackSign, PlayerEntry, Vest } from '../gameTypes';
+import type { PackSign, PlayerEntry, SkillLevel, Vest } from '../gameTypes';
 import AppPlayerRow from './AppPlayerRow.vue';
 
 const vest = (num: number, extra: Partial<Vest> = {}) => ({ num, type: 'vest' as const, status: 'ok' as const, info: '', ...extra });
@@ -38,8 +38,10 @@ const rowOf = (props: Record<string, unknown> & { vest: ReturnType<typeof vest>;
                         player: state.value,
                         onUpdate: (patch: Partial<PlayerEntry>) => (state.value = { ...state.value, ...patch }),
                         onClear: () => (state.value = player()),
-                        onStepSkill: (step: number) =>
-                            (state.value = { ...state.value, skill: (((state.value.skill - 1 + step + 3) % 3) + 1) as 1 | 2 | 3 }),
+                        onStepSkill: (step: number) => {
+                            const max = props.maxSkill === 6 ? 6 : 3;
+                            state.value = { ...state.value, skill: (((state.value.skill - 1 + step + max) % max) + 1) as SkillLevel };
+                        },
                         onAssignTeam: (team: PlayerEntry['team']) => (state.value = { ...state.value, team }),
                     }),
                 ]);

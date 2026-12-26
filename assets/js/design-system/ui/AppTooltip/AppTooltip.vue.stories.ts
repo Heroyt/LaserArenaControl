@@ -37,7 +37,10 @@ export const DnesNove: Story = {
             compare('Nápověda tlačítka tisku', [{ src: today, scale: 2 }], () =>
                 h('div', { style: { padding: '2.75rem 4rem 0' } }, [
                     h(AppTooltip, { text: 'Tisknout poslední hru 1×', defaultOpen: true }, () =>
-                        h(AppColorButton, { color: 'info', size: 'l', icon: 'print', title: undefined }, () => '× 1'),
+                        h(AppColorButton, { color: 'info', size: 'l', icon: 'print', title: undefined }, () => [
+                            h('span', { class: 'visually-hidden' }, 'Tisknout poslední hru '),
+                            '× 1',
+                        ]),
                     ),
                 ]),
             ),

@@ -31,3 +31,8 @@ test.describe('by touch', () => {
         await expect(page.locator('.app-tooltip')).toBeHidden();
     });
 });
+
+test('AppTooltip › the print button of the comparison is named for what the tooltip says', async ({ page }) => {
+    await openStory(page, 'lac-základ-apptooltip--dnes-nove');
+    await expect(page.getByRole('button', { name: /Tisknout/ })).toHaveCount(1);
+});

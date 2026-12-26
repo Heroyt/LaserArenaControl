@@ -9,7 +9,7 @@ msgctxt "dialogs.search.found"
 msgid "Nalezen %{count} hráč"
 msgid_plural "Nalezeno hráčů: %{count}"
 msgstr[0] "Nalezen %{count} hráč"
-msgstr[1] "Nalezeno hráčů: %{count}"
+msgstr[1] "Nalezeni %{count} hráči"
 msgstr[2] "Nalezeno hráčů: %{count}"
 
 #: texts/catalog/setup.neon

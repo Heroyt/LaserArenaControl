@@ -9,6 +9,7 @@ dialogs:
 		results: 'Registrovaní hráči'
 		found:
 			one: 'Nalezen %{count} hráč'
+			few: 'Nalezeni %{count} hráči'
 			plural: 'Nalezeno hráčů: %{count}'
 	download:
 		title: 'Stahují se výsledky'

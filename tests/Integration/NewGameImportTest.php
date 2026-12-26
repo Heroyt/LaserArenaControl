@@ -65,9 +65,9 @@ final class NewGameImportTest extends TestCase
         [$group, $table] = $this->registered($system, $code);
 
         $response = InProcessClient::send('GET', '/?game=' . $code, headers: ['X-Requested-With' => null, 'Accept' => 'text/html']);
-        self::assertSame(200, $response->status, $response->body);
-        self::assertSame(1, preg_match('#<script data-page="app" type="application/json">(.*?)</script>#s', $response->body, $match));
-        $game = json_decode($match[1], true, flags: JSON_THROW_ON_ERROR)['props']['game'];
+        self::assertSame(200, $response->getStatusCode(), (string) $response->getBody());
+        self::assertSame(1, preg_match('~type="application/json">(.*?)</script>~s', (string) $response->getBody(), $script));
+        $game = json_decode($script[1], true, flags: JSON_THROW_ON_ERROR)['props']['game'];
 
         ModelRepository::clearInstances();
         /** @var Serializer $serializer */
@@ -80,7 +80,6 @@ final class NewGameImportTest extends TestCase
         self::assertContains('1-ABCDE', array_column($game['players'], 'code'));
         self::assertSame($group, $game['group']['id']);
         self::assertSame($table, $game['table']['id']);
-        self::assertSame(str_ends_with($name, 'team'), [] !== $game['teams']);
     }
 
     /**

@@ -7,7 +7,11 @@
         --_stroke: 1rem;
     }
 
+    /* The reset takes the margin that centres a modal dialog, and the dialog holds the focus while the work runs: without
+       these the ring stood in the window's corner, framed by the focus outline. Nothing in it can be operated. */
     .app-busy[data-variant='overlay'] {
+        margin: auto;
+        outline: none;
         inline-size: var(--_size);
         block-size: var(--_size);
         padding: 0;

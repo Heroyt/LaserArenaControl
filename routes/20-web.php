@@ -23,6 +23,7 @@ use App\Http\Controllers\System\Roadrunner;
 use App\Http\Controllers\System\System;
 use App\Services\FeatureConfig;
 use Lsr\Core\Routing\Router;
+use Lsr\Inertia\Middleware\InertiaMiddleware;
 
 /** @var Router $this */
 
@@ -31,7 +32,7 @@ $featureConfig = App::getService('features');
 
 $this->get('/lang/{lang}', [Lang::class, 'setLang']);
 
-$this->get('/', [NewGame::class, 'show'])->name('dashboard');
+$this->get('/', [NewGame::class, 'show'])->middleware($this->serviceRef(InertiaMiddleware::class))->name('dashboard');
 
 $this->group('/results')
     ->get('/', [Results::class, 'show'])

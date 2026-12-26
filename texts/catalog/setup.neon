@@ -1,5 +1,6 @@
 # Texts of the components of the new game page (assets/js/design-system/ui). Czech is the source language.
 setup:
+	title: 'Nová hra'
 	vests: 'Vesty'
 	suggestions: 'Registrovaní hráči'
 	linkedHint: 'Propojení hráči (sloučené výsledky)'
@@ -8,6 +9,7 @@ setup:
 		noPlayers: 'Vyplňte alespoň dva hráče.'
 		twoTeams: 'Vyberte alespoň dva týmy.'
 		assignTeam: 'Hráči musíte přiřadit tým.'
+		noLoadName: 'Herní mód nemá název pro nahrání do konzole, hra se do konzole neposlala.'
 	move:
 		grabbed: 'Hráč z vesty %{vest} je zvednutý. Šipkami vyberte vestu, mezerníkem nebo Enterem je prohodíte, Esc zruší.'
 		target: 'Cíl: vesta %{vest}'
@@ -43,6 +45,7 @@ setup:
 		label: 'Stůl'
 		none: 'Bez stolu'
 		occupied: '%{name} - Obsazený'
+		taken: 'U stolu té hry teď sedí jiná skupina, stůl proto není vybraný.'
 	group:
 		label: 'Skupina'
 		none: 'Bez skupiny'

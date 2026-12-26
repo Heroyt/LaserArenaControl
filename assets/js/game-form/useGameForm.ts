@@ -102,7 +102,7 @@ export interface GameForm {
      * @param skills Whether the players' `skill` is stars (the saved form, prepared games) or a rating (finished
      *     games, groups), which is scaled onto the stars.
      */
-    import(data: GameImport, skills: 'stars' | 'rating'): void;
+    import(data: GameImport, skills: 'stars' | 'rating', ours?: (table: number, group: number) => boolean): void;
     /** A group's ticked players on the vests; false, and nothing changes, with nobody ticked. */
     loadGroup(group: GroupSelection): boolean;
     /** The checks before the form goes to the vests (Load, Start from standby); what failed is in `problems`. */
@@ -375,7 +375,7 @@ export function useGameForm(catalog: MaybeRefOrGetter<FormCatalog>, storage: Pic
         }
     }
 
-    function importGame(data: GameImport, skills: 'stars' | 'rating'): void {
+    function importGame(data: GameImport, skills: 'stars' | 'rating', ours?: (table: number, group: number) => boolean): void {
         clearAll();
         const sent = data.mode;
         const known = sent?.id ? findMode(sent.id) : offer().modes.find((item) => item.name === sent?.name);
@@ -392,7 +392,7 @@ export function useGameForm(catalog: MaybeRefOrGetter<FormCatalog>, storage: Pic
         if (offer().groups) importGroup(data.group);
         const seat = offer().tables?.find((item) => item.id === data.table?.id);
         // LAC gives a game without a group the group sitting at its table: only a free table or its own is taken.
-        const occupied = seat !== undefined && seat.groupId !== null && seat.groupId !== state.group;
+        const occupied = seat !== undefined && seat.groupId !== null && seat.groupId !== state.group && !ours?.(seat.id, seat.groupId);
         state.tableId = seat && !occupied ? seat.id : null;
         if (occupied) problems.value = { ...noProblems(), table: 'occupied' };
     }

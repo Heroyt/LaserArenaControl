@@ -17,3 +17,5 @@ payments:
 	paid: 'Zaplaceno'
 	cancel: 'Zrušit'
 	empty: 'Skupina zatím nemá hráče.'
+	conflict: 'Platby skupiny %{group} mezitím uložil někdo jiný. U hráčů %{names} se vaše změna neuložila: zkontrolujte jejich uložený stav a zadejte ji znovu.'
+	notSaved: 'Platby skupiny %{group} se neuložily (hráči: %{names}). Detail ukazuje uložený stav, zadejte je znovu.'

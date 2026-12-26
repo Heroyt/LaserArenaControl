@@ -14,12 +14,19 @@
         display: flex;
     }
 
+    .app-select__field {
+        position: relative;
+        display: flex;
+        flex: 1;
+        min-inline-size: 0;
+    }
+
     .app-select__control {
         flex: 1;
         min-inline-size: 0;
         /* A height, not only a minimum: WebKit's own select ignores the minimum and padding. */
         block-size: var(--control-min-block-size);
-        padding-inline: var(--field-padding-inline) var(--space-xs);
+        padding-inline: var(--field-padding-inline) var(--space-m);
         border: thin solid var(--border);
         border-radius: var(--radius-control);
         background: var(--surface);
@@ -42,18 +49,22 @@
     }
 
     /* The field and what is attached to it are one joined line: round only at its two ends. */
-    .app-select__row > :not(:first-child) {
+    .app-select__row > :not(:first-child, .app-select__field),
+    .app-select__row > .app-select__field:not(:first-child) > .app-select__control {
         border-start-start-radius: 0;
         border-end-start-radius: 0;
     }
 
-    .app-select__row > :not(:last-child) {
+    .app-select__row > :not(:last-child, .app-select__field),
+    .app-select__row > .app-select__field:not(:last-child) > .app-select__control {
         border-start-end-radius: 0;
         border-end-end-radius: 0;
     }
 
     .app-select[data-floating] .app-select__label {
         position: absolute;
+        /* Over the field, which is positioned for the value written on it and comes after the label. */
+        z-index: 1;
         inset-block-start: var(--space-2xs);
         inset-inline-start: var(--field-padding-inline);
         font-size: 0.85rem;
@@ -63,33 +74,43 @@
 
     .app-select[data-floating] .app-select__control {
         block-size: var(--control-large-block-size);
-        padding-block-start: 1.625rem;
+        -webkit-text-fill-color: transparent;
     }
 
-    /* WebKit with its own arrow ignores padding and centres the value, right under the label. A see-through top border of
-       the padding's height moves the value, and the arrow with it, below the label; the frame is then drawn by an outline,
-       which the focus ring replaces. The inline padding is for a WebKit that would honour it. */
-    @supports (font: -apple-system-body) {
-        .app-select[data-floating] .app-select__control {
-            padding-block: 0;
-            padding-inline-start: 0.5rem;
-            border-width: 1.625rem thin thin;
-            border-color: transparent;
-            text-indent: 0.5rem;
-        }
+    .app-select[data-floating] :is(optgroup, option) {
+        -webkit-text-fill-color: currentcolor;
+    }
 
-        .app-select[data-floating] .app-select__control:not(:focus-visible) {
-            outline: thin solid var(--border);
-            outline-offset: -0.0625rem;
-        }
+    /* Why not `appearance: none` with a caret of our own: the owner keeps the browser's own arrow. The browser centres it in
+       the field only without block padding, and WebKit ignores padding on it anyway, so the value is written here. */
+    .app-select__value {
+        position: absolute;
+        user-select: none;
+        inset-block-start: 1.625rem;
+        inset-inline: calc(var(--field-padding-inline) + 0.0625rem) 1.75rem;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        pointer-events: none;
+    }
 
-        .app-select[data-floating] .app-select__control[aria-invalid='true']:not(:focus-visible) {
-            outline-color: var(--danger);
-        }
+    .app-select[data-floating] .app-select__control:disabled + .app-select__value {
+        opacity: 0.65;
+    }
 
-        .app-select[data-floating] :is(optgroup, option) {
-            text-indent: 0;
-        }
+    /* The browser's own arrow ignores the padding: a see-through border moves it off the edge, the outline draws the
+       frame there. */
+    .app-select__control {
+        border-inline-end: 0.5rem solid transparent;
+    }
+
+    .app-select__control:not(:focus-visible) {
+        outline: thin solid var(--border);
+        outline-offset: -0.0625rem;
+    }
+
+    .app-select__control[aria-invalid='true']:not(:focus-visible) {
+        outline-color: var(--danger);
     }
 
     .app-select[data-size='s'] .app-select__control {
@@ -108,6 +129,17 @@
     @media (pointer: coarse) {
         .app-select[data-size='s'] .app-select__control {
             block-size: var(--control-min-block-size);
+        }
+    }
+
+    /* System colours paint the select's own text; the written one would double it. */
+    @media (forced-colors: active) {
+        .app-select[data-floating] .app-select__control {
+            -webkit-text-fill-color: currentcolor;
+        }
+
+        .app-select__value {
+            display: none;
         }
     }
 }

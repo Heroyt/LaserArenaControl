@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref, useId, useTemplateRef, watch } from 'vue';
+import { onBeforeUnmount, onMounted, ref, useId, watch } from 'vue';
 import { langText } from '../../../copy';
 import type { Vest } from '../gameTypes';
 import './AppVestStatus.css';
@@ -16,17 +16,19 @@ const DELAY = 800;
 const id = useId();
 const status = ref(props.status);
 const info = ref(props.info);
-const note = useTemplateRef<HTMLTextAreaElement>('note');
 let timer: ReturnType<typeof setTimeout> | undefined;
 let sent = { status: props.status, info: props.info };
+/** The note was typed into since the field was entered. */
+let typed = false;
 
 watch(
     () => [props.status, props.info] as const,
     ([newStatus, newInfo]) => {
         sent = { status: newStatus, info: newInfo };
         status.value = newStatus;
-        // What is being typed stays, also when the server answers an older save late: leaving the field sends it again.
-        if (timer === undefined && document.activeElement !== note.value) info.value = newInfo;
+        // Typed text stays and wins, also when the server answers an older save late: leaving the field sends it again.
+        // Untouched text follows the change, also with the cursor in it, or leaving would send the old one back.
+        if (!typed) info.value = newInfo;
     },
 );
 
@@ -38,8 +40,13 @@ function send() {
     emit('change', props.vest, { ...sent });
 }
 function later() {
+    typed = true;
     clearTimeout(timer);
     timer = setTimeout(send, DELAY);
+}
+function leave() {
+    send();
+    typed = false;
 }
 onBeforeUnmount(send);
 // A full page load unmounts nothing.
@@ -64,13 +71,12 @@ const options = [
         <label class="visually-hidden" :for="`${id}-note`">{{ langText('setup.vest.note') }}</label>
         <textarea
             :id="`${id}-note`"
-            ref="note"
             v-model="info"
             class="app-vest-status__note"
             rows="4"
             :placeholder="langText('setup.vest.note')"
             @input="later"
-            @blur="send"
+            @blur="leave"
         ></textarea>
     </div>
 </template>

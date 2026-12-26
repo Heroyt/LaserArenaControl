@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { langText } from '../../../copy';
 import AppDialog from '../AppDialog/AppDialog.vue';
+import { useLeave } from '../useLeave';
 import './AppDrawer.css';
 
 /**
@@ -10,10 +11,19 @@ import './AppDrawer.css';
 withDefaults(defineProps<{ title: string; side?: 'start' | 'end'; size?: 's' | 'm' | 'l' }>(), { side: 'end', size: 'm' });
 const open = defineModel<boolean>('open', { default: false });
 defineSlots<{ default?: () => unknown; edge?: () => unknown }>();
+useLeave('dialog');
 </script>
 
 <template>
-    <AppDialog v-model:open="open" class="app-drawer" :title="title" :close-label="langText('game.ui.close')" :data-side="side" :data-size="size">
+    <AppDialog
+        ref="dialog"
+        v-model:open="open"
+        class="app-drawer"
+        :title="title"
+        :close-label="langText('game.ui.close')"
+        :data-side="side"
+        :data-size="size"
+    >
         <slot />
         <div v-if="$slots.edge" class="app-drawer__edge"><slot name="edge" /></div>
     </AppDialog>

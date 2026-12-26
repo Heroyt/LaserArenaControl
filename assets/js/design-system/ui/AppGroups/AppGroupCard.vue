@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, shallowRef, useId, watch } from 'vue';
 import { langText } from '../../../copy';
+import AppFold from '../AppCollapse/AppFold.vue';
 import AppColorButton from '../AppColorButton/AppColorButton.vue';
 import type { GroupMember, GroupSelection, GroupSummary, GroupTeam, TeamDef } from '../gameTypes';
 import './AppGroupCard.css';
@@ -33,6 +34,10 @@ const ticked = computed(() =>
 const selection = computed(() => groupSelection(props.group, view.value, ticked.value));
 const none = computed(() => selection.value.players.length === 0);
 const tooMany = computed(() => selection.value.players.length > props.vests);
+defineExpose({
+    /** What the load button would put on the vests. */
+    selection: () => selection.value,
+});
 
 function tickPlayer(member: GroupMember, on: boolean) {
     chosenPlayers.value = new Map(chosenPlayers.value).set(member.key, on);
@@ -137,50 +142,59 @@ onBeforeUnmount(() => {
             <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
             {{ langText('drawers.group.tooMany', { count: String(selection.players.length), vests: String(vests) }) }}
         </p>
-        <div v-show="open" :id="`${id}-panel`" class="app-group-card__panel">
-            <AppColorButton
-                class="app-group-card__switch"
-                color="info"
-                :icon="view === 'players' ? 'people-group' : 'person'"
-                @click="view = view === 'players' ? 'teams' : 'players'"
-            >
-                {{ view === 'players' ? langText('drawers.group.showTeams') : langText('drawers.group.showPlayers') }}
-            </AppColorButton>
-            <template v-if="view === 'players'">
-                <p v-if="!group.players.length" class="app-group-card__hint">{{ langText('drawers.group.noPlayers') }}</p>
-                <ol v-else class="app-group-card__list">
-                    <li v-for="(member, at) in group.players" :key="member.key">
-                        <AppGroupRow :member="member" :position="at + 1" :checked="ticked.has(member.key)" @tick="(on) => tickPlayer(member, on)" />
-                    </li>
-                </ol>
-            </template>
-            <template v-else>
-                <p v-if="!group.teams.length" class="app-group-card__hint">{{ langText('drawers.group.noTeams') }}</p>
-                <ul v-else class="app-group-card__list">
-                    <li v-for="team in group.teams" :key="team.key" class="app-group-card__team">
-                        <label class="app-group-card__team-head" :style="teamStyle(team.color)">
-                            <input
-                                type="checkbox"
-                                :checked="teamTicked(team) === team.players.length && team.players.length > 0"
-                                :indeterminate.prop="teamTicked(team) > 0 && teamTicked(team) < team.players.length"
-                                :aria-label="langText('drawers.group.team', { team: team.name })"
-                                @change="tickTeamRows(team, team.players, checked($event))"
-                            />
-                            <span class="app-group-card__team-name">{{ team.name }}</span>
-                        </label>
-                        <ol class="app-group-card__list app-group-card__members">
-                            <li v-for="(member, at) in team.players" :key="member.key">
+        <AppFold :id="`${id}-panel`" class="app-group-card__fold" :open="open" lazy>
+            <div class="app-group-card__panel">
+                <AppColorButton
+                    class="app-group-card__switch"
+                    color="info"
+                    :icon="view === 'players' ? 'people-group' : 'person'"
+                    @click="view = view === 'players' ? 'teams' : 'players'"
+                >
+                    {{ view === 'players' ? langText('drawers.group.showTeams') : langText('drawers.group.showPlayers') }}
+                </AppColorButton>
+                <div class="app-group-card__views">
+                    <AppFold :open="view === 'players'" lazy>
+                        <p v-if="!group.players.length" class="app-group-card__hint">{{ langText('drawers.group.noPlayers') }}</p>
+                        <ol v-else class="app-group-card__list">
+                            <li v-for="(member, at) in group.players" :key="member.key">
                                 <AppGroupRow
                                     :member="member"
                                     :position="at + 1"
-                                    :checked="chosenTeam.has(teamTick(team.key, member.key))"
-                                    @tick="(on) => tickTeamRows(team, [member], on)"
+                                    :checked="chosenPlayers.get(member.key) ?? false"
+                                    @tick="(on) => tickPlayer(member, on)"
                                 />
                             </li>
                         </ol>
-                    </li>
-                </ul>
-            </template>
-        </div>
+                    </AppFold>
+                    <AppFold :open="view === 'teams'" lazy>
+                        <p v-if="!group.teams.length" class="app-group-card__hint">{{ langText('drawers.group.noTeams') }}</p>
+                        <ul v-else class="app-group-card__list">
+                            <li v-for="team in group.teams" :key="team.key" class="app-group-card__team">
+                                <label class="app-group-card__team-head" :style="teamStyle(team.color)">
+                                    <input
+                                        type="checkbox"
+                                        :checked="teamTicked(team) === team.players.length && team.players.length > 0"
+                                        :indeterminate.prop="teamTicked(team) > 0 && teamTicked(team) < team.players.length"
+                                        :aria-label="langText('drawers.group.team', { team: team.name })"
+                                        @change="tickTeamRows(team, team.players, checked($event))"
+                                    />
+                                    <span class="app-group-card__team-name">{{ team.name }}</span>
+                                </label>
+                                <ol class="app-group-card__list app-group-card__members">
+                                    <li v-for="(member, at) in team.players" :key="member.key">
+                                        <AppGroupRow
+                                            :member="member"
+                                            :position="at + 1"
+                                            :checked="chosenTeam.has(teamTick(team.key, member.key))"
+                                            @tick="(on) => tickTeamRows(team, [member], on)"
+                                        />
+                                    </li>
+                                </ol>
+                            </li>
+                        </ul>
+                    </AppFold>
+                </div>
+            </div>
+        </AppFold>
     </article>
 </template>

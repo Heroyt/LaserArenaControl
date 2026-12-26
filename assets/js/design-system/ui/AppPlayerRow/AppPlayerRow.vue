@@ -6,6 +6,7 @@ import AppPlayerName from '../AppPlayerName/AppPlayerName.vue';
 import AppTeamPicker from '../AppTeamPicker/AppTeamPicker.vue';
 import AppVestNumber from '../AppVestNumber/AppVestNumber.vue';
 import type { PackSign, PlayerEntry, PlayerRecord, SkillLevel, TeamDef, TeamKey, Vest } from '../gameTypes';
+import { installTooltips } from '../tooltips';
 import './AppPlayerRow.css';
 
 /**
@@ -96,6 +97,8 @@ function teamAt(position: number) {
     const picked = props.teams[position - 1];
     if (!props.solo && picked && (props.allowed?.includes(picked.key) ?? true)) emit('assignTeam', picked.key);
 }
+
+installTooltips();
 </script>
 
 <template>
@@ -119,7 +122,7 @@ function teamAt(position: number) {
                 type="button"
                 class="app-player-row__move"
                 :aria-label="moveLabel()"
-                :title="moveLabel()"
+                :data-tooltip="moveLabel()"
                 :aria-pressed="!!grabbed"
                 @pointerdown="emit('movePointerdown', $event)"
                 @keydown="emit('moveKeydown', $event)"
@@ -133,7 +136,7 @@ function teamAt(position: number) {
                     v-if="linkColor"
                     class="app-player-row__link"
                     :style="{ '--link-color': linkColor }"
-                    :title="langText('setup.linkedHint')"
+                    :data-tooltip="langText('setup.linkedHint')"
                     aria-hidden="true"
                 >
                     <i class="fa-solid fa-link"></i>
@@ -162,7 +165,7 @@ function teamAt(position: number) {
                 type="button"
                 class="app-player-row__search"
                 :aria-label="langText('game.row.search')"
-                :title="langText('game.row.search')"
+                :data-tooltip="langText('game.row.search')"
                 @click="emit('search')"
             >
                 <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
@@ -180,7 +183,7 @@ function teamAt(position: number) {
                 class="app-player-row__birthday"
                 :aria-pressed="player.birthday"
                 :aria-label="langText('game.row.birthday')"
-                :title="langText('game.row.birthday')"
+                :data-tooltip="langText('game.row.birthday')"
                 @click="emit('update', { birthday: !player.birthday })"
             >
                 <span class="app-player-row__cake" aria-hidden="true"></span>
@@ -199,7 +202,7 @@ function teamAt(position: number) {
                 class="app-player-row__skill"
                 :data-skill="player.skill"
                 :aria-label="langText('game.row.skill', { level: String(player.skill) })"
-                :title="langText('game.row.skill', { level: String(player.skill) })"
+                :data-tooltip="langText('game.row.skillHint')"
                 @click="nextSkill"
             >
                 <span class="app-player-row__stars" aria-hidden="true"></span>
@@ -208,7 +211,7 @@ function teamAt(position: number) {
                 type="button"
                 class="app-player-row__clear"
                 :aria-label="langText('game.row.clear')"
-                :title="langText('game.row.clear')"
+                :data-tooltip="langText('game.row.clear')"
                 @click="emit('clear')"
             >
                 <i class="fa-solid fa-trash" aria-hidden="true"></i>

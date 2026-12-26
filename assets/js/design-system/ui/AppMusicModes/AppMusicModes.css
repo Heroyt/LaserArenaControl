@@ -6,10 +6,70 @@
         color: var(--text-muted);
     }
 
+    /* The whole window, clear: the cards stand on the dimmed page, and all beside them is the dialog's to close on. */
+    .app-music-modes.app-modal.app-dialog[data-size='xl'] {
+        --dialog-inline-size: 100%;
+
+        inset: 0;
+        inline-size: 100%;
+        max-inline-size: 100%;
+        block-size: 100%;
+        max-block-size: 100%;
+        margin: 0;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+    }
+
+    /* On its way out the window itself holds the dimming, to fade with the cards. */
+    .app-music-modes.app-modal.app-dialog[data-leaving]:not([open]) {
+        background: var(--lac-dialog-backdrop);
+        box-shadow: 0 0 0 100vmax var(--lac-dialog-backdrop);
+    }
+
+    /* The name stays for screen readers; the × floats in the corner. */
+    .app-music-modes .app-dialog__header {
+        position: fixed;
+        inset-block-start: var(--space-xs);
+        inset-inline-end: var(--space-xs);
+        z-index: 1;
+        padding: 0;
+        border: 0;
+    }
+
+    .app-music-modes .app-dialog__title {
+        position: absolute;
+        clip-path: inset(50%);
+        overflow: hidden;
+        inline-size: 0.0625rem;
+        block-size: 0.0625rem;
+        margin: 0;
+    }
+
+    .app-music-modes .app-dialog__header .app-button {
+        border-radius: 50%;
+        background: var(--lac-card);
+        color: var(--color-white);
+        min-inline-size: var(--control-min-block-size);
+        min-block-size: var(--control-min-block-size);
+    }
+
+    .app-music-modes .app-dialog__body {
+        padding: 0;
+    }
+
+    /* Today's place and width: Bootstrap's extra large modal. */
+    .app-music-modes__beside {
+        box-sizing: border-box;
+        min-block-size: 100dvb;
+        padding: 1.75rem max(var(--space-s), (100% - 71.25rem) / 2);
+    }
+
     .app-music-modes__cards {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
-        gap: var(--space-m);
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+        gap: 1rem;
         margin: 0;
         padding: 0;
         list-style: none;
@@ -21,8 +81,7 @@
         flex-direction: column;
         align-items: flex-start;
         gap: var(--space-2xs);
-        min-block-size: 8rem;
-        padding: var(--space-m);
+        padding: 1rem;
         border-radius: 1rem;
         background: var(--lac-card);
         color: var(--color-white);
@@ -40,6 +99,13 @@
         filter: blur(0.3125rem) brightness(0.6);
     }
 
+    .app-music-modes__icon-place {
+        display: flex;
+        block-size: 2.5rem;
+        margin-block-end: 0.5rem;
+        max-inline-size: 100%;
+    }
+
     .app-music-modes__icon {
         inline-size: 2.5rem;
         block-size: 2.5rem;
@@ -48,6 +114,8 @@
     }
 
     .app-music-modes__image-icon {
+        flex: none;
+        inline-size: auto;
         max-inline-size: 100%;
         block-size: 2.5rem;
         object-fit: contain;
@@ -67,7 +135,7 @@
     }
 
     .app-music-modes__name {
-        font-size: var(--step-3);
+        font-size: 1.75rem;
         line-height: 1.2;
     }
 
@@ -99,7 +167,7 @@
     .app-music-modes__member {
         position: relative;
         min-block-size: var(--control-min-block-size);
-        font-size: var(--step-1);
+        font-size: 1.25rem;
         font-weight: 400;
     }
 

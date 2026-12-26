@@ -19,10 +19,10 @@ export interface ConsoleCommands {
 export interface GameLoadOptions {
     /** The page's system: another one is another page. */
     systemId: number;
-    form: Pick<GameForm, 'validate' | 'toLoadBody' | 'toExport' | 'group' | 'customGroupName'>;
+    form: Pick<GameForm, 'validate' | 'toLoadBody' | 'toExport' | 'group' | 'customGroupName' | 'tableId'>;
     /** Null without the feature `control`: Load only writes the game file and Start does nothing. */
     control: ConsoleCommands | null;
-    saved: Pick<SavedForm, 'groupMade'>;
+    saved: Pick<SavedForm, 'groupMade' | 'tableLoaded'>;
     /** The feature `preparedGames`: what goes to the vests is kept as "last loaded". */
     keepLoaded?: boolean;
     /** After it was kept. */
@@ -64,12 +64,15 @@ export function useGameLoad({ systemId, form, control, saved, keepLoaded = false
                 .then(onKept)
                 .catch((error: unknown) => useNotifications().notifyError(error));
         }
+        const table = form.tableId.value;
+        const chosen = typeof form.group.value === 'number' ? form.group.value : null;
         try {
             const { values } = await request<LoadResponse>(`/api/game/load/${systemId}`, { method: 'POST', body });
             // The new group exists now: the next load must not make another one.
             if (newGroup !== null && typeof values?.group === 'number') {
                 saved.groupMade(newGroup, { id: values.group, name: values.groupName ?? newGroup });
             }
+            saved.tableLoaded(table, typeof values?.group === 'number' ? values.group : chosen);
             return values?.mode ?? '';
         } catch (error) {
             useNotifications().notifyError(error);
@@ -96,13 +99,19 @@ export function useGameLoad({ systemId, form, control, saved, keepLoaded = false
         if (loading.value || starting) return false;
         failure.value = null;
         if (!form.validate()) return false;
-        return onItsWay(async () => {
-            const mode = await send('load');
+        // The page is covered only while the game file is written: the console answers in its own time, under the small
+        // indicator, and the staff types the next names meanwhile. A second Load waits for it all the same.
+        loading.value = true;
+        try {
+            const mode = await busy.run(async () => (await send('load')) ?? false, 'full');
+            if (mode === false) return false;
             // Without the console the game file is all there is to do.
-            if (!control) return mode !== null;
+            if (!control) return true;
             const name = style(mode);
-            return name === null ? false : control.load(name);
-        });
+            return name === null ? false : await control.load(name);
+        } finally {
+            loading.value = false;
+        }
     }
 
     async function start(): Promise<boolean> {

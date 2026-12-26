@@ -23,8 +23,7 @@ start/stop controls, and related Latte, TypeScript, SCSS, routes, services, and 
 - Gate templates and settings partials: `templates/gate/@layout.latte`, `templates/gate/screens/`,
   `templates/gate/settings/`, `templates/components/settings/gate*.latte`, `templates/pages/settings/gate.latte`.
 - Gate frontend lifecycle: `assets/js/pages/gate.ts`, `assets/js/components/gate.ts`, `assets/js/gate/gateScreen.ts`,
-  `assets/js/gate/`, `assets/js/pages/settings/gate.ts`, `assets/js/api/endpoints/gate.ts`,
-  `assets/js/api/endpoints/gates.ts`.
+  `assets/js/gate/`, `assets/js/pages/settings/gate.ts`, `assets/js/api/endpoints/gate.ts`.
 - Gate styles: `assets/scss/pages/gate.scss`, `assets/scss/pages/gateSettings.scss`, `assets/scss/gate/`.
 
 ## How Gate Screens Work

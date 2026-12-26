@@ -1,0 +1,33 @@
+/* The shared hint (tooltips.ts): AppTooltip's look, placed by script above or below its control. */
+@layer reset, tokens, base, layout, components, utilities;
+
+@layer components {
+    .app-tooltip.app-tooltip--shared {
+        position: fixed;
+        inset: auto;
+        margin: 0;
+        border: 0;
+
+        /* Measured by its text alone, not by the room beside where it last stood. */
+        inline-size: max-content;
+        overflow: visible;
+    }
+
+    .app-tooltip--shared::after {
+        content: '';
+        position: absolute;
+        inset-inline-start: var(--arrow, 50%);
+        border: 0.3125rem solid transparent;
+        translate: -50% 0;
+    }
+
+    .app-tooltip--shared[data-side='top']::after {
+        inset-block-start: 100%;
+        border-block-start-color: var(--lac-tooltip);
+    }
+
+    .app-tooltip--shared[data-side='bottom']::after {
+        inset-block-end: 100%;
+        border-block-end-color: var(--lac-tooltip);
+    }
+}

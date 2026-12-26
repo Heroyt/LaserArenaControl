@@ -55,7 +55,7 @@ function pick(result: SearchResult) {
 </script>
 
 <template>
-    <AppModal v-model:open="open" class="app-user-search" keep-on-backdrop :title="langText('dialogs.search.title')" @close="emit('close')">
+    <AppModal v-model:open="open" class="app-user-search" :title="langText('dialogs.search.title')" @close="emit('close')">
         <div ref="root" class="app-user-search__body">
             <AppTextField
                 v-model="query"

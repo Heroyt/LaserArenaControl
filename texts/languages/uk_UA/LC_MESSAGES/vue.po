@@ -494,6 +494,11 @@ msgid "Herní schopnost hráče: %{level}"
 msgstr "Рівень гравця: %{level}"
 
 #: texts/catalog/game.neon
+msgctxt "game.row.skillHint"
+msgid "Herní schopnost hráče"
+msgstr "Ігровий рівень гравця"
+
+#: texts/catalog/game.neon
 msgctxt "game.row.team"
 msgid "Tým hráče"
 msgstr "Команда гравця"
@@ -954,6 +959,11 @@ msgid "Zrušit"
 msgstr "Скасувати"
 
 #: texts/catalog/payments.neon
+msgctxt "payments.conflict"
+msgid "Platby skupiny %{group} mezitím uložil někdo jiný. U hráčů %{names} se vaše změna neuložila: zkontrolujte jejich uložený stav a zadejte ji znovu."
+msgstr "Тим часом хтось інший зберіг платежі групи %{group}. Вашу зміну для гравців %{names} не збережено: перевірте збережений стан і введіть її знову."
+
+#: texts/catalog/payments.neon
 msgctxt "payments.counts"
 msgid "Zaplaceno/Odehráno"
 msgstr "Оплачено/Зіграно"
@@ -962,6 +972,11 @@ msgstr "Оплачено/Зіграно"
 msgctxt "payments.empty"
 msgid "Skupina zatím nemá hráče."
 msgstr "У групі ще немає гравців."
+
+#: texts/catalog/payments.neon
+msgctxt "payments.notSaved"
+msgid "Platby skupiny %{group} se neuložily (hráči: %{names}). Detail ukazuje uložený stav, zadejte je znovu."
+msgstr "Платежі групи %{group} не збережено (гравці: %{names}). Деталі показують збережений стан, введіть їх знову."
 
 #: texts/catalog/payments.neon
 msgctxt "payments.paid"
@@ -1047,6 +1062,11 @@ msgstr "Призначте гравцеві команду."
 msgctxt "setup.error.missingTeam"
 msgid "Hráč nemá tým, do hry se nenahraje."
 msgstr "У гравця немає команди, його не буде завантажено."
+
+#: texts/catalog/setup.neon
+msgctxt "setup.error.noLoadName"
+msgid "Herní mód nemá název pro nahrání do konzole, hra se do konzole neposlala."
+msgstr "Режим гри не має назви для завантаження в консоль, гру не надіслано в консоль."
 
 #: texts/catalog/setup.neon
 msgctxt "setup.error.noPlayers"
@@ -1259,6 +1279,11 @@ msgid "%{name} - Obsazený"
 msgstr "%{name} - Зайнятий"
 
 #: texts/catalog/setup.neon
+msgctxt "setup.table.taken"
+msgid "U stolu té hry teď sedí jiná skupina, stůl proto není vybraný."
+msgstr "За столом цієї гри зараз сидить інша група, тому стіл не вибрано."
+
+#: texts/catalog/setup.neon
 msgctxt "setup.teamNames.count"
 msgid "Počet hráčů: %{count}"
 msgstr "Гравців: %{count}"
@@ -1282,6 +1307,11 @@ msgstr "Назва команди %{number}"
 msgctxt "setup.teamNames.title"
 msgid "Týmy"
 msgstr "Команди"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.title"
+msgid "Nová hra"
+msgstr "Нова гра"
 
 #: texts/catalog/setup.neon
 msgctxt "setup.variations"

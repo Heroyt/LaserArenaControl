@@ -3381,6 +3381,7 @@
         ],
         "App\\Http\\Inertia\\VuePageController": [
             [
+                "#App\\Http\\Controllers\\NewGame",
                 "#App\\Http\\Controllers\\Settings\\Packs"
             ]
         ],

@@ -7,6 +7,11 @@
 		"jsx": "react",
 		"allowJs": true,
 		"moduleResolution": "node",
+		// The Vue compiler reads this file to resolve the types of a component's props.
+		"baseUrl": ".",
+		"paths": {
+			"@/*": ["./assets/js/*"]
+		},
 		"sourceMap": true,
 		"declaration": true,
 		"allowSyntheticDefaultImports": true,

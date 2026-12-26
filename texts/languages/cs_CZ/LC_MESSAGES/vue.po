@@ -9,7 +9,7 @@ msgctxt "dialogs.search.found"
 msgid "Nalezen %{count} hráč"
 msgid_plural "Nalezeno hráčů: %{count}"
 msgstr[0] "Nalezen %{count} hráč"
-msgstr[1] "Nalezeno hráčů: %{count}"
+msgstr[1] "Nalezeni %{count} hráči"
 msgstr[2] "Nalezeno hráčů: %{count}"
 
 #: texts/catalog/setup.neon
@@ -494,6 +494,11 @@ msgid "Herní schopnost hráče: %{level}"
 msgstr "Herní schopnost hráče: %{level}"
 
 #: texts/catalog/game.neon
+msgctxt "game.row.skillHint"
+msgid "Herní schopnost hráče"
+msgstr "Herní schopnost hráče"
+
+#: texts/catalog/game.neon
 msgctxt "game.row.team"
 msgid "Tým hráče"
 msgstr "Tým hráče"
@@ -954,6 +959,11 @@ msgid "Zrušit"
 msgstr "Zrušit"
 
 #: texts/catalog/payments.neon
+msgctxt "payments.conflict"
+msgid "Platby skupiny %{group} mezitím uložil někdo jiný. U hráčů %{names} se vaše změna neuložila: zkontrolujte jejich uložený stav a zadejte ji znovu."
+msgstr "Platby skupiny %{group} mezitím uložil někdo jiný. U hráčů %{names} se vaše změna neuložila: zkontrolujte jejich uložený stav a zadejte ji znovu."
+
+#: texts/catalog/payments.neon
 msgctxt "payments.counts"
 msgid "Zaplaceno/Odehráno"
 msgstr "Zaplaceno/Odehráno"
@@ -962,6 +972,11 @@ msgstr "Zaplaceno/Odehráno"
 msgctxt "payments.empty"
 msgid "Skupina zatím nemá hráče."
 msgstr "Skupina zatím nemá hráče."
+
+#: texts/catalog/payments.neon
+msgctxt "payments.notSaved"
+msgid "Platby skupiny %{group} se neuložily (hráči: %{names}). Detail ukazuje uložený stav, zadejte je znovu."
+msgstr "Platby skupiny %{group} se neuložily (hráči: %{names}). Detail ukazuje uložený stav, zadejte je znovu."
 
 #: texts/catalog/payments.neon
 msgctxt "payments.paid"
@@ -1047,6 +1062,11 @@ msgstr "Hráči musíte přiřadit tým."
 msgctxt "setup.error.missingTeam"
 msgid "Hráč nemá tým, do hry se nenahraje."
 msgstr "Hráč nemá tým, do hry se nenahraje."
+
+#: texts/catalog/setup.neon
+msgctxt "setup.error.noLoadName"
+msgid "Herní mód nemá název pro nahrání do konzole, hra se do konzole neposlala."
+msgstr "Herní mód nemá název pro nahrání do konzole, hra se do konzole neposlala."
 
 #: texts/catalog/setup.neon
 msgctxt "setup.error.noPlayers"
@@ -1259,6 +1279,11 @@ msgid "%{name} - Obsazený"
 msgstr "%{name} - Obsazený"
 
 #: texts/catalog/setup.neon
+msgctxt "setup.table.taken"
+msgid "U stolu té hry teď sedí jiná skupina, stůl proto není vybraný."
+msgstr "U stolu té hry teď sedí jiná skupina, stůl proto není vybraný."
+
+#: texts/catalog/setup.neon
 msgctxt "setup.teamNames.count"
 msgid "Počet hráčů: %{count}"
 msgstr "Počet hráčů: %{count}"
@@ -1282,6 +1307,11 @@ msgstr "Název týmu %{number}"
 msgctxt "setup.teamNames.title"
 msgid "Týmy"
 msgstr "Týmy"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.title"
+msgid "Nová hra"
+msgstr "Nová hra"
 
 #: texts/catalog/setup.neon
 msgctxt "setup.variations"

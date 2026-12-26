@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Core\App;
 use App\CQRS\Commands\PrepareGameCommand;
 use App\DataObjects\NewGame\GameLoadData;
 use App\DataObjects\PreparedGames\PreparedGameDto;
 use App\DataObjects\PreparedGames\PreparedGameType;
+use App\DataObjects\PreparedGames\StoredLoadData;
 use Lsr\Caching\Cache;
 use Lsr\Core\Controllers\Controller;
 use Lsr\Core\Requests\Dto\ErrorResponse;
@@ -18,6 +20,7 @@ use Lsr\Db\DB;
 use Lsr\Interfaces\SessionInterface;
 use Psr\Http\Message\ResponseInterface;
 use Symfony\Component\Serializer\Serializer;
+use Throwable;
 
 class PreparedGames extends Controller
 {
@@ -75,8 +78,20 @@ class PreparedGames extends Controller
         $games = [];
         $rows = $query->fetchAll();
         foreach ($rows as $row) {
+            try {
+                $stored = json_decode($row->data, true, flags: JSON_THROW_ON_ERROR);
+                $data = $this->serializer->denormalize(
+                    StoredLoadData::readable(is_array($stored) ? $stored : []),
+                    GameLoadData::class,
+                    'json',
+                );
+            } catch (Throwable $e) {
+                // One game must not take the list of all of them down.
+                App::getInstance()->getLogger()->warning('Prepared game ' . $row->id_game . ' cannot be read: ' . $e->getMessage());
+                continue;
+            }
             $games[] = new PreparedGameDto(
-                data: $this->serializer->deserialize($row->data, GameLoadData::class, 'json'),
+                data: $data,
                 id: $row->id_game,
                 datetime: $row->datetime,
                 type: PreparedGameType::tryFrom($row->type) ?? PreparedGameType::PREPARED,

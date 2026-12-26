@@ -69,13 +69,15 @@
         outline-offset: 0.125rem;
     }
 
+    /* Joined also in a narrow column: the words wrap inside the buttons, as in today's button group. */
     .app-random-teams__buttons {
         display: flex;
-        flex-wrap: wrap;
         justify-content: center;
     }
 
+    /* Never narrower than its longest word: the icon goes above the words when both do not fit. */
     .app-random-teams__buttons .app-button {
+        flex-wrap: wrap;
         border-radius: 0;
     }
 

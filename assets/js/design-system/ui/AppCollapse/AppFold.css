@@ -1,0 +1,32 @@
+/* AppFold: the row goes from 0 to its content's height. */
+@layer reset, tokens, base, layout, components, utilities;
+
+@layer components {
+    .app-fold {
+        display: grid;
+        grid-template-rows: 1fr;
+    }
+
+    /* Only the closed one is hidden, so an open one inside a closed one stays hidden too. */
+    .app-fold:not([data-open]) {
+        grid-template-rows: 0fr;
+        visibility: hidden;
+    }
+
+    .app-fold__clip {
+        min-block-size: 0;
+        overflow: hidden;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .app-fold {
+            transition: grid-template-rows 200ms ease;
+        }
+
+        .app-fold:not([data-open]) {
+            transition:
+                grid-template-rows 200ms ease,
+                visibility 0s 200ms;
+        }
+    }
+}

@@ -92,7 +92,17 @@ export default defineConfig(({ command }) => ({
                                         priority: 2,
                                         includeDependenciesRecursively: false,
                                     },
-                                    { name: 'design-system', test: /\/design-system\/ui\//, priority: 1, includeDependenciesRecursively: false },
+                                    {
+                                        name: 'design-system',
+                                        // The new game's parts loaded on first use (design-system/lazy.ts) keep chunks of their own, their CSS
+                                        // stays here: Vite does not ask again for a stylesheet that once did not come.
+                                        test: (id: string) =>
+                                            id.includes('/design-system/ui/') &&
+                                            (/\.css(\?|$)/.test(id) ||
+                                                !/\/(AppGroupDetail|AppHelpDrawer|AppMusicModes|AppTablePlan|AppUserSearch)\/App/.test(id)),
+                                        priority: 1,
+                                        includeDependenciesRecursively: false,
+                                    },
                                 ],
                             },
                         },

@@ -78,7 +78,6 @@ const entryPoints = [{out: 'main', in: 'assets/js/main.ts'}, {
             out: 'results/' + file.replace('.scss', ''), in: './assets/scss/results/templates/' + file
         }
     }), ...directoryEntries('assets/js/tables', ['.ts', '.js'], 'modules/tables'),
-    ...directoryEntries('assets/scss/tables', ['.scss', '.css'], 'modules/tables'),
     ...directoryEntries('assets/js/tournament', ['.ts', '.js'], 'modules/tournament'),
     ...directoryEntries('assets/scss/tournament', ['.scss', '.css'], 'modules/tournament'),];
 

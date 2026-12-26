@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/vue3';
 import { defineComponent, h, ref } from 'vue';
+import doom from '../../../../icons/music/doom.png';
 import { cards, opener } from '../../stories/drawersData';
 import { compare, darkPage, inLanguage, row, stack, storyFrame } from '../../stories/lac';
 import today from '../../stories/today/music-modes.png';
@@ -49,5 +50,19 @@ export const DnesNove: Story = {
             compare('Přehled hudebních módů', [{ src: today, scale: 1 }], () =>
                 storyFrame('lac-nová-hra-appmusicmodes--otevreny', 1176, 974, 'Nový přehled'),
             ),
+    }),
+};
+export const Karty: Story = {
+    name: 'Karty s obrázky PNG a SVG a bez obrázku',
+    render: () => ({
+        setup: () => () =>
+            overview({
+                cards: [
+                    { name: 'Obrázek PNG', icon: doom, modes: [{ id: 1, name: 'Obrázek PNG' }] },
+                    { name: 'Nenačtený', icon: 'missing.png', modes: [{ id: 2, name: 'Nenačtený' }] },
+                    cards[1]!,
+                    { ...cards[0]!, icon: doom },
+                ],
+            }),
     }),
 };

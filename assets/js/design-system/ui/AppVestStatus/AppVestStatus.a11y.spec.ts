@@ -24,6 +24,28 @@ test('AppVestStatus › a mark is sent at once, the note when the typing stops',
     await expect(sent).toHaveText('playable: Kabel drží', { timeout: 300 });
 });
 
+test('AppVestStatus › untouched text follows a change from elsewhere, typed text stays', async ({ page }) => {
+    await openStory(page, 'lac-hra-appveststatus--stavy');
+    const panel = page.locator('[data-theme="light"]').locator('.app-popover').first().locator('..');
+    const note = panel.getByRole('textbox', { name: 'Poznámka' });
+    const sent = panel.getByRole('status');
+    const elsewhere = (text: string) => page.evaluate((detail) => window.dispatchEvent(new CustomEvent('vest-elsewhere', { detail })), text);
+
+    // Only the cursor is in the field: leaving it must not send the old text back.
+    await note.focus();
+    await elsewhere('Nový text');
+    await expect(note).toHaveValue('Nový text');
+    await note.blur();
+    await expect(sent).toHaveText('ok: Nový text');
+
+    await note.focus();
+    await note.fill('Napsáno');
+    await elsewhere('Jiný text');
+    await expect(note).toHaveValue('Napsáno');
+    await note.blur();
+    await expect(sent).toHaveText('ok: Napsáno');
+});
+
 test.describe('by touch', () => {
     test.use({ viewport: { width: 810, height: 1080 }, hasTouch: true, isMobile: true });
 

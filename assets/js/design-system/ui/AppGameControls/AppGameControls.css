@@ -24,6 +24,14 @@
         border-end-end-radius: var(--radius-control);
     }
 
+    /* A narrow column: a word that does not fit beside its icon goes under it instead of over the button's edges. */
+    @container (width < 34rem) {
+        .app-game-controls .app-button {
+            flex-wrap: wrap;
+            padding-inline: var(--space-3xs);
+        }
+    }
+
     @media (width < 36rem) {
         .app-game-controls .app-game-controls__text {
             display: none;

@@ -75,14 +75,6 @@ export default function route(pageInfo: PageInfo): void {
 				module.default();
 			});
 			break;
-		case 'dashboard':
-			import(
-				/* webpackChunkName: "dashboard" */
-				'./pages/newGame/newGame'
-				).then(module => {
-				module.default();
-			});
-			break;
 		case 'liga-players':
 			import(
 				/* webpackChunkName: "players" */

@@ -19,6 +19,8 @@ export async function expectInWindow(page: Page, selector: string, label: string
             for (const node of [element, ...element.querySelectorAll('*')]) {
                 if (!(node instanceof HTMLElement) || node.closest('.visually-hidden') || !node.getClientRects().length) continue;
                 if (getComputedStyle(node).visibility === 'hidden') continue;
+                // Read, not seen: a title clipped away as `.visually-hidden` does.
+                if (getComputedStyle(node).clipPath === 'inset(50%)') continue;
                 const name = `${node.tagName.toLowerCase()}.${node.className}`;
                 const rect = node.getBoundingClientRect();
                 if (rect.left < -0.5 || rect.right > width + 0.5) out.push(`${name} leaves the window: ${rect.left}..${rect.right}`);

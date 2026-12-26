@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import AppButton from '../AppButton/AppButton.vue';
+import { installTooltips } from '../tooltips';
 import './AppColorButton.css';
 
 /**
  * LAC's button: the kit's AppButton in the arena's colours (today's Bootstrap buttons), filled or outline, with a Font Awesome icon.
- * Without a slot it is an icon button: `label` is then its accessible name and tooltip. Other attributes go to the button.
+ * Without a slot it is an icon button: `label` is then its accessible name and its hint (tooltips.ts). Other attributes go to the button.
  */
 withDefaults(
     defineProps<{
@@ -19,6 +20,8 @@ withDefaults(
     }>(),
     { color: 'primary', outline: false, size: 'm', icon: undefined, label: undefined, disabled: false, loading: false },
 );
+
+installTooltips();
 </script>
 
 <template>
@@ -31,7 +34,7 @@ withDefaults(
         :data-outline="outline || undefined"
         :data-icon-only="!$slots.default || undefined"
         :aria-label="$slots.default ? undefined : label"
-        :title="$slots.default ? undefined : label"
+        :data-tooltip="$slots.default ? undefined : label"
     >
         <i v-if="loading" class="fa-solid fa-spinner app-color-button__spinner" aria-hidden="true"></i>
         <i v-else-if="icon" class="fa-solid app-color-button__icon" :class="`fa-${icon}`" aria-hidden="true"></i>

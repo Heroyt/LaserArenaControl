@@ -76,6 +76,7 @@
         inset-inline: 100% auto;
     }
 
+    /* Slides in from its side and out again; leaving it takes no press. */
     @media (prefers-reduced-motion: no-preference) {
         .app-drawer.app-dialog[open] {
             animation: app-drawer-in-end 200ms ease-out;
@@ -83,6 +84,31 @@
 
         .app-drawer.app-dialog[open][data-side='start'] {
             animation-name: app-drawer-in-start;
+        }
+    }
+
+    .app-drawer.app-dialog[data-leaving]:not([open]) {
+        display: flex;
+        flex-direction: column;
+        position: fixed;
+        z-index: var(--z-overlay);
+        pointer-events: none;
+        animation:
+            app-drawer-out-end 200ms ease-in forwards,
+            app-drawer-dim-out 200ms ease-in forwards;
+    }
+
+    .app-drawer.app-dialog[data-leaving][data-side='start']:not([open]) {
+        animation-name: app-drawer-out-start, app-drawer-dim-out;
+    }
+
+    @keyframes app-drawer-dim-out {
+        from {
+            box-shadow: 0 0 0 100vmax var(--lac-dialog-backdrop);
+        }
+
+        to {
+            box-shadow: 0 0 0 100vmax transparent;
         }
     }
 
@@ -95,6 +121,30 @@
     @keyframes app-drawer-in-start {
         from {
             translate: -100% 0;
+        }
+    }
+
+    @keyframes app-drawer-out-end {
+        to {
+            translate: 100% 0;
+        }
+    }
+
+    @keyframes app-drawer-out-start {
+        to {
+            translate: -100% 0;
+        }
+    }
+
+    /* iOS delivers a tap on the backdrop to the document only when the dialog looks pressable; the closedby polyfill
+       needs it. */
+    @media (pointer: coarse) {
+        .app-drawer.app-dialog {
+            cursor: pointer;
+        }
+
+        .app-drawer.app-dialog > * {
+            cursor: auto;
         }
     }
 }

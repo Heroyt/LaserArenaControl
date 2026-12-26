@@ -7,6 +7,7 @@ namespace Tests\Integration;
 use App\Core\App;
 use App\Http\Controllers\PreparedGames;
 use App\Models\System;
+use DateTimeImmutable;
 use Lsr\Caching\Cache;
 use Lsr\Db\DB;
 use Lsr\Orm\Exceptions\ModelNotFoundException;
@@ -114,6 +115,93 @@ final class PreparedGamesContractTest extends TestCase
             self::assertSame(2, $player['color']);
             self::assertSame(2, $player['teamNum']);
             self::assertFalse($player['vip']);
+        }
+    }
+
+    #[Test]
+    public function a_game_the_new_game_page_sends_keeps_what_its_form_holds(): void {
+        // The export of the page (and of /public): stars, birthday, hidden results and the table belong to the game.
+        self::post((string) json_encode([
+            'playerCount' => 2,
+            'mode'        => ['id' => 5, 'name' => 'Barvičky', 'type' => 'TEAM', 'variations' => ['1' => '-BM']],
+            'music'       => ['id' => 9],
+            'players'     => [
+                '1' => ['name' => 'Jana', 'vest' => 1, 'vip' => false, 'birthday' => true, 'teamNum' => null, 'color' => null, 'skill' => 3, 'rating' => 420, 'code' => 'a'],
+                '2' => ['name' => 'Pavel', 'vest' => 2, 'vip' => false, 'birthday' => false, 'teamNum' => null, 'color' => null, 'skill' => 1, 'code' => ''],
+            ],
+            'teams'       => [],
+            'hideResults' => true,
+            'hiddenTeams' => true,
+            'table'       => ['id' => 2, 'name' => '2'],
+            'system'      => self::FIXTURE_SYSTEM_ID,
+        ], JSON_THROW_ON_ERROR));
+
+        $data = $this->newGames()[0]['data'];
+
+        self::assertSame([3, 1], array_column($data['players'], 'skill'));
+        self::assertSame([true, false], array_column($data['players'], 'birthday'));
+        self::assertEquals(420, $data['players'][1]['rating']);
+        self::assertArrayNotHasKey('rating', $data['players'][2]);
+        self::assertTrue($data['hideResults']);
+        self::assertTrue($data['hiddenTeams']);
+        self::assertSame(['id' => 2, 'name' => '2'], $data['table']);
+    }
+
+    #[Test]
+    public function fields_stored_with_another_type_are_read_as_far_as_they_can_be(): void {
+        // Nothing checked these fields while they were left out of the list: a game holds what its sender put there.
+        self::post((string) json_encode([
+            'playerCount' => 3,
+            'players'     => [
+                '1' => ['name' => 'Jana', 'vest' => 1, 'birthday' => 1, 'skill' => 2.5, 'rating' => 125.5],
+                '2' => ['name' => 'Pavel', 'vest' => 2, 'birthday' => '0', 'skill' => '3', 'rating' => '420'],
+                '3' => ['name' => 'Kuba', 'vest' => 3, 'birthday' => 'maybe', 'skill' => 'many', 'rating' => ['x']],
+            ],
+            'hideResults' => '1',
+            'hiddenTeams' => 0,
+            'table'       => 2,
+            'system'      => self::FIXTURE_SYSTEM_ID,
+        ], JSON_THROW_ON_ERROR));
+
+        $data = $this->newGames()[0]['data'];
+
+        self::assertTrue($data['players'][1]['birthday']);
+        self::assertFalse($data['players'][2]['birthday']);
+        self::assertSame(3, $data['players'][1]['skill']);
+        self::assertSame(3, $data['players'][2]['skill']);
+        self::assertSame(125.5, $data['players'][1]['rating']);
+        self::assertEquals(420, $data['players'][2]['rating']);
+        // What cannot be read is left out, as if it was never sent.
+        self::assertSame([], array_intersect(['birthday', 'skill', 'rating'], array_keys($data['players'][3])));
+        self::assertTrue($data['hideResults']);
+        self::assertFalse($data['hiddenTeams']);
+        self::assertSame(['id' => 2, 'name' => ''], $data['table']);
+    }
+
+    #[Test]
+    public function a_game_that_cannot_be_read_does_not_take_the_list_down(): void {
+        self::post(self::fixture('single-player.json'));
+        self::post('{"playerCount": 1, "players": "nobody", "system": 1}');
+        DB::insert(PreparedGames::TABLE, ['datetime' => new DateTimeImmutable(), 'data' => '{damaged', 'type' => 'prepared', 'active' => 1]);
+
+        $games = $this->newGames();
+
+        self::assertCount(1, $games);
+        self::assertSame('Jana', $games[0]['data']['players'][1]['name']);
+    }
+
+    #[Test]
+    public function a_game_the_backend_sends_is_listed_without_the_fields_it_does_not_send(): void {
+        self::post(self::fixture('players-no-group.json'));
+
+        $data = $this->newGames()[0]['data'];
+
+        self::assertSame(
+            [],
+            array_intersect(['hideResults', 'hiddenTeams', 'table'], array_keys($data)),
+        );
+        foreach ($data['players'] as $player) {
+            self::assertSame([], array_intersect(['skill', 'birthday', 'rating'], array_keys($player)));
         }
     }
 

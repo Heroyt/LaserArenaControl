@@ -4,7 +4,7 @@
     "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
     "This file is @generated automatically"
   ],
-  "content-hash": "4f7f48896315290f31daaf940a4d3308",
+  "content-hash": "10dd7bfe4e0b5ce6e0c7984298674167",
   "packages": [
     {
       "name": "ayesh/php-timer",
@@ -173,7 +173,8 @@
           "type": "github"
         }
       ],
-      "time": "2026-02-10T14:33:43+00:00"
+      "time": "2026-02-10T14:33:43+00:00",
+      "published-time": "2026-02-10T14:36:13+00:00"
     },
     {
       "name": "composer/semver",
@@ -810,7 +811,8 @@
       "support": {
         "source": "https://github.com/protocolbuffers/protobuf-php/tree/v5.35.1"
       },
-      "time": "2026-06-11T21:19:23+00:00"
+      "time": "2026-06-11T21:19:23+00:00",
+      "published-time": "2026-06-11T21:19:28+00:00"
     },
     {
       "name": "graham-campbell/result-type",
@@ -1588,16 +1590,16 @@
     },
     {
       "name": "lsr/core",
-      "version": "0.7.5",
+      "version": "0.7.7",
       "source": {
         "type": "git",
         "url": "https://github.com/Heroyt/lsr-core.git",
-        "reference": "ec69507df6ab5a4431fe3db1af82e296fb280fc5"
+        "reference": "0307a5a6c424dc82b3a42a29d5541aacab609d4b"
       },
       "dist": {
         "type": "zip",
-        "url": "https://api.github.com/repos/Heroyt/lsr-core/zipball/ec69507df6ab5a4431fe3db1af82e296fb280fc5",
-        "reference": "ec69507df6ab5a4431fe3db1af82e296fb280fc5",
+        "url": "https://api.github.com/repos/Heroyt/lsr-core/zipball/0307a5a6c424dc82b3a42a29d5541aacab609d4b",
+        "reference": "0307a5a6c424dc82b3a42a29d5541aacab609d4b",
         "shasum": ""
       },
       "require": {
@@ -1610,10 +1612,10 @@
         "latte/latte": "^3.0.24",
         "lsr/caching": "^0.3",
         "lsr/db": "^0.3",
-        "lsr/interfaces": "^0.3.16",
+        "lsr/interfaces": "^0.3.24",
         "lsr/logging": "^0.3",
         "lsr/orm": "^0.3 || ^0.4",
-        "lsr/request": "^0.3",
+        "lsr/request": "^0.3.14",
         "lsr/routing": "^0.5 || ^0.6",
         "lsr/serializer": "^0.3",
         "lsr/translations": "^0.1 || ^0.2",
@@ -1683,10 +1685,10 @@
       ],
       "description": "Laser framework core.",
       "support": {
-        "source": "https://github.com/Heroyt/lsr-core/tree/v0.7.5",
+        "source": "https://github.com/Heroyt/lsr-core/tree/v0.7.7",
         "issues": "https://github.com/Heroyt/lsr-core/issues"
       },
-      "time": "2026-12-22T10:27:55+00:00"
+      "time": "2026-12-26T10:55:16+00:00"
     },
     {
       "name": "lsr/cqrs",
@@ -2018,16 +2020,16 @@
     },
     {
       "name": "lsr/interfaces",
-      "version": "0.3.23",
+      "version": "0.3.24",
       "source": {
         "type": "git",
         "url": "https://github.com/Heroyt/lsr-interfaces.git",
-        "reference": "b9a8a0fc01cd6089a69ba3cfc5b557461d097582"
+        "reference": "b59a3852c57f0c98810b53d91fc2cda6a06d3b5d"
       },
       "dist": {
         "type": "zip",
-        "url": "https://api.github.com/repos/Heroyt/lsr-interfaces/zipball/b9a8a0fc01cd6089a69ba3cfc5b557461d097582",
-        "reference": "b9a8a0fc01cd6089a69ba3cfc5b557461d097582",
+        "url": "https://api.github.com/repos/Heroyt/lsr-interfaces/zipball/b59a3852c57f0c98810b53d91fc2cda6a06d3b5d",
+        "reference": "b59a3852c57f0c98810b53d91fc2cda6a06d3b5d",
         "shasum": ""
       },
       "require": {
@@ -2076,10 +2078,10 @@
       ],
       "description": "Laser framework core - Interfaces.",
       "support": {
-        "source": "https://github.com/Heroyt/lsr-interfaces/tree/v0.3.23",
+        "source": "https://github.com/Heroyt/lsr-interfaces/tree/v0.3.24",
         "issues": "https://github.com/Heroyt/lsr-interfaces/issues"
       },
-      "time": "2026-12-15T21:49:22+00:00"
+      "time": "2026-12-22T12:17:30+00:00"
     },
     {
       "name": "lsr/laser-liga-api",
@@ -2656,16 +2658,16 @@
     },
     {
       "name": "lsr/request",
-      "version": "0.3.13",
+      "version": "0.3.14",
       "source": {
         "type": "git",
         "url": "https://github.com/Heroyt/lsr-requests.git",
-        "reference": "6f72e7eea4cb348d59f61e2f3eac02d691a6e221"
+        "reference": "8481fb71334fe839d2f327a0dcb066f22729c0de"
       },
       "dist": {
         "type": "zip",
-        "url": "https://api.github.com/repos/Heroyt/lsr-requests/zipball/6f72e7eea4cb348d59f61e2f3eac02d691a6e221",
-        "reference": "6f72e7eea4cb348d59f61e2f3eac02d691a6e221",
+        "url": "https://api.github.com/repos/Heroyt/lsr-requests/zipball/8481fb71334fe839d2f327a0dcb066f22729c0de",
+        "reference": "8481fb71334fe839d2f327a0dcb066f22729c0de",
         "shasum": ""
       },
       "require": {
@@ -2736,23 +2738,23 @@
       ],
       "description": "Laser framework core - Requests.",
       "support": {
-        "source": "https://github.com/Heroyt/lsr-requests/tree/v0.3.13",
+        "source": "https://github.com/Heroyt/lsr-requests/tree/v0.3.14",
         "issues": "https://github.com/Heroyt/lsr-requests/issues"
       },
-      "time": "2026-12-22T10:00:08+00:00"
+      "time": "2026-12-26T10:55:16+00:00"
     },
     {
       "name": "lsr/roadrunner",
-      "version": "0.1.23",
+      "version": "0.1.24",
       "source": {
         "type": "git",
         "url": "https://github.com/Heroyt/lsr-roadrunner.git",
-        "reference": "71dcc51a75c698ce5627a7d75c811d3e5089d132"
+        "reference": "4a6864e6d02d18ef3f484cc3baa87d99587dde52"
       },
       "dist": {
         "type": "zip",
-        "url": "https://api.github.com/repos/Heroyt/lsr-roadrunner/zipball/71dcc51a75c698ce5627a7d75c811d3e5089d132",
-        "reference": "71dcc51a75c698ce5627a7d75c811d3e5089d132",
+        "url": "https://api.github.com/repos/Heroyt/lsr-roadrunner/zipball/4a6864e6d02d18ef3f484cc3baa87d99587dde52",
+        "reference": "4a6864e6d02d18ef3f484cc3baa87d99587dde52",
         "shasum": ""
       },
       "require": {
@@ -2838,10 +2840,10 @@
       ],
       "description": "Laser framework roadrunner connection.",
       "support": {
-        "source": "https://github.com/Heroyt/lsr-roadrunner/tree/v0.1.23",
+        "source": "https://github.com/Heroyt/lsr-roadrunner/tree/v0.1.24",
         "issues": "https://github.com/Heroyt/lsr-roadrunner/issues"
       },
-      "time": "2026-12-21T21:57:36+00:00"
+      "time": "2026-12-26T10:57:21+00:00"
     },
     {
       "name": "lsr/routing",
@@ -5531,7 +5533,8 @@
       "support": {
         "source": "https://github.com/php-fig/log/tree/3.0.2"
       },
-      "time": "2024-09-11T13:17:53+00:00"
+      "time": "2024-09-11T13:17:53+00:00",
+      "published-time": "2024-09-11T13:21:14+00:00"
     },
     {
       "name": "ralouphie/getallheaders",
@@ -5651,7 +5654,8 @@
         "issues": "https://github.com/ramsey/collection/issues",
         "source": "https://github.com/ramsey/collection/tree/2.1.1"
       },
-      "time": "2025-03-22T05:38:12+00:00"
+      "time": "2025-03-22T05:38:12+00:00",
+      "published-time": "2025-03-22T05:39:22+00:00"
     },
     {
       "name": "ramsey/uuid",
@@ -5729,20 +5733,21 @@
         "issues": "https://github.com/ramsey/uuid/issues",
         "source": "https://github.com/ramsey/uuid/tree/4.9.2"
       },
-      "time": "2025-12-14T04:43:48+00:00"
+      "time": "2025-12-14T04:43:48+00:00",
+      "published-time": "2025-12-14T04:46:06+00:00"
     },
     {
-      "name": "roadrunner-php/roadrunner-api-dto",
-      "version": "v1.14.1",
+      "name": "roadrunner/api-dto",
+      "version": "v2.6.0",
       "source": {
         "type": "git",
         "url": "https://github.com/roadrunner-php/roadrunner-api-dto.git",
-        "reference": "a7664d4a4c451631fba7d5504fdf4f94a81a19c3"
+        "reference": "5d3f6089162ef39b017d349be4850589e9d91d60"
       },
       "dist": {
         "type": "zip",
-        "url": "https://api.github.com/repos/roadrunner-php/roadrunner-api-dto/zipball/a7664d4a4c451631fba7d5504fdf4f94a81a19c3",
-        "reference": "a7664d4a4c451631fba7d5504fdf4f94a81a19c3",
+        "url": "https://api.github.com/repos/roadrunner-php/roadrunner-api-dto/zipball/5d3f6089162ef39b017d349be4850589e9d91d60",
+        "reference": "5d3f6089162ef39b017d349be4850589e9d91d60",
         "shasum": ""
       },
       "require": {
@@ -5750,7 +5755,14 @@
         "php": "^8.1"
       },
       "conflict": {
-        "temporal/sdk": "<2.9.0"
+        "temporal/sdk": "<2.20"
+      },
+      "replace": {
+        "roadrunner-php/roadrunner-api-dto": "self.version"
+      },
+      "require-dev": {
+        "llm/skills": "^1.14",
+        "roxblnfk/unpoly": "^1.8"
       },
       "suggest": {
         "google/common-protos": "Required for Temporal API"
@@ -5769,26 +5781,34 @@
       ],
       "authors": [
         {
-          "name": "Pavel Butchnev (butschster)",
-          "email": "pavel.buchnev@spiralscout.com"
+          "name": "Pavel Buchnev",
+          "homepage": "https://github.com/butschster"
         },
         {
-          "name": "Aleksei Gagarin (roxblnfk)",
-          "email": "alexey.gagarin@spiralscout.com"
+          "name": "Aleksei Gagarin",
+          "homepage": "https://github.com/roxblnfk"
         },
         {
           "name": "RoadRunner Community",
           "homepage": "https://github.com/roadrunner-server/roadrunner/graphs/contributors"
         }
       ],
-      "description": "RoadRunner PHP API",
-      "homepage": "https://roadrunner.dev",
+      "description": "Pre-generated PHP DTOs for the RoadRunner API protocol buffers, used to make RPC calls to the RoadRunner server",
+      "homepage": "https://roadrunner.dev/",
+      "keywords": [
+        "api",
+        "dto",
+        "protobuf",
+        "roadrunner",
+        "rpc",
+        "temporal"
+      ],
       "support": {
-        "chat": "https://discord.gg/V6EK4he",
+        "chat": "https://discord.gg/spiralphp",
         "docs": "https://docs.roadrunner.dev",
         "forum": "https://forum.roadrunner.dev",
         "issues": "https://github.com/roadrunner-server/roadrunner/issues",
-        "source": "https://github.com/roadrunner-php/roadrunner-api-dto/tree/v1.14.1"
+        "source": "https://github.com/roadrunner-php/roadrunner-api-dto"
       },
       "funding": [
         {
@@ -5796,44 +5816,47 @@
           "type": "github"
         }
       ],
-      "time": "2026-02-28T14:55:02+00:00"
+      "time": "2026-12-16T17:23:09+00:00",
+      "published-time": "2026-12-16T17:23:22+00:00"
     },
     {
-      "name": "spiral/goridge",
-      "version": "4.2.2",
+      "name": "roadrunner/goridge",
+      "version": "4.6.0",
       "source": {
         "type": "git",
         "url": "https://github.com/roadrunner-php/goridge.git",
-        "reference": "a14454ce6c9cfcec76bbd283292c25fb33fc5a43"
+        "reference": "887bd3a6f89a0b95252db608856d33d7a1284406"
       },
       "dist": {
         "type": "zip",
-        "url": "https://api.github.com/repos/roadrunner-php/goridge/zipball/a14454ce6c9cfcec76bbd283292c25fb33fc5a43",
-        "reference": "a14454ce6c9cfcec76bbd283292c25fb33fc5a43",
+        "url": "https://api.github.com/repos/roadrunner-php/goridge/zipball/887bd3a6f89a0b95252db608856d33d7a1284406",
+        "reference": "887bd3a6f89a0b95252db608856d33d7a1284406",
         "shasum": ""
       },
       "require": {
         "ext-json": "*",
         "ext-sockets": "*",
-        "php": ">=8.1",
-        "spiral/roadrunner": "^2023 || ^2024.1 || ^2025.1"
+        "php": ">=8.2",
+        "roadrunner/roadrunner": "^3.0"
+      },
+      "replace": {
+        "spiral/goridge": "self.version"
       },
       "require-dev": {
-        "google/protobuf": "^3.22 || ^4.0",
-        "infection/infection": "^0.29.0",
+        "google/protobuf": "^3.22 || ^4.0 || ^5.0",
         "jetbrains/phpstorm-attributes": "^1.0",
-        "phpunit/phpunit": "^10.5.45",
+        "llm/skills": "^1.14",
+        "roxblnfk/unpoly": "^1.8",
         "rybakit/msgpack": "^0.7",
-        "spiral/code-style": "*",
-        "vimeo/psalm": "^6.0"
+        "spiral/code-style": "^2.3.1",
+        "testo/testo": "^0.10.55",
+        "vimeo/psalm": "^6 || ^7"
       },
       "suggest": {
-        "ext-msgpack": "MessagePack codec support",
         "ext-protobuf": "Protobuf codec support",
-        "google/protobuf": "(^3.0) Protobuf codec support",
-        "rybakit/msgpack": "(^0.7) MessagePack codec support"
+        "google/protobuf": "(^3.22 || ^4.0 || ^5.0) Protobuf codec support"
       },
-      "type": "goridge",
+      "type": "library",
       "autoload": {
         "psr-4": {
           "Spiral\\Goridge\\": "src"
@@ -5845,37 +5868,48 @@
       ],
       "authors": [
         {
-          "name": "Anton Titov (wolfy-j)",
-          "email": "wolfy-j@spiralscout.com"
+          "name": "Anton Titov",
+          "homepage": "https://github.com/wolfy-j"
         },
         {
           "name": "Valery Piashchynski",
           "homepage": "https://github.com/rustatian"
         },
         {
-          "name": "Aleksei Gagarin (roxblnfk)",
+          "name": "Aleksei Gagarin",
           "homepage": "https://github.com/roxblnfk"
         },
         {
-          "name": "Pavel Buchnev (butschster)",
-          "email": "pavel.buchnev@spiralscout.com"
+          "name": "Pavel Buchnev",
+          "homepage": "https://github.com/butschster"
         },
         {
-          "name": "Maksim Smakouz (msmakouz)",
-          "email": "maksim.smakouz@spiralscout.com"
+          "name": "Maksim Smakouz",
+          "homepage": "https://github.com/msmakouz"
         },
         {
           "name": "RoadRunner Community",
           "homepage": "https://github.com/roadrunner-server/roadrunner/graphs/contributors"
         }
       ],
-      "description": "High-performance PHP-to-Golang RPC bridge",
-      "homepage": "https://spiral.dev/",
+      "description": "High-performance PHP-to-Go IPC bridge: the RPC transport between PHP workers and the RoadRunner application server",
+      "homepage": "https://roadrunner.dev/",
+      "keywords": [
+        "Relay",
+        "Socket",
+        "golang",
+        "goridge",
+        "ipc",
+        "pipes",
+        "protobuf",
+        "roadrunner",
+        "rpc"
+      ],
       "support": {
         "chat": "https://discord.gg/V6EK4he",
-        "docs": "https://docs.roadrunner.dev",
+        "docs": "https://docs.roadrunner.dev/docs/php-worker/rpc",
         "issues": "https://github.com/roadrunner-server/roadrunner/issues",
-        "source": "https://github.com/roadrunner-php/goridge/tree/4.2.2"
+        "source": "https://github.com/roadrunner-php/goridge"
       },
       "funding": [
         {
@@ -5883,7 +5917,158 @@
           "type": "github"
         }
       ],
-      "time": "2026-05-11T11:29:46+00:00"
+      "time": "2026-10-19T08:41:25+00:00",
+      "published-time": "2026-10-19T08:41:39+00:00"
+    },
+    {
+      "name": "roadrunner/roadrunner",
+      "version": "v3.5.1",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/roadrunner-server/roadrunner.git",
+        "reference": "f98d2a4d4174ab90076cca8179f6ca85ebe845af"
+      },
+      "dist": {
+        "type": "zip",
+        "url": "https://api.github.com/repos/roadrunner-server/roadrunner/zipball/f98d2a4d4174ab90076cca8179f6ca85ebe845af",
+        "reference": "f98d2a4d4174ab90076cca8179f6ca85ebe845af",
+        "shasum": ""
+      },
+      "type": "metapackage",
+      "notification-url": "https://packagist.org/downloads/",
+      "license": [
+        "MIT"
+      ],
+      "authors": [
+        {
+          "name": "Anton Titov / Wolfy-J",
+          "email": "wolfy.jd@gmail.com"
+        },
+        {
+          "name": "Valery Piashchynski",
+          "homepage": "https://github.com/rustatian"
+        },
+        {
+          "name": "RoadRunner Community",
+          "homepage": "https://github.com/roadrunner-server/roadrunner/graphs/contributors"
+        }
+      ],
+      "description": "RoadRunner: High-performance PHP application server and process manager written in Go and powered with plugins",
+      "homepage": "https://roadrunner.dev/",
+      "support": {
+        "chat": "https://discord.gg/V6EK4he",
+        "docs": "https://docs.roadrunner.dev/",
+        "issues": "https://github.com/roadrunner-server/roadrunner/issues",
+        "source": "https://github.com/roadrunner-server/roadrunner/tree/v3.5.1"
+      },
+      "funding": [
+        {
+          "url": "https://github.com/sponsors/roadrunner-server",
+          "type": "github"
+        }
+      ],
+      "time": "2026-12-23T13:23:33+00:00",
+      "published-time": "2026-12-23T13:23:54+00:00"
+    },
+    {
+      "name": "roadrunner/worker",
+      "version": "v3.8.2",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/roadrunner-php/worker.git",
+        "reference": "35fcf09b55de68954e03dc727b710b963db9517d"
+      },
+      "dist": {
+        "type": "zip",
+        "url": "https://api.github.com/repos/roadrunner-php/worker/zipball/35fcf09b55de68954e03dc727b710b963db9517d",
+        "reference": "35fcf09b55de68954e03dc727b710b963db9517d",
+        "shasum": ""
+      },
+      "require": {
+        "composer-runtime-api": "^2.0",
+        "ext-json": "*",
+        "ext-sockets": "*",
+        "php": ">=8.2",
+        "psr/log": "^2.0 || ^3.0",
+        "roadrunner/goridge": "^4.5",
+        "roadrunner/roadrunner": "^3.0"
+      },
+      "replace": {
+        "spiral/roadrunner-worker": "self.version"
+      },
+      "require-dev": {
+        "buggregator/trap": "^1.13",
+        "jetbrains/phpstorm-attributes": "^1.0",
+        "llm/skills": "^1.14",
+        "mockery/mockery": "^1.6.7",
+        "roxblnfk/unpoly": "^1.8",
+        "spiral/code-style": "^2.3.1",
+        "testo/bridge-mockery": "^0.1.2",
+        "testo/testo": "^0.10.55",
+        "vimeo/psalm": "^6 || ^7"
+      },
+      "suggest": {
+        "roadrunner/cli": "Provides RoadRunner installation and management CLI tools"
+      },
+      "type": "library",
+      "autoload": {
+        "psr-4": {
+          "Spiral\\RoadRunner\\": "src"
+        }
+      },
+      "notification-url": "https://packagist.org/downloads/",
+      "license": [
+        "MIT"
+      ],
+      "authors": [
+        {
+          "name": "Anton Titov",
+          "homepage": "https://github.com/wolfy-j"
+        },
+        {
+          "name": "Valery Piashchynski",
+          "homepage": "https://github.com/rustatian"
+        },
+        {
+          "name": "Aleksei Gagarin",
+          "homepage": "https://github.com/roxblnfk"
+        },
+        {
+          "name": "Pavel Buchnev",
+          "homepage": "https://github.com/butschster"
+        },
+        {
+          "name": "Maksim Smakouz",
+          "homepage": "https://github.com/msmakouz"
+        },
+        {
+          "name": "RoadRunner Community",
+          "homepage": "https://github.com/roadrunner-server/roadrunner/graphs/contributors"
+        }
+      ],
+      "description": "Base PHP worker for the RoadRunner application server: receives payloads over Goridge, sends responses and manages the worker pool",
+      "homepage": "https://roadrunner.dev/",
+      "keywords": [
+        "application-server",
+        "goridge",
+        "long-running",
+        "roadrunner",
+        "worker"
+      ],
+      "support": {
+        "chat": "https://discord.gg/V6EK4he",
+        "docs": "https://docs.roadrunner.dev/docs/php-worker/worker",
+        "issues": "https://github.com/roadrunner-server/roadrunner/issues",
+        "source": "https://github.com/roadrunner-php/worker"
+      },
+      "funding": [
+        {
+          "url": "https://github.com/sponsors/roadrunner-server",
+          "type": "github"
+        }
+      ],
+      "time": "2026-10-19T08:47:25+00:00",
+      "published-time": "2026-10-19T08:47:35+00:00"
     },
     {
       "name": "spiral/roadrunner",
@@ -5932,46 +6117,58 @@
           "type": "github"
         }
       ],
-      "time": "2026-05-15T13:20:01+00:00"
+      "time": "2026-05-15T13:20:01+00:00",
+      "published-time": "2026-05-15T13:25:47+00:00"
     },
     {
       "name": "spiral/roadrunner-http",
-      "version": "v4.1.0",
+      "version": "v4.2.3",
       "source": {
         "type": "git",
         "url": "https://github.com/roadrunner-php/http.git",
-        "reference": "b69cf62dcab7d4b1945fef7b40339edd4fc016c8"
+        "reference": "342b518ff1204c1ddf093af1b399dfaf030190b4"
       },
       "dist": {
         "type": "zip",
-        "url": "https://api.github.com/repos/roadrunner-php/http/zipball/b69cf62dcab7d4b1945fef7b40339edd4fc016c8",
-        "reference": "b69cf62dcab7d4b1945fef7b40339edd4fc016c8",
+        "url": "https://api.github.com/repos/roadrunner-php/http/zipball/342b518ff1204c1ddf093af1b399dfaf030190b4",
+        "reference": "342b518ff1204c1ddf093af1b399dfaf030190b4",
         "shasum": ""
       },
       "require": {
         "ext-json": "*",
-        "php": ">=8.1",
+        "php": ">=8.2",
         "psr/http-factory": "^1.0.1",
         "psr/http-message": "^1.0.1 || ^2.0",
-        "roadrunner-php/roadrunner-api-dto": "^1.6",
-        "spiral/roadrunner": "^2023.3 || ^2024.1 || ^2025.1",
-        "spiral/roadrunner-worker": "^3.5",
+        "roadrunner/api-dto": "^2.1",
+        "roadrunner/roadrunner": "^3.0",
+        "roadrunner/worker": "^3.8",
         "symfony/polyfill-php83": "^1.29"
       },
       "require-dev": {
+        "bamarni/composer-bin-plugin": "^1.8",
         "jetbrains/phpstorm-attributes": "^1.0",
+        "llm/skills": "^1.14",
+        "mockery/mockery": "^1.6.12",
         "nyholm/psr7": "^1.3",
-        "phpunit/phpunit": "^10.5",
-        "spiral/code-style": "^2.3",
+        "roxblnfk/unpoly": "^1.8",
         "spiral/dumper": "^3.3",
         "symfony/process": "^6.2 || ^7.0",
-        "vimeo/psalm": "^6.13"
+        "testo/bridge-infection": "^0.1.9",
+        "testo/bridge-mockery": "^0.1.2",
+        "testo/testo": "^0.10.55"
       },
       "suggest": {
         "ext-protobuf": "Provides Protocol Buffers support. Without it, performance will be lower.",
-        "spiral/roadrunner-cli": "Provides RoadRunner installation and management CLI tools"
+        "roadrunner/cli": "Provides RoadRunner installation and management CLI tools"
       },
       "type": "library",
+      "extra": {
+        "bamarni-bin": {
+          "bin-links": true,
+          "forward-command": false,
+          "target-directory": "vendor-bin"
+        }
+      },
       "autoload": {
         "psr-4": {
           "Spiral\\RoadRunner\\Http\\": "src"
@@ -5983,38 +6180,46 @@
       ],
       "authors": [
         {
-          "name": "Anton Titov (wolfy-j)",
-          "email": "wolfy-j@spiralscout.com"
+          "name": "Anton Titov",
+          "homepage": "https://github.com/wolfy-j"
         },
         {
           "name": "Valery Piashchynski",
           "homepage": "https://github.com/rustatian"
         },
         {
-          "name": "Aleksei Gagarin (roxblnfk)",
+          "name": "Aleksei Gagarin",
           "homepage": "https://github.com/roxblnfk"
         },
         {
-          "name": "Pavel Buchnev (butschster)",
-          "email": "pavel.buchnev@spiralscout.com"
+          "name": "Pavel Buchnev",
+          "homepage": "https://github.com/butschster"
         },
         {
-          "name": "Maksim Smakouz (msmakouz)",
-          "email": "maksim.smakouz@spiralscout.com"
+          "name": "Maksim Smakouz",
+          "homepage": "https://github.com/msmakouz"
         },
         {
           "name": "RoadRunner Community",
           "homepage": "https://github.com/roadrunner-server/roadrunner/graphs/contributors"
         }
       ],
-      "description": "RoadRunner: HTTP and PSR-7 worker",
-      "homepage": "https://spiral.dev/",
+      "description": "PSR-7 HTTP worker for the RoadRunner application server",
+      "homepage": "https://roadrunner.dev/",
+      "keywords": [
+        "http",
+        "psr-17",
+        "psr-7",
+        "roadrunner",
+        "server",
+        "worker"
+      ],
       "support": {
-        "chat": "https://discord.gg/V6EK4he",
-        "docs": "https://docs.roadrunner.dev",
+        "chat": "https://discord.gg/spiralphp",
+        "docs": "https://docs.roadrunner.dev/docs/http/http",
         "forum": "https://forum.roadrunner.dev/",
         "issues": "https://github.com/roadrunner-server/roadrunner/issues",
-        "source": "https://github.com/roadrunner-php/http/tree/v4.1.0"
+        "source": "https://github.com/roadrunner-php/http"
       },
       "funding": [
         {
@@ -6022,38 +6227,51 @@
           "type": "github"
         }
       ],
-      "time": "2026-02-26T11:41:09+00:00"
+      "time": "2026-12-16T12:14:45+00:00",
+      "published-time": "2026-12-16T12:14:58+00:00"
     },
     {
       "name": "spiral/roadrunner-jobs",
-      "version": "v4.7.0",
+      "version": "4.10.0",
       "source": {
         "type": "git",
         "url": "https://github.com/roadrunner-php/jobs.git",
-        "reference": "cfa65cacc49d6686da8045b0f3ee6b0d26aab5f8"
+        "reference": "44ebfc38caa0cf62b0ad0387232412f1b12d7f93"
       },
       "dist": {
         "type": "zip",
-        "url": "https://api.github.com/repos/roadrunner-php/jobs/zipball/cfa65cacc49d6686da8045b0f3ee6b0d26aab5f8",
-        "reference": "cfa65cacc49d6686da8045b0f3ee6b0d26aab5f8",
+        "url": "https://api.github.com/repos/roadrunner-php/jobs/zipball/44ebfc38caa0cf62b0ad0387232412f1b12d7f93",
+        "reference": "44ebfc38caa0cf62b0ad0387232412f1b12d7f93",
         "shasum": ""
       },
       "require": {
         "ext-json": "*",
-        "php": ">=8.1",
-        "ramsey/uuid": "^3 || ^4",
-        "roadrunner-php/roadrunner-api-dto": "^1.0",
-        "spiral/goridge": "^4.0",
-        "spiral/roadrunner": "^2024.2 || ^2025.1",
-        "spiral/roadrunner-worker": "^3.0"
+        "php": ">=8.2",
+        "ramsey/uuid": "^4",
+        "roadrunner/api-dto": "^2.1",
+        "roadrunner/goridge": "^4.5",
+        "roadrunner/roadrunner": "^3.4",
+        "roadrunner/worker": "^3.8"
       },
       "require-dev": {
-        "google/protobuf": "^3.17 || ^4.0",
-        "phpunit/phpunit": "^10.0",
-        "roave/security-advisories": "dev-master",
-        "vimeo/psalm": ">=5.8"
+        "bamarni/composer-bin-plugin": "^1.8",
+        "buggregator/trap": "^1.26",
+        "google/protobuf": "^4.31 || ^5.34",
+        "llm/skills": "^1.14",
+        "mockery/mockery": "^1.6",
+        "roxblnfk/unpoly": "^1.8",
+        "testo/bridge-infection": "^0.1.9",
+        "testo/bridge-mockery": "^0.1.2",
+        "testo/testo": "^0.10.55"
       },
       "type": "library",
+      "extra": {
+        "bamarni-bin": {
+          "bin-links": true,
+          "forward-command": false,
+          "target-directory": "vendor-bin"
+        }
+      },
       "autoload": {
         "psr-4": {
           "Spiral\\RoadRunner\\Jobs\\": "src"
@@ -6065,38 +6283,48 @@
       ],
       "authors": [
         {
-          "name": "Anton Titov (wolfy-j)",
-          "email": "wolfy-j@spiralscout.com"
+          "name": "Anton Titov",
+          "homepage": "https://github.com/wolfy-j"
         },
         {
-          "name": "Pavel Buchnev (butschster)",
-          "email": "pavel.buchnev@spiralscout.com"
+          "name": "Pavel Buchnev",
+          "homepage": "https://github.com/butschster"
         },
         {
-          "name": "Aleksei Gagarin (roxblnfk)",
-          "email": "alexey.gagarin@spiralscout.com"
+          "name": "Aleksei Gagarin",
+          "homepage": "https://github.com/roxblnfk"
         },
         {
-          "name": "Maksim Smakouz (msmakouz)",
-          "email": "maksim.smakouz@spiralscout.com"
+          "name": "Maksim Smakouz",
+          "homepage": "https://github.com/msmakouz"
         },
         {
-          "name": "Kirill Nesmeyanov (SerafimArts)",
-          "email": "kirill.nesmeyanov@spiralscout.com"
+          "name": "Kirill Nesmeyanov",
+          "homepage": "https://github.com/SerafimArts"
         },
         {
           "name": "RoadRunner Community",
-          "homepage": "https://github.com/spiral/roadrunner/graphs/contributors"
+          "homepage": "https://github.com/roadrunner-server/roadrunner/graphs/contributors"
         }
       ],
-      "description": "RoadRunner Queues (Jobs) plugin API library",
+      "description": "PHP API for the RoadRunner Jobs (queues) plugin: manage pipelines, push tasks and consume them in workers",
       "homepage": "https://roadrunner.dev/",
+      "keywords": [
+        "AMQP",
+        "jobs",
+        "kafka",
+        "nats",
+        "queue",
+        "roadrunner",
+        "sdk",
+        "sqs"
+      ],
       "support": {
-        "chat": "https://discord.gg/V6EK4he",
-        "docs": "https://docs.roadrunner.dev",
+        "chat": "https://discord.gg/spiralphp",
+        "docs": "https://docs.roadrunner.dev/docs/queues-and-jobs/overview-queues",
         "forum": "https://forum.roadrunner.dev/",
-        "issues": "https://github.com/roadrunner-server/roadrunner/issues",
-        "source": "https://github.com/roadrunner-php/jobs/tree/v4.7.0"
+        "issues": "https://github.com/roadrunner-php/jobs/issues",
+        "source": "https://github.com/roadrunner-php/jobs"
       },
       "funding": [
         {
@@ -6104,7 +6332,8 @@
           "type": "github"
         }
       ],
-      "time": "2025-11-05T06:37:16+00:00"
+      "time": "2026-12-06T13:03:00+00:00",
+      "published-time": "2026-12-06T13:03:17+00:00"
     },
     {
       "name": "spiral/roadrunner-metrics",
@@ -6263,91 +6492,6 @@
         }
       ],
       "time": "2025-06-23T08:28:39+00:00"
-    },
-    {
-      "name": "spiral/roadrunner-worker",
-      "version": "v3.6.2",
-      "source": {
-        "type": "git",
-        "url": "https://github.com/roadrunner-php/worker.git",
-        "reference": "8d9905b1e6677f34ff8623893f35b5e2fa828e37"
-      },
-      "dist": {
-        "type": "zip",
-        "url": "https://api.github.com/repos/roadrunner-php/worker/zipball/8d9905b1e6677f34ff8623893f35b5e2fa828e37",
-        "reference": "8d9905b1e6677f34ff8623893f35b5e2fa828e37",
-        "shasum": ""
-      },
-      "require": {
-        "composer-runtime-api": "^2.0",
-        "ext-json": "*",
-        "ext-sockets": "*",
-        "php": ">=8.1",
-        "psr/log": "^2.0 || ^3.0",
-        "spiral/goridge": "^4.1.0",
-        "spiral/roadrunner": "^2023.1 || ^2024.1 || ^2025.1"
-      },
-      "require-dev": {
-        "buggregator/trap": "^1.13",
-        "jetbrains/phpstorm-attributes": "^1.0",
-        "phpunit/phpunit": "^10.5.45",
-        "spiral/code-style": "^2.2",
-        "vimeo/psalm": "^6.0"
-      },
-      "suggest": {
-        "spiral/roadrunner-cli": "Provides RoadRunner installation and management CLI tools"
-      },
-      "type": "library",
-      "autoload": {
-        "psr-4": {
-          "Spiral\\RoadRunner\\": "src"
-        }
-      },
-      "notification-url": "https://packagist.org/downloads/",
-      "license": [
-        "MIT"
-      ],
-      "authors": [
-        {
-          "name": "Anton Titov (wolfy-j)",
-          "email": "wolfy-j@spiralscout.com"
-        },
-        {
-          "name": "Valery Piashchynski",
-          "homepage": "https://github.com/rustatian"
-        },
-        {
-          "name": "Aleksei Gagarin (roxblnfk)",
-          "homepage": "https://github.com/roxblnfk"
-        },
-        {
-          "name": "Pavel Buchnev (butschster)",
-          "email": "pavel.buchnev@spiralscout.com"
-        },
-        {
-          "name": "Maksim Smakouz (msmakouz)",
-          "email": "maksim.smakouz@spiralscout.com"
-        },
-        {
-          "name": "RoadRunner Community",
-          "homepage": "https://github.com/roadrunner-server/roadrunner/graphs/contributors"
-        }
-      ],
-      "description": "RoadRunner: PHP worker",
-      "homepage": "https://spiral.dev/",
-      "support": {
-        "chat": "https://discord.gg/V6EK4he",
-        "docs": "https://docs.roadrunner.dev",
-        "issues": "https://github.com/roadrunner-server/roadrunner/issues",
-        "source": "https://github.com/roadrunner-php/worker/tree/v3.6.2"
-      },
-      "funding": [
-        {
-          "url": "https://github.com/sponsors/roadrunner-server",
-          "type": "github"
-        }
-      ],
-      "time": "2025-05-05T12:34:50+00:00"
     },
     {
       "name": "symfony/clock",
@@ -6912,7 +7056,8 @@
           "type": "tidelift"
         }
       ],
-      "time": "2026-05-26T05:58:03+00:00"
+      "time": "2026-05-26T05:58:03+00:00",
+      "published-time": "2026-05-26T13:40:30+00:00"
     },
     {
       "name": "symfony/polyfill-intl-normalizer",
@@ -6997,7 +7142,8 @@
           "type": "tidelift"
         }
       ],
-      "time": "2026-05-25T13:48:31+00:00"
+      "time": "2026-05-25T13:48:31+00:00",
+      "published-time": "2026-05-25T15:14:58+00:00"
     },
     {
       "name": "symfony/polyfill-mbstring",
@@ -7400,23 +7546,23 @@
     },
     {
       "name": "symfony/property-info",
-      "version": "v7.4.8",
+      "version": "v7.4.27",
       "source": {
         "type": "git",
         "url": "https://github.com/symfony/property-info.git",
-        "reference": "ac5e82528b986c4f7cfccbf7764b5d2e824d6175"
+        "reference": "000615cef2e84f78e59865010f58c2bb66424356"
       },
       "dist": {
         "type": "zip",
-        "url": "https://api.github.com/repos/symfony/property-info/zipball/ac5e82528b986c4f7cfccbf7764b5d2e824d6175",
-        "reference": "ac5e82528b986c4f7cfccbf7764b5d2e824d6175",
+        "url": "https://api.github.com/repos/symfony/property-info/zipball/000615cef2e84f78e59865010f58c2bb66424356",
+        "reference": "000615cef2e84f78e59865010f58c2bb66424356",
         "shasum": ""
       },
       "require": {
         "php": ">=8.2",
         "symfony/deprecation-contracts": "^2.5|^3",
         "symfony/string": "^6.4|^7.0|^8.0",
-        "symfony/type-info": "^7.4.7|^8.0.7"
+        "symfony/type-info": "^7.4.26|~8.1.14|^8.2.1"
       },
       "conflict": {
         "phpdocumentor/reflection-docblock": "<5.2|>=7",
@@ -7466,7 +7612,7 @@
         "validator"
       ],
       "support": {
-        "source": "https://github.com/symfony/property-info/tree/v7.4.8"
+        "source": "https://github.com/symfony/property-info/tree/v7.4.27"
       },
       "funding": [
         {
@@ -7486,7 +7632,8 @@
           "type": "tidelift"
         }
       ],
-      "time": "2026-03-24T13:12:05+00:00"
+      "time": "2026-12-15T16:44:32+00:00",
+      "published-time": "2026-12-16T08:29:54+00:00"
     },
     {
       "name": "symfony/scheduler",
@@ -7579,16 +7726,16 @@
     },
     {
       "name": "symfony/serializer",
-      "version": "v8.1.0",
+      "version": "v8.1.15",
       "source": {
         "type": "git",
         "url": "https://github.com/symfony/serializer.git",
-        "reference": "d101886195c5f772cf7033641fe9c40c3e3969e1"
+        "reference": "d3c6a59688ad81cf4d5e3837b7111adb3e9563e4"
       },
       "dist": {
         "type": "zip",
-        "url": "https://api.github.com/repos/symfony/serializer/zipball/d101886195c5f772cf7033641fe9c40c3e3969e1",
-        "reference": "d101886195c5f772cf7033641fe9c40c3e3969e1",
+        "url": "https://api.github.com/repos/symfony/serializer/zipball/d3c6a59688ad81cf4d5e3837b7111adb3e9563e4",
+        "reference": "d3c6a59688ad81cf4d5e3837b7111adb3e9563e4",
         "shasum": ""
       },
       "require": {
@@ -7600,7 +7747,7 @@
         "phpdocumentor/reflection-docblock": "<5.2|>=7",
         "phpdocumentor/type-resolver": "<1.5.1",
         "symfony/property-access": "<8.1",
-        "symfony/property-info": "<7.4",
+        "symfony/property-info": "<7.4.15",
         "symfony/type-info": "<7.4"
       },
       "require-dev": {
@@ -7619,7 +7766,7 @@
         "symfony/messenger": "^7.4|^8.0",
         "symfony/mime": "^7.4|^8.0",
         "symfony/property-access": "^8.1",
-        "symfony/property-info": "^7.4|^8.0",
+        "symfony/property-info": "^7.4.15|~8.0.15|^8.1.2",
         "symfony/translation-contracts": "^2.5|^3",
         "symfony/type-info": "^7.4|^8.0",
         "symfony/uid": "^7.4|^8.0",
@@ -7654,7 +7801,7 @@
       "description": "Handles serializing and deserializing data structures, including object graphs, into array structures or other formats like XML and JSON.",
       "homepage": "https://symfony.com",
       "support": {
-        "source": "https://github.com/symfony/serializer/tree/v8.1.0"
+        "source": "https://github.com/symfony/serializer/tree/v8.1.15"
       },
       "funding": [
         {
@@ -7674,7 +7821,8 @@
           "type": "tidelift"
         }
       ],
-      "time": "2026-05-29T05:06:50+00:00"
+      "time": "2026-12-15T18:49:40+00:00",
+      "published-time": "2026-12-16T08:34:28+00:00"
     },
     {
       "name": "symfony/service-contracts",
@@ -7852,20 +8000,21 @@
           "type": "tidelift"
         }
       ],
-      "time": "2026-05-29T05:06:50+00:00"
+      "time": "2026-05-29T05:06:50+00:00",
+      "published-time": "2026-05-29T08:52:44+00:00"
     },
     {
       "name": "symfony/type-info",
-      "version": "v8.1.0",
+      "version": "v8.1.14",
       "source": {
         "type": "git",
         "url": "https://github.com/symfony/type-info.git",
-        "reference": "9f24df8a79781b9b9f030fea7dfd2f3bd1e7e7e7"
+        "reference": "b9a6dad93c9b3bc61fe3f0324250f842ffc30b42"
       },
       "dist": {
         "type": "zip",
-        "url": "https://api.github.com/repos/symfony/type-info/zipball/9f24df8a79781b9b9f030fea7dfd2f3bd1e7e7e7",
-        "reference": "9f24df8a79781b9b9f030fea7dfd2f3bd1e7e7e7",
+        "url": "https://api.github.com/repos/symfony/type-info/zipball/b9a6dad93c9b3bc61fe3f0324250f842ffc30b42",
+        "reference": "b9a6dad93c9b3bc61fe3f0324250f842ffc30b42",
         "shasum": ""
       },
       "require": {
@@ -7914,7 +8063,7 @@
         "type"
       ],
       "support": {
-        "source": "https://github.com/symfony/type-info/tree/v8.1.0"
+        "source": "https://github.com/symfony/type-info/tree/v8.1.14"
       },
       "funding": [
         {
@@ -7934,20 +8083,21 @@
           "type": "tidelift"
         }
       ],
-      "time": "2026-05-29T05:06:50+00:00"
+      "time": "2026-12-08T15:33:24+00:00",
+      "published-time": "2026-12-10T12:15:04+00:00"
     },
     {
       "name": "symfony/yaml",
-      "version": "v8.1.0",
+      "version": "v8.1.15",
       "source": {
         "type": "git",
         "url": "https://github.com/symfony/yaml.git",
-        "reference": "efb42bd2c6f4f3ccfd4683583449938b5fc146b0"
+        "reference": "803d7c676f713d9ab1b6f2f2c7bde84213b0e33a"
       },
       "dist": {
         "type": "zip",
-        "url": "https://api.github.com/repos/symfony/yaml/zipball/efb42bd2c6f4f3ccfd4683583449938b5fc146b0",
-        "reference": "efb42bd2c6f4f3ccfd4683583449938b5fc146b0",
+        "url": "https://api.github.com/repos/symfony/yaml/zipball/803d7c676f713d9ab1b6f2f2c7bde84213b0e33a",
+        "reference": "803d7c676f713d9ab1b6f2f2c7bde84213b0e33a",
         "shasum": ""
       },
       "require": {
@@ -7990,7 +8140,7 @@
       "description": "Loads and dumps YAML files",
       "homepage": "https://symfony.com",
       "support": {
-        "source": "https://github.com/symfony/yaml/tree/v8.1.0"
+        "source": "https://github.com/symfony/yaml/tree/v8.1.15"
       },
       "funding": [
         {
@@ -8010,7 +8160,8 @@
           "type": "tidelift"
         }
       ],
-      "time": "2026-05-29T05:06:50+00:00"
+      "time": "2026-12-16T07:51:08+00:00",
+      "published-time": "2026-12-16T08:33:47+00:00"
     },
     {
       "name": "tbachert/spi",
@@ -12886,16 +13037,16 @@
     },
     {
       "name": "symfony/filesystem",
-      "version": "v8.1.0",
+      "version": "v8.1.15",
       "source": {
         "type": "git",
         "url": "https://github.com/symfony/filesystem.git",
-        "reference": "99aec13b82b4967ec5088222c4a3ecca955949c2"
+        "reference": "b7c5246204a78326afd94d85e0b71eb0c28cb01e"
       },
       "dist": {
         "type": "zip",
-        "url": "https://api.github.com/repos/symfony/filesystem/zipball/99aec13b82b4967ec5088222c4a3ecca955949c2",
-        "reference": "99aec13b82b4967ec5088222c4a3ecca955949c2",
+        "url": "https://api.github.com/repos/symfony/filesystem/zipball/b7c5246204a78326afd94d85e0b71eb0c28cb01e",
+        "reference": "b7c5246204a78326afd94d85e0b71eb0c28cb01e",
         "shasum": ""
       },
       "require": {
@@ -12933,7 +13084,7 @@
       "description": "Provides basic utilities for the filesystem",
       "homepage": "https://symfony.com",
       "support": {
-        "source": "https://github.com/symfony/filesystem/tree/v8.1.0"
+        "source": "https://github.com/symfony/filesystem/tree/v8.1.15"
       },
       "funding": [
         {
@@ -12953,7 +13104,8 @@
           "type": "tidelift"
         }
       ],
-      "time": "2026-05-29T05:06:50+00:00"
+      "time": "2026-12-15T14:03:04+00:00",
+      "published-time": "2026-12-16T08:34:20+00:00"
     },
     {
       "name": "symfony/options-resolver",
@@ -13104,7 +13256,8 @@
           "type": "tidelift"
         }
       ],
-      "time": "2026-05-26T12:45:58+00:00"
+      "time": "2026-05-26T12:45:58+00:00",
+      "published-time": "2026-05-26T13:40:34+00:00"
     },
     {
       "name": "symfony/polyfill-php84",

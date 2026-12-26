@@ -285,6 +285,40 @@ final class MigrateGamesCommandTest extends TestCase
     }
 
     #[Test]
+    public function a_delta_run_leaves_a_game_with_a_group_taken_over_alone_until_its_group_changes(): void {
+        DB::query('ALTER TABLE [evo5_games] DROP INDEX [start], ADD INDEX [start] ([start])');
+        $groups = [];
+        try {
+            foreach (['Migration test', 'Other'] as $name) {
+                DB::insert('game_groups', ['name' => $name, 'created_at' => '2026-12-01 10:00:00']);
+                $groups[] = DB::getInsertId();
+            }
+            $this->store('evo5', self::TEAM_GAME);
+            $older = (int) DB::query('SELECT MAX([id_game]) FROM [evo5_games]')->fetchSingle();
+            DB::update('evo5_games', ['id_group' => null], ['[id_game] = %i', $older]);
+            $this->storeCopy($older, 'migration-copy', ['id_group' => $groups[0]]);
+            $options = ['--write' => true, '--mode-mapping' => $this->mapping, '--system' => 'evo5'];
+            $group = static fn (): int => (int) DB::query("SELECT [g.group_id] FROM [game_legacy_ids] [m] JOIN [games] [g] ON [g.id] = [m.id] WHERE [m.entity] = 'game' AND [m.legacy_id] = %i", $older)->fetchSingle();
+            $this->run_($options);
+            self::assertSame($groups[0], $group());
+
+            foreach (['first', 'second'] as $run) {
+                $delta = $this->run_($options + ['--delta' => true]);
+                self::assertStringContainsString('evo5 changed games: read 0', $delta->getDisplay(), $run);
+            }
+
+            DB::update('evo5_games', ['id_group' => $groups[1]], ['[id_game] = %i', $older]);
+            $changed = $this->run_($options + ['--delta' => true]);
+            self::assertStringContainsString('evo5 changed games: read 1, inserted 0, updated 1', $changed->getDisplay());
+            self::assertSame($groups[1], $group());
+        } finally {
+            DB::delete('evo5_games', ['1 = 1']);
+            DB::query('ALTER TABLE [evo5_games] DROP INDEX [start], ADD UNIQUE INDEX [start] ([start])');
+            DB::delete('game_groups', ['[id_group] IN %in', $groups]);
+        }
+    }
+
+    #[Test]
     public function a_delta_run_takes_over_a_game_imported_again_and_keeps_its_roster_link(): void {
         $options = ['--write' => true, '--mode-mapping' => $this->mapping];
         $this->run_($options);

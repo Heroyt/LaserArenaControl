@@ -90,26 +90,37 @@ final readonly class GameMigration
     /**
      * Migrated games whose legacy row changed since: imported again (the time of the result file or the end of the game
      * in its header changed), another group, or sent to LaserLiga. A change of the scores or players alone, made without
-     * an import, is not seen; a refresh takes it over.
+     * an import, is not seen; a refresh takes it over. The group is compared with the one the game is migrated with,
+     * also when it is taken over from a left-out copy.
      *
      * @return list<int> Legacy ids
      * @throws Exception
      */
-    public function changedGames(System $system): array {
+    public function changedGames(LegacyGamesWithoutSecondCopies $source): array {
+        $taken = $source->takenGroups();
         $rows = QueryRows::fetch(
             $this->db,
-            "SELECT [g.id_game] FROM %n [g]
+            "SELECT [g.id_game], [g.id_group], [u.group_id],
+                    NOT ([g.import_time] <=> [u.import_time]) OR NOT ([g.file_time] <=> [u.file_time])
+                    OR ([g.sync] = 1 AND [g.import_time] IS NOT NULL) <> ([u.synced_at] IS NOT NULL) AS [changed]
+             FROM %n [g]
              JOIN [game_legacy_ids] [m] ON [m.entity] = 'game' AND [m.system] = %s AND [m.legacy_id] = [g.id_game]
              JOIN [games] [u] ON [u.id] = [m.id]
              WHERE NOT ([g.import_time] <=> [u.import_time]) OR NOT ([g.file_time] <=> [u.file_time])
-                OR NOT ([g.id_group] <=> [u.group_id])
+                OR NOT ([g.id_group] <=> [u.group_id]) OR [g.id_game] IN %in
                 OR ([g.sync] = 1 AND [g.import_time] IS NOT NULL) <> ([u.synced_at] IS NOT NULL)
              ORDER BY [g.id_game]",
-            $system->value . '_games',
-            $system->value,
+            $source->system->value . '_games',
+            $source->system->value,
+            // No game has the id 0: an empty list is not valid SQL
+            $taken === [] ? [0] : array_keys($taken),
+        );
+        $changed = array_filter(
+            $rows,
+            static fn ($row): bool => $row->bool('changed') || ($taken[$row->int('id_game')] ?? $row->intOrNull('id_group')) !== $row->intOrNull('group_id'),
         );
 
-        return array_map(static fn ($row): int => $row->int('id_game'), $rows);
+        return array_values(array_map(static fn ($row): int => $row->int('id_game'), $changed));
     }
 
     /**

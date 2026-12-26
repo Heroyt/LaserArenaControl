@@ -189,7 +189,7 @@ class MigrateGamesCommand extends Command implements SignalableCommandInterface
                 $leftOut += $this->report($system, 'refresh', $result, $output);
             } else {
                 if ($input->getOption('delta')) {
-                    $changed = $migration->refresh($source, $options, $migration->changedGames($system));
+                    $changed = $migration->refresh($source, $options, $migration->changedGames($source));
                     $leftOut += $this->report($system, 'changed', $changed, $output);
                 }
                 $result = $migration->backfill($source, $options, $limit);

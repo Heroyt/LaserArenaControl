@@ -142,6 +142,20 @@ final readonly class LegacyGamesWithoutSecondCopies implements LegacyGameSource
     }
 
     /**
+     * @return array<int,int> The group a kept game takes over from a left-out copy, by its legacy id
+     */
+    public function takenGroups(): array {
+        $groups = [];
+        foreach ($this->takeOvers as $id => $takeOver) {
+            if (isset($takeOver['game']['id_group'])) {
+                $groups[$id] = (int) $takeOver['game']['id_group'];
+            }
+        }
+
+        return $groups;
+    }
+
+    /**
      * @return list<LegacyGame>
      * @throws Throwable
      */

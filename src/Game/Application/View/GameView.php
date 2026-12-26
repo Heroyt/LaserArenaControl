@@ -34,17 +34,18 @@ class GameView
     public string $code {
         get => $this->domain->code;
     }
-    public DateTimeInterface $start {
-        get => $this->domain->start;
+    /** Null only for a game shown as loaded ({@see asLoaded()}) */
+    public ?DateTimeInterface $start {
+        get => $this->loadedAt === null ? $this->domain->start : null;
     }
     public ?DateTimeInterface $end {
-        get => $this->domain->end;
+        get => $this->loadedAt === null ? $this->domain->end : null;
     }
     public ?DateTimeInterface $importTime {
         get => $this->domain->importTime;
     }
     public ?DateTimeInterface $fileTime {
-        get => $this->domain->fileTime;
+        get => $this->loadedAt ?? $this->domain->fileTime;
     }
     public ?Timing $timing {
         get => $this->domain->timing;
@@ -63,6 +64,10 @@ class GameView
     }
     public bool $sync {
         get => $this->domain->syncedAt !== null;
+    }
+    /** Seconds a hit player is out for; the console's default when the result file did not say */
+    public int $respawn {
+        get => $this->domain->respawn ?? 5;
     }
     /** The console's default when the result file did not say */
     public int $lives {
@@ -110,6 +115,8 @@ class GameView
 
     private ?MusicMode $music = null;
 
+    private ?DateTimeInterface $loadedAt = null;
+
     public function __construct(
         public readonly Game      $domain,
         public readonly ?ModeView $mode,
@@ -132,6 +139,11 @@ class GameView
         }
         $this->teams = new ViewList(array_values($teamsByColor));
         $this->players = $this->linkPlayers();
+    }
+
+    /** The shown player of the vest; of linked players the first one's vest finds them */
+    public function getVestPlayer(int|string $vest): ?PlayerView {
+        return array_find($this->players->getAll(), static fn (PlayerView $player): bool => $player->vest === (int) $vest);
     }
 
     /** The view of a stored player of this game */
@@ -214,7 +226,41 @@ class GameView
 
     /** Whether the game is over and imported */
     public function isFinished(): bool {
-        return $this->domain->isFinished(new DateTimeImmutable());
+        return $this->loadedAt === null && $this->domain->isFinished(new DateTimeImmutable());
+    }
+
+    /** Whether the game has started, its preparation included */
+    public function isStarted(): bool {
+        return $this->loadedAt === null && $this->domain->isStarted(new DateTimeImmutable());
+    }
+
+    /** Minutes from the start of a finished game to its end, 0 before that */
+    public function getRealGameLength(): float {
+        if ($this->start === null || $this->end === null || ! $this->isFinished()) {
+            return 0;
+        }
+        $diff = $this->start->diff($this->end);
+        return (($diff->h * 3600) + ($diff->i * 60) + $diff->s) / 60;
+    }
+
+    /** @return array<string,mixed> */
+    public function getMeta(): array {
+        return $this->domain->meta;
+    }
+
+    /** Changes the loaded game only */
+    public function setMetaValue(string $key, mixed $value): static {
+        $this->domain->meta[$key] = $value;
+        return $this;
+    }
+
+    /**
+     * Shows a finished game as loaded into the console again, at the given time: without a start and an end, as the
+     * gate holds a game loaded to be played again. Changes this view only.
+     */
+    public function asLoaded(DateTimeInterface $fileTime): static {
+        $this->loadedAt = $fileTime;
+        return $this;
     }
 
     /**

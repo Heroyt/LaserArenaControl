@@ -13,6 +13,7 @@ use App\Models\GameGroup;
 use Lsr\Lg\Results\Enums\GameModeType;
 use Lsr\LgDomain\Game\Game;
 use Lsr\Orm\Exceptions\ModelNotFoundException;
+use Lsr\Orm\Model;
 
 /**
  * What the staff may have changed of a stored game stays when its result file is written again: the mode (its legacy
@@ -49,15 +50,54 @@ final class StaffChoices
             }
         }
         if ($parsed->mode?->id !== $fileMode) {
-            // The file's scores are those of its own mode: take the ones of the stored mode, as a change of mode does.
-            $parsed->dropScoreBonus();
-            $parsed->recalculateScores();
+            self::recalculate($parsed);
         }
         try {
             $parsed->group = $game->groupId === null ? null : GameGroup::get($game->groupId);
         } catch (ModelNotFoundException) {
             $parsed->group = null;
         }
+    }
+
+    /**
+     * The file's scores are those of its own mode: give the game the ones of the stored mode, as a change of mode by
+     * hand does ({@see Game::recalculateScores()} of the legacy model).
+     *
+     * A parsed game is not one read from the database, which that relies on: its teams do not list their players, and a
+     * sorted list the parser's rules have made keeps the order of the file's scores.
+     *
+     * @param LaserMaxxGame<*, *> $parsed
+     */
+    private static function recalculate(LaserMaxxGame $parsed): void {
+        $mode = $parsed->getMode();
+        if ($mode === null) {
+            return;
+        }
+        foreach ($parsed->players->getAll() as $player) {
+            assert($player instanceof LaserMaxxPlayer);
+            // Not addPlayer(): it takes stored players only.
+            $player->team?->players->set($player, (int) $player->vest);
+        }
+        foreach ($parsed->teams->getAll() as $team) {
+            assert($team instanceof LaserMaxxTeam);
+            $team->playerCount = $team->players->count();
+        }
+        $parsed->dropScoreBonus();
+        $mode->recalculateScores($parsed);
+        // sort() reorders the collection it is called on: on copies, the lists keep their keys.
+        $players = clone $parsed->players;
+        $players->sort(static fn (Model $a, Model $b): int => self::score($b) <=> self::score($a));
+        $parsed->playersSorted = $players;
+        $teams = clone $parsed->teams;
+        $teams->sort(static fn (Model $a, Model $b): int => self::score($b) <=> self::score($a));
+        $parsed->teamsSorted = $teams;
+        $parsed->reorder();
+    }
+
+    private static function score(Model $model): int {
+        assert($model instanceof LaserMaxxPlayer || $model instanceof LaserMaxxTeam);
+
+        return $model->score;
     }
 
     /**

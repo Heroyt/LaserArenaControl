@@ -8,7 +8,9 @@ use App\Arena\Tables\Services\TableGameLinkSync;
 use App\Core\App;
 use App\Core\Extensions\GameDataExtensionInterface;
 use App\Core\Info;
+use App\CQRS\CommandHandlers\AssignGameModeCommandHandler;
 use App\CQRS\CommandHandlers\ImportResultFileCommandHandler;
+use App\CQRS\Commands\AssignGameModeCommand;
 use App\CQRS\Commands\ImportResultFileCommand;
 use App\DataObjects\Import\ImportResultFileCommandResult;
 use App\DataObjects\Import\ResultFileImportStatus;
@@ -18,9 +20,9 @@ use App\Game\Application\UnifiedGamesSwitch;
 use App\Game\Application\UnifiedImport;
 use App\Game\Infrastructure\DibiLoadSnapshots;
 use App\Game\Infrastructure\DibiModeNumbers;
+use App\GameModels\Factory\GameFactory;
 use App\GameModels\Factory\GameModeFactory;
 use App\GameModels\Game\Game;
-use App\GameModels\Game\Lasermaxx\Game as LaserMaxxGame;
 use App\Services\ImportService;
 use App\Services\LaserLiga\Outbox\OutboxDelivery;
 use App\Services\LaserLiga\Outbox\OutboxRepository;
@@ -38,8 +40,6 @@ use Lsr\Core\Config;
 use Lsr\Core\Requests\Dto\SuccessResponse;
 use Lsr\CQRS\CommandBus;
 use Lsr\Db\DB;
-use Lsr\Lg\Results\AbstractResultsParser;
-use Lsr\Lg\Results\Enums\GameModeType;
 use Lsr\LgDomain\Db\DibiGameSnapshots;
 use Lsr\LgDomain\Game\System;
 use Lsr\LgDomain\Migration\NoLegacyModeMapping;
@@ -416,56 +416,83 @@ final class UnifiedImportTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{string}>
+     * Changes of mode the staff can make by hand; a solo game cannot be made a team one.
+     *
+     * @return iterable<string, array{string, string, string}>
      */
-    public static function teamGames(): iterable {
-        yield 'EVO-5' => [self::GOLDEN . '/evo5-0504011-0031_archive-1-team-deathmachbm.game'];
-        yield 'EVO-6' => [self::GOLDEN . '/' . self::TEAM_EVO6];
+    public static function handModes(): iterable {
+        foreach (['EVO-5' => '/evo5-0504011-0031_archive-1-team-deathmachbm.game', 'EVO-6' => '/' . self::TEAM_EVO6] as $system => $fixture) {
+            yield $system . ' team to another team mode' => [self::GOLDEN . $fixture, 'Survival', 'TEAM'];
+            yield $system . ' team to solo' => [self::GOLDEN . $fixture, 'Deathmatch', 'SOLO'];
+        }
     }
 
     #[Test]
-    #[DataProvider('teamGames')]
-    public function a_file_written_again_takes_its_scores_as_the_mode_set_by_hand_counts_them(string $fixture): void {
+    #[DataProvider('handModes')]
+    public function a_file_written_again_gives_the_game_the_staff_changed_the_mode_of(string $fixture, string $mode, string $type): void {
         $content = (string) file_get_contents($fixture);
         $system = str_contains($content, 'EVO-6 MAXX') ? 'evo6' : 'evo5';
         $file = $this->dir . '/' . ($system === 'evo6' ? 'evo6-0001.game' : '0001.game');
+        $written = time() - 60;
         file_put_contents($file, $content);
-        $this->import($file);
-        $id = $this->stored()['id'];
-        $imported = array_values(StoredGames::all())[0];
-        $solo = (int) DB::select('game_modes', 'id_mode')->where('name = %s', 'Deathmatch')->where('type = %s', 'SOLO')->fetchSingle(false);
+        touch($file, $written);
 
-        // What the legacy change to that mode gives the game of this file
-        $this->unified(false);
-        $legacy = App::getService('result.parser.' . $system);
-        self::assertInstanceOf(AbstractResultsParser::class, $legacy);
-        $legacy->setFile($file);
-        $game = $legacy->parse();
-        self::assertInstanceOf(LaserMaxxGame::class, $game);
-        $game->mode = GameModeFactory::getById($solo, ['system' => $system]);
-        $game->gameType = GameModeType::SOLO;
-        $game->dropScoreBonus();
-        $game->recalculateScores();
-        $expected = [];
-        foreach ($game->players->getAll() as $player) {
-            $expected[(int) $player->vest] = $player->score;
+        // A mode is offered to the systems the arena has
+        if ($system === 'evo6') {
+            DB::insert('systems', ['name' => 'Evo6', 'type' => 'evo6', 'system_ip' => '', 'results_dir' => '', 'game_load_dir' => '', 'music_dir' => '']);
+            self::clearCaches();
         }
-        ksort($expected);
-        $this->unified(true);
-        self::assertNotSame(array_column($imported['players'], 'score'), array_values($expected), 'The mode changes the scores');
 
-        // The change by hand, then the console writes the file again
-        DB::update('games', ['game_type' => 'SOLO'], ['id = %i', $id]);
-        App::getServiceByType(DibiModeNumbers::class)?->store([$id => $solo]);
-        self::clearCaches();
-        file_put_contents($file, $content . "\n");
+        // The reference: the game changed by hand once, as the application does it, and migrated
+        $this->unified(false);
         $this->import($file);
+        $modeId = (int) DB::select('game_modes', 'id_mode')->where('name = %s', $mode)->where('type = %s', $type)->fetchSingle(false);
+        $this->changeModeByHand((string) DB::select($system . '_games', 'code')->fetchSingle(false), $modeId);
+        $this->migrate();
+        $expected = StoredGames::all();
+        $first = array_values($expected)[0];
+        self::assertSame([$type, $modeId], [$first['game_type'], $first['mode_number']]);
 
-        $again = array_values(StoredGames::all())[0];
-        self::assertSame(['SOLO', $solo], [$again['game_type'], $again['mode_number']]);
-        $scores = array_map(static fn (array $player): int => $player['score'], $again['players']);
-        self::assertSame($expected, $scores);
-        self::assertSame(array_column($imported['players'], 'hitsOn'), array_column($again['players'], 'hitsOn'));
+        // The console writes the file again
+        $this->unified(true);
+        file_put_contents($file, $content . "\n");
+        touch($file, $written);
+        $this->import($file);
+        $actual = StoredGames::all();
+
+        $expected = self::approved($expected, $actual);
+        // The places follow the new scores. After a change by hand they follow the old ones: a known fault of that edit.
+        $key = array_key_first($actual);
+        foreach (['players', 'teams'] as $of) {
+            $scores = array_column($actual[$key][$of], 'score', 'position');
+            ksort($scores);
+            self::assertSame(range(1, count($actual[$key][$of])), array_keys($scores), 'Every place once');
+            $best = array_values($scores);
+            rsort($best);
+            self::assertSame($best, array_values($scores), 'The places of the ' . $of . ' follow their scores');
+            foreach ($actual[$key][$of] as $id => $row) {
+                $expected[$key][$of][$id]['position'] = $row['position'];
+            }
+        }
+        // The winner, the team scores with their bonus, the skill and everything else are the ones of the change by hand
+        self::assertSame([], StoredGames::differences($expected, $actual));
+    }
+
+    private function changeModeByHand(string $code, int $modeId): void {
+        $bus = App::getServiceByType(CommandBus::class);
+        self::assertInstanceOf(CommandBus::class, $bus);
+        // The scores and the skills a change queues, at once
+        $now = $this->createStub(CommandBus::class);
+        $now->method('dispatch')->willReturnCallback($bus->dispatch(...));
+        $now->method('dispatchAsync')->willReturnCallback($bus->dispatch(...));
+        $game = GameFactory::getByCode($code);
+        $mode = GameModeFactory::getById($modeId, ['system' => $game::SYSTEM]);
+        self::assertNotNull($mode);
+
+        $response = new AssignGameModeCommandHandler($now)->handle(new AssignGameModeCommand($game, $mode));
+
+        self::assertTrue($response->success, $response->message ?? '');
+        self::clearCaches();
     }
 
     #[Test]

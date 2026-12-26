@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Support;
 
 use App\Core\App;
+use App\Core\Info;
 use App\Game\Application\GameMigration;
 use App\Game\Application\GameMigrationOptions;
 use Lsr\Caching\Cache;
@@ -36,6 +37,24 @@ final class LigaPayloadWorld
         'evo6-no-team'  => 'evo6-0602022-0010-new-team-play',
     ];
 
+    /** An account as LaserLiga's `games/<code>/users` describes it */
+    public static function ligaAccount(string $code): array {
+        return [
+            'id'          => 4,
+            'nickname'    => 'Liga account',
+            'code'        => $code,
+            'arena'       => 1,
+            'email'       => 'account@example.com',
+            'birthday'    => null,
+            'stats'       => [
+                'gamesPlayed' => 10, 'arenasPlayed' => 1, 'rank' => 321, 'averageAccuracy' => 45.5, 'averagePosition' => 2.5,
+                'maxAccuracy' => 90, 'maxScore' => 5000, 'maxSkill' => 700, 'shots' => 1000, 'averageShots' => 100.5,
+                'averageShotsPerMinute' => 10.5, 'totalMinutes' => 150, 'kd' => 1.5, 'hits' => 300, 'deaths' => 200,
+            ],
+            'connections' => [],
+        ];
+    }
+
     public static function arrange(PageWorld $world): void {
         $game = static fn (string $name): int => (int) $world->game($name)->id;
         $teamOf = static fn (string $table, int $id, int $vest): ?int => DB::select($table, '[id_team]')
@@ -44,12 +63,24 @@ final class LigaPayloadWorld
         // The unified tables keep no remaining lives of games before April 2025 (D-144), so the games are played later:
         // `LegacyGameDataTest` has the older case
         foreach (['evo5_games', 'evo6_games'] as $table) {
+            // Into 2026: in the past, so the games stay finished (`end` first, the year is read from the old start)
             DB::query(
-                'UPDATE %n SET [start] = [start] + INTERVAL 5 YEAR, [end] = [end] + INTERVAL 5 YEAR WHERE [start] < %s',
+                'UPDATE %n SET [end] = [end] + INTERVAL (2026 - YEAR([start])) YEAR, [start] = [start] + INTERVAL (2026 - YEAR([start])) YEAR WHERE [start] < %s',
                 $table,
                 '2025-04-01',
             );
         }
+
+        // The regression models the arena has, for rows without relative values and for the players linked at sending
+        foreach (['hitModelTEAM', 'deathModelTEAM'] as $key) {
+            Info::set($key, [30.0, 2.0, 3.0, 0.5]);
+        }
+        foreach (['hitModelSOLO', 'deathModelSOLO'] as $key) {
+            Info::set($key, [20.0, 2.5, 1.0]);
+        }
+        // Nothing was sent yet
+        DB::query('UPDATE [evo5_games] SET [sync] = 0');
+        DB::query('UPDATE [evo6_games] SET [sync] = 0');
 
         // Accounts
         DB::insert('players', ['code' => '1-PAYL1', 'nickname' => 'Registered one', 'email' => 'one@example.com', 'rank' => 512]);
@@ -82,7 +113,7 @@ final class LigaPayloadWorld
         DB::update('evo5_games', ['id_group' => $group], ['[id_game] = %i', $team]);
 
         // A tournament match with its teams and players
-        DB::insert('tournaments', ['name' => 'Payload cup', 'format' => 'TEAM', 'start' => '2026-09-18 10:00:00']);
+        DB::insert('tournaments', ['name' => 'Payload cup', 'format' => 'TEAM', 'start' => '2026-09-18 10:00:00', 'id_public' => 55]);
         $tournament = DB::getInsertId();
         DB::insert('tournament_teams', ['id_tournament' => $tournament, 'name' => 'Payload team', 'points' => 1, 'id_public' => 77]);
         $tournamentTeam = DB::getInsertId();
@@ -113,6 +144,7 @@ final class LigaPayloadWorld
     }
 
     public static function forget(): void {
+        Info::clearStaticCache();
         ModelRepository::clearInstances();
         $cache = App::getService('cache');
         assert($cache instanceof Cache);

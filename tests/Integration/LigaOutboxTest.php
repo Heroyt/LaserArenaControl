@@ -8,6 +8,9 @@ use App\Competition\Models\Tournament;
 use App\Competition\Services\TournamentProvider;
 use App\Core\App;
 use App\Core\Extensions\GameDataExtensionInterface;
+use App\Game\Application\Query\GameReader;
+use App\Game\Application\UnifiedGamesSwitch;
+use App\Game\Infrastructure\DibiLigaState;
 use App\GameModels\Factory\GameFactory;
 use App\GameModels\Game\Game;
 use App\GameModels\Game\Player;
@@ -22,6 +25,7 @@ use App\Services\LaserLiga\Outbox\OutboxGameExtension;
 use App\Services\LaserLiga\Outbox\OutboxKind;
 use App\Services\LaserLiga\Outbox\OutboxRepository;
 use App\Services\LaserLiga\PlayerProvider;
+use App\Services\LaserLiga\StoredGameSender;
 use App\Services\ResultFileImporter;
 use App\Tools\ResultParsing\Evo5\ResultsParser;
 use Closure;
@@ -379,7 +383,7 @@ final class LigaOutboxTest extends TestCase
         self::assertInstanceOf(Config::class, $config);
         self::assertInstanceOf(FeatureConfig::class, $features);
         self::assertInstanceOf(ClockInterface::class, $clock);
-        $outbox = new LaserLigaOutbox($config, $features, new OutboxRepository(), $clock, $logger);
+        $outbox = new LaserLigaOutbox($config, $features, new OutboxRepository(), $clock, $logger, new UnifiedGamesSwitch(false));
         $this->setExtensions($game::class, array_map(
             static fn (GameDataExtensionInterface $extension) => $extension instanceof OutboxGameExtension
                 ? new OutboxGameExtension($outbox)
@@ -448,7 +452,14 @@ final class LigaOutboxTest extends TestCase
         $clock = $this->createStub(ClockInterface::class);
         $clock->method('now')->willReturnCallback(fn (): DateTimeImmutable => $this->now);
 
-        return new OutboxDelivery($this->outbox(), new OutboxRepository(), $api, $locks, $clock, new NullLogger());
+        $sender = App::getServiceByType(StoredGameSender::class);
+        $reader = App::getServiceByType(GameReader::class);
+        $state = App::getServiceByType(DibiLigaState::class);
+        self::assertNotNull($sender);
+        self::assertNotNull($reader);
+        self::assertNotNull($state);
+
+        return new OutboxDelivery($this->outbox(), new OutboxRepository(), $api, $locks, $clock, new NullLogger(), new UnifiedGamesSwitch(false), $sender, $reader, $state);
     }
 
     private function failingExtension(): GameDataExtensionInterface {

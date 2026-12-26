@@ -30,6 +30,16 @@ the game's mode number in `game_legacy_modes` (`DibiModeNumbers::store()`).
 Missing something? Add it to one of these interfaces, with a test against the legacy values in
 `tests/Integration/GameQueriesTest.php`.
 
+### Legacy JSON and LaserLiga
+
+Where the old format is still read (LaserLiga's v1 API, LAC's own API), build it with
+`App\Game\Application\LegacyFormat\LegacyGameData`: `of()`/`ofAll()` give what `Game::jsonSerialize()` gave, byte for
+byte after the application's serializer, including its faults (players of one name in one team are one entry without a
+name or counts). Send stored games to LaserLiga with `App\Services\LaserLiga\StoredGameSender`: `send()` marks what
+LaserLiga accepted, `resend()` takes the mark back and sends or queues the game again. A writer of games calls
+`LaserLigaOutbox::enqueueGame()` in its transaction; the send right after an import passes `linkPlayers: false`, as
+the legacy import sent every vest.
+
 ## 3. Golden test
 
 `composer test:db` renders the recorded pages (`tests/Golden/pages/`, group `golden`) twice: as before, and with the

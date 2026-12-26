@@ -1342,6 +1342,14 @@
             "type": "App\\Services\\LaserLiga\\Outbox\\OutboxRepository",
             "tags": []
         },
+        "ligaState": {
+            "type": "App\\Game\\Infrastructure\\DibiLigaState",
+            "tags": []
+        },
+        "ligaStoredGames": {
+            "type": "App\\Services\\LaserLiga\\StoredGameSender",
+            "tags": []
+        },
         "logArchiver": {
             "type": "Lsr\\Logging\\LogArchiver",
             "tags": []
@@ -2879,6 +2887,11 @@
                 "game.legacyLookup"
             ]
         ],
+        "App\\Game\\Infrastructure\\DibiLigaState": [
+            [
+                "ligaState"
+            ]
+        ],
         "App\\Game\\Infrastructure\\DibiLoadSnapshots": [
             [
                 "game.loadSnapshots"
@@ -3615,6 +3628,11 @@
         "App\\Services\\LaserLiga\\PlayerSynchronizationService": [
             [
                 "playersSynchronization"
+            ]
+        ],
+        "App\\Services\\LaserLiga\\StoredGameSender": [
+            [
+                "ligaStoredGames"
             ]
         ],
         "App\\Services\\LogFileArchiver": [

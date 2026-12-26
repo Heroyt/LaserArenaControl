@@ -137,6 +137,11 @@ final class LegacyGameJson
         $data['music'] = $game->musicId === null ? null : $context->music[$game->musicId] ?? null;
         $group = $game->groupId === null ? null : $context->groups[$game->groupId] ?? null;
         $data['group'] = $group === null ? null : ['id' => $group->id, 'name' => $group->name, 'active' => $group->active];
+        // Saving a player who just got an account computed its missing relative values, which counted the players: the
+        // legacy JSON then had the count here
+        if ($assigned !== [] && self::savedUncounted($roster, $mode, $assigned)) {
+            $data['playerCount'] = count($players);
+        }
         $data['players'] = $players;
         $data['teams'] = $teams;
         $data['id'] = $roster->gameId;
@@ -171,6 +176,28 @@ final class LegacyGameJson
         }
 
         return $entries;
+    }
+
+    /**
+     * Whether a player of an entry that just got an account had no relative values.
+     *
+     * @param list<int> $assigned
+     */
+    private static function savedUncounted(LegacyRoster $roster, AbstractMode $mode, array $assigned): bool {
+        foreach (self::link($roster->players, $mode) as $group) {
+            if ( ! in_array($group[0]->player->vest, $assigned, true)) {
+                continue;
+            }
+            foreach ($group as $player) {
+                $stats = $player->player->stats;
+                if (($stats instanceof Evo5PlayerStats || $stats instanceof Evo6PlayerStats)
+                    && ($stats->relativeHits === null || $stats->relativeDeaths === null)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     /** @return array{0:AbstractMode,1:array<string,mixed>} */

@@ -24,7 +24,6 @@ use App\GameModels\Factory\GameFactory;
 use App\GameModels\Factory\GameModeFactory;
 use App\GameModels\Game\Game;
 use App\Services\ImportService;
-use App\Services\LaserLiga\Outbox\OutboxDelivery;
 use App\Services\LaserLiga\Outbox\OutboxRepository;
 use App\Services\ResultFileImporter;
 use App\Services\ResultFileImportFinalizer;
@@ -504,31 +503,6 @@ final class UnifiedImportTest extends TestCase
         self::assertTrue(TableGameLinkSync::install());
 
         self::assertSame($table, array_values(StoredGames::all())[0]['table']);
-    }
-
-    #[Test]
-    public function a_stored_game_waits_in_the_outbox_until_something_can_send_it(): void {
-        $config = App::getServiceByType(Config::class);
-        self::assertInstanceOf(Config::class, $config);
-        $property = new ReflectionProperty(Config::class, 'config');
-        $values = $property->getValue($config);
-        $on = $values;
-        $on['ENV']['LIGA_OUTBOX'] = 'true';
-        $property->setValue($config, $on);
-        DB::delete(OutboxRepository::TABLE, ['1 = 1']);
-        try {
-            $this->import($this->file((string) file_get_contents(self::TEAM)));
-            $delivery = App::getContainer()->createInstance(OutboxDelivery::class);
-
-            self::assertSame(0, $delivery->deliver(10));
-
-            self::assertSame(
-                [$this->stored()['code']],
-                array_values(DB::select(OutboxRepository::TABLE, '[entity]')->fetchPairs(cache: false)),
-            );
-        } finally {
-            $property->setValue($config, $values);
-        }
     }
 
     #[Test]

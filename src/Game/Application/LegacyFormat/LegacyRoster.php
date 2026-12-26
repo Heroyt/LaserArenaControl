@@ -15,7 +15,8 @@ final readonly class LegacyRoster
     /**
      * @param array<int,LegacyTeam> $teams By colour, as the legacy game held them: of two rows of one colour the one
      *                                     with the higher id took the place of the other
-     * @param list<LegacyPlayer> $players By id, the order the legacy tables were read in
+     * @param list<LegacyPlayer> $players By id. The legacy load asked for no order, and MariaDB answers by id or by vest,
+     *                                    as it plans the query: both list the same players in all but re-imported games
      */
     private function __construct(
         public int   $gameId,

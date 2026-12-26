@@ -299,8 +299,10 @@ export const NewGamePage = defineComponent({
                                 })
                               : null,
                           form(),
+                          // In the page's content, as the page has them.
+                          ...overlays(),
                       ]),
-                      ...overlays(),
+                      h('footer', { class: 'staff-layout__footer' }, 'Laser Arena Control next-0123abc (0123abcd)'),
                   ])
                 : h('div', [form(), h(AppHelpButton)]);
     },

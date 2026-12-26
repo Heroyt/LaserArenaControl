@@ -55,6 +55,7 @@ async function serve(page: Page, game: object | null = null, idleShowAfter = 30,
             errors: {},
             shell: {
                 appName: 'LAC',
+                version: 'next-0123abc (0123abcd)',
                 locale: server.locale ?? 'cs_CZ',
                 theme: 'light',
                 languages: [{ id: 'cs_CZ', country: 'Czech Republic', flag: '/assets/flags/Czech%20Republic.png', current: true }],
@@ -114,6 +115,11 @@ async function serve(page: Page, game: object | null = null, idleShowAfter = 30,
     await expect(page.getByRole('heading', { name: server.locale ? 'Vest status' : 'Stav vest', level: 1 })).toBeVisible();
     return sent;
 }
+
+test('Stav vest › the running version stands under the page', async ({ page }) => {
+    await serve(page);
+    await expect(page.locator('.staff-layout__footer')).toHaveText('Laser Arena Control next-0123abc (0123abcd)');
+});
 
 test('Stav vest › a manual state is saved at once and "Vrátit" puts the last one back', async ({ page }) => {
     const sent = await serve(page);

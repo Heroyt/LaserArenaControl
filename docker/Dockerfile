@@ -125,7 +125,10 @@ LABEL org.opencontainers.image.title="Laser Arena Control" \
     org.opencontainers.image.licenses="GPL-3.0-or-later"
 
 # su-exec: the start prepares the volumes as root and runs everything else as www-data.
-RUN apk add --no-cache su-exec
+# Upgraded by name: packages of the base with a high weakness whose fix the newest base image does not hold yet
+# (2026-12-26). Take a name out once the base ships the fix.
+RUN apk upgrade --no-cache busybox busybox-binsh ssl_client sqlite-libs \
+    && apk add --no-cache su-exec
 COPY --from=roadrunner /usr/bin/rr /usr/local/bin/rr
 
 WORKDIR /var/www
@@ -179,6 +182,9 @@ LABEL org.opencontainers.image.title="Laser Arena Control web" \
     org.opencontainers.image.vendor="Laser Liga" \
     org.opencontainers.image.source="https://github.com/eSoul-cz/LaserArenaControl" \
     org.opencontainers.image.licenses="GPL-3.0-or-later"
+
+# As in `production`: weaknesses fixed after the newest base image was built.
+RUN apk upgrade --no-cache busybox busybox-binsh ssl_client
 
 COPY docker/web/nginx.conf docker/nginx/mime-types.conf docker/nginx/fastcgi_params.conf docker/nginx/locations.conf /etc/nginx/
 COPY --from=production /var/www/assets /var/www/assets

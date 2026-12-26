@@ -6,7 +6,7 @@
 #
 # Run by hand: a release build only runs the `http-smoke` service of the compose file, which checks much less.
 #
-# Checks: first start, /health, a Latte page, the files of the Vue entry, the import of result files, a print through
+# Checks: first start, /health, the version on a Vue page and a Latte page, the files of the Vue entry, the import of result files, a print through
 # Gotenberg, a second start that changes nothing in the database, a stop and a power cut in the middle of the import,
 # the restart button, and a start without the console share. A copy of real data runs without a route to the outside, and only table names and counts of
 # it are ever printed. Run from the repository root.
@@ -144,9 +144,11 @@ fi
 
 say "pages"
 page /health >/dev/null || fail "/health"
-page / >"$WORK/new-game.html" || fail "the Latte page /"
-grep -qF "Laser Arena Control $VERSION" "$WORK/new-game.html" || fail "the page does not show the version $VERSION"
-page /settings >/dev/null || fail "/settings"
+# The start page is a Vue page: its footer is written in the browser, from the version in the page's data.
+page / >"$WORK/new-game.html" || fail "the Vue page /"
+grep -qF -e "\"version\":\"$VERSION\"" -e "\"version\":\"$VERSION " "$WORK/new-game.html" || fail "the page / does not carry the version $VERSION"
+page /settings >"$WORK/settings.html" || fail "the Latte page /settings"
+grep -qF "Laser Arena Control $VERSION" "$WORK/settings.html" || fail "the page /settings does not show the version $VERSION"
 entry="$(dc exec -T php php -r 'echo json_decode(file_get_contents("dist/vite/.vite/manifest.json"), true)["assets/js/app.ts"]["file"];')"
 [ -n "$entry" ] || fail "the Vite manifest names no file of the application"
 for path in "/dist/vite/$entry" /dist/main.js /dist/main.css /dist/theme.css /assets/images/logo.svg; do

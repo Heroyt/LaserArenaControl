@@ -12,6 +12,8 @@ export type ShellProps = {
     /** The Mercure subscribe address of the arena's events. */
     eventsUrl: string;
     timer: TimerProps;
+    /** The running version, as the Latte footer shows it. */
+    version: string;
 };
 
 export type LanguageProps = { id: string; country: string; flag: string; current: boolean };

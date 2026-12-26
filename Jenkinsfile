@@ -13,9 +13,9 @@
 //   system (added by the step because package.json has those scripts).
 // - `JS tests`: Vitest and the node tests (`pnpm run test`) and the frontend build (`pnpm run build`). Both run PHP
 //   (the text catalog of the Vue pages is compiled by PHP), so the node image has both.
-// - `Build and push image` and `Smoke test`, only for a branch with a release rule: the production and web images of both
-//   architectures, then `docker-compose.ci.yml` with the pushed images and its checks (`http-smoke`). Never in a pull
-//   request.
+// - `Build and push image`, `Smoke test` and `Release tags`, only for a branch with a release rule: the production and web
+//   images of both architectures, pushed under a tag of the build alone, then `docker-compose.ci.yml` with them and its
+//   checks (`http-smoke`), and only after those the tags of the rule and the Git tags. Never in a pull request.
 //
 // Left out on purpose, until their findings are cleaned up (a failing check on every pull request is not a signal):
 // - `composer validate --strict` (the `version` field and the `@dev` constraints of the module packages, both removed in S2);
@@ -28,7 +28,11 @@ lsrPipeline(
     // A public namespace that only Laser Arena Control uses, with a key of its own in the job's store.
     registry: 'rg.fr-par.scw.cloud/laser-arena',
     registryCredentialsId: 'laser-arena-registry',
-    images: [[image: 'laser-arena-control', target: 'production'], [image: 'laser-arena-control-web', target: 'web']],
+    // `{version}` is the Git tag on the commit, without one `next-<short commit>`; the application shows it at the foot of every page.
+    images: [
+        [image: 'laser-arena-control', target: 'production', buildArgs: [LAC_VERSION: '{version}', GIT_COMMIT: '{commit}']],
+        [image: 'laser-arena-control-web', target: 'web', buildArgs: [LAC_VERSION: '{version}', GIT_COMMIT: '{commit}']],
+    ],
     phpImage: 'php:8.6',
     nodeImage: 'php-node:8.6',
     // The test images are public: no registry login, so no build of a branch or a pull request needs a registry key.
@@ -54,6 +58,8 @@ lsrPipeline(
         composeFile: 'docker-compose.ci.yml',
         verificationServices: ['http-smoke'],
         changeRequests: false,
+        // No public tag moves onto an image before its checks passed.
+        holdReleaseTags: true,
         imageVariables: ['laser-arena-control': 'APP_IMAGE', 'laser-arena-control-web': 'WEB_IMAGE'],
     ],
     deploy: [],

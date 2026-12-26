@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, shallowRef, useId, watch } from 'vue';
 import { langText } from '../../../copy';
-import type { PlayerSuggestion } from '../gameTypes';
+import type { PlayerRecord } from '../gameTypes';
 import './AppPlayerName.css';
 
 /**
@@ -14,7 +14,7 @@ import './AppPlayerName.css';
 const props = withDefaults(
     defineProps<{
         modelValue: string;
-        suggestions?: PlayerSuggestion[];
+        suggestions?: PlayerRecord[];
         /** A registered player: the name is bold. */
         registered?: boolean;
         label: string;
@@ -28,7 +28,7 @@ const props = withDefaults(
 const emit = defineEmits<{
     'update:modelValue': [value: string];
     query: [text: string];
-    pick: [suggestion: PlayerSuggestion];
+    pick: [suggestion: PlayerRecord];
     skill: [step: 1 | -1];
     team: [position: number];
     toggleVip: [];
@@ -68,7 +68,7 @@ function close() {
     active.value = -1;
 }
 
-function pick(suggestion: PlayerSuggestion) {
+function pick(suggestion: PlayerRecord) {
     close();
     emit('pick', suggestion);
 }

@@ -2,10 +2,10 @@ import type { Meta, StoryObj } from '@storybook/vue3';
 import { h, ref } from 'vue';
 import { caption, compare, darkPage, inLanguage, stack } from '../../stories/lac';
 import today from '../../stories/today/setup-suggestions.png';
-import type { PlayerSuggestion } from '../gameTypes';
+import type { PlayerRecord } from '../gameTypes';
 import AppPlayerName from './AppPlayerName.vue';
 
-const players: PlayerSuggestion[] = [
+const players: PlayerRecord[] = [
     { code: '9-TST01', nickname: 'Alpha Test', rank: 300 },
     { code: '9-TST02', nickname: 'Alpine', rank: 200 },
     { code: '9-TST03', nickname: 'Alpaka Dlouhá', rank: 100 },
@@ -16,7 +16,7 @@ const field = (props: Record<string, unknown> = {}) =>
     h({
         setup() {
             const name = ref(String(props['modelValue'] ?? ''));
-            const found = ref<PlayerSuggestion[]>([]);
+            const found = ref<PlayerRecord[]>([]);
             const said = ref('');
             return () =>
                 h('div', [
@@ -30,7 +30,7 @@ const field = (props: Record<string, unknown> = {}) =>
                             'onUpdate:modelValue': (value: string) => ((name.value = value), (found.value = [])),
                             onQuery: (text: string) =>
                                 (found.value = players.filter((player) => player.nickname.toLowerCase().startsWith(text.toLowerCase()))),
-                            onPick: (player: PlayerSuggestion) => (name.value = player.nickname),
+                            onPick: (player: PlayerRecord) => (name.value = player.nickname),
                             onSkill: (step: number) => (said.value = `hvězdy ${step > 0 ? '+1' : '−1'}`),
                             onTeam: (position: number) => (said.value = `tým ${position}`),
                             onToggleVip: () => (said.value = 'VIP'),

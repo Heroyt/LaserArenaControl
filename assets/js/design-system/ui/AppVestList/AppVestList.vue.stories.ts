@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/vue3';
 import { h, ref } from 'vue';
 import { caption, inLanguage, stack, teams, themes } from '../../stories/lac';
-import type { PackSign, PlayerEntry, PlayerSuggestion, Vest } from '../gameTypes';
+import type { PackSign, PlayerEntry, PlayerRecord, Vest } from '../gameTypes';
 import AppVestList from './AppVestList.vue';
 
 type ListVest = Pick<Vest, 'num' | 'type' | 'status' | 'info'>;
@@ -21,7 +21,7 @@ const sign: PackSign = {
     label: 'Vesta 5',
     reasons: [{ text: 'Vesta 5 neposlala výsledky.', hint: 'Před další hrou ji nabijte.' }],
 };
-const found: PlayerSuggestion[] = [
+const found: PlayerRecord[] = [
     { code: '9-TST01', nickname: 'Alpha Test', rank: 200 },
     { code: '9-TST02', nickname: 'Alpine', rank: 100 },
 ];
@@ -41,7 +41,7 @@ const listOf = (options: {
         setup() {
             const vests = ref(options.vests);
             const players = ref({ ...options.players });
-            const suggestions = ref<{ vest: number; players: PlayerSuggestion[] } | null>(null);
+            const suggestions = ref<{ vest: number; players: PlayerRecord[] } | null>(null);
             const said = ref('');
             const set = (num: number, patch: Partial<PlayerEntry>) =>
                 (players.value = { ...players.value, [num]: { ...(players.value[num] ?? player()), ...patch } });
@@ -69,7 +69,7 @@ const listOf = (options: {
                                 vest: num,
                                 players: found.filter((item) => item.nickname.toLowerCase().startsWith(text.toLowerCase())),
                             }),
-                        onPickPlayer: (num: number, item: PlayerSuggestion) => set(num, { name: item.nickname, registered: true }),
+                        onPickPlayer: (num: number, item: PlayerRecord) => set(num, { name: item.nickname, registered: true }),
                         onVestStatus: (num: number, value: { status: Vest['status']; info: string }) =>
                             (vests.value = vests.value.map((item) => (item.num === num ? { ...item, ...value } : item))),
                         onCharged: (num: number) => (said.value = `nabitá ${num}`),

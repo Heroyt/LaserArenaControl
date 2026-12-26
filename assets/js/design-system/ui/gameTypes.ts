@@ -33,8 +33,8 @@ export interface PlayerEntry {
     birthday: boolean;
     registered: boolean;
 }
-/** A registered player offered under the name field, as `/players/find` answers (the form's `PlayerRecord`). */
-export interface PlayerSuggestion {
+/** A registered player as `/players/find` and `/players/public/find` answer. */
+export interface PlayerRecord {
     nickname: string;
     code: string;
     rank: number;
@@ -54,7 +54,7 @@ export interface LastGame {
     playerNames: string[];
 }
 
-/** A table of the arena, as the form's `TableOption`. */
+/** A table of the arena. */
 export interface TableOption {
     id: number;
     name: string;
@@ -62,12 +62,12 @@ export interface TableOption {
     groupId: number | null;
 }
 
-/** No group, a new one made at the result's import, a new one with a name, or a group: the form's `GroupChoice`. */
+/** No group, a new one made at the result's import, a new one with a name (made at load), or a group. */
 export type GroupChoice = number | 'new' | 'new-custom' | null;
 
-/** A variation of a mode, as the form's `ModeVariation`: in the order of the choice, the first one is the default. */
 export interface ModeVariation {
     id: number;
     name: string;
+    /** In the order of the choice; the first one is the default. */
     values: { suffix: string; label: string }[];
 }

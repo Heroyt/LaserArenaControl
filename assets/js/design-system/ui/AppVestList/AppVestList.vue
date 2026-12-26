@@ -6,7 +6,7 @@ import AppPackReasons from '../AppPackReasons/AppPackReasons.vue';
 import AppPlayerRow from '../AppPlayerRow/AppPlayerRow.vue';
 import AppPopover from '../AppPopover/AppPopover.vue';
 import AppVestStatus from '../AppVestStatus/AppVestStatus.vue';
-import type { PackSign, PlayerEntry, PlayerSuggestion, TeamDef, TeamKey, Vest } from '../gameTypes';
+import type { PackSign, PlayerEntry, PlayerRecord, TeamDef, TeamKey, Vest } from '../gameTypes';
 import './AppVestList.css';
 import { useSwapDrag } from './useSwapDrag';
 
@@ -36,7 +36,7 @@ const props = withDefaults(
         /** A player without a team, when the load goes on: a line under the row, or a bubble over the row above. */
         warningPlace?: 'line' | 'bubble';
         /** Registered players offered at one vest's name. */
-        suggestions?: { vest: number; players: PlayerSuggestion[] } | null;
+        suggestions?: { vest: number; players: PlayerRecord[] } | null;
         /** The page of all battery packs. */
         packsUrl?: string;
     }>(),
@@ -59,7 +59,7 @@ const emit = defineEmits<{
     swap: [from: number, to: number];
     search: [vest: number];
     query: [vest: number, text: string];
-    pickPlayer: [vest: number, record: PlayerSuggestion];
+    pickPlayer: [vest: number, record: PlayerRecord];
     vestStatus: [vest: number, value: { status: Vest['status']; info: string }];
     charged: [vest: number];
 }>();

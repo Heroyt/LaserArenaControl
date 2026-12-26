@@ -5,7 +5,7 @@ import AppBubble from '../AppBubble/AppBubble.vue';
 import AppPlayerName from '../AppPlayerName/AppPlayerName.vue';
 import AppTeamPicker from '../AppTeamPicker/AppTeamPicker.vue';
 import AppVestNumber from '../AppVestNumber/AppVestNumber.vue';
-import type { PackSign, PlayerEntry, PlayerSuggestion, SkillLevel, TeamDef, TeamKey, Vest } from '../gameTypes';
+import type { PackSign, PlayerEntry, PlayerRecord, SkillLevel, TeamDef, TeamKey, Vest } from '../gameTypes';
 import './AppPlayerRow.css';
 
 /**
@@ -39,7 +39,7 @@ const props = withDefaults(
         /** The row's player is picked up to be moved. */
         grabbed?: boolean;
         /** Registered players offered under the name. */
-        suggestions?: PlayerSuggestion[];
+        suggestions?: PlayerRecord[];
         /** The name's place in the Tab order (today: the vest number). */
         nameTabindex?: number;
     }>(),
@@ -67,7 +67,7 @@ const emit = defineEmits<{
     openStatus: [];
     openPack: [];
     query: [text: string];
-    pickPlayer: [suggestion: PlayerSuggestion];
+    pickPlayer: [suggestion: PlayerRecord];
     movePointerdown: [event: PointerEvent];
     moveKeydown: [event: KeyboardEvent];
     moveBlur: [];

@@ -65,4 +65,17 @@ export { default as AppVariations } from './ui/AppVariations/AppVariations.vue';
 export { default as AppVestList } from './ui/AppVestList/AppVestList.vue';
 export { default as AppVestNumber } from './ui/AppVestNumber/AppVestNumber.vue';
 export { default as AppVestStatus } from './ui/AppVestStatus/AppVestStatus.vue';
-export type { ConsoleStatus, PackSign, PlayerEntry, SkillLevel, TeamDef, TeamKey, Vest } from './ui/gameTypes';
+export type {
+    ConsoleStatus,
+    GroupChoice,
+    LastGame,
+    ModeVariation,
+    PackSign,
+    PlayerEntry,
+    PlayerRecord,
+    SkillLevel,
+    TableOption,
+    TeamDef,
+    TeamKey,
+    Vest,
+} from './ui/gameTypes';

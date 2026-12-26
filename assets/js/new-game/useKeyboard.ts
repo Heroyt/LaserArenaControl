@@ -21,12 +21,14 @@ const FIELDS = 'input, textarea, [contenteditable]:not([contenteditable="false"]
 const OWN = '.app-live-panel';
 /** A dialog, a panel or a popover over the page. */
 const OVERLAY = 'dialog, .app-popover, [role="dialog"]';
+/** The mark that a load or a command is done: it covers for a moment, and Enter may already mean the next step. */
+const MARK = '.app-busy:not([data-state="loading"])';
 /** What takes Enter or Space itself: a press there must not send the game too. */
 const CONTROLS =
     'button, select, summary, a[href], [role="button"], [role="combobox"], [role="listbox"], [role="option"], [role="menu"], [role="menuitem"], [role="checkbox"], [role="radio"], [role="switch"], [role="slider"], [tabindex]:not(main)';
 
 const element = (target: EventTarget | null): Element | null => (target instanceof Element ? target : null);
-const covered = (): boolean => document.querySelector('dialog[open], .app-popover') !== null;
+const covered = (): boolean => [...document.querySelectorAll('dialog[open], .app-popover')].some((overlay) => !overlay.matches(MARK));
 const SEND = new Set(['Enter', 'NumpadEnter', 'Space']);
 
 export function useKeyboard(shortcuts: Shortcuts): void {
@@ -34,7 +36,8 @@ export function useKeyboard(shortcuts: Shortcuts): void {
     let armed: string | null = null;
 
     function free(target: Element | null): boolean {
-        return !covered() && !target?.closest(`${FIELDS}, ${OWN}, ${OVERLAY}, ${CONTROLS}`);
+        const overlay = target?.closest(OVERLAY);
+        return !covered() && (!overlay || overlay.matches(MARK)) && !target?.closest(`${FIELDS}, ${OWN}, ${CONTROLS}`);
     }
 
     function down(event: KeyboardEvent): void {

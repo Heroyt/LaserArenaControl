@@ -15,10 +15,10 @@
         text-align: start;
     }
 
-    /* The column names stay in view while the list scrolls. */
+    /* The column names stay in view while the list scrolls: under the page's pinned header, where a page has one. */
     .app-pack-table thead th {
         position: sticky;
-        inset-block-start: 0;
+        inset-block-start: var(--pinned-header-size, 0);
         z-index: 1;
         background: var(--surface);
         padding-block: var(--space-xs);
@@ -33,6 +33,11 @@
 
     .app-pack-table tbody th {
         text-align: start;
+    }
+
+    /* A control that gets the focus scrolls to below the column names, not under them. */
+    .app-pack-table tbody :is(a, button, input, select, textarea) {
+        scroll-margin-block-start: var(--_head-size, 0);
     }
 
     .app-pack-table tbody tr {

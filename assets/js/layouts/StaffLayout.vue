@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { clock, useGameTimer } from '@/composables/useGameTimer';
 import { useNotifications } from '@/composables/useNotifications';
+import { useResize } from '@/composables/useResize';
 import { langText } from '@/copy';
 import { AppGameTimer, AppLanguageMenu, AppNavBar, AppSkipLink, AppThemeSwitch } from '@/design-system';
 import type { MenuItemProps, ShellProps } from '@/payload/types';
 import { request } from '@/utils/http';
 import { usePage } from '@inertiajs/vue3';
-import { computed, ref, watch } from 'vue';
+import { computed, ref, useTemplateRef, watch } from 'vue';
 import IdleScreen from './IdleScreen.vue';
 import NotificationStack from './NotificationStack.vue';
 import './StaffLayout.css';
@@ -37,6 +38,16 @@ const { left, game } = useGameTimer(shell.value.eventsUrl, shell.value.timer.off
 // The Latte header's clock: from half an hour before the end. The idle screen has its own setting.
 const headerSeconds = computed(() => clock(left.value, 30));
 const idleSeconds = computed(() => clock(left.value, shell.value.timer.idleShowAfter));
+
+// The height of the pinned header (one line or two, by its content), for what pins under it or scrolls into view below it:
+// `--pinned-header-size` on the root, unset (0) on a page without this frame.
+const header = useTemplateRef('header');
+const root = document.documentElement.style;
+useResize(
+    header,
+    (element) => root.setProperty('--pinned-header-size', `${element.getBoundingClientRect().height}px`),
+    () => root.removeProperty('--pinned-header-size'),
+);
 
 const theme = ref(shell.value.theme);
 const remember = (name: string, value: string) => {
@@ -88,7 +99,7 @@ const restart = async (event: MouseEvent) => {
 
 <template>
     <AppSkipLink href="#main">{{ langText('shell.skip') }}</AppSkipLink>
-    <div class="staff-layout__header" @click.capture="restart">
+    <div ref="header" class="staff-layout__header" @click.capture="restart">
         <AppNavBar brand="LaserArenaControl" :items="items">
             <template #actions>
                 <AppGameTimer v-if="headerSeconds !== null" :seconds="headerSeconds" />

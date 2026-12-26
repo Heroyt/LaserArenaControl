@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { useId } from 'vue';
+import { useId, useTemplateRef } from 'vue';
+import { useResize } from '../../../composables/useResize';
 import { langText } from '../../../copy';
 import AppBadge from '../AppBadge/AppBadge.vue';
 import AppBattery from '../AppBattery/AppBattery.vue';
@@ -13,6 +14,12 @@ import type { PackRow } from './types';
  * Without battery readings (`levels`) or contacts their columns are left out.
  */
 defineProps<{ rows: PackRow[]; levels?: boolean; contacts?: boolean }>();
+
+// How high the column names are (none where the rows are cards), for the focus to scroll past them. The box is watched, not
+// the row group, whose own size the browser does not report.
+const box = useTemplateRef('box');
+const head = useTemplateRef('head');
+useResize(box, (element) => element.style.setProperty('--_head-size', `${head.value!.getBoundingClientRect().height}px`));
 const emit = defineEmits<{ manual: [id: number, status: PackRow['status']]; charged: [id: number]; repair: [id: number] }>();
 
 const id = useId();
@@ -26,9 +33,9 @@ const statuses = () => [
 </script>
 
 <template>
-    <div class="app-pack-table">
+    <div ref="box" class="app-pack-table">
         <table class="app-pack-table__table" :aria-label="langText('packs.title')">
-            <thead>
+            <thead ref="head">
                 <tr>
                     <th scope="col">{{ langText('packs.column.vest') }}</th>
                     <th scope="col">{{ langText('packs.column.state') }}</th>

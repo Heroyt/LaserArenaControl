@@ -33,7 +33,7 @@ const pack = (num: number, status: Status = 'ok') => ({
 
 /** Serves the page and its endpoints; returns what the page sent. */
 /** What a test can make the mocked server do: hold the reloads and saves back, refuse a state. */
-type Server = { holdReload?: Promise<void>; holdPost?: Promise<void>; refuse?: Status; locale?: 'en_US'; rows?: ReturnType<typeof pack>[] };
+type Server = { holdReload?: Promise<void>; holdPost?: Promise<void>; refuse?: Status; locale?: 'en_US'; rows?: ReturnType<typeof pack>[]; menu?: string[] };
 
 async function serve(page: Page, game: object | null = null, idleShowAfter = 30, server: Server = {}) {
     const manifest = JSON.parse(readFileSync(path.join(root, 'dist/vite/.vite/manifest.json'), 'utf8')) as Record<string, { file: string }>;
@@ -58,7 +58,10 @@ async function serve(page: Page, game: object | null = null, idleShowAfter = 30,
                 locale: server.locale ?? 'cs_CZ',
                 theme: 'light',
                 languages: [{ id: 'cs_CZ', country: 'Czech Republic', flag: '/assets/flags/Czech%20Republic.png', current: true }],
-                menu: [{ name: 'Restart', url: '/restart', icon: '', active: false, restart: true, children: [] }],
+                menu: [
+                    ...(server.menu ?? []).map((name) => ({ name, url: `/${name}`, icon: '', active: false, restart: false, children: [] })),
+                    { name: 'Restart', url: '/restart', icon: '', active: false, restart: true, children: [] },
+                ],
                 notices: [],
                 eventsUrl: '',
                 timer: { offset: 0, idleShowAfter },
@@ -388,12 +391,47 @@ test('Stav vest › a second click on a restart that has not answered posts noth
     expect(sent.filter(({ url }) => url === '/restart')).toHaveLength(1);
 });
 
-// `.fixed-top` on the Latte pages: the clock of the running game stays in sight however far the table is scrolled.
-test('Stav vest › the header stays at the top when the page is scrolled', async ({ page }) => {
-    await page.setViewportSize({ width: 1180, height: 420 });
-    await serve(page, null, 30, { rows: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((num) => pack(num)) });
-    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(200);
-    await expect(page.locator('header')).toBeInViewport({ ratio: 1 });
+// `.fixed-top` on the Latte pages: the clock stays in sight. The header is as high as its content (one line or two), and the
+// table's headings stay right under it.
+test('Stav vest › the header stays at the top, and neither it nor the headings cover what the keyboard focuses', async ({ page }) => {
+    await page.setViewportSize({ width: 1365, height: 700 });
+    await serve(page, null, 30, {
+        rows: Array.from({ length: 30 }, (_, index) => pack(index + 1)),
+        menu: ['Nová hra', 'Výsledky odehraných her', 'Turnaje a dlouhodobé ligy', 'Rezervace drah', 'Statistiky hráčů', 'Tisk výsledků', 'Nastavení'],
+    });
+    const heights: number[] = [];
+    for (const width of [1365, 1600, 834]) {
+        await page.setViewportSize({ width, height: 700 });
+        await page.evaluate(() => window.scrollTo(0, 900));
+        await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(900);
+        const header = page.locator('header');
+        await expect(header).toBeInViewport({ ratio: 1 });
+        heights.push((await header.boundingBox())!.height);
+        // Narrow, the rows are cards without headings.
+        if (width > 900) {
+            await expect
+                .poll(() =>
+                    page.evaluate(
+                        () => document.querySelector('thead th')!.getBoundingClientRect().top - document.querySelector('header')!.getBoundingClientRect().bottom,
+                    ),
+                )
+                .toBeCloseTo(0, 0);
+        }
+        // Backwards from the last row, every control comes into view from above: under both, never behind.
+        await page.getByRole('button', { name: 'Opraveno' }).last().focus();
+        for (let step = 0; step < 70; step++) {
+            await page.keyboard.press('Shift+Tab');
+            const covered = await page.evaluate(() => {
+                const focused = document.activeElement!;
+                if (!focused.closest('tbody')) return null;
+                const head = document.querySelector('thead')!.getBoundingClientRect();
+                const limit = Math.max(document.querySelector('header')!.getBoundingClientRect().bottom, head.height ? head.bottom : 0);
+                return Math.max(0, Math.round(limit - focused.getBoundingClientRect().top));
+            });
+            if (covered === null) break;
+            expect(covered, `${width}px, step ${step}`).toBe(0);
+        }
+    }
+    expect(heights[0]).toBeGreaterThan(heights[1]!);
 });
 

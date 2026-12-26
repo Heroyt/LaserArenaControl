@@ -67,6 +67,7 @@ const form = useGameForm(catalog);
 const random = useRandomTeams(form);
 const saved = useSavedForm(form);
 saved.restore(props.game);
+watch(tables.list, () => saved.seen(tables.groupAt), { immediate: true });
 
 const drawer = shallowRef<DrawerId | null>(null);
 const prepared = usePreparedGames(

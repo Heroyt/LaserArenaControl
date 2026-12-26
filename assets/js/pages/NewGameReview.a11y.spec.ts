@@ -148,3 +148,48 @@ test('Review › Enter on a list sends nothing while a drawer is open', async ({
     await page.waitForTimeout(200);
     expect(sent.filter((request) => request.url === '/api/game/load/2')).toEqual([]);
 });
+
+test('Review › a reload keeps the table the form was loaded with, never one another group has taken since', async ({ page }) => {
+    const free = (groupId: number | null) => [
+        { id: 2, name: '2', groupId, grid: { row: 1, col: 1, width: 1, height: 1 } },
+        { id: 3, name: '3', groupId: 4, grid: { row: 1, col: 2, width: 1, height: 1 } },
+    ];
+    const server = { props: { tables: free(null) } };
+    const sent = await open(page, server);
+    for (const [vest, player] of ['Alpha', 'Beta'].entries()) {
+        await name(page, vest + 1).fill(player);
+        await page
+            .locator(`[data-vest="${vest + 1}"]`)
+            .getByRole('radio')
+            .nth(vest)
+            .evaluate((radio: HTMLInputElement) => radio.click());
+    }
+    await tableSelect(page).selectOption('2');
+    await page.getByRole('button', { name: 'Nahrát hru' }).click();
+    await expect.poll(() => sent.some((request) => request.url === '/control/loadSafe/2')).toBe(true);
+
+    // LAC made a group for the table with this game; the game plays, or has ended.
+    server.props.tables = free(9);
+    await page.reload();
+    await expect(name(page, 1)).toHaveValue('Alpha');
+    await expect(tableSelect(page)).toHaveValue('2');
+
+    // Cleaned meanwhile: a free table stays chosen.
+    server.props.tables = free(null);
+    await page.reload();
+    await expect(tableSelect(page)).toHaveValue('2');
+
+    server.props.tables = free(8);
+    await page.reload();
+    await expect(name(page, 1)).toHaveValue('Alpha');
+    await expect(tableSelect(page)).toHaveValue('');
+});
+
+test('Review › a reload keeps a chosen group with its table', async ({ page }) => {
+    await open(page);
+    await tableSelect(page).selectOption('3');
+    await expect(groupSelect(page)).toHaveValue('4');
+    await page.reload();
+    await expect(tableSelect(page)).toHaveValue('3');
+    await expect(groupSelect(page)).toHaveValue('4');
+});

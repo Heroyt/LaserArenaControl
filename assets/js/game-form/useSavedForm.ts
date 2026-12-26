@@ -5,10 +5,16 @@ import type { GameForm } from './useGameForm';
 
 /** The same key as the Latte page. */
 const KEY = 'new-game-data';
+/** The table of the last load, and the group seen at it since: the one LAC made for that game. */
+const LOADED = `${KEY}-table`;
 
 export interface SavedForm {
     /** Once, when the page opens: the game the server sent (`?game=`), else the form the browser saved. */
     restore(serverGame?: GameImport | null): void;
+    /** A game was loaded to this table (null: to none), under this group where it is known. */
+    tableLoaded(table: number | null, group: number | null): void;
+    /** The tables were read: the first group to sit down at the loaded table is that load's own. */
+    seen(groupAt: (table: number) => number | null): void;
     /**
      * The server made the group of a `new-custom` load that was sent with the name `sent`: the form that still waits
      * for it chooses it, the saved one and that of a page opened again meanwhile too.
@@ -46,13 +52,42 @@ export function useSavedForm(
         { deep: true },
     );
 
+    function loaded(): { table: number; group: number | null } | null {
+        try {
+            return JSON.parse(storage.getItem(LOADED) ?? 'null') as { table: number; group: number | null } | null;
+        } catch (error) {
+            console.error('The loaded table cannot be read', error);
+            return null;
+        }
+    }
+
+    function tableLoaded(table: number | null, group: number | null): void {
+        if (table === null) storage.removeItem(LOADED);
+        else storage.setItem(LOADED, JSON.stringify({ table, group }));
+    }
+
+    function seen(groupAt: (table: number) => number | null): void {
+        const last = loaded();
+        if (!last || last.group !== null) return;
+        const group = groupAt(last.table);
+        if (group !== null) tableLoaded(last.table, group);
+    }
+
+    /** A reload keeps the table this form was loaded with, unless somebody else's group has sat down there since. */
+    function ours(table: number, group: number): boolean {
+        const last = loaded();
+        if (last?.table !== table || (last.group !== null && last.group !== group)) return false;
+        tableLoaded(table, group);
+        return true;
+    }
+
     function restore(serverGame?: GameImport | null): void {
         const saved = serverGame ? null : storage.getItem(KEY);
         if (!serverGame && saved === null) return;
         try {
             // The server's game is a finished one (its skills are ratings); the saved form holds stars.
             if (serverGame) form.import(serverGame, 'rating');
-            else form.import(JSON.parse(saved!) as GameImport, 'stars');
+            else form.import(JSON.parse(saved!) as GameImport, 'stars', ours);
         } catch (error) {
             // Nothing half restored, and a damaged saved form (or one of another version) is forgotten.
             console.error('The game cannot be put into the form', error);
@@ -84,5 +119,5 @@ export function useSavedForm(
         storage.setItem(KEY, JSON.stringify(data));
     }
 
-    return { restore, groupMade };
+    return { restore, tableLoaded, seen, groupMade };
 }

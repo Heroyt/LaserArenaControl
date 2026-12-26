@@ -1,0 +1,77 @@
+# Texts of the components of the new game page (assets/js/design-system/ui). Czech is the source language.
+setup:
+	vests: 'Vesty'
+	suggestions: 'Registrovaní hráči'
+	linkedHint: 'Propojení hráči (sloučené výsledky)'
+	error:
+		missingTeam: 'Hráč nemá tým, do hry se nenahraje.'
+		noPlayers: 'Vyplňte alespoň dva hráče.'
+		twoTeams: 'Vyberte alespoň dva týmy.'
+		assignTeam: 'Hráči musíte přiřadit tým.'
+	move:
+		grabbed: 'Hráč z vesty %{vest} je zvednutý. Šipkami vyberte vestu, mezerníkem nebo Enterem je prohodíte, Esc zruší.'
+		target: 'Cíl: vesta %{vest}'
+		done: 'Vesty %{from} a %{to} prohozeny.'
+		cancelled: 'Přesun zrušen.'
+		hint: '↑ ↓ vybrat vestu, Enter prohodit, Esc zrušit'
+	vest:
+		title: 'Stav vesty'
+		note: 'Poznámka'
+	pack:
+		charged: 'Nabitá'
+		overview: 'Stav všech vest'
+	hideResults: 'Skrýt výsledky na výsledkové tabuli'
+	maxSkill: 'Maximální herní úroveň'
+	clearAll: 'Smazat vše'
+	system: 'Vybrat LG systém'
+	shuffle: 'Náhodně'
+	variations: 'Variace'
+	hiddenTeams: 'Skryté náhodné týmy'
+	help: 'Nápověda'
+	lastGames:
+		label: 'Poslední hry'
+		choose: 'Vybrat hru'
+	players:
+		one: '%{count} hráč'
+		few: '%{count} hráči'
+		plural: '%{count} hráčů'
+	teamsCount:
+		one: '%{count} tým'
+		few: '%{count} týmy'
+		plural: '%{count} týmů'
+	table:
+		label: 'Stůl'
+		none: 'Bez stolu'
+		occupied: '%{name} - Obsazený'
+	group:
+		label: 'Skupina'
+		none: 'Bez skupiny'
+		new: 'Nová skupina'
+	mode:
+		label: 'Herní mód:'
+	gates:
+		title: 'Brány'
+		on: 'Zapnout brány'
+		off: 'Vypnout brány'
+	music:
+		label: 'Hudební mód:'
+		playlists: 'Playlisty'
+		group: 'Slučovat hudební skupiny'
+		overview: 'Zobrazit přehled hudebních módů'
+	random:
+		title: 'Náhodné rozdělení týmů:'
+		colors: 'Barvy týmů pro náhodné rozdělení'
+		random: 'Náhodně'
+		fair: 'Náhodně fér'
+	teamNames:
+		title: 'Týmy'
+		name: 'Název týmu %{number}'
+		count: 'Počet hráčů: %{count}'
+		empty: 'Vyplňte název týmu.'
+		long: 'Název týmu může mít nejvýše 99 znaků.'
+	print:
+		label: 'Tisk a výsledková tabule'
+		copies: 'Tisknout poslední hru %{copies}×'
+		more: 'Tisknout poslední hru ×'
+		board: 'Akce výsledkové tabule'
+		showLast: 'Zobrazit poslední hru'

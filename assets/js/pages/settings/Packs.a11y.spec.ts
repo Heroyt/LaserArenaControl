@@ -402,6 +402,9 @@ test('Stav vest › the header stays at the top, and neither it nor the headings
     const heights: number[] = [];
     for (const width of [1365, 1600, 834]) {
         await page.setViewportSize({ width, height: 700 });
+        // WebKit applies the new width's media queries with its next rendering. Scrolled before that, the column names
+        // still wrap to two lines; when they unwrap above the view, scroll anchoring moves scrollY to hold the rows still.
+        await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
         await page.evaluate(() => window.scrollTo(0, 900));
         await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(900);
         const header = page.locator('header');

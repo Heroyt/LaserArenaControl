@@ -1,0 +1,72 @@
+/* AppTeamNames: a centred column of count and name, today 202 px wide. */
+@layer reset, tokens, base, layout, components, utilities;
+
+@layer components {
+    .app-team-names {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: var(--space-xs);
+    }
+
+    .app-team-names__title {
+        margin: 0;
+        font-family: var(--font-heading);
+        font-size: var(--step-2);
+        font-weight: var(--weight-heading);
+        text-align: center;
+    }
+
+    .app-team-names__list {
+        display: grid;
+        gap: var(--space-xs);
+        inline-size: 100%;
+        max-inline-size: 16rem;
+    }
+
+    .app-team-names__team {
+        position: relative;
+        display: flex;
+    }
+
+    .app-team-names__count {
+        --team-color: var(--vest-cell);
+        --team-text: var(--vest-cell-text);
+
+        display: flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        inline-size: 2.5rem;
+        border-radius: var(--radius-control) 0 0 var(--radius-control);
+        background: var(--team-color);
+        color: var(--team-text);
+    }
+
+    .app-team-names__name {
+        flex: 1;
+        inline-size: 0;
+        min-block-size: var(--control-min-block-size);
+        padding-inline: var(--field-padding-inline);
+        border: thin solid var(--border);
+        border-radius: 0 var(--radius-control) var(--radius-control) 0;
+        background: var(--surface);
+        color: var(--text);
+    }
+
+    .app-team-names__name[aria-invalid='true'] {
+        border-color: var(--danger);
+    }
+
+    @media (pointer: coarse) {
+        .app-team-names__name {
+            min-block-size: 2.75rem;
+        }
+    }
+
+    @media (forced-colors: active) {
+        .app-team-names__count {
+            forced-color-adjust: none;
+        }
+    }
+}

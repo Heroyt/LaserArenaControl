@@ -4,6 +4,22 @@ msgstr ""
 "Plural-Forms: nplurals=3; plural=(n % 10 == 1 && n % 100 != 11) ? 0 : ((n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? 1 : 2);\n"
 "X-Domain: vue\n"
 
+#: texts/catalog/setup.neon
+msgctxt "setup.players"
+msgid "%{count} hráč"
+msgid_plural "%{count} hráčů"
+msgstr[0] "%{count} гравець"
+msgstr[1] "%{count} гравці"
+msgstr[2] "%{count} гравців"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.teamsCount"
+msgid "%{count} tým"
+msgid_plural "%{count} týmů"
+msgstr[0] "%{count} команда"
+msgstr[1] "%{count} команди"
+msgstr[2] "%{count} команд"
+
 #: texts/catalog/game.neon
 msgctxt "game.control.label"
 msgid "Ovládání hry"
@@ -393,6 +409,276 @@ msgstr "Скасувати"
 msgctxt "packs.vest"
 msgid "Vesta"
 msgstr "Жилет"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.clearAll"
+msgid "Smazat vše"
+msgstr "Видалити все"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.error.assignTeam"
+msgid "Hráči musíte přiřadit tým."
+msgstr "Призначте гравцеві команду."
+
+#: texts/catalog/setup.neon
+msgctxt "setup.error.missingTeam"
+msgid "Hráč nemá tým, do hry se nenahraje."
+msgstr "У гравця немає команди, його не буде завантажено."
+
+#: texts/catalog/setup.neon
+msgctxt "setup.error.noPlayers"
+msgid "Vyplňte alespoň dva hráče."
+msgstr "Заповніть щонайменше двох гравців."
+
+#: texts/catalog/setup.neon
+msgctxt "setup.error.twoTeams"
+msgid "Vyberte alespoň dva týmy."
+msgstr "Виберіть щонайменше дві команди."
+
+#: texts/catalog/setup.neon
+msgctxt "setup.gates.off"
+msgid "Vypnout brány"
+msgstr "Вимкнути ворота"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.gates.on"
+msgid "Zapnout brány"
+msgstr "Увімкнути ворота"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.gates.title"
+msgid "Brány"
+msgstr "Ворота"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.group.label"
+msgid "Skupina"
+msgstr "Група"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.group.new"
+msgid "Nová skupina"
+msgstr "Нова група"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.group.none"
+msgid "Bez skupiny"
+msgstr "Без групи"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.help"
+msgid "Nápověda"
+msgstr "Допомога"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.hiddenTeams"
+msgid "Skryté náhodné týmy"
+msgstr "Приховані випадкові команди"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.hideResults"
+msgid "Skrýt výsledky na výsledkové tabuli"
+msgstr "Приховати результати на табло"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.lastGames.choose"
+msgid "Vybrat hru"
+msgstr "Виберіть гру"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.lastGames.label"
+msgid "Poslední hry"
+msgstr "Останні ігри"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.linkedHint"
+msgid "Propojení hráči (sloučené výsledky)"
+msgstr "Пов’язані гравці (об’єднані результати)"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.maxSkill"
+msgid "Maximální herní úroveň"
+msgstr "Найвищий рівень гри"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.mode.label"
+msgid "Herní mód:"
+msgstr "Ігровий режим:"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.move.cancelled"
+msgid "Přesun zrušen."
+msgstr "Переміщення скасовано."
+
+#: texts/catalog/setup.neon
+msgctxt "setup.move.done"
+msgid "Vesty %{from} a %{to} prohozeny."
+msgstr "Жилети %{from} і %{to} поміняно місцями."
+
+#: texts/catalog/setup.neon
+msgctxt "setup.move.grabbed"
+msgid "Hráč z vesty %{vest} je zvednutý. Šipkami vyberte vestu, mezerníkem nebo Enterem je prohodíte, Esc zruší."
+msgstr "Гравця з жилета %{vest} піднято. Стрілками виберіть жилет, пробіл або Enter поміняє їх, Esc скасує."
+
+#: texts/catalog/setup.neon
+msgctxt "setup.move.hint"
+msgid "↑ ↓ vybrat vestu, Enter prohodit, Esc zrušit"
+msgstr "↑ ↓ вибрати жилет, Enter поміняти, Esc скасувати"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.move.target"
+msgid "Cíl: vesta %{vest}"
+msgstr "Ціль: жилет %{vest}"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.music.group"
+msgid "Slučovat hudební skupiny"
+msgstr "Об’єднувати музичні групи"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.music.label"
+msgid "Hudební mód:"
+msgstr "Музичний режим:"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.music.overview"
+msgid "Zobrazit přehled hudebních módů"
+msgstr "Огляд музичних режимів"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.music.playlists"
+msgid "Playlisty"
+msgstr "Плейлисти"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.pack.charged"
+msgid "Nabitá"
+msgstr "Заряджено"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.pack.overview"
+msgid "Stav všech vest"
+msgstr "Стан усіх жилетів"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.print.board"
+msgid "Akce výsledkové tabule"
+msgstr "Дії табло"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.print.copies"
+msgid "Tisknout poslední hru %{copies}×"
+msgstr "Друкувати останню гру %{copies}×"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.print.label"
+msgid "Tisk a výsledková tabule"
+msgstr "Друк і табло"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.print.more"
+msgid "Tisknout poslední hru ×"
+msgstr "Друкувати останню гру ×"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.print.showLast"
+msgid "Zobrazit poslední hru"
+msgstr "Показати останню гру"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.random.colors"
+msgid "Barvy týmů pro náhodné rozdělení"
+msgstr "Кольори команд для випадкового розподілу"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.random.fair"
+msgid "Náhodně fér"
+msgstr "Випадково й чесно"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.random.random"
+msgid "Náhodně"
+msgstr "Випадково"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.random.title"
+msgid "Náhodné rozdělení týmů:"
+msgstr "Випадковий розподіл команд:"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.shuffle"
+msgid "Náhodně"
+msgstr "Випадково"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.suggestions"
+msgid "Registrovaní hráči"
+msgstr "Зареєстровані гравці"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.system"
+msgid "Vybrat LG systém"
+msgstr "Виберіть систему LG"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.table.label"
+msgid "Stůl"
+msgstr "Стіл"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.table.none"
+msgid "Bez stolu"
+msgstr "Без стола"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.table.occupied"
+msgid "%{name} - Obsazený"
+msgstr "%{name} - Зайнятий"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.teamNames.count"
+msgid "Počet hráčů: %{count}"
+msgstr "Гравців: %{count}"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.teamNames.empty"
+msgid "Vyplňte název týmu."
+msgstr "Введіть назву команди."
+
+#: texts/catalog/setup.neon
+msgctxt "setup.teamNames.long"
+msgid "Název týmu může mít nejvýše 99 znaků."
+msgstr "Назва команди може мати не більше 99 символів."
+
+#: texts/catalog/setup.neon
+msgctxt "setup.teamNames.name"
+msgid "Název týmu %{number}"
+msgstr "Назва команди %{number}"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.teamNames.title"
+msgid "Týmy"
+msgstr "Команди"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.variations"
+msgid "Variace"
+msgstr "Варіації"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.vest.note"
+msgid "Poznámka"
+msgstr "Примітка"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.vest.title"
+msgid "Stav vesty"
+msgstr "Стан жилета"
+
+#: texts/catalog/setup.neon
+msgctxt "setup.vests"
+msgid "Vesty"
+msgstr "Жилети"
 
 #: texts/catalog/shell.neon
 msgctxt "shell.close"

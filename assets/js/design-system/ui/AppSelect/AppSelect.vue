@@ -3,8 +3,8 @@ import { computed, nextTick, useId } from 'vue';
 import './AppSelect.css';
 
 /**
- * A native `<select>` in LAC's look. `floating` puts the label inside the field (today's Bootstrap floating label). The `after` slot
- * holds buttons attached to the field (shuffle a mode or music).
+ * A native `<select>` in LAC's look. `floating` puts the label inside the field (today's Bootstrap floating label). The `before` and
+ * `after` slots hold buttons attached to the field (shuffle a mode or music, the music's toggles).
  */
 const props = withDefaults(
     defineProps<{
@@ -23,15 +23,16 @@ const props = withDefaults(
 const model = defineModel<string | number | null>({ default: null });
 
 const id = useId();
+// One group per run of neighbours, as today's templates write them: the choices keep their order.
 const groups = computed(() => {
-    const result = new Map<string, typeof props.options>();
+    const result: [string, typeof props.options][] = [];
     for (const option of props.options) {
         const group = option.group ?? '';
-        const list = result.get(group);
-        if (list) list.push(option);
-        else result.set(group, [option]);
+        const last = result.at(-1);
+        if (last && last[0] === group) last[1].push(option);
+        else result.push([group, [option]]);
     }
-    return [...result];
+    return result;
 });
 
 // A list opened before the loading began can still be picked from: that choice is not taken.
@@ -55,6 +56,7 @@ async function restore(event: Event) {
     <div class="app-select" :data-floating="floating || undefined" :data-size="size">
         <label :for="id" class="app-select__label" :class="{ 'visually-hidden': hideLabel }">{{ label }}</label>
         <div class="app-select__row">
+            <slot name="before" />
             <select
                 :id="id"
                 v-model="chosen"
@@ -68,7 +70,7 @@ async function restore(event: Event) {
                 :aria-invalid="error ? 'true' : undefined"
                 :aria-describedby="error ? `${id}-error` : undefined"
             >
-                <template v-for="[group, items] in groups" :key="group">
+                <template v-for="([group, items], index) in groups" :key="index">
                     <optgroup v-if="group" :label="group">
                         <option v-for="option in items" :key="option.value" :value="option.value" :disabled="option.disabled">
                             {{ option.label }}

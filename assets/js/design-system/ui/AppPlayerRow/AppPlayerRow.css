@@ -43,34 +43,9 @@
         cursor: grab;
     }
 
-    .app-player-row__line .app-player-row__move {
-        cursor: grab;
-    }
-
-    .app-player-row__name {
+    .app-player-row .app-player-row__name {
         flex: 1;
         inline-size: 0;
-        min-inline-size: 5rem;
-        padding-inline: var(--field-padding-inline);
-        border: thin solid var(--border);
-        background: var(--surface);
-        color: var(--text);
-    }
-
-    .app-player-row__name[data-registered] {
-        font-weight: 700;
-    }
-
-    .app-player-row__name[aria-invalid='true'] {
-        border-color: var(--danger);
-    }
-
-    .app-player-row .app-player-row__link {
-        position: absolute;
-        inset-block-start: -0.3rem;
-        inset-inline-start: -0.3rem;
-        z-index: 1;
-        color: var(--link-color);
     }
 
     .app-player-row__search {
@@ -186,19 +161,59 @@
         font-size: var(--step--1);
     }
 
-    .app-player-row__error {
-        position: absolute;
-        inset-block-end: calc(100% + var(--space-2xs));
-        inset-inline-end: 8rem;
-        z-index: 1;
-        max-inline-size: 14rem;
+    /* Above the team cells, as today. */
+    .app-player-row .app-player-row__bubble {
+        inset-inline-start: auto;
+        inset-inline-end: 7rem;
+        translate: none;
+    }
+
+    /* A list of suggestions or a bubble lies over the neighbouring rows. */
+    .app-player-row:has([data-open], .app-player-row__bubble > *) {
+        z-index: 2;
+    }
+
+    .app-player-row__line .app-player-row__move {
+        touch-action: none;
+        user-select: none;
+        -webkit-touch-callout: none;
+    }
+
+    /* The picked up row, lifted while it follows the pointer or waits for its target. */
+    .app-player-row[data-grabbed] {
+        z-index: 3;
+        box-shadow: var(--shadow-overlay);
+    }
+
+    .app-player-row__line .app-player-row__move:has(.app-player-row__link) {
+        flex-direction: column;
+    }
+
+    /* A badge of its own ground: readable on the handle in both themes; the group's colour is its frame. */
+    .app-player-row .app-player-row__link {
+        display: flex;
+        align-items: center;
+        gap: var(--space-3xs);
+        padding-inline: var(--space-3xs);
+        border: 0.125rem solid var(--link-color);
+        border-radius: var(--radius-small);
+        background: var(--surface);
+        color: var(--text);
+        font-size: 0.6875rem;
+        font-weight: 700;
+        line-height: 1.2;
+    }
+
+    .app-player-row__warning p {
         margin: 0;
         padding: var(--space-2xs) var(--space-xs);
-        border-radius: var(--radius-control);
-        background: var(--danger);
-        color: var(--danger-contrast);
+        border-radius: 0 0 var(--radius-control) var(--radius-control);
+        background: color-mix(in srgb, var(--lac-warning) 25%, var(--surface));
         font-size: var(--step--1);
-        text-align: center;
+    }
+
+    .app-player-row__warning[data-tone='danger'] p {
+        background: color-mix(in srgb, var(--danger) 12%, var(--surface));
     }
 
     @container app-player-row (width < 37.5rem) {

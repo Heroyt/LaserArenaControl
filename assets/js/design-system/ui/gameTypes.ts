@@ -33,3 +33,41 @@ export interface PlayerEntry {
     birthday: boolean;
     registered: boolean;
 }
+/** A registered player as `/players/find` and `/players/public/find` answer. */
+export interface PlayerRecord {
+    nickname: string;
+    code: string;
+    rank: number;
+    birthday?: string | null;
+}
+
+/** A finished game offered under "Last games". */
+export interface LastGame {
+    code: string;
+    fileNumber: number;
+    /** ISO date and time. */
+    start: string;
+    modeName: string;
+    teamMode: boolean;
+    playerCount: number;
+    teamCount: number;
+    playerNames: string[];
+}
+
+/** A table of the arena. */
+export interface TableOption {
+    id: number;
+    name: string;
+    /** The group sitting at the table. */
+    groupId: number | null;
+}
+
+/** No group, a new one made at the result's import, a new one with a name (made at load), or a group. */
+export type GroupChoice = number | 'new' | 'new-custom' | null;
+
+export interface ModeVariation {
+    id: number;
+    name: string;
+    /** In the order of the choice; the first one is the default. */
+    values: { suffix: string; label: string }[];
+}

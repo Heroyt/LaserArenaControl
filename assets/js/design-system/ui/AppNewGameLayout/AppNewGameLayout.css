@@ -1,0 +1,174 @@
+/*
+ * AppNewGameLayout: by the width of its own box, not of the window. The content widths of the staff pages: 1296 px (window from 1400),
+ * 1116 (1366), 936 (1180), 696 (834, an iPad upright), 516, narrower.
+ */
+@layer reset, tokens, base, layout, components, utilities;
+
+@layer components {
+    .app-new-game-layout {
+        container: app-new-game / inline-size;
+    }
+
+    .app-new-game-layout__grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas:
+            'system'
+            'hideResults'
+            'controls'
+            'print'
+            'games'
+            'mode'
+            'music'
+            'variations'
+            'vestsBar'
+            'random'
+            'vests'
+            'teams';
+        column-gap: var(--space-m);
+        align-content: start;
+        margin-block-end: calc(-1 * var(--space-m));
+    }
+
+    /* The space under each area instead of a row gap: a row whose slot is left out then takes no place at all. */
+    .app-new-game-layout__area {
+        min-inline-size: 0;
+        margin-block-end: var(--space-m);
+    }
+
+    .app-new-game-layout__area[data-area='hideResults'] {
+        grid-area: hideResults;
+        align-self: end;
+    }
+
+    .app-new-game-layout__area[data-area='system'] {
+        grid-area: system;
+    }
+
+    .app-new-game-layout__area[data-area='controls'] {
+        grid-area: controls;
+    }
+
+    .app-new-game-layout__area[data-area='games'] {
+        grid-area: games;
+    }
+
+    .app-new-game-layout__area[data-area='print'] {
+        grid-area: print;
+        display: grid;
+    }
+
+    .app-new-game-layout__area[data-area='mode'] {
+        grid-area: mode;
+    }
+
+    .app-new-game-layout__area[data-area='music'] {
+        grid-area: music;
+    }
+
+    .app-new-game-layout__area[data-area='variations'] {
+        grid-area: variations;
+        display: grid;
+        gap: var(--space-m);
+        justify-items: start;
+    }
+
+    .app-new-game-layout__area[data-area='variations'] > :first-child {
+        justify-self: stretch;
+    }
+
+    /* Today's bar over the vests: table, group, maximum skill and clear all, spread over the column's width. */
+    .app-new-game-layout__area[data-area='vestsBar'] {
+        grid-area: vestsBar;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: var(--space-xs);
+    }
+
+    /* The selects are as wide as their choices, within limits; the skill's label wraps before they are cut. */
+    .app-new-game-layout__area[data-area='vestsBar'] > .app-select {
+        flex: none;
+        min-inline-size: 7.75rem;
+        max-inline-size: 10.5rem;
+    }
+
+    .app-new-game-layout__area[data-area='vests'] {
+        grid-area: vests;
+    }
+
+    .app-new-game-layout__area[data-area='random'] {
+        grid-area: random;
+    }
+
+    .app-new-game-layout__area[data-area='teams'] {
+        grid-area: teams;
+    }
+
+    /* A tablet held sideways is narrower than 576 px of content only on phones: two columns of settings, as today. */
+    @container app-new-game (width >= 32rem) {
+        .app-new-game-layout__grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            grid-template-areas:
+                'system system'
+                'hideResults hideResults'
+                'controls controls'
+                'games print'
+                'mode music'
+                'variations variations'
+                'vestsBar vestsBar'
+                'random random'
+                'vests vests'
+                'teams teams';
+        }
+    }
+
+    /* An iPad upright: the vest column over the whole width (the owner's wish), random teams and team names below it. */
+    @container app-new-game (width >= 42rem) {
+        .app-new-game-layout__grid {
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+            grid-template-areas:
+                'hideResults hideResults hideResults hideResults system system'
+                'controls controls controls controls controls controls'
+                'games games games print print print'
+                'mode mode mode music music music'
+                'variations variations variations variations variations variations'
+                'vestsBar vestsBar vestsBar vestsBar vestsBar vestsBar'
+                'vests vests vests vests vests vests'
+                'random random random teams teams teams';
+        }
+    }
+
+    /* Today from 992 px of window: the vests take eight of twelve columns. */
+    @container app-new-game (width >= 58rem) {
+        .app-new-game-layout__grid {
+            grid-template-columns: repeat(12, minmax(0, 1fr));
+            grid-template-rows: repeat(7, auto) 1fr;
+            grid-template-areas:
+                'hideResults hideResults hideResults hideResults hideResults hideResults hideResults hideResults hideResults system system system'
+                'controls controls controls controls controls controls games games games print print print'
+                'vestsBar vestsBar vestsBar vestsBar vestsBar vestsBar vestsBar vestsBar music music music music'
+                'vests vests vests vests vests vests vests vests mode mode mode mode'
+                'vests vests vests vests vests vests vests vests variations variations variations variations'
+                'vests vests vests vests vests vests vests vests random random random random'
+                'vests vests vests vests vests vests vests vests teams teams teams teams'
+                'vests vests vests vests vests vests vests vests . . . .';
+        }
+    }
+
+    /* Today from 1200 px of window: the vests take half. */
+    @container app-new-game (width >= 69rem) {
+        .app-new-game-layout__grid {
+            grid-template-rows: repeat(6, auto) 1fr;
+            grid-template-areas:
+                'hideResults hideResults hideResults hideResults hideResults hideResults hideResults hideResults hideResults system system system'
+                'controls controls controls controls controls controls games games games print print print'
+                'vestsBar vestsBar vestsBar vestsBar vestsBar vestsBar mode mode mode music music music'
+                'vests vests vests vests vests vests variations variations variations variations variations variations'
+                'vests vests vests vests vests vests random random random random random random'
+                'vests vests vests vests vests vests . . teams teams . .'
+                'vests vests vests vests vests vests . . . . . .';
+        }
+    }
+}

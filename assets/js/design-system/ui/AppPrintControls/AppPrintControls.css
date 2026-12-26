@@ -1,0 +1,28 @@
+/* AppPrintControls: joined buttons of one height, sharing the width. */
+@layer reset, tokens, base, layout, components, utilities;
+
+@layer components {
+    .app-print-controls {
+        display: flex;
+        min-inline-size: 0;
+    }
+
+    .app-print-controls .app-button {
+        flex: 1 1 auto;
+        /* Four buttons in a quarter of a tablet's width. */
+        min-inline-size: 0;
+        padding-inline: var(--space-2xs);
+        white-space: nowrap;
+        border-radius: 0;
+    }
+
+    .app-print-controls .app-button:first-child {
+        border-start-start-radius: var(--radius-control);
+        border-end-start-radius: var(--radius-control);
+    }
+
+    .app-print-controls .app-button:last-child {
+        border-start-end-radius: var(--radius-control);
+        border-end-end-radius: var(--radius-control);
+    }
+}

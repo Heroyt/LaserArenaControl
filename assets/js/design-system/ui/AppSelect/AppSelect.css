@@ -41,12 +41,13 @@
         border-color: var(--danger);
     }
 
-    .app-select__row > :not(.app-select__control) {
+    /* The field and what is attached to it are one joined line: round only at its two ends. */
+    .app-select__row > :not(:first-child) {
         border-start-start-radius: 0;
         border-end-start-radius: 0;
     }
 
-    .app-select__row > .app-select__control:not(:only-child) {
+    .app-select__row > :not(:last-child) {
         border-start-end-radius: 0;
         border-end-end-radius: 0;
     }
@@ -63,6 +64,32 @@
     .app-select[data-floating] .app-select__control {
         block-size: var(--control-large-block-size);
         padding-block-start: 1.625rem;
+    }
+
+    /* WebKit with its own arrow ignores padding and centres the value, right under the label. A see-through top border of
+       the padding's height moves the value, and the arrow with it, below the label; the frame is then drawn by an outline,
+       which the focus ring replaces. The inline padding is for a WebKit that would honour it. */
+    @supports (font: -apple-system-body) {
+        .app-select[data-floating] .app-select__control {
+            padding-block: 0;
+            padding-inline-start: 0.5rem;
+            border-width: 1.625rem thin thin;
+            border-color: transparent;
+            text-indent: 0.5rem;
+        }
+
+        .app-select[data-floating] .app-select__control:not(:focus-visible) {
+            outline: thin solid var(--border);
+            outline-offset: -0.0625rem;
+        }
+
+        .app-select[data-floating] .app-select__control[aria-invalid='true']:not(:focus-visible) {
+            outline-color: var(--danger);
+        }
+
+        .app-select[data-floating] :is(optgroup, option) {
+            text-indent: 0;
+        }
     }
 
     .app-select[data-size='s'] .app-select__control {

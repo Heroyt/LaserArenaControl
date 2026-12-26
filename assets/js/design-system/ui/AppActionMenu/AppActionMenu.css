@@ -1,0 +1,45 @@
+/* AppActionMenu: a button with a caret and the engine's popup, styled by its data-highlighted attribute. */
+@layer reset, tokens, base, layout, components, utilities;
+
+@layer components {
+    .app-action-menu__caret {
+        display: inline-block;
+        border-block-start: 0.3em solid;
+        border-inline: 0.3em solid transparent;
+    }
+
+    .app-action-menu {
+        z-index: var(--z-overlay);
+        min-inline-size: var(--menu-min-inline-size);
+        max-inline-size: calc(100vw - var(--space-m));
+        overflow-wrap: anywhere;
+        padding-block: var(--space-xs);
+        border: thin solid var(--overlay-border);
+        border-radius: var(--radius-control);
+        background: var(--surface);
+        color: var(--text);
+        box-shadow: var(--shadow-overlay);
+    }
+
+    .app-action-menu__item {
+        display: flex;
+        align-items: center;
+        gap: var(--space-xs);
+        min-block-size: 2rem;
+        padding: var(--space-2xs) var(--space-m);
+        cursor: pointer;
+        user-select: none;
+    }
+
+    .app-action-menu__item[data-highlighted] {
+        background: var(--surface-raised);
+        outline: 0.125rem solid var(--focus-ring);
+        outline-offset: -0.125rem;
+    }
+
+    @media (pointer: coarse) {
+        .app-action-menu__item {
+            min-block-size: 2.75rem;
+        }
+    }
+}

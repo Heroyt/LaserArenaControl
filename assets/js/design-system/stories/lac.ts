@@ -7,7 +7,7 @@ import { createCatalog, installCatalog, loadLocale, loadTexts, type Locale } fro
 import type { TeamDef } from '../ui/gameTypes';
 
 // The application's Vite plugin loads a component's texts with it; the Storybook has no plugin, so the group is loaded here.
-await loadTexts(['game', 'packs', 'shell']);
+await loadTexts(['game', 'packs', 'setup', 'shell']);
 const catalog = createCatalog({ locale: 'cs_CZ' });
 setup((app) => installCatalog(app, catalog));
 
@@ -115,3 +115,19 @@ export const teams: TeamDef[] = [
     { key: 4, color: '#E0A800', textColor: '#000', defaultName: 'Žlutý tým' },
     { key: 5, color: '#24AAC2', textColor: '#000', defaultName: 'Tyrkysový tým' },
 ];
+
+/**
+ * The content on a dark page: popovers, menus and dialogs render at the end of the page, outside the dark column of `themes`, so
+ * their dark look needs the whole page dark.
+ */
+export function darkPage(content: () => VNodeChild) {
+    return h(
+        defineComponent({
+            setup() {
+                onMounted(() => (document.documentElement.dataset.theme = 'dark'));
+                onBeforeUnmount(() => delete document.documentElement.dataset.theme);
+                return () => h('div', { style: { background: 'var(--surface)', color: 'var(--text)', padding: '1rem' } }, [content()]);
+            },
+        }),
+    );
+}

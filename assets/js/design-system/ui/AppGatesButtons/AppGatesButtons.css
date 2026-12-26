@@ -1,0 +1,30 @@
+/* AppGatesButtons: a heading over two joined buttons. */
+@layer reset, tokens, base, layout, components, utilities;
+
+@layer components {
+    .app-gates-buttons__title {
+        margin: 0 0 var(--space-xs);
+        font-family: var(--font-heading);
+        font-size: 1.75rem;
+        font-weight: var(--weight-heading);
+    }
+
+    .app-gates-buttons__group {
+        display: flex;
+        flex-wrap: wrap;
+    }
+
+    .app-gates-buttons__group .app-button {
+        border-radius: 0;
+    }
+
+    .app-gates-buttons__group .app-button:first-child {
+        border-start-start-radius: var(--radius-control);
+        border-end-start-radius: var(--radius-control);
+    }
+
+    .app-gates-buttons__group .app-button:last-child {
+        border-start-end-radius: var(--radius-control);
+        border-end-end-radius: var(--radius-control);
+    }
+}

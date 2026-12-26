@@ -5,7 +5,7 @@ import broken from '../../stories/today/row-broken.png';
 import packBad from '../../stories/today/row-pack-bad.png';
 import red from '../../stories/today/row-red.png';
 import vip from '../../stories/today/row-vip.png';
-import type { PackSign, PlayerEntry, Vest } from '../gameTypes';
+import type { PackSign, PlayerEntry, SkillLevel, Vest } from '../gameTypes';
 import AppPlayerRow from './AppPlayerRow.vue';
 
 const vest = (num: number, extra: Partial<Vest> = {}) => ({ num, type: 'vest' as const, status: 'ok' as const, info: '', ...extra });
@@ -38,6 +38,11 @@ const rowOf = (props: Record<string, unknown> & { vest: ReturnType<typeof vest>;
                         player: state.value,
                         onUpdate: (patch: Partial<PlayerEntry>) => (state.value = { ...state.value, ...patch }),
                         onClear: () => (state.value = player()),
+                        onStepSkill: (step: number) => {
+                            const max = props.maxSkill === 6 ? 6 : 3;
+                            state.value = { ...state.value, skill: (((state.value.skill - 1 + step + max) % max) + 1) as SkillLevel };
+                        },
+                        onAssignTeam: (team: PlayerEntry['team']) => (state.value = { ...state.value, team }),
                     }),
                 ]);
         },
@@ -73,6 +78,19 @@ export const Stavy: Story = {
                         rowOf({ vest: vest(18, { type: 'gun', status: 'broken' }), player: player() }),
                         rowOf({ vest: vest(4), player: player({ name: 'Delta', team: 3 }), pack: sign('check') }),
                         rowOf({ vest: vest(6), player: player({ name: 'Foxtrot' }), pack: sign('bad') }),
+                        caption('Zvednutý hráč (přesouvá se), dvě skupiny propojených'),
+                        rowOf({ vest: vest(10), player: player({ name: 'Kilo', team: 1 }), grabbed: true }),
+                        rowOf({ vest: vest(11), player: player({ name: 'Lima', team: 0 }), linkColor: '#e6194b', linkGroup: 1 }),
+                        rowOf({ vest: vest(12), player: player({ name: 'Mike', team: 2 }), linkColor: '#4363d8', linkGroup: 2 }),
+                        caption('Upozornění, které nahrání nebrání'),
+                        h('div', { style: { paddingBlockStart: '2.5rem' } }, [
+                            rowOf({
+                                vest: vest(4),
+                                player: player({ name: 'November' }),
+                                error: 'Hráč nemá tým, do hry se nenahraje.',
+                                errorTone: 'warning',
+                            }),
+                        ]),
                         caption('Chyba a dlouhé jméno'),
                         h('div', { style: { paddingBlockStart: '2.5rem' } }, [
                             rowOf({ vest: vest(2), player: player({ name: 'Bravo' }), error: 'Hráči musíte přiřadit tým.' }),

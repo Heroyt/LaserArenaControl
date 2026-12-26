@@ -1,0 +1,43 @@
+/* AppPackReasons: title, reasons with hints, actions. */
+@layer reset, tokens, base, layout, components, utilities;
+
+@layer components {
+    .app-pack-reasons {
+        display: grid;
+        gap: var(--space-xs);
+        max-inline-size: 17.5rem;
+    }
+
+    .app-pack-reasons__title,
+    .app-pack-reasons__text,
+    .app-pack-reasons__hint {
+        margin: 0;
+    }
+
+    .app-pack-reasons__title {
+        font-size: var(--step-1);
+        font-weight: 700;
+    }
+
+    .app-pack-reasons__list {
+        display: grid;
+        gap: var(--space-xs);
+    }
+
+    .app-pack-reasons__hint {
+        color: var(--text-muted);
+        font-size: var(--step--1);
+    }
+
+    .app-pack-reasons__actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-xs);
+        margin-block-start: var(--space-xs);
+    }
+
+    .app-pack-reasons__actions a {
+        color: var(--accent-text);
+    }
+}

@@ -1,0 +1,73 @@
+/* AppHideResults: a 32 × 16 px switch drawn on a checkbox, with its label. */
+@layer reset, tokens, base, layout, components, utilities;
+
+@layer components {
+    .app-hide-results {
+        display: flex;
+        align-items: center;
+        gap: var(--space-xs);
+    }
+
+    .app-hide-results__switch {
+        position: relative;
+        flex: none;
+        appearance: none;
+        inline-size: 2rem;
+        block-size: 1rem;
+        margin: 0;
+        border: thin solid var(--lac-secondary-text);
+        border-radius: 1rem;
+        background: var(--surface);
+        cursor: pointer;
+    }
+
+    /* The knob, with a finger's target around it. */
+    .app-hide-results__switch::before {
+        content: '';
+        position: absolute;
+        inset-block-start: 0.0625rem;
+        inset-inline-start: 0.0625rem;
+        inline-size: 0.75rem;
+        block-size: 0.75rem;
+        border-radius: 50%;
+        background: var(--lac-secondary-text);
+    }
+
+    .app-hide-results__switch:checked {
+        border-color: var(--accent);
+        background: var(--accent);
+    }
+
+    .app-hide-results__switch:checked::before {
+        inset-inline-start: 1.0625rem;
+        background: var(--color-white);
+    }
+
+    .app-hide-results__label {
+        cursor: pointer;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .app-hide-results__switch::before {
+            transition: inset-inline-start 0.15s;
+        }
+    }
+
+    @media (pointer: coarse) {
+        .app-hide-results__label {
+            display: flex;
+            align-items: center;
+            min-block-size: 2.75rem;
+        }
+    }
+
+    @media (forced-colors: active) {
+        .app-hide-results__switch {
+            appearance: auto;
+        }
+
+        .app-hide-results__switch::before {
+            display: none;
+        }
+    }
+}

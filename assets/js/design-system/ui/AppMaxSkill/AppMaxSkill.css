@@ -1,0 +1,44 @@
+/* AppMaxSkill: a button with a label and the stars of the maximum. data-max: 3, 6. */
+@layer reset, tokens, base, layout, components, utilities;
+
+@layer components {
+    .app-max-skill {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--space-2xs);
+        min-inline-size: 0;
+        block-size: var(--control-large-block-size);
+        padding-inline: var(--space-xs);
+        border: 0;
+        border-radius: var(--radius-control);
+        background: var(--danger);
+        color: var(--danger-contrast);
+        font-size: 0.8rem;
+        cursor: pointer;
+    }
+
+    .app-max-skill[data-max='6'] {
+        background: var(--lac-purple);
+        color: var(--lac-purple-contrast);
+    }
+
+    .app-max-skill__stars {
+        flex: none;
+        inline-size: 3rem;
+        block-size: 100%;
+        background: var(--color-white);
+        mask: url('../../../../icons/3-stars.svg') center / contain no-repeat;
+    }
+
+    .app-max-skill[data-max='6'] .app-max-skill__stars {
+        mask-image: url('../../../../icons/6-stars.svg');
+    }
+
+    @media (forced-colors: active) {
+        .app-max-skill__stars {
+            forced-color-adjust: none;
+            background-color: var(--system-text);
+        }
+    }
+}

@@ -1,12 +1,7 @@
 /** The new game form: what the page gives it, what it holds and what it sends to LAC. */
-import type { SkillLevel, TeamDef, TeamKey, Vest } from '@/design-system';
+import type { GroupChoice, ModeVariation, PlayerRecord, SkillLevel, TableOption, TeamDef, TeamKey, Vest } from '@/design-system';
 
-export interface ModeVariation {
-    id: number;
-    name: string;
-    /** In the order of the choice; the first one is the default. */
-    values: { suffix: string; label: string }[];
-}
+export type { GroupChoice, ModeVariation, PlayerRecord, TableOption };
 
 export interface GameMode {
     id: number;
@@ -38,13 +33,6 @@ export interface PlaylistOption {
 export interface GroupOption {
     id: number;
     name: string;
-}
-
-export interface TableOption {
-    id: number;
-    name: string;
-    /** The group sitting at the table. */
-    groupId: number | null;
 }
 
 export interface FormCatalog {
@@ -83,17 +71,6 @@ export interface FormPlayer {
 }
 
 export type MaxSkill = 3 | 6;
-
-/** No group, a new one made at the result's import, a new one with a name (made at load), or a group. */
-export type GroupChoice = number | 'new' | 'new-custom' | null;
-
-/** A registered player as `/players/find` and `/players/public/find` answer. */
-export interface PlayerRecord {
-    nickname: string;
-    code: string;
-    rank: number;
-    birthday?: string | null;
-}
 
 /** What validation says about the form. */
 export interface FormProblems {

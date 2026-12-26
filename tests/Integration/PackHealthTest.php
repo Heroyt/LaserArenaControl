@@ -105,7 +105,7 @@ final class PackHealthTest extends TestCase
         self::assertInstanceOf(DeviceRegistry::class, $registry);
         $registry->revoke($this->agent->device->id);
 
-        self::assertStringNotContainsString('data-pack-system', $this->page('/'));
+        self::assertFalse($this->newGameProps()['features']['packs']);
         // The page then says that a system with an agent is needed.
         self::assertNull($this->overview()['system']);
         self::assertSame([], $this->overview()['rows']);
@@ -140,7 +140,8 @@ final class PackHealthTest extends TestCase
             $this->event('noShots', ['vest' => 2], $started, 12),
         );
         self::assertCount(1, $this->signs()['vests'][2]['reasons'], 'The level; the drop-outs come with the game');
-        self::assertStringContainsString('data-pack-system="' . self::SYSTEM_ID . '"', $this->page('/'));
+        $props = $this->newGameProps();
+        self::assertSame([self::SYSTEM_ID, true], [$props['system'], $props['features']['packs']]);
 
         // The pack was charged: the battery reason goes.
         self::assertSame(200, $this->post('/settings/packs/' . $this->vests[2] . '/charged')->getStatusCode());
@@ -455,6 +456,16 @@ final class PackHealthTest extends TestCase
         $rows = array_column($this->overview()['rows'], null, 'num');
         self::assertArrayHasKey($number, $rows);
         return $rows[$number];
+    }
+
+    /**
+     * The props of the staff's new game page.
+     *
+     * @return array<string, mixed>
+     */
+    private function newGameProps(): array {
+        preg_match('~type="application/json">(.*?)</script>~s', $this->page('/'), $script);
+        return json_decode($script[1] ?? '', true, flags: JSON_THROW_ON_ERROR)['props'];
     }
 
     private function page(string $path): string {

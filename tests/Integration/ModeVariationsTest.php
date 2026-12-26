@@ -69,19 +69,36 @@ final class ModeVariationsTest extends TestCase
         parent::tearDown();
     }
 
-    public static function newGamePages(): Generator {
-        yield 'new game' => ['/', self::ALL];
-        yield 'public new game' => ['/public', '{"9001":' . self::AMMO_VALUES . '}'];
+    #[Test]
+    public function the_public_new_game_page_holds_the_public_variations_of_its_modes(): void {
+        $page = PageProbe::get('/public');
+
+        self::assertSame(200, $page->status, $page->body);
+        self::assertSame(
+            '{"9001":' . self::AMMO_VALUES . '}',
+            $this->attribute($page, '#game-mode-select option[value="1"]', 'data-variations'),
+        );
+        self::assertSame('[]', $this->attribute($page, '#game-mode-select option[value="2"]', 'data-variations'));
     }
 
     #[Test]
-    #[DataProvider('newGamePages')]
-    public function a_new_game_page_holds_the_variations_of_its_modes(string $path, string $variations): void {
-        $page = PageProbe::get($path);
+    public function the_staff_new_game_page_holds_every_variation_of_its_modes(): void {
+        $page = PageProbe::get('/');
 
         self::assertSame(200, $page->status, $page->body);
-        self::assertSame($variations, $this->attribute($page, '#game-mode-select option[value="1"]', 'data-variations'));
-        self::assertSame('[]', $this->attribute($page, '#game-mode-select option[value="2"]', 'data-variations'));
+        $script = $page->document->querySelector('script[data-page="app"]');
+        self::assertInstanceOf(Element::class, $script);
+        $data = json_decode((string) $script->textContent, true, flags: JSON_THROW_ON_ERROR);
+        self::assertIsArray($data);
+        $modes = array_column($data['props']['modes'], 'variations', 'id');
+        self::assertSame(
+            [
+                ['Page test ammo', [['suffix' => '-50B', 'label' => '50'], ['suffix' => '-100B', 'label' => '100']]],
+                ['Page test lives', [['suffix' => '-3L', 'label' => '3']]],
+            ],
+            array_map(static fn (array $variation): array => [$variation['name'], $variation['values']], $modes[self::MODE]),
+        );
+        self::assertSame([], $modes[2]);
     }
 
     public static function loadedGameInfo(): Generator {

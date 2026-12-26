@@ -4,7 +4,7 @@
     "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
     "This file is @generated automatically"
   ],
-  "content-hash": "10dd7bfe4e0b5ce6e0c7984298674167",
+  "content-hash": "250aa2981cd8ee4909ee6f1cfec2d1e3",
   "packages": [
     {
       "name": "ayesh/php-timer",
@@ -2452,16 +2452,16 @@
     },
     {
       "name": "lsr/orm",
-      "version": "0.4.3",
+      "version": "0.4.4",
       "source": {
         "type": "git",
         "url": "https://github.com/Heroyt/lsr-orm.git",
-        "reference": "554f8d85f9166a7bbc49d199d6705f758791e3e9"
+        "reference": "a0a9385f277ff677a483dadf4a6edff594a9f763"
       },
       "dist": {
         "type": "zip",
-        "url": "https://api.github.com/repos/Heroyt/lsr-orm/zipball/554f8d85f9166a7bbc49d199d6705f758791e3e9",
-        "reference": "554f8d85f9166a7bbc49d199d6705f758791e3e9",
+        "url": "https://api.github.com/repos/Heroyt/lsr-orm/zipball/a0a9385f277ff677a483dadf4a6edff594a9f763",
+        "reference": "a0a9385f277ff677a483dadf4a6edff594a9f763",
         "shasum": ""
       },
       "require": {
@@ -2537,10 +2537,10 @@
       ],
       "description": "Laser framework core - ORM",
       "support": {
-        "source": "https://github.com/Heroyt/lsr-orm/tree/v0.4.3",
+        "source": "https://github.com/Heroyt/lsr-orm/tree/v0.4.4",
         "issues": "https://github.com/Heroyt/lsr-orm/issues"
       },
-      "time": "2026-12-11T15:04:27+00:00"
+      "time": "2026-12-26T12:46:41+00:00"
     },
     {
       "name": "lsr/otel",

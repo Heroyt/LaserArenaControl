@@ -96,6 +96,9 @@ that asks about no game (a day without games, an empty state) can pass while it 
 Assert the number of queries of the moved page in its golden test, or in a query-count test of group `golden`: the
 second run must not cost more than the first. Where the two differ, say both (`PageGolden::unified() ? … : …`).
 
+The tests run without the application's cache. For a page that polls, such as a gate screen, compare the polls:
+`PageProbe::get(..., warm: true)` gives the request the application's cache and counts the second one.
+
 ## Example
 
 The calendar of the staff's game list: `App\Http\Controllers\GamesList::show()` (switch and `GameIndex`) and

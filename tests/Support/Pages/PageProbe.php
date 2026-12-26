@@ -32,15 +32,17 @@ final readonly class PageProbe
     /**
      * @param bool $ajax Asked the way the page's own script reloads it, for the content alone
      * @param bool $prepare A request that prepares the test's data: with the legacy tables in the second run too
+     * @param bool $warm Run with the application's cache, and count a request that follows another one for the same page
      */
-    public static function get(string $path, bool $ajax = false, bool $prepare = false): self {
+    public static function get(string $path, bool $ajax = false, bool $prepare = false, bool $warm = false): self {
         $output = tempnam(sys_get_temp_dir(), 'lac-page');
         if ($output === false) {
             throw new RuntimeException('Cannot create a temporary file');
         }
         $process = proc_open(
-            // As in production: a PHP warning goes to the log, not into the page.
-            [PHP_BINARY, '-d', 'display_errors=0', ROOT . 'tests/bin/page-probe.php', $path, $output, $ajax ? 'ajax' : '', $prepare ? 'prepare' : ''],
+            // As in production: a PHP warning goes to the log, not into the page. The memory limit ends a page that
+            // would not, whatever the machine's own limit is.
+            [PHP_BINARY, '-d', 'display_errors=0', '-d', 'memory_limit=256M', ROOT . 'tests/bin/page-probe.php', $path, $output, $ajax ? 'ajax' : '', $prepare ? 'prepare' : '', $warm ? 'warm' : ''],
             [1 => ['pipe', 'w'], 2 => ['redirect', 1]],
             $pipes,
             ROOT,

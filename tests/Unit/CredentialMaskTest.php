@@ -117,6 +117,24 @@ final class CredentialMaskTest extends TestCase
         ];
         yield 'a cut body' => ['{"data":{"token":"abcdefg', '{"data":{"token":"abcd***'];
         yield 'credentials in a URL' => ['http://arena:abcdefgh@host/api', 'http://arena:***@host/api'];
+        yield 'a password with a quote' => ['{"password":"ab\"cdefgh","name":"Eve"}', '{"password":"***","name":"Eve"}'];
+        yield 'a key with a quote keeps its start' => ['{"token":"abcd\"efgh"}', '{"token":"abcd***"}'];
+        yield 'a value that ends in a backslash' => ['{"password":"abcdefgh\\\\","name":"Eve"}', '{"password":"***\\\\","name":"Eve"}'];
+        foreach ([2, 3] as $depth) {
+            yield 'a quote and a final backslash, JSON ' . $depth . ' deep' => [
+                self::json(['password' => 'ab"cdefgh\\', 'name' => 'Eve'], $depth),
+                self::json(['password' => '***\\', 'name' => 'Eve'], $depth),
+            ];
+        }
+        yield 'a password in the middle of a line' => ['Refused: password=hunter22 user=eve', 'Refused: password=*** user=eve'];
+        yield 'a quoted password' => ["host=db password='hunter 22';", "host=db password='***';"];
+        yield 'header lists' => [
+            '{"X-Device-Token":["abcdefgh"],"Cookie":["a=abcdefgh; b=xy"],"Set-Cookie":["sid=abcdefgh; Path=/","t=ijklmnop"],'
+            . '"Authorization":["Basic abcdefgh"],"Host":["liga"]}',
+            '{"X-Device-Token":["abcd***"],"Cookie":["a=abcd***; b=***"],"Set-Cookie":["sid=abcd***; Path=/","t=ijkl***"],'
+            . '"Authorization":["Basic abcd***"],"Host":["liga"]}',
+        ];
+        yield 'a list with an empty string' => ['{"token":["","abcdefgh"],"page":2}', '{"token":["","abcd***"],"page":2}'];
         yield 'nothing to hide' => [
             'GET /api/players?arena=self&limit=20 {"key":3,"token":null,"name":"Eve"}',
             'GET /api/players?arena=self&limit=20 {"key":3,"token":null,"name":"Eve"}',
@@ -129,6 +147,19 @@ final class CredentialMaskTest extends TestCase
         self::assertSame($written, CredentialMask::mask($line));
         // A line that is masked already stays as it is
         self::assertSame($written, CredentialMask::mask($written));
+    }
+
+    /**
+     * JSON that holds JSON as a string, `$depth` levels of it.
+     *
+     * @param  array<string, string>  $data
+     */
+    private static function json(array $data, int $depth): string {
+        $json = json_encode($data, JSON_THROW_ON_ERROR);
+        for ($i = 1; $i < $depth; $i++) {
+            $json = json_encode(['body' => $json], JSON_THROW_ON_ERROR);
+        }
+        return $json;
     }
 
     /**

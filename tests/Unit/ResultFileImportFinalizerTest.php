@@ -13,6 +13,7 @@ use App\Services\LaserLiga\Outbox\LaserLigaOutbox;
 use App\Services\ResultFileImportFinalizer;
 use DateTimeImmutable;
 use Lsr\Logging\Logger;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
@@ -110,6 +111,30 @@ class ResultFileImportFinalizerTest extends TestCase
 
         $this
             ->createFinalizer($eventService, $gameStateStorage)
+            ->triggerUnfinished($game, 'game-loaded', $this->createStub(Logger::class));
+    }
+
+    /**
+     * @return array<string, array{int, bool}> When the gate loaded a game again, and whether the file's state replaces it
+     */
+    public static function references(): array {
+        return ['loaded after the file' => [200, false], 'loaded before the file' => [100, true]];
+    }
+
+    #[DataProvider('references')]
+    public function test_a_game_the_gate_loaded_again_is_kept_while_it_is_newer_than_the_file(int $loaded, bool $replaced): void {
+        /** @var Game&Stub $game */
+        $game = $this->createStub(Game::class);
+        $game->resultsFile = '0001';
+        $game->fileTime = new DateTimeImmutable('@123');
+
+        $gameStateStorage = $this->getMockBuilder(GameStateStorage::class)->onlyMethods(['get', 'set'])->getMock();
+        // What the gate stores for a game of the unified tables (GateGames::reference())
+        $gameStateStorage->expects($this->once())->method('get')->willReturn(['code' => 'code', 'loaded' => $loaded]);
+        $gameStateStorage->expects($replaced ? $this->once() : $this->never())->method('set')->with('evo6-game-loaded', $game);
+
+        $this
+            ->createFinalizer($this->createStub(EventService::class), $gameStateStorage)
             ->triggerUnfinished($game, 'game-loaded', $this->createStub(Logger::class));
     }
 

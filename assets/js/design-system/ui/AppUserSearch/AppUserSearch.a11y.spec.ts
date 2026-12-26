@@ -31,16 +31,18 @@ test('AppUserSearch › types, moves into the results with the arrows and picks'
     await expect(page.locator('[data-log]').first()).toHaveText('pick 9-TST02');
 });
 
-test('AppUserSearch › a press beside it keeps it, Esc closes; nothing found is said', async ({ page }) => {
+test('AppUserSearch › Esc and a press beside it close it; nothing found is said', async ({ page }) => {
     await page.setViewportSize({ width: 1180, height: 820 });
     await openStory(page, 'lac-nová-hra-appusersearch--prazdny');
-    await page.mouse.click(20, 600);
-    await expect(dialog(page)).toBeVisible();
     await dialog(page).getByRole('searchbox').fill('Zzz');
     await expect(dialog(page).locator('.app-user-search__state')).toHaveText('Žádný hráč nenalezen.');
     // Chromium's Esc clears a search field first; an empty one lets it close the dialog.
     await dialog(page).getByRole('searchbox').fill('');
     await page.keyboard.press('Escape');
+    await expect(dialog(page)).toBeHidden();
+    await openStory(page, 'lac-nová-hra-appusersearch--prazdny');
+    await expect(dialog(page)).toBeVisible();
+    await page.mouse.click(20, 600);
     await expect(dialog(page)).toBeHidden();
 });
 

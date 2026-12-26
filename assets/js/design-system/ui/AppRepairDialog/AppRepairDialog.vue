@@ -11,7 +11,7 @@ const emit = defineEmits<{ save: [repair: Repair] }>();
 </script>
 
 <template>
-    <AppModal v-model:open="open" plain :title="langText('packs.repair.heading', { name })">
+    <AppModal v-model:open="open" plain :keep-on-backdrop="busy" :title="langText('packs.repair.heading', { name })">
         <!-- A new form for each opening: nothing of the last vest's repair stays in it. -->
         <AppRepairForm v-if="open" :today="today" :busy="busy" :errors="errors" @save="emit('save', $event)" @cancel="open = false" />
     </AppModal>

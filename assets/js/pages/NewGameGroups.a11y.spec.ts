@@ -51,7 +51,8 @@ function groupServer(payment: Record<string, Payment> = {}) {
 }
 const sorted = (value: Record<string, Payment>) => Object.entries(value).sort(([a], [b]) => a.localeCompare(b));
 
-const drawerTab = (page: Page, label: string) => page.getByRole('button', { name: label, exact: true });
+// The tab in the dock: a closing drawer shows its own copy on its edge for a moment.
+const drawerTab = (page: Page, label: string) => page.locator('.app-game-drawers__dock').getByRole('button', { name: label, exact: true });
 const groupsDrawer = (page: Page) => page.getByRole('dialog', { name: 'Skupiny' });
 const tablesDrawer = (page: Page) => page.getByRole('dialog', { name: 'Stoly' });
 const card = (page: Page, title: string) => groupsDrawer(page).getByRole('article', { name: title, exact: true });

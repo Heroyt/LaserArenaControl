@@ -27,15 +27,20 @@ class CustomResultsModeView extends ModeView implements CustomResultsMode
     }
 
     /**
-     * CS:GO: the team left alive, else the one with the most hits (of more than two teams only teams alive count).
+     * CS:GO, exactly as the legacy mode decides it: a team is out when its lives less its deaths are 0. Of two teams the
+     * one not out wins over the one that is, else the one with more hits; of more teams the one with the most hits among
+     * those not out, none when they have no hit.
      */
     private function lastTeamAlive(GameView $game): ?TeamView {
-        $alive = static fn (TeamView $team): bool => $team->playerCount * $team->game->lives - $team->getDeaths() > 0;
+        $remaining = static fn (TeamView $team): int => $team->playerCount * $team->game->lives - $team->getDeaths();
         $teams = $game->teams->getAll();
         if (count($teams) === 2) {
             [$first, $second] = $teams;
-            if ($alive($first) !== $alive($second)) {
-                return $alive($first) ? $first : $second;
+            if ($remaining($first) === 0 && $remaining($second) > 0) {
+                return $second;
+            }
+            if ($remaining($first) > 0 && $remaining($second) === 0) {
+                return $first;
             }
             return match ($first->getHits() <=> $second->getHits()) {
                 1       => $first,
@@ -47,7 +52,7 @@ class CustomResultsModeView extends ModeView implements CustomResultsMode
         $winner = null;
         $max = 0;
         foreach ($teams as $team) {
-            if ($alive($team) && $team->getHits() > $max) {
+            if ($remaining($team) !== 0 && $team->getHits() > $max) {
                 $max = $team->getHits();
                 $winner = $team;
             }

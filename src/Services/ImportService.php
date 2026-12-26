@@ -12,9 +12,10 @@ namespace App\Services;
 
 use App\CQRS\Commands\ImportResultFileCommand;
 use App\DataObjects\Import\ResultFileImportStatus;
+use App\Game\Application\Query\GameReader;
+use App\Game\Application\UnifiedGamesSwitch;
+use App\GameModels\Factory\GameFactory;
 use App\GameModels\Game\Game;
-use App\GameModels\Game\Lasermaxx\Team;
-use App\GameModels\Game\Player;
 use DateTimeImmutable;
 use Lsr\Core\Requests\Dto\ErrorResponse;
 use Lsr\Core\Requests\Dto\SuccessResponse;
@@ -22,6 +23,7 @@ use Lsr\Core\Requests\Enums\ErrorType;
 use Lsr\CQRS\CommandBus;
 use Lsr\Exceptions\FileException;
 use Lsr\Lg\Results\Exception\ResultsParseException;
+use Lsr\LgDomain\Game\Game as StoredGame;
 use Lsr\ObjectValidation\Exceptions\ValidationException;
 use Lsr\Orm\Exceptions\ModelNotFoundException;
 use Throwable;
@@ -35,40 +37,60 @@ class ImportService
         private readonly ResultFileVersionFactory        $versionFactory,
         private readonly ResultFileImportStateRepository $stateRepository,
         private readonly CommandBus                      $commandBus,
+        private readonly ?UnifiedGamesSwitch             $unified = null,
+        private readonly ?GameReader                     $games = null,
     ) {
     }
 
     /**
-     * @template T of Team
-     * @template P of Player
-     * @template G of Game<T, P>
-     * @param G $game
+     * The game of a code whose result file is to be read again: of the legacy tables, or of the unified ones
+     * (LAC_UNIFIED_GAMES).
+     *
+     * @return Game<*, *>|StoredGame|null
+     * @throws Throwable
+     */
+    public function findGame(string $code): Game|StoredGame|null {
+        return $this->unified?->enabled === true ? $this->games?->byCode($code)?->game : GameFactory::getByCode($code);
+    }
+
+    /**
+     * @param Game<*, *>|StoredGame $game Of {@see findGame()}
      * @throws ResultsParseException
      * @throws Throwable
      * @throws FileException
      * @throws ValidationException
      * @throws ModelNotFoundException
      */
-    public function importGame(Game $game, string $resultsDir): SuccessResponse|ErrorResponse {
+    public function importGame(Game|StoredGame $game, string $resultsDir): SuccessResponse|ErrorResponse {
         $resultsDir = trailingSlashIt($resultsDir);
 
-        $id = $game->id;
-        $code = $game->code;
-
+        $id = $code = null;
         /** @var array<int|string, int> $playerIds */
         $playerIds = [];
         /** @var array<int, int> $teamIds */
         $teamIds = [];
 
-        foreach ($game->players as $player) {
-            if ($player->id !== null) {
-                $playerIds[$player->vest] = $player->id;
-            }
-        }
+        if ($game instanceof StoredGame) {
+            // The import finds it by its start, or by this code, and keeps the ids it has.
+            $code = $game->code;
+            $system = $game->system->value;
+            $fileNumber = $game->fileNumber;
+        } else {
+            $id = $game->id;
+            $code = $game->code;
+            $system = $game::SYSTEM;
+            $fileNumber = $game instanceof \App\GameModels\Game\Lasermaxx\Game ? $game->fileNumber ?? null : null;
 
-        foreach ($game->teams as $team) {
-            if ($team->id !== null) {
-                $teamIds[$team->color] = $team->id;
+            foreach ($game->players as $player) {
+                if ($player->id !== null) {
+                    $playerIds[$player->vest] = $player->id;
+                }
+            }
+
+            foreach ($game->teams as $team) {
+                if ($team->id !== null) {
+                    $teamIds[$team->color] = $team->id;
+                }
             }
         }
 
@@ -94,8 +116,8 @@ class ImportService
             }
         }
 
-        if ($file === null && $game instanceof \App\GameModels\Game\Lasermaxx\Game && ! empty($game->fileNumber)) {
-            $pattern = $resultsDir . str_pad((string)$game->fileNumber, 4, '0', STR_PAD_LEFT) . '*.game';
+        if ($file === null && ! empty($fileNumber)) {
+            $pattern = $resultsDir . str_pad((string)$fileNumber, 4, '0', STR_PAD_LEFT) . '*.game';
             $files = glob($pattern);
             if (empty($files)) {
                 return new ErrorResponse(
@@ -117,7 +139,7 @@ class ImportService
             return new ErrorResponse(
                 'Cannot get game file number.',
                 type: ErrorType::NOT_FOUND,
-                values: ['game' => $game],
+                values: ['game' => $game instanceof StoredGame ? $game->code : $game],
             );
         }
 
@@ -125,7 +147,7 @@ class ImportService
             $version = $this->versionFactory->fromFile($file);
             $this->stateRepository->saveSeen(
                 $version,
-                $game::SYSTEM,
+                $system,
                 ResultFileImportStatus::QUEUED,
                 new DateTimeImmutable(),
             );
@@ -134,7 +156,7 @@ class ImportService
                 new ImportResultFileCommand(
                     path: $version->path,
                     pathHash: $version->pathHash,
-                    system: $game::SYSTEM,
+                    system: $system,
                     mtime: $version->mtime,
                     size: $version->size,
                     contentHash: $version->contentHash,

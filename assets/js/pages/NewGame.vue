@@ -6,12 +6,15 @@ import { langText } from '@/copy';
 import {
     AppBusy,
     AppDownloadDialog,
+    AppGameDrawers,
     AppHelpButton,
     AppHelpDrawer,
     AppLivePanel,
     AppMusicModes,
     AppPackNotice,
+    AppPreparedGames,
     AppUserSearch,
+    type DrawerId,
     type SearchResult,
 } from '@/design-system';
 import type { FormCatalog } from '@/game-form/types';
@@ -27,6 +30,7 @@ import { useLastGames } from '@/new-game/useLastGames';
 import { useLivePanel } from '@/new-game/useLivePanel';
 import { usePackSigns } from '@/new-game/usePackSigns';
 import { usePlayerSearch } from '@/new-game/usePlayerSearch';
+import { usePreparedGames } from '@/new-game/usePreparedGames';
 import { useResultBoard } from '@/new-game/useResultBoard';
 import { useVestStatus } from '@/new-game/useVestStatus';
 import type { ShellProps } from '@/payload/types';
@@ -53,6 +57,12 @@ const random = useRandomTeams(form);
 const saved = useSavedForm(form);
 saved.restore(props.game);
 
+const drawer = shallowRef<DrawerId | null>(null);
+const prepared = usePreparedGames(
+    props.system,
+    computed(() => drawer.value === 'prepared'),
+);
+
 const control = props.features.control ? useConsoleControl(props.system, shell.eventsUrl) : null;
 const status = computed(() => control?.status.value ?? null);
 const loader = useGameLoad({
@@ -61,6 +71,7 @@ const loader = useGameLoad({
     control,
     saved,
     keepLoaded: props.features.preparedGames,
+    onKept: () => void prepared.refresh(),
 });
 watch(loader.failure, (failure) => {
     if (failure === 'mode-without-load-name') notifications.notify({ type: 'danger', content: langText('setup.error.noLoadName') });
@@ -109,6 +120,14 @@ function selectLastGame(code: string): void {
     form.import(game, 'rating');
     lastGame.value = code;
 }
+function loadPrepared(id: number): void {
+    const game = prepared.data(id);
+    if (!game) return;
+    form.import(game, 'stars');
+    lastGame.value = '';
+    drawer.value = null;
+}
+const drawers = computed<DrawerId[]>(() => (props.features.preparedGames ? ['prepared'] : []));
 function clearAll(): void {
     form.clearAll();
     lastGame.value = '';
@@ -187,6 +206,7 @@ function busyState(kind: BusyKind) {
             @load="load"
             @start="start"
             @stop="stop"
+            @prepare="prepared.prepare(form.toExport())"
             @select-last-game="selectLastGame"
             @clear-all="clearAll"
             @print="board.print"
@@ -219,6 +239,17 @@ function busyState(kind: BusyKind) {
         />
         <AppMusicModes v-model:open="overview" :cards="musicCards" @pick-group="pickCard" @pick-mode="form.music.pickMode" />
 
+        <AppGameDrawers v-model:open="drawer" :drawers="drawers">
+            <template #prepared>
+                <AppPreparedGames
+                    :games="prepared.games.value"
+                    :teams="teams"
+                    @load="loadPrepared"
+                    @delete="prepared.remove"
+                    @delete-all="prepared.removeAll"
+                />
+            </template>
+        </AppGameDrawers>
         <AppHelpButton @open="help = true" />
         <AppHelpDrawer v-model:open="help" />
         <AppDownloadDialog

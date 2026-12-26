@@ -11,10 +11,12 @@ use App\Game\Application\UnifiedGamesSwitch;
 use App\GameModels\Game\Game;
 use App\Services\LaserLiga\LigaApi;
 use App\Services\LaserLiga\Outbox\LaserLigaOutbox;
+use App\Services\LaserLiga\StoredGameSender;
 use Dibi\Exception;
 use Lsr\Logging\Logger;
 use Lsr\ObjectValidation\Exceptions\ValidationException;
 use Symfony\Component\Console\Output\OutputInterface;
+use Throwable;
 
 readonly class ResultFileImportFinalizer
 {
@@ -25,6 +27,7 @@ readonly class ResultFileImportFinalizer
         private GameStateStorage $gameStateStorage,
         private LaserLigaOutbox  $outbox,
         private ?UnifiedGamesSwitch $unified = null,
+        private ?StoredGameSender   $sender = null,
     ) {
     }
 
@@ -165,13 +168,19 @@ readonly class ResultFileImportFinalizer
     }
 
     /**
-     * Send games stored in the unified tables: LaserLiga's payload is built from the stored game, not from the parsed
-     * one. Until there is a sender of stored games, they stay unsent (`games.synced_at` empty) for the next
-     * synchronization.
+     * Send games stored in the unified tables: LaserLiga's request is built from the stored game, not from the parsed
+     * one. A refused game stays unsent (`games.synced_at` empty) for the next synchronization.
      *
      * @param list<string> $codes
+     *
+     * @throws Throwable
      */
     private function sendStored(array $codes, Logger $logger): void {
-        $logger->info('Games stored in the unified tables wait for the synchronization to public.', ['codes' => $codes]);
+        // Every vest, as the legacy import sends the games it has just parsed
+        if ($this->sender?->send($codes, linkPlayers: false) === true) {
+            $logger->info('Synchronized games to public.', ['codes' => $codes]);
+            return;
+        }
+        $logger->warning('Failed to synchronize games to public', ['codes' => $codes]);
     }
 }

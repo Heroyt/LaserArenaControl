@@ -52,6 +52,8 @@ use PHPUnit\Framework\TestCase;
 use Redis;
 use ReflectionProperty;
 use RuntimeException;
+use Spiral\RoadRunner\Metrics\Metrics;
+use Tests\Support\LigaStub;
 use Tests\Support\Unified\StoredGames;
 
 /**
@@ -600,6 +602,26 @@ final class UnifiedImportTest extends TestCase
         }
 
         return $expected;
+    }
+
+    #[Test]
+    public function with_the_outbox_off_an_imported_game_is_sent_at_once_and_marked(): void {
+        $stub = LigaStub::start($this->createStub(Metrics::class));
+        try {
+            // Made again, with the stub's client
+            $this->unified(true);
+            $this->import($this->file((string) file_get_contents(self::TEAM)));
+
+            $games = array_values(array_filter($stub->requests(), static fn (array $request): bool => $request[1] === '/api/games'));
+            self::assertCount(1, $games);
+            /** @var array{system:string,games:list<array{players:list<mixed>}>} $body */
+            $body = json_decode($games[0][2], true, flags: JSON_THROW_ON_ERROR);
+            self::assertSame('evo5', $body['system']);
+            self::assertCount(5, $body['games'][0]['players']);
+            self::assertNotNull(DB::query('SELECT [synced_at] FROM [games]')->fetchSingle());
+        } finally {
+            $stub->stop();
+        }
     }
 
     private function migrate(): void {

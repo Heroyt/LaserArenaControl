@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration;
 
+use App\Services\ResultPrintService;
 use DateTimeImmutable;
 use Dom\Element;
 use Generator;
@@ -16,7 +17,6 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
-use Tests\Support\InProcessClient;
 use Tests\Support\Pages\PageGolden;
 use Tests\Support\Pages\PageProbe;
 use Tests\Support\Pages\PageText;
@@ -79,6 +79,10 @@ final class ResultsPageTest extends TestCase
         PageGolden::page('game-results/print-' . $game . '-' . $template, function () use ($game, $template): array {
             $page = $this->printPage($game, 'cs_CZ', $template);
             self::assertSame(200, $page->status, $page->body);
+            // The recorded text leaves the QR code out: it is the one of the game's public address
+            $print = App::getServiceByType(ResultPrintService::class);
+            self::assertInstanceOf(ResultPrintService::class, $print);
+            self::assertStringContainsString($print->getQR($this->world()->game($game)), $page->body);
             return $this->world()->anonymise($this->printed($page));
         });
     }
@@ -131,35 +135,27 @@ final class ResultsPageTest extends TestCase
         self::assertContains('Herní mód: Team deathmatch', PageText::lines($sheet), 'A game without a mode is shown as a team deathmatch');
     }
 
+    #[Group('golden')]
     #[Test]
     public function a_player_without_a_team_is_printed_without_php_warnings(): void {
         $game = $this->world()->game('evo5-team');
         $teams = DB::select('evo5_players', '[id_player], [id_team]')->where('[id_game] = %i', $game->id)
             ->fetchPairs(cache: false);
         DB::update('evo5_players', ['id_team' => null], ['id_game = %i', $game->id]);
-        $warnings = [];
-        set_error_handler(static function (int $code, string $message) use (&$warnings): bool {
-            $warnings[] = $message;
-            return true;
-        }, E_WARNING);
         try {
-            $response = InProcessClient::send(
-                'GET',
-                '/results/' . $game->code . '/print/cs_CZ/1/1/default?html=1&nocache=1',
-                headers: ['X-Requested-With' => null, 'Accept' => 'text/html'],
-            );
+            self::clearPageCache();
+            $page = $this->printPage('evo5-team', 'cs_CZ', 'default');
         } finally {
-            restore_error_handler();
             foreach ($teams as $player => $team) {
                 DB::update('evo5_players', ['id_team' => $team], ['id_player = %i', $player]);
             }
+            self::clearPageCache();
         }
 
-        self::assertSame(200, $response->getStatusCode());
-        self::assertSame([], array_values(array_unique($warnings)));
+        self::assertSame(200, $page->status, $page->body);
+        self::assertSame([], $page->warnings);
     }
 
-    #[Group('golden')]
     #[Test]
     public function the_results_page_of_an_unknown_game_is_not_found(): void {
         $page = PageProbe::get('/results/unknown');

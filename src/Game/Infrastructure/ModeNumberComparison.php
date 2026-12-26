@@ -20,6 +20,10 @@ final class ModeNumberComparison implements MappedGameStage
     }
 
     public function process(MappedGame $mapped): void {
+        // A game that is not migrated is reported as missing
+        if ($mapped->game->id === null) {
+            return;
+        }
         if ($mapped->legacy->game->intOrNull('id_mode') !== ($this->stored[$mapped->legacyId] ?? null)) {
             $this->differing[] = $mapped->game->system->value . ' ' . $mapped->legacyId;
         }

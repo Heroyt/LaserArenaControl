@@ -37,6 +37,8 @@ use Lsr\LgDomain\Migration\LegacyEntity;
 use Lsr\LgDomain\Mode\GameMode;
 use Lsr\Orm\ModelRepository;
 use Lsr\Serializer\Mapper;
+use Nette\Caching\Cache as NetteCache;
+use Nette\Caching\Storage;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -143,6 +145,113 @@ final class MigrateGamesCommandTest extends TestCase
 
         $this->run_($options + ['--refresh' => true]);
         self::assertSame([(int) $legacy->id_game => $other], $this->modeNumbers());
+
+        DB::update('evo5_games', ['id_mode' => null], ['[id_game] = %i', $legacy->id_game]);
+        $this->run_($options + ['--refresh' => true]);
+        self::assertSame([], $this->modeNumbers());
+    }
+
+    #[Test]
+    public function a_refresh_that_stops_keeps_the_mode_numbers_of_the_games_it_did_not_reach(): void {
+        $this->store('evo5', self::TEAM_GAME);
+        $this->run_(['--write' => true, '--mode-mapping' => $this->mapping, '--system' => 'evo5']);
+        $before = $this->modeNumbers();
+        self::assertCount(2, $before);
+        [$first, $second] = array_keys($before);
+        $other = (int) DB::query('SELECT MIN([id_mode]) FROM [game_modes] WHERE [id_mode] NOT IN %in', array_values($before))->fetchSingle();
+        DB::update('evo5_games', ['id_mode' => $other], ['1 = 1']);
+
+        $migration = App::getServiceByType(GameMigration::class);
+        self::assertNotNull($migration);
+        try {
+            $migration->refresh($migration->source(System::Evo5), $this->stoppingAfterTheFirstBatch(), [$first, $second]);
+            self::fail('The run was to stop.');
+        } catch (Throwable $e) {
+            self::assertStringContainsString('Taken over.', $e->getMessage());
+        }
+
+        self::assertEquals([$first => $other, $second => $before[$second]], $this->modeNumbers());
+    }
+
+    #[Test]
+    public function a_run_that_stops_after_a_batch_has_cleaned_the_cached_counts(): void {
+        $this->store('evo5', self::TEAM_GAME);
+        $storage = App::getService('cache.storage');
+        assert($storage instanceof Storage);
+        // The tests' own cache stores nothing
+        $cache = new Cache($storage, 'migration-test', false);
+        $cache->save('counts', 'old', [NetteCache::Tags => ['games/counts']]);
+        self::assertSame('old', $cache->load('counts'));
+        $migration = new GameMigration(
+            DB::getConnection(),
+            new DibiGameRepository(DB::getConnection()),
+            new DibiGameSnapshots(DB::getConnection()),
+            App::getServiceByType(RegressionStatCalculator::class) ?? new RegressionStatCalculator(),
+            new TableGameLinks(),
+            new DibiModeNumbers(DB::getConnection()),
+            $cache,
+        );
+
+        try {
+            $migration->backfill($migration->source(System::Evo5), $this->stoppingAfterTheFirstBatch());
+            self::fail('The run was to stop.');
+        } catch (Throwable $e) {
+            self::assertStringContainsString('Taken over.', $e->getMessage());
+        }
+
+        self::assertSame(1, $this->count_('games'));
+        self::assertNull($cache->load('counts'));
+    }
+
+    #[Test]
+    public function a_game_marked_as_sent_stays_sent_without_the_time_of_an_import(): void {
+        DB::update('evo5_games', ['sync' => true, 'import_time' => null], ['1 = 1']);
+        $options = ['--write' => true, '--mode-mapping' => $this->mapping, '--system' => 'evo5'];
+        $this->run_($options);
+
+        self::assertNotNull(DB::query('SELECT [synced_at] FROM [games]')->fetchSingle());
+        $again = $this->run_($options + ['--delta' => true]);
+        self::assertStringContainsString('evo5 changed games: read 0', $again->getDisplay());
+        $verify = $this->run_(['--verify' => true, '--mode-mapping' => $this->mapping, '--system' => 'evo5']);
+        self::assertSame(Command::SUCCESS, $verify->getStatusCode(), $verify->getDisplay());
+    }
+
+    #[Test]
+    public function a_game_that_is_not_migrated_is_reported_as_missing_only(): void {
+        $verify = $this->run_(['--verify' => true, '--mode-mapping' => $this->mapping, '--system' => 'evo5']);
+
+        self::assertSame(Command::FAILURE, $verify->getStatusCode(), $verify->getDisplay());
+        self::assertStringContainsString('missing 1', $verify->getDisplay());
+        self::assertStringContainsString('mode numbers differing 0', $verify->getDisplay());
+    }
+
+    #[Test]
+    public function a_run_gives_mode_numbers_to_games_migrated_without_them(): void {
+        $options = ['--write' => true, '--mode-mapping' => $this->mapping, '--system' => 'evo5'];
+        $this->run_($options);
+        $numbers = $this->modeNumbers();
+        self::assertNotSame([], $numbers);
+        DB::delete('game_legacy_modes', ['1 = 1']);
+
+        $this->run_($options);
+
+        self::assertSame($numbers, $this->modeNumbers());
+    }
+
+    /** Batches of one game; the run loses its lock in the second batch */
+    private function stoppingAfterTheFirstBatch(): GameMigrationOptions {
+        $calls = 0;
+        return new GameMigrationOptions(
+            LegacyModeMappingFile::load($this->mapping),
+            write    : true,
+            batch    : 1,
+            // The first batch calls it when mapping, before its game and before its commit (twice)
+            heartbeat: static function () use (&$calls): void {
+                if (++$calls === 5) {
+                    throw new MigrationLockLost('Taken over.');
+                }
+            },
+        );
     }
 
     #[Test]
@@ -491,6 +600,7 @@ final class MigrateGamesCommandTest extends TestCase
                 $regression,
                 new TableGameLinks(),
                 new DibiModeNumbers($readOnly),
+                $cache,
             ),
             new MigrationLock($this->redis()),
             new ReadOnlyRun($mapper, $config),
@@ -775,8 +885,8 @@ final class MigrateGamesCommandTest extends TestCase
 
         $migration->backfill($migration->source(System::Evo5), $options);
 
-        // Mapped without it, written and checked before the commit with it
-        self::assertSame([false, true, true], $held);
+        // Mapped without it; written, and checked before the writer's transaction and LAC's around it commit, with it
+        self::assertSame([false, true, true, true], $held);
         self::assertNull(DB::query('SELECT IS_USED_LOCK(%s)', DibiGameWriter::COMMIT_LOCK)->fetchSingle());
     }
 

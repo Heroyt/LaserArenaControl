@@ -47,20 +47,42 @@ final readonly class DibiModeNumbers
     }
 
     /**
-     * Before the legacy games are read again: {@see copy()} leaves a stored number as it is.
+     * The numbers of games as they are now: stored over what a game had. A game without one, or with one no mode has,
+     * loses the stored one.
      *
-     * @param non-empty-list<int> $legacyIds
+     * @param array<int,int|null> $numbers Legacy mode number by unified game id
      *
      * @throws Exception
      */
-    public function forget(System $system, array $legacyIds): void {
-        $this->db->query(
-            "DELETE [n] FROM [game_legacy_modes] [n]
-             JOIN [game_legacy_ids] [m] ON [m.entity] = 'game' AND [m.system] = %s AND [m.id] = [n.game_id]
-             WHERE [m.legacy_id] IN %in",
-            $system->value,
-            $legacyIds,
-        );
+    public function store(array $numbers): void {
+        if ($numbers === []) {
+            return;
+        }
+        $given = array_values(array_unique(array_filter($numbers, static fn (?int $number): bool => $number !== null)));
+        $modes = [];
+        if ($given !== []) {
+            foreach (QueryRows::fetch($this->db, 'SELECT [id_mode] FROM [game_modes] WHERE [id_mode] IN %in', $given) as $row) {
+                $modes[$row->int('id_mode')] = true;
+            }
+        }
+        $games = $stored = $without = [];
+        foreach ($numbers as $game => $number) {
+            if ($number !== null && isset($modes[$number])) {
+                $games[] = $game;
+                $stored[] = $number;
+            } else {
+                $without[] = $game;
+            }
+        }
+        if ($games !== []) {
+            $this->db->query(
+                'INSERT INTO [game_legacy_modes] %m ON DUPLICATE KEY UPDATE [mode_id] = VALUES([mode_id])',
+                ['game_id' => $games, 'mode_id' => $stored],
+            );
+        }
+        if ($without !== []) {
+            $this->db->query('DELETE FROM [game_legacy_modes] WHERE [game_id] IN %in', $without);
+        }
     }
 
     /**

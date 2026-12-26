@@ -5,7 +5,7 @@ import AppColorButton from '../AppColorButton/AppColorButton.vue';
 import type { GroupMember, GroupSelection, GroupSummary, GroupTeam, TeamDef } from '../gameTypes';
 import './AppGroupCard.css';
 import AppGroupRow from './AppGroupRow.vue';
-import { groupSelection, teamTick, tickedPlayers } from './selection';
+import { groupSelection, teamTick, tickArrivals } from './selection';
 
 /**
  * A group: its name (saved a second after the typing stops), its players or teams with their ticks, and the buttons for the
@@ -17,11 +17,19 @@ const emit = defineEmits<{ rename: [name: string]; disable: []; load: [selection
 const id = useId();
 const open = ref(false);
 const view = ref<'players' | 'teams'>('players');
-// The operator's own ticks, kept while the page lives; the players view and the teams view have their own, as today.
-const chosenPlayers = shallowRef(new Map<string, boolean>());
+// The ticks, kept while the page lives; the players view and the teams view have their own, as today.
+const chosenPlayers = shallowRef(tickArrivals(props.group.players, props.vests, new Map()));
+watch(
+    () => props.group.players,
+    (players) => (chosenPlayers.value = tickArrivals(players, props.vests, chosenPlayers.value)),
+);
 const chosenTeam = shallowRef(new Set<string>());
 
-const ticked = computed(() => (view.value === 'players' ? tickedPlayers(props.group.players, props.vests, chosenPlayers.value) : chosenTeam.value));
+const ticked = computed(() =>
+    view.value === 'players'
+        ? new Set(props.group.players.filter((member) => chosenPlayers.value.get(member.key)).map((member) => member.key))
+        : chosenTeam.value,
+);
 const selection = computed(() => groupSelection(props.group, view.value, ticked.value));
 const none = computed(() => selection.value.players.length === 0);
 const tooMany = computed(() => selection.value.players.length > props.vests);
@@ -50,16 +58,18 @@ let timer: ReturnType<typeof setTimeout> | undefined;
 function type(event: Event) {
     draft.value = (event.target as HTMLInputElement).value;
     clearTimeout(timer);
-    timer = setTimeout(save, 1000);
+    timer = setTimeout(() => save(), 1000);
 }
-let sent = props.group.name;
-function save() {
+// What was sent since the field was entered: not sent again by the timer or on leaving. Coming back or Enter tries again,
+// so a name the server did not take can be saved.
+let sent: string | undefined;
+function save(asked = false) {
     clearTimeout(timer);
     timer = undefined;
     const name = draft.value.trim();
-    if (!name || name === sent) return;
+    if (!name || name === props.group.name.trim() || (!asked && name === sent)) return;
     sent = name;
-    emit('rename', draft.value);
+    emit('rename', name);
 }
 function leave() {
     save();
@@ -68,7 +78,6 @@ function leave() {
 watch(
     () => props.group.name,
     (name) => {
-        sent = name;
         if (timer === undefined) draft.value = name;
     },
 );
@@ -89,8 +98,9 @@ onBeforeUnmount(() => {
                     autocomplete="off"
                     :value="draft"
                     @input="type"
+                    @focus="sent = undefined"
                     @blur="leave"
-                    @keydown.enter="save"
+                    @keydown.enter="save(true)"
                 />
             </div>
             <div class="app-group-card__actions">

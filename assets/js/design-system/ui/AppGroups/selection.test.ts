@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { GroupSummary } from '../gameTypes';
-import { groupSelection, teamTick, tickedPlayers } from './selection';
+import { groupSelection, teamTick, tickArrivals } from './selection';
 
 const members = (names: string) => names.split(' ').map((name, i) => ({ key: name, name, skill: 100 + i, vest: i + 1 }));
 const group: GroupSummary = {
@@ -14,20 +14,20 @@ const group: GroupSummary = {
 };
 
 describe('the ticked players of a group', () => {
-    it('ticks as many as there are vests, from the top', () => {
-        expect([...tickedPlayers(group.players, 2, new Map())]).toEqual(['A', 'B']);
+    const ticked = (ticks: ReadonlyMap<string, boolean>) => [...ticks].filter(([, on]) => on).map(([key]) => key);
+
+    it('ticks as many as there are vests, from the top, when the group arrives', () => {
+        expect(ticked(tickArrivals(group.players, 2, new Map()))).toEqual(['A', 'B']);
     });
 
-    it('keeps an unticked player unticked and fills the vest with the next', () => {
-        expect([...tickedPlayers(group.players, 2, new Map([['A', false]]))]).toEqual(['B', 'C']);
+    it('leaves the others as they are when one is unticked or ticked by hand', () => {
+        const ticks = tickArrivals(group.players, 2, new Map()).set('A', false).set('C', true).set('D', true);
+        expect(ticked(tickArrivals(group.players, 2, ticks))).toEqual(['B', 'C', 'D']);
     });
 
-    it('keeps what was ticked beyond the vests', () => {
-        const chosen = new Map([
-            ['C', true],
-            ['D', true],
-        ]);
-        expect([...tickedPlayers(group.players, 1, chosen)].sort()).toEqual(['C', 'D']);
+    it('ticks a player who came since only while a vest is left', () => {
+        const ticks = tickArrivals(group.players.slice(0, 2), 3, new Map());
+        expect(ticked(tickArrivals(group.players, 3, ticks))).toEqual(['A', 'B', 'C']);
     });
 
     it('sends the teams only from the teams view, each with its players', () => {

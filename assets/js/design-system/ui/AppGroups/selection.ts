@@ -1,17 +1,20 @@
-/** Which players of a group are ticked for the vests. The operator's own ticks are remembered; the rest follow today's rule. */
+/** Which players of a group are ticked for the vests. */
 import type { GroupMember, GroupSelection, GroupSummary } from '../gameTypes';
 
 /**
- * The players view: as many are ticked as there are vests, from the top of the list, the operator's own choices first.
- * Also a player who came since (a game of the group was imported) is ticked while a vest is left.
+ * The players view's ticks (by member key) after players arrive: the group's first load, or a game imported since. Each
+ * newcomer is ticked while a vest is left, from the top of the list, as today's page ticks when it loads a group. A tick
+ * changed by hand changes no other, so more than there are vests can be ticked (the card warns).
  */
-export function tickedPlayers(players: readonly GroupMember[], vests: number, chosen: ReadonlyMap<string, boolean>): Set<string> {
-    const ticked = new Set(players.filter((player) => chosen.get(player.key) === true).map((player) => player.key));
+export function tickArrivals(players: readonly GroupMember[], vests: number, ticks: ReadonlyMap<string, boolean>): Map<string, boolean> {
+    const next = new Map(ticks);
+    let taken = players.filter((player) => next.get(player.key)).length;
     for (const player of players) {
-        if (ticked.size >= vests) break;
-        if (!chosen.has(player.key)) ticked.add(player.key);
+        if (next.has(player.key)) continue;
+        next.set(player.key, taken < vests);
+        if (taken < vests) taken++;
     }
-    return ticked;
+    return next;
 }
 
 /** A row of the teams view: a player may have played in more teams of a group, each row is ticked on its own. */

@@ -27,10 +27,10 @@ test('AppGroups › the keyboard opens a group, ticks and loads as many as there
     await expect(card(page, 0).getByRole('checkbox', { checked: true })).toHaveCount(4);
     await boxes.first().focus();
     await page.keyboard.press('Space');
-    // The vest freed by the untick goes to the next one.
-    await expect(boxes.nth(4)).toBeChecked();
+    // The vest freed by the untick stays free.
+    await expect(boxes.nth(4)).not.toBeChecked();
     await card(page, 0).locator('[data-action="load"]').press('Enter');
-    expect((await loaded(page)).map((player) => player.name)).toEqual(['Echo', 'Delta', 'Charlie', 'Bravo']);
+    expect((await loaded(page)).map((player) => player.name)).toEqual(['Echo', 'Delta', 'Charlie']);
 
     await card(page, 0).getByRole('button', { name: 'Zobrazit týmy' }).press('Enter');
     const load = card(page, 0).locator('[data-action="load"]');
@@ -94,4 +94,43 @@ test.describe('by touch', () => {
         await row.locator('.app-group-row__player').tap();
         await expect(row.getByRole('checkbox')).not.toBeChecked();
     });
+});
+
+const renames = async (page: Page) => (await log(page).textContent())!.split(' · ').filter((line) => line.startsWith('rename '));
+const nameField = (page: Page) => card(page, 0).getByRole('textbox', { name: 'Název' });
+
+test('AppGroups › a name is sent trimmed and only once', async ({ page }) => {
+    await openStory(page, 'lac-nová-hra-appgroups--prejmenovani');
+    await nameField(page).fill('Oslava ');
+    await nameField(page).press('Enter');
+    await nameField(page).press('Tab');
+    await nameField(page).focus();
+    await nameField(page).press('Tab');
+    expect(await renames(page)).toEqual(['rename 2 Oslava']);
+});
+
+test('AppGroups › a name that was not saved can be sent again', async ({ page }) => {
+    await openStory(page, 'lac-nová-hra-appgroups--prejmenovani');
+    await nameField(page).fill('Chyba');
+    await nameField(page).press('Enter');
+    await expect.poll(() => renames(page)).toHaveLength(1);
+    await nameField(page).press('Tab');
+    expect(await renames(page)).toHaveLength(1);
+    // Coming back to the field and leaving it tries again.
+    await nameField(page).focus();
+    await nameField(page).press('Tab');
+    expect(await renames(page)).toHaveLength(2);
+});
+
+test('AppGroups › ticking by hand changes no other tick, and more than the vests are warned about', async ({ page }) => {
+    await openStory(page, STORY);
+    await card(page, 0).locator('[data-action="players"]').click();
+    const boxes = card(page, 0).getByRole('checkbox');
+    await expect(card(page, 0).getByRole('checkbox', { checked: true })).toHaveCount(4);
+    await boxes.first().uncheck();
+    await expect(card(page, 0).getByRole('checkbox', { checked: true })).toHaveCount(3);
+    await boxes.nth(4).check();
+    await boxes.nth(5).check();
+    await expect(card(page, 0).getByRole('checkbox', { checked: true })).toHaveCount(5);
+    await expect(card(page, 0).locator('[data-action="load"]')).toHaveAttribute('aria-describedby', /-hint$/);
 });

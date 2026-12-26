@@ -100,3 +100,24 @@ export const DnesNove: Story = {
         root?.querySelector<HTMLButtonElement>('.app-group-card__switch')?.click();
     },
 };
+export const Prejmenovani: Story = {
+    name: 'Přejmenování',
+    render: () => ({
+        setup: () => {
+            const items = ref(groups);
+            return () =>
+                logged((log) =>
+                    panel(
+                        '37.5rem',
+                        list(items.value, 4, (entry) => {
+                            log(entry);
+                            // The page takes the new name once it is saved; a name starting with "Chyba" is refused.
+                            const [, id, name] = /^rename (\d+) (.*)$/.exec(entry) ?? [];
+                            if (id && !name!.startsWith('Chyba'))
+                                items.value = items.value.map((group) => (String(group.id) === id ? { ...group, name: name! } : group));
+                        }),
+                    ),
+                );
+        },
+    }),
+};

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { reactive, watch } from 'vue';
 import { langText } from '../../../copy';
 import AppDrawer from '../AppDrawer/AppDrawer.vue';
 import AppDrawerTab from '../AppDrawerTab/AppDrawerTab.vue';
@@ -9,8 +10,12 @@ import './AppGameDrawers.css';
  * The side panels of the new game page with their coloured tabs on the right edge of the screen, one panel open at a time.
  * The open panel carries its own tab on its edge, at the same place (the other tabs are behind the panel, as today).
  */
-const props = defineProps<{ drawers: readonly DrawerId[] }>();
+const props = defineProps<{ drawers: readonly DrawerId[]; eager?: readonly DrawerId[] }>();
 const open = defineModel<DrawerId | null>('open', { default: null });
+
+// A drawer's content is rendered when it is first opened and stays; `eager` ones are there from the start.
+const seen = reactive(new Set<DrawerId>(props.eager));
+watch(open, (id) => id && seen.add(id), { immediate: true });
 defineSlots<Partial<Record<DrawerId, () => unknown>>>();
 
 const tabs = {
@@ -57,7 +62,7 @@ function setOpen(id: DrawerId, value: boolean) {
             :data-drawer="id"
             @update:open="(value: boolean) => setOpen(id, value)"
         >
-            <slot :name="id" />
+            <slot v-if="seen.has(id)" :name="id" />
             <template #edge>
                 <div class="app-game-drawers__edge">
                     <AppDrawerTab

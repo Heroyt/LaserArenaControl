@@ -17,6 +17,7 @@ import {
     AppPreparedGames,
     AppTablePlan,
     AppUserSearch,
+    prefetchParts,
     type DrawerId,
     type GroupSelection,
     type SearchResult,
@@ -42,7 +43,7 @@ import { useResultBoard } from '@/new-game/useResultBoard';
 import { useVestStatus } from '@/new-game/useVestStatus';
 import type { ShellProps } from '@/payload/types';
 import { Head, usePage } from '@inertiajs/vue3';
-import { computed, nextTick, ref, shallowRef, useTemplateRef, watch } from 'vue';
+import { computed, nextTick, onMounted, ref, shallowRef, useTemplateRef, watch, type Ref } from 'vue';
 
 /** "New game" (/): the arena's staff put the players on the vests and run the console. */
 const props = defineProps<NewGameProps>();
@@ -250,6 +251,25 @@ const liveFolded = ref(true);
 
 const variationsOpen = ref(false);
 const help = ref(false);
+// The dialogs come with their first opening; their code is fetched when the page is idle.
+const seenOnce = (source: Ref<unknown>) => {
+    const seen = ref(false);
+    watch(source, (value) => value && (seen.value = true), { immediate: true });
+    return seen;
+};
+const musicSeen = seenOnce(overview);
+const searchSeen = seenOnce(search.open);
+const detailSeen = seenOnce(detail.open);
+const helpSeen = seenOnce(help);
+onMounted(() => {
+    const prefetch = () => {
+        void prefetchParts();
+        // The overview's pictures, so that its cards do not wait for them.
+        for (const card of props.musicCards) for (const url of [card.icon, card.background]) if (url) new Image().src = url;
+    };
+    if ('requestIdleCallback' in window) requestIdleCallback(prefetch);
+    else setTimeout(prefetch, 1500);
+});
 useKeyboard({
     // As today: Enter starts an armed console and loads a standing one, or one without control or a known state.
     send: () => {
@@ -317,6 +337,7 @@ function busyState(kind: BusyKind) {
             :teams="teams"
         />
         <AppUserSearch
+            v-if="searchSeen"
             v-model:open="search.open.value"
             :query="search.query.value"
             :results="search.results.value"
@@ -324,9 +345,9 @@ function busyState(kind: BusyKind) {
             @update:query="search.type"
             @pick="pickFound"
         />
-        <AppMusicModes v-model:open="overview" :cards="musicCards" @pick-group="pickCard" @pick-mode="form.music.pickMode" />
+        <AppMusicModes v-if="musicSeen" v-model:open="overview" :cards="musicCards" @pick-group="pickCard" @pick-mode="form.music.pickMode" />
 
-        <AppGameDrawers v-model:open="drawer" :drawers="drawers">
+        <AppGameDrawers v-model:open="drawer" :drawers="drawers" :eager="['groups']">
             <template #prepared>
                 <AppPreparedGames
                     :games="prepared.games.value"
@@ -361,7 +382,7 @@ function busyState(kind: BusyKind) {
             </template>
         </AppGameDrawers>
         <AppGroupDetail
-            v-if="props.groups"
+            v-if="props.groups && detailSeen"
             v-model:open="detail.open.value"
             :name="detail.name.value"
             :players="detail.rows.value"
@@ -375,7 +396,7 @@ function busyState(kind: BusyKind) {
             @close="detail.close"
         />
         <AppHelpButton @open="help = true" />
-        <AppHelpDrawer v-model:open="help" />
+        <AppHelpDrawer v-if="helpSeen" v-model:open="help" />
         <AppDownloadDialog
             v-if="control"
             :open="status === 'DOWNLOAD'"

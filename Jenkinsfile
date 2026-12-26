@@ -2,7 +2,7 @@
 
 // Checks and release of Laser Arena Control on eSoul's shared `lsrPipeline` (library `pipelines`, see
 // `pipelines/vars/lsrPipeline.txt` of the eSoul-cz/jenkins-libraries repository). The multibranch job builds `next` and
-// pull requests into `next`. Publishing is off (`deploy: []`): no image is built and nothing is pushed
+// pull requests into `next`. A build of `next` publishes the images; a pull request builds none
 // (docker/README.md, "Publishing").
 //
 // What runs (PHP 8.6, the version of the release image; composer.json needs at least 8.5):
@@ -62,5 +62,7 @@ lsrPipeline(
         holdReleaseTags: true,
         imageVariables: ['laser-arena-control': 'APP_IMAGE', 'laser-arena-control-web': 'WEB_IMAGE'],
     ],
-    deploy: [],
+    // Publishing: the images of `next` that passed the smoke test, as `next` and as every Git tag on the commit. The
+    // registry is public, and what was public once stays public. `deploy: []` switches it off.
+    deploy: [[branches: ['next'], tags: ['next']]],
 )

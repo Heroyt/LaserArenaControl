@@ -94,38 +94,39 @@ final class GateScreensTest extends TestCase
     }
 
     public static function screens(): Generator {
-        // Screen => game it is asked to show, queries today
+        // Screen => game it is asked to show, queries today, queries over the unified tables. The second run starts with
+        // an empty cache: a game asked for by the staff, which today is stored whole, is read from the tables once.
         $cases = [
-            'vests'                       => ['tma', 12],
-            'timer'                       => [null, 36],
-            'image'                       => [null, 22],
-            'youtube'                     => [null, 22],
-            'music'                       => [null, 23],
-            'vest_gun_after_game'         => [null, 22],
-            'game_status'                 => ['tma', 11],
-            'live_game'                   => [null, 24],
-            'idle.stats'                  => [null, 36],
-            'idle.stats_cameras'          => [null, 36],
-            'idle.highlights'             => [null, 36],
-            'idle.highlights_cameras'     => [null, 36],
-            'idle.month.stats'            => [null, 35],
-            'idle.month.top_players'      => [null, 36],
-            'results.hidden'              => ['tma', 48],
-            'results.lasermaxx.rankable'  => ['tma', 49],
-            'results.lasermaxx.csgo'      => ['csgo', 11],
-            'results.lasermaxx.zakladny'  => ['bases', 11],
-            'results.lasermaxx.100naboju' => ['tma', 49],
-            'results.lasermaxx.survival'  => ['survival', 34],
+            'vests'                       => ['tma', 12, 23],
+            'timer'                       => [null, 36, 41],
+            'image'                       => [null, 22, 23],
+            'youtube'                     => [null, 22, 23],
+            'music'                       => [null, 23, 24],
+            'vest_gun_after_game'         => [null, 22, 23],
+            'game_status'                 => ['tma', 11, 21],
+            'live_game'                   => [null, 24, 25],
+            'idle.stats'                  => [null, 36, 41],
+            'idle.stats_cameras'          => [null, 36, 41],
+            'idle.highlights'             => [null, 36, 40],
+            'idle.highlights_cameras'     => [null, 36, 40],
+            'idle.month.stats'            => [null, 35, 42],
+            'idle.month.top_players'      => [null, 36, 43],
+            'results.hidden'              => ['tma', 48, 21],
+            'results.lasermaxx.rankable'  => ['tma', 49, 22],
+            'results.lasermaxx.csgo'      => ['csgo', 11, 21],
+            'results.lasermaxx.zakladny'  => ['bases', 11, 21],
+            'results.lasermaxx.100naboju' => ['tma', 49, 22],
+            'results.lasermaxx.survival'  => ['survival', 34, 22],
         ];
-        foreach ($cases as $screen => [$game, $queries]) {
-            yield $screen => [$screen, $game, $queries];
+        foreach ($cases as $screen => [$game, $queries, $unified]) {
+            yield $screen => [$screen, $game, $queries, $unified];
         }
     }
 
     #[Group('golden')]
     #[Test]
     #[DataProvider('screens')]
-    public function a_screen_with_data_shows_what_it_showed(string $screen, ?string $game, int $queries): void {
+    public function a_screen_with_data_shows_what_it_showed(string $screen, ?string $game, int $queries, int $unified): void {
         PageGolden::page('gate/' . $screen, function () use ($screen, $game): array {
             $page = $this->screen($screen, $game);
 
@@ -136,13 +137,14 @@ final class GateScreensTest extends TestCase
         });
     }
 
+    #[Group('golden')]
     #[Test]
     #[DataProvider('screens')]
-    public function a_screen_with_data_runs_no_more_queries_than_today(string $screen, ?string $game, int $queries): void {
+    public function a_screen_with_data_runs_no_more_queries_than_today(string $screen, ?string $game, int $queries, int $unified): void {
         $page = $this->screen($screen, $game);
 
         self::assertSame(200, $page->status, $page->body);
-        self::assertCount($queries, $page->queries, implode("\n", $page->queries));
+        self::assertQueries($queries, $unified, $page);
     }
 
     public static function resultsByMode(): Generator {
@@ -221,19 +223,33 @@ final class GateScreensTest extends TestCase
     public static function stateQueries(): Generator {
         // Only the states that show the game: what the idle screens run depends on which one the clock picked.
         // The default gate has a live screen, so it asks for the active systems once (cached outside the tests).
-        yield 'a game loaded' => ['loaded', 17];
-        yield 'a game just finished' => ['just-finished', 30];
-        yield 'a game finished a minute ago' => ['finished', 42];
-        yield 'results asked for by the staff' => ['manual', 49];
+        // Queries today, queries over the unified tables with an empty cache.
+        yield 'a game loaded' => ['loaded', 17, 27];
+        yield 'a game just finished' => ['just-finished', 30, 25];
+        yield 'a game finished a minute ago' => ['finished', 42, 26];
+        yield 'results asked for by the staff' => ['manual', 49, 22];
     }
 
+    #[Group('golden')]
     #[Test]
     #[DataProvider('stateQueries')]
-    public function the_default_gate_of_a_game_runs_no_more_queries_than_today(string $state, int $queries): void {
+    public function the_default_gate_of_a_game_runs_no_more_queries_than_today(string $state, int $queries, int $unified): void {
         $page = $this->defaultGate($state);
 
         self::assertSame(200, $page->status, $page->body);
-        self::assertCount($queries, $page->queries, implode("\n", $page->queries));
+        self::assertQueries($queries, $unified, $page);
+    }
+
+    /**
+     * The legacy run costs exactly what it did; the unified one starts with an empty cache, so its number is the most it
+     * may take, by what the tests before it left in the other caches.
+     */
+    private static function assertQueries(int $queries, int $unified, PageProbe $page): void {
+        if (PageGolden::unified()) {
+            self::assertLessThanOrEqual($unified, count($page->queries), implode("\n", $page->queries));
+        } else {
+            self::assertCount($queries, $page->queries, implode("\n", $page->queries));
+        }
     }
 
     private function defaultGate(string $state): PageProbe {

@@ -37,6 +37,7 @@ use Lsr\Interfaces\SessionInterface;
 use Lsr\Lg\Results\Enums\GameModeType;
 use Lsr\ObjectValidation\Exceptions\ValidationException;
 use Psr\Http\Message\ResponseInterface;
+use Symfony\Component\Serializer\SerializerInterface;
 use Throwable;
 
 /**
@@ -56,6 +57,7 @@ class NewGame extends VuePageController
         SessionInterface           $session,
         private readonly PackBoard $packs,
         private readonly Cache     $cache,
+        private readonly SerializerInterface $serializer,
     ) {
         $this->constructBase($featureConfig, $session);
     }
@@ -360,9 +362,9 @@ class NewGame extends VuePageController
         if ($game === null) {
             return null;
         }
-        // As the Latte page wrote it: the serializer would write the game's nested objects its own way.
+        // As the Latte page wrote it (`|json`): the serializer cuts the cycle of a player and his game, json_encode does not.
         /** @var array<string, mixed> $data */
-        $data = json_decode(json_encode($game, JSON_THROW_ON_ERROR), true, flags: JSON_THROW_ON_ERROR);
+        $data = json_decode($this->serializer->serialize($game, 'json'), true, flags: JSON_THROW_ON_ERROR);
         return $data;
     }
 }

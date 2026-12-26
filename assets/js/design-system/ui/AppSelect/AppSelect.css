@@ -66,6 +66,32 @@
         padding-block-start: 1.625rem;
     }
 
+    /* WebKit with its own arrow ignores padding and centres the value, right under the label. A see-through top border of
+       the padding's height moves the value, and the arrow with it, below the label; the frame is then drawn by an outline,
+       which the focus ring replaces. The inline padding is for a WebKit that would honour it. */
+    @supports (font: -apple-system-body) {
+        .app-select[data-floating] .app-select__control {
+            padding-block: 0;
+            padding-inline-start: 0.5rem;
+            border-width: 1.625rem thin thin;
+            border-color: transparent;
+            text-indent: 0.5rem;
+        }
+
+        .app-select[data-floating] .app-select__control:not(:focus-visible) {
+            outline: thin solid var(--border);
+            outline-offset: -0.0625rem;
+        }
+
+        .app-select[data-floating] .app-select__control[aria-invalid='true']:not(:focus-visible) {
+            outline-color: var(--danger);
+        }
+
+        .app-select[data-floating] :is(optgroup, option) {
+            text-indent: 0;
+        }
+    }
+
     .app-select[data-size='s'] .app-select__control {
         block-size: 1.9375rem;
         padding-inline: var(--space-xs);

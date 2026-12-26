@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Gate\Screens\Results;
 
+use App\Game\Application\View\ModeView;
+use App\GameModels\Game\GameModes\AbstractMode;
 use App\Gate\Screens\GateScreen;
 use App\Gate\Screens\ReloadTimerInterface;
 use App\Gate\Screens\WithReloadTimer;
@@ -14,6 +16,12 @@ abstract class AbstractResultsScreen extends GateScreen implements ResultsScreen
 {
     use WithResultsSettings;
     use WithReloadTimer;
+
+    /** The legacy mode of the shown game, also of a view of the unified tables: the screens of a mode are chosen by it */
+    protected function legacyMode(): ?AbstractMode {
+        $mode = $this->game?->mode;
+        return $mode instanceof ModeView ? $mode->mode : $mode;
+    }
 
     public static function getGroup(): string {
         return lang('Výsledky', domain: 'gate', context: 'screens.groups');

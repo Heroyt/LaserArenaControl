@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Gate\Screens;
 
 use App\Core\Info;
+use App\Game\Application\View\GameView;
 use App\GameModels\Game\Game;
 use Endroid\QrCode\Builder\Builder;
 use Endroid\QrCode\Encoding\Encoding;
@@ -17,13 +18,11 @@ trait WithGameQR
     /**
      * Get SVG QR code for game
      *
-     * @template G of Game
-     * @param  G  $game
-     *
      * @return non-empty-string
      * @throws ValidationException
+     * @phpstan-ignore missingType.generics
      */
-    protected function getQR(Game $game): string {
+    protected function getQR(Game|GameView $game): string {
         $return = new Builder(
             writer: new SvgWriter(),
             data: $this->getPublicUrl($game),
@@ -37,11 +36,10 @@ trait WithGameQR
     }
 
     /**
-     * @template G of Game
-     * @param  G  $game
      * @return non-empty-string
+     * @phpstan-ignore missingType.generics
      */
-    protected function getPublicUrl(Game $game): string {
+    protected function getPublicUrl(Game|GameView $game): string {
         /** @var string $url */
         $url = Info::get('liga_api_url');
         return trailingSlashIt($url) . 'g/' . $game->code . '?mtm_campaign=QR&mtm_kwd=gate';

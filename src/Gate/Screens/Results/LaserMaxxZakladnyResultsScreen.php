@@ -35,7 +35,7 @@ class LaserMaxxZakladnyResultsScreen extends AbstractResultsScreen
 
     public function isActive(): bool {
         try {
-            return parent::isActive() && $this->game?->mode instanceof Zakladny;
+            return parent::isActive() && $this->legacyMode() instanceof Zakladny;
         } catch (GameModeNotFoundException) {
             return false;
         }

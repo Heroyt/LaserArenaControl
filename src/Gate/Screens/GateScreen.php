@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Gate\Screens;
 
 use App\Core\App;
+use App\Game\Application\View\GameView;
 use App\GameModels\Game\Game;
 use App\Gate\Logic\CustomEventDto;
 use App\Gate\Logic\ScreenTriggerType;
@@ -24,7 +25,7 @@ abstract class GateScreen
     protected array $systems = [];
 
     /** @phpstan-ignore missingType.generics */
-    protected ?Game $game = null;
+    protected Game|GameView|null $game = null;
 
     /** @var array<string,mixed>|TemplateParameters */
     protected array|TemplateParameters $params = [];
@@ -113,19 +114,18 @@ abstract class GateScreen
     }
 
     /**
-     * @return Game|null
+     * @return Game|GameView|null
      * @phpstan-ignore missingType.generics
      */
-    public function getGame(): ?Game {
+    public function getGame(): Game|GameView|null {
         return $this->game;
     }
 
     /**
-     * @template G of Game
-     * @param G|null $game
      * @return $this
+     * @phpstan-ignore missingType.generics
      */
-    public function setGame(?Game $game): GateScreen {
+    public function setGame(Game|GameView|null $game): GateScreen {
         $this->game = $game;
         return $this;
     }

@@ -5,14 +5,20 @@ declare(strict_types=1);
 namespace App\Gate\Screens\MonthStats;
 
 use App\Core\App;
+use App\Game\Application\Query\GameFilter;
+use App\Game\Application\Query\GameStatistics;
+use App\Game\Application\UnifiedGamesSwitch;
 use App\GameModels\Factory\GameFactory;
 use App\GameModels\Game\GameModes\AbstractMode;
+use App\Gate\GateGames;
 use App\Gate\Screens\GateScreen;
 use App\Gate\Widgets\GeneralStatsData;
+use App\Gate\Widgets\StandingPlayers;
 use DateTimeImmutable;
 use Dibi\Row;
 use Lsr\Core\Constants;
 use Lsr\Core\Requests\Request;
+use Lsr\Core\Templating\Latte;
 use Lsr\Db\DB;
 use Psr\Http\Message\ResponseInterface;
 
@@ -22,6 +28,15 @@ use Psr\Http\Message\ResponseInterface;
 class GeneralStatsScreen extends GateScreen
 {
     use GeneralStatsData;
+
+    public function __construct(
+        Latte                               $latte,
+        private readonly UnifiedGamesSwitch $unified,
+        private readonly GameStatistics     $statistics,
+        private readonly StandingPlayers    $players,
+    ) {
+        parent::__construct($latte);
+    }
 
     /**
      * @inheritDoc
@@ -61,41 +76,10 @@ class GeneralStatsScreen extends GateScreen
         $monthStart = new DateTimeImmutable($today->format('Y-m-01'));
         $monthEnd = new DateTimeImmutable($today->format('Y-m-t'));
 
-        $query = GameFactory::queryGames(true, fields: ['id_mode'])
-            ->where(
-                'DATE(start) BETWEEN %d AND %d',
-                $monthStart,
-                $monthEnd,
-            );
-        if (count($this->systems) > 0) {
-            $query->where('system IN %in', $this->systems);
-        }
-        /** @var array<string,Row[]> $games */
-        $games = $query->fetchAssoc('system|id_game', cache: false);
-        /** @var array<string, int[]> $gameIdsAll */
-        $gameIdsAll = [];
-        /** @var array<string, int[]> $gameIdsRankable */
-        $gameIdsRankable = [];
-
-        /** @var int[] $rankableModeIds */
-        $rankableModeIds = DB::select(AbstractMode::TABLE, 'id_mode')
-            ->where('[rankable] = true')
-            ->cacheTags(AbstractMode::TABLE)
-            ->fetchPairs();
-
-        foreach ($games as $system => $g) {
-            /** @var array<int, Row> $g */
-            $gameIdsAll[$system] = array_keys($g);
-            $gameIdsRankable[$system] = array_keys(
-                array_filter(
-                    $g,
-                    static fn (Row $game) => in_array((int)$game->id_mode, $rankableModeIds, true),
-                ),
-            );
-        }
-
         // Get top players data
-        $params = $this->getTopPlayersData($gameIdsRankable, $gameIdsAll);
+        $params = $this->unified->enabled
+            ? $this->unifiedMonth($monthStart, $monthEnd)
+            : $this->legacyMonth($monthStart, $monthEnd);
 
         // Calculate current screen hash (for caching)
         $hashData = [
@@ -136,5 +120,68 @@ class GeneralStatsScreen extends GateScreen
         $params['addCss'] = ['gate/todayStats.css'];
 
         return $this->view('gate/screens/generalMonthStats', $params);
+    }
+
+    /**
+     * @return array<string,mixed>
+     */
+    private function legacyMonth(DateTimeImmutable $monthStart, DateTimeImmutable $monthEnd): array {
+        $query = GameFactory::queryGames(true, fields: ['id_mode'])
+            ->where(
+                'DATE(start) BETWEEN %d AND %d',
+                $monthStart,
+                $monthEnd,
+            );
+        if (count($this->systems) > 0) {
+            $query->where('system IN %in', $this->systems);
+        }
+        /** @var array<string,Row[]> $games */
+        $games = $query->fetchAssoc('system|id_game', cache: false);
+        /** @var array<string, int[]> $gameIdsAll */
+        $gameIdsAll = [];
+        /** @var array<string, int[]> $gameIdsRankable */
+        $gameIdsRankable = [];
+
+        /** @var int[] $rankableModeIds */
+        $rankableModeIds = DB::select(AbstractMode::TABLE, 'id_mode')
+            ->where('[rankable] = true')
+            ->cacheTags(AbstractMode::TABLE)
+            ->fetchPairs();
+
+        foreach ($games as $system => $g) {
+            /** @var array<int, Row> $g */
+            $gameIdsAll[$system] = array_keys($g);
+            $gameIdsRankable[$system] = array_keys(
+                array_filter(
+                    $g,
+                    static fn (Row $game) => in_array((int)$game->id_mode, $rankableModeIds, true),
+                ),
+            );
+        }
+
+        return $this->getTopPlayersData($gameIdsRankable, $gameIdsAll);
+    }
+
+    /**
+     * {@see self::legacyMonth()} from the unified tables.
+     *
+     * @return array<string,mixed>
+     */
+    private function unifiedMonth(DateTimeImmutable $monthStart, DateTimeImmutable $monthEnd): array {
+        $filter = fn (?bool $rankable): GameFilter => new GameFilter(
+            systems : GateGames::systems(array_values($this->systems)),
+            from    : $monthStart,
+            to      : $monthEnd,
+            finished: true,
+            rankable: $rankable,
+        );
+        $totals = $this->statistics->totals($filter(null));
+        $best = null;
+        if ($totals->games > 0) {
+            // As on the legacy tables: a month without a rankable game shows the best players of all the games there are
+            $best = $this->statistics->totals($filter(true))->games > 0 ? $filter(true) : new GameFilter();
+        }
+
+        return $this->getUnifiedTopPlayersData($this->statistics, $this->players, $best, $totals);
     }
 }

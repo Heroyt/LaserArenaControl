@@ -8,6 +8,8 @@ use App\Agent\Live\LiveGames;
 use App\Agent\Live\LiveGameView;
 use App\Core\App;
 use App\Core\Info;
+use App\Game\Application\UnifiedGamesSwitch;
+use App\Game\Application\View\GameView;
 use App\GameModels\Factory\GameFactory;
 use App\GameModels\Game\Game;
 use App\Gate\Logic\CustomEventDto;
@@ -35,7 +37,12 @@ class Gate
 
     private ?int $tmpResultsTime = null;
 
-    public function __construct(private readonly Config $config, private readonly LiveGames $liveGames) {
+    public function __construct(
+        private readonly Config             $config,
+        private readonly LiveGames          $liveGames,
+        private readonly UnifiedGamesSwitch $unified,
+        private readonly GateGames          $games,
+    ) {
     }
 
     /**
@@ -187,7 +194,7 @@ class Gate
      * @param list<string> $systems
      * @phpstan-ignore missingType.generics
      */
-    private function liveHasTheGate(LiveGameView $live, ?Game $game, array $systems): bool {
+    private function liveHasTheGate(LiveGameView $live, Game|GameView|null $game, array $systems): bool {
         if ( ! $live->awaitingResults && ($live->phase !== 'playing' || $live->interrupted)) {
             return false;
         }
@@ -211,14 +218,18 @@ class Gate
      *
      * @param  string  $system
      *
-     * @return Game|null
+     * @return Game|GameView|null A view with the switch to the unified tables on, except for a game only in the console's
+     *                            state
      * @throws Throwable
      * @phpstan-ignore missingType.generics
      */
-    public function getActiveGame(string $system = 'all'): ?Game {
+    public function getActiveGame(string $system = 'all'): Game|GameView|null {
         $systems = [$system];
         if ($system === 'all') {
             $systems = GameFactory::getSupportedSystems();
+        }
+        if ($this->unified->enabled) {
+            return $this->getActiveUnifiedGame(array_values($systems));
         }
 
         $now = time();
@@ -259,6 +270,56 @@ class Gate
         }
 
         return $maxGame;
+    }
+
+    /**
+     * {@see self::getActiveGame()} over the unified tables: the same order of precedence.
+     *
+     * @param list<string> $systems
+     *
+     * @throws Throwable
+     * @phpstan-ignore missingType.generics
+     */
+    private function getActiveUnifiedGame(array $systems): Game|GameView|null {
+        $now = time();
+        $maxGame = null;
+        $maxTime = 0;
+
+        $manual = $this->games->read('gate-game');
+        /** @var int $gateTime */
+        $gateTime = Info::get('gate-time', $now, useCache: false);
+        if ($manual !== null && ($now - $gateTime) <= $this->getTmpResultsTime()) {
+            $game = $this->games->fromState($manual);
+            if ($game !== null) {
+                // Set the correct (fake) end time
+                $end = (new DateTimeImmutable())->setTimestamp($gateTime);
+                if ($game instanceof GameView) {
+                    $game->domain->end = $end;
+                } else {
+                    $game->end = $end;
+                }
+                $game->setMetaValue($this::MANUAL_RESULTS_GAME_META, true);
+                return $game;
+            }
+        }
+
+        foreach ($systems as $checkSystem) {
+            $startedSystem = $this->games->fromState($this->games->read($checkSystem . '-game-started'));
+            if (
+                $startedSystem !== null && $startedSystem->isStarted() && $startedSystem->start->getTimestamp() > $maxTime
+            ) {
+                $maxGame = $startedSystem;
+                $maxTime = $startedSystem->start->getTimestamp();
+            }
+
+            $loadedSystem = $this->games->fromState($this->games->read($checkSystem . '-game-loaded'));
+            if ($loadedSystem !== null && $loadedSystem->fileTime?->getTimestamp() > $maxTime) {
+                $maxGame = $loadedSystem;
+                $maxTime = $loadedSystem->fileTime->getTimestamp();
+            }
+        }
+
+        return $this->games->lastFinished($systems, $maxTime - self::RESULTS_TIME) ?? $maxGame;
     }
 
     private function getTmpResultsTime(): int {

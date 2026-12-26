@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Gate\Widgets;
 
+use App\Game\Application\Query\GameIndex;
+use App\Game\Application\UnifiedGamesSwitch;
 use App\GameModels\Factory\GameFactory;
 use App\GameModels\Game\Game;
 use App\Models\MusicMode;
@@ -21,6 +23,16 @@ class MusicCount implements WidgetInterface, WithGameIdsInterface
     private ?array $musicCounts = null;
     /** @var array<int, MusicMode>|null */
     private ?array $musicModes = null;
+
+    public function __construct(
+        private readonly UnifiedGamesSwitch $unified,
+        private readonly GameIndex          $index,
+    ) {
+    }
+
+    protected function unifiedIndex(): ?GameIndex {
+        return $this->unified->enabled ? $this->index : null;
+    }
 
     public function refresh(): static {
         $this->hash = null;
@@ -45,6 +57,19 @@ class MusicCount implements WidgetInterface, WithGameIdsInterface
     private function getMusicCounts(?DateTimeInterface $date = null, ?array $systems = []): array {
         if (isset($this->musicCounts)) {
             return $this->musicCounts;
+        }
+
+        if ($this->unified->enabled) {
+            $day = $date ?? new DateTimeImmutable();
+            $counts = [];
+            foreach ($this->loadUnifiedGames($this->index, $day, $day, $systems) as $game) {
+                if ($game->musicId !== null) {
+                    $counts[$game->musicId] ??= 0;
+                    $counts[$game->musicId]++;
+                }
+            }
+            arsort($counts);
+            return $this->musicCounts = $counts;
         }
 
         $gameIdsAll = $this->getGameIds($date, $date, $systems);

@@ -38,7 +38,7 @@ class LaserMaxx100NabojuResultsScreen extends AbstractResultsScreen
 
     public function isActive(): bool {
         try {
-            return parent::isActive() && $this->game?->mode instanceof M100Naboju;
+            return parent::isActive() && $this->legacyMode() instanceof M100Naboju;
         } catch (GameModeNotFoundException) {
             return false;
         }

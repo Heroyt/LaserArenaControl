@@ -4,6 +4,12 @@ declare(strict_types=1);
 
 namespace App\Gate\Widgets;
 
+use App\Game\Application\Query\GameFilter;
+use App\Game\Application\Query\GameStatistics;
+use App\Game\Application\Query\GameTotals;
+use App\Game\Application\Query\PlayerStanding;
+use App\Game\Application\Query\PlayerValue;
+use App\Game\Application\View\PlayerView;
 use App\GameModels\Factory\PlayerFactory;
 use App\GameModels\Factory\TeamFactory;
 use App\GameModels\Game\Player;
@@ -74,6 +80,56 @@ trait GeneralStatsData
             'gameCount'   => $gameCount,
             'teamCount'   => $teamCount,
             'playerCount' => $playerCount,
+        ];
+    }
+
+    /**
+     * {@see self::getTopPlayersData()} from the unified tables.
+     *
+     * @param GameFilter|null $best The games the best players are taken from; null for none
+     * @param GameTotals $totals Of all the games
+     *
+     * @return array{
+     *     topScores: list<PlayerView>,
+     *     topHits: PlayerView|null,
+     *     topDeaths: PlayerView|null,
+     *     topAccuracy: PlayerView|null,
+     *     topShots: PlayerView|null,
+     *     gameCount: int,
+     *     teamCount: int,
+     *     playerCount: int
+     * }
+     */
+    protected function getUnifiedTopPlayersData(
+        GameStatistics  $statistics,
+        StandingPlayers $players,
+        ?GameFilter     $best,
+        GameTotals      $totals,
+    ): array {
+        $scores = [];
+        $standings = [];
+        if ($best !== null) {
+            $scores = $statistics->top($best, PlayerValue::Score, 3);
+            $standings = array_filter([
+                'topHits'     => $statistics->top($best, PlayerValue::Hits)[0] ?? null,
+                'topDeaths'   => $statistics->top($best, PlayerValue::Deaths)[0] ?? null,
+                'topAccuracy' => $statistics->top($best, PlayerValue::Accuracy, minShots: 50)[0] ?? null,
+                'topShots'    => $statistics->top($best, PlayerValue::Shots)[0] ?? null,
+            ]);
+        }
+        /** @var array<int|string,PlayerStanding> $all */
+        $all = [...$scores, ...$standings];
+        $found = $players->of($all);
+
+        return [
+            'topScores'   => array_values(array_intersect_key($found, $scores)),
+            'topHits'     => $found['topHits'] ?? null,
+            'topDeaths'   => $found['topDeaths'] ?? null,
+            'topAccuracy' => $found['topAccuracy'] ?? null,
+            'topShots'    => $found['topShots'] ?? null,
+            'gameCount'   => $totals->games,
+            'teamCount'   => $totals->teams,
+            'playerCount' => $totals->players,
         ];
     }
 

@@ -4,10 +4,10 @@
     int $playerCount,
 
     App\GameModels\Game\Player[] $topScores,
-    App\GameModels\Game\Player|null $topHits,
-    App\GameModels\Game\Player|null $topDeaths,
-    App\GameModels\Game\Player|null $topAccuracy,
-    App\GameModels\Game\Player|null $topShots,
+    App\GameModels\Game\Player|App\Game\Application\View\PlayerView|null $topHits,
+    App\GameModels\Game\Player|App\Game\Application\View\PlayerView|null $topDeaths,
+    App\GameModels\Game\Player|App\Game\Application\View\PlayerView|null $topAccuracy,
+    App\GameModels\Game\Player|App\Game\Application\View\PlayerView|null $topShots,
 }
 
 <div class="score d-flex flex-column">

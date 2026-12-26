@@ -226,16 +226,16 @@ class GameView
     }
 
     /**
-     * The players shown: stored players with the same user, else the same name and colour, are one person, as the legacy
-     * models link them on load (`WithLinkedPlayers::linkPlayers()`). The hits of everyone on a linked person are then
-     * counted the way the legacy models count them, which every screen shows.
+     * The players shown: stored players with the same name and colour are one person, as the legacy models link them on
+     * load (`WithLinkedPlayers::linkPlayers()`; it asks for a `userId` they do not have, so a user never links). The hits
+     * of everyone on a linked person are then counted the way the legacy models count them, which every screen shows.
      *
      * @return ViewList<PlayerView>
      */
     private function linkPlayers(): ViewList {
         $persons = [];
         foreach ($this->playersByVest as $player) {
-            $persons[$player->domain->userId ?? $player->name . '_' . $player->color][] = $player;
+            $persons[$player->name . '_' . $player->color][] = $player;
         }
         if (count($persons) === count($this->playersByVest)) {
             return new ViewList(array_values($this->playersByVest));

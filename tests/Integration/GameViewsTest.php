@@ -45,6 +45,8 @@ final class GameViewsTest extends TestCase
 {
     use UsesPageWorld;
 
+    private const string ONE_COLOUR = 'evo5-0504006-0616_archive-3-team-tma';
+
     /** Games whose first players the test gives one name, with the system and how many */
     private const array LINKED = [
         'evo5-0504013-pardubice-0154-1-dm'          => ['evo5', 2],
@@ -88,6 +90,7 @@ final class GameViewsTest extends TestCase
         $this->world();
         DB::getConnection()->begin();
         $this->makeLinkedPlayers();
+        $this->giveTwoTeamsOneColour();
         DB::delete('games', ['1 = 1']);
         $migration = App::getServiceByType(GameMigration::class);
         self::assertNotNull($migration);
@@ -130,6 +133,19 @@ final class GameViewsTest extends TestCase
         ModelRepository::clearInstances();
     }
 
+    /**
+     * Arenas have games with two teams of one colour that both have players. The legacy models keep a game's teams by
+     * colour, so the later team is the only one of it; the migration leaves the later one without a colour.
+     */
+    private function giveTwoTeamsOneColour(): void {
+        $teams = DB::select('evo5_teams', '[id_team], [color]')
+            ->where('[id_game] = (SELECT [id_game] FROM [evo5_games] WHERE [code] = %s)', $this->world()->code(self::ONE_COLOUR))
+            ->orderBy('[id_team]')
+            ->fetchAll(cache: false);
+        self::assertCount(2, $teams);
+        DB::update('evo5_teams', ['color' => $teams[0]->color], ['id_team = %i', $teams[1]->id_team]);
+    }
+
     #[Test]
     public function a_view_shows_the_values_of_the_legacy_game(): void {
         $views = App::getServiceByType(GameViews::class);
@@ -140,6 +156,9 @@ final class GameViewsTest extends TestCase
             self::assertInstanceOf(LaserMaxxGame::class, $legacy, $name);
             $view = $views->byCode($code);
             self::assertNotNull($view, $name);
+            if ($name === self::ONE_COLOUR) {
+                self::assertContains(null, array_map(static fn ($team): ?int => $team->color, $view->domain->teams()));
+            }
             $linked = isset(self::LINKED[$name]) ? self::LINKED[$name][1] - 1 : 0;
             self::assertCount($view->domain->playerCount() - $linked, $view->players, $name);
             self::assertSame($this->values($legacy, $legacy instanceof Evo5Game

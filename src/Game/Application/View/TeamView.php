@@ -17,9 +17,6 @@ final class TeamView
     public string $name {
         get => $this->domain->name;
     }
-    public int $color {
-        get => $this->domain->color ?? 0;
-    }
     public int $score {
         get => $this->domain->score;
     }
@@ -54,9 +51,11 @@ final class TeamView
     /** @var list<PlayerView> */
     private array $members = [];
 
+    /** @param int $color The stored one, or the one the migration took from a second team of the same colour */
     public function __construct(
         public readonly Team     $domain,
         public readonly GameView $game,
+        public readonly int      $color,
     ) {
     }
 

@@ -77,7 +77,7 @@ class GameView
 
     /** @var ViewList<PlayerView> In the order of the game, the linked players last */
     public readonly ViewList $players;
-    /** @var ViewList<TeamView> In the order of the game */
+    /** @var ViewList<TeamView> In the order of the game; of teams with one colour only the last, as the legacy models keep them */
     public readonly ViewList $teams;
     /** @var ViewList<PlayerView> By score, the best first */
     public ViewList $playersSorted {
@@ -114,9 +114,15 @@ class GameView
         public readonly Game      $domain,
         public readonly ?ModeView $mode,
     ) {
-        $teams = [];
+        $teams = $teamsByColor = [];
+        $lostColours = null;
         foreach ($domain->teams() as $team) {
-            $teams[spl_object_id($team)] = new TeamView($team, $this);
+            $color = $team->color;
+            if ($color === null) {
+                $lostColours ??= self::lostColours($domain);
+                $color = array_shift($lostColours) ?? 0;
+            }
+            $teams[spl_object_id($team)] = $teamsByColor[$color] = new TeamView($team, $this, $color);
         }
         foreach ($domain->players() as $player) {
             $team = $player->team === null ? null : $teams[spl_object_id($player->team)];
@@ -124,7 +130,7 @@ class GameView
             $team?->addPlayer($view);
             $this->playersByVest[$player->vest] = $view;
         }
-        $this->teams = new ViewList(array_values($teams));
+        $this->teams = new ViewList(array_values($teamsByColor));
         $this->players = $this->linkPlayers();
     }
 
@@ -209,6 +215,25 @@ class GameView
     /** Whether the game is over and imported */
     public function isFinished(): bool {
         return $this->domain->isFinished(new DateTimeImmutable());
+    }
+
+    /**
+     * The colours of the teams the migration left without one, the second team of a colour (`meta.legacy.duplicateColours`).
+     *
+     * @return list<int> In the order of the teams, which is the order of their legacy ids
+     */
+    private static function lostColours(Game $game): array {
+        $legacy = $game->meta['legacy'] ?? null;
+        /** @var list<array{legacyId:int,color:int,keptColour:bool}> $duplicates */
+        $duplicates = is_array($legacy) ? ($legacy['duplicateColours'] ?? []) : [];
+        usort($duplicates, static fn (array $a, array $b): int => $a['legacyId'] <=> $b['legacyId']);
+        $colours = [];
+        foreach ($duplicates as $team) {
+            if ( ! $team['keptColour']) {
+                $colours[] = $team['color'];
+            }
+        }
+        return $colours;
     }
 
     private function findBest(string $property): ?PlayerView {

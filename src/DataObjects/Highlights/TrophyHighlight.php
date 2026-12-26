@@ -57,14 +57,15 @@ class TrophyHighlight extends GameHighlight
 
     /**
      * @param  array{type:string,score:int,value:string,description:string,player:array{vest:int|string,name:string}}  $data
-     * @return static
+     * @return static|null Null for a player the game does not have: the trophy says nothing about it
      * @phpstan-ignore missingType.generics
      */
-    public static function fromJson(array $data, Game|GameView $game): static {
+    public static function fromJson(array $data, Game|GameView $game): ?static {
+        $player = $game->getVestPlayer($data['player']['vest']);
         /** @phpstan-ignore new.static */
-        return new static(
+        return $player === null ? null : new static(
             $data['value'],
-            $game->getVestPlayer($data['player']['vest']),
+            $player,
             $data['score'],
         );
     }

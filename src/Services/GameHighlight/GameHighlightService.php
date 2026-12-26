@@ -226,9 +226,10 @@ class GameHighlightService
         $highlights = json_decode($contents, true, 512, JSON_THROW_ON_ERROR);
 
         foreach ($highlights as $highlight) {
-            $collection->add(
-                (GameHighlightType::from($highlight['type'])->getHighlightClass()::fromJson($highlight, $game)),
-            );
+            $read = GameHighlightType::from($highlight['type'])->getHighlightClass()::fromJson($highlight, $game);
+            if ($read !== null) {
+                $collection->add($read);
+            }
         }
         return $collection;
     }

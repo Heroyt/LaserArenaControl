@@ -19,8 +19,12 @@ use App\GameModels\Factory\GameFactory;
 use App\GameModels\Game\Game;
 use App\Gate\Gate;
 use App\Gate\GateGames;
+use App\Services\FeatureConfig;
 use App\Services\GameHighlight\GameHighlightService;
+use App\Services\LaserLiga\LigaApi;
+use DateTimeImmutable;
 use Dibi\Event;
+use GuzzleHttp\Psr7\Response;
 use Lsr\Caching\Cache;
 use Lsr\Core\App;
 use Lsr\Core\Config;
@@ -160,6 +164,30 @@ final class GateUnifiedTest extends TestCase
         self::assertInstanceOf(HighlightPlayer::class, $object->player);
         self::assertSame($object->getDescription(), $row->description);
         self::assertNotSame($read[0]->type->getIcon(), $read[0]->getIcon());
+    }
+
+    #[Test]
+    public function a_trophy_of_laserliga_for_a_player_the_game_lacks_is_left_out(): void {
+        $code = $this->world()->code('evo5-0504006-0616_archive-3-team-tma');
+        DB::update('games', ['synced_at' => new DateTimeImmutable()], ['[code] = %s', $code]);
+        DB::delete(GameHighlightService::TABLE, ['[code] = %s', $code]);
+        self::clearCaches();
+        $view = $this->view($code);
+        $vest = $view->players->first()?->vest;
+        $trophy = static fn (int $vest): array => [
+            'type' => 'trophy', 'score' => 100, 'value' => 'zero-deaths', 'description' => '',
+            'player' => ['vest' => $vest, 'name' => 'Sent by LaserLiga'],
+        ];
+        $api = self::createStub(LigaApi::class);
+        $api->method('get')->willReturn(new Response(200, [], json_encode([$trophy(99), $trophy((int) $vest)], JSON_THROW_ON_ERROR)));
+        $features = self::createStub(FeatureConfig::class);
+        $features->method('isFeatureEnabled')->willReturn(true);
+        $cache = App::getService('cache');
+        self::assertInstanceOf(Cache::class, $cache);
+
+        $highlights = new GameHighlightService([], $cache, $api, $features)->getHighlightsForGame($view, false);
+
+        self::assertSame([$vest], array_map(static fn (array $data): int => $data['player']['vest'], $this->described($highlights)));
     }
 
     #[Test]

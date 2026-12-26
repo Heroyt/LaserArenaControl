@@ -35,10 +35,10 @@ class GameHighlight implements JsonSerializable
 
     /**
      * @param  array{type:string,score:int,value:string,description:string}  $data
-     * @return static
+     * @return static|null Null when the data name nothing of this game
      * @phpstan-ignore missingType.generics
      */
-    public static function fromJson(array $data, Game|GameView $game): static {
+    public static function fromJson(array $data, Game|GameView $game): ?static {
         /** @phpstan-ignore new.static */
         return new static(
             GameHighlightType::from($data['type']),

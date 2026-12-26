@@ -72,6 +72,16 @@ final class SyncUpcomingGamesTest extends TestCase
         self::assertContains('/api/tournament/' . self::SECOND_PUBLIC_ID, $this->posted);
     }
 
+    #[Test]
+    public function the_public_ids_of_an_accepted_synchronisation_are_stored(): void {
+        $tournament = Tournament::get($this->tournamentIds[1] ?? 0);
+        $match = (int) DB::select(Game::TABLE, '[id_game]')->where('[id_tournament] = %i', $tournament->id)->fetchSingle(false);
+        $provider = $this->provider(static fn (): Response => new Response(200, [], '{"groups":[],"games":{"' . $match . '":7001},"progressions":[]}'));
+
+        self::assertTrue($provider->syncGames($tournament));
+        self::assertSame(7001, (int) DB::select(Game::TABLE, '[id_public]')->where('[id_game] = %i', $match)->fetchSingle(false));
+    }
+
     /** @param callable(string):Response $respond */
     private function provider(callable $respond): TournamentProvider {
         $api = $this->createStub(LigaApi::class);

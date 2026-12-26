@@ -325,7 +325,7 @@ class TournamentProvider
             return false;
         }
 
-        $responseData = json_decode($response->getBody(), true, 512, JSON_THROW_ON_ERROR);
+        $responseData = json_decode((string) $response->getBody(), true, 512, JSON_THROW_ON_ERROR);
 
         // Assign new public IDs
         foreach ($tournament->groups as $group) {

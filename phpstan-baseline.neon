@@ -1195,12 +1195,6 @@ parameters:
 			path: src/Competition/Services/TournamentProvider.php
 
 		-
-			rawMessage: 'Parameter #1 $json of function json_decode expects string, Psr\Http\Message\StreamInterface given.'
-			identifier: argument.type
-			count: 1
-			path: src/Competition/Services/TournamentProvider.php
-
-		-
 			rawMessage: 'Parameter #1 $name of method TournamentGenerator\Tournament::round() expects string, string|null given.'
 			identifier: argument.type
 			count: 1

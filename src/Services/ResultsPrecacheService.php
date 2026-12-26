@@ -6,7 +6,7 @@ namespace App\Services;
 
 use App\Core\App;
 use App\Core\Info;
-use App\GameModels\Factory\GameFactory;
+use App\Game\Application\View\GameView;
 use App\GameModels\Game\Game;
 use App\GameModels\Game\PrintStyle;
 use App\Tasks\GameHighlightsTask;
@@ -75,7 +75,7 @@ readonly class ResultsPrecacheService
      */
     public function precacheGameByCode(string $code, ?int $style = null, ?string $template = null): bool {
         try {
-            $game = GameFactory::getByCode($code);
+            $game = $this->printService->findGame($code);
         } catch (Throwable) {
         }
         if ( ! isset($game)) {
@@ -87,13 +87,12 @@ readonly class ResultsPrecacheService
     /**
      * Precache game results PDF
      *
-     * @template G of Game
-     * @param  G  $game
+     * @param  Game<*, *>|GameView  $game A legacy model or a view of a unified game
      * @param  int|null  $style
      * @param  string|null  $template
      * @return bool False if pre-caching failed
      */
-    private function precacheGame(Game $game, ?int $style = null, ?string $template = null): bool {
+    private function precacheGame(Game|GameView $game, ?int $style = null, ?string $template = null): bool {
         try {
             $file = $this->printService->getResultsPdf(
                 $game,

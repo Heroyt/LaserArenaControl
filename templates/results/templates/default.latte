@@ -43,11 +43,11 @@
 			<div style="--team-color: var(--print-primary);">
                 {_'Remíza', domain: 'results'}
 			</div>
-		{elseif $win instanceof App\GameModels\Game\Team}
+		{elseif $win instanceof App\GameModels\Game\Team || $win instanceof App\Game\Application\View\TeamView}
             <div style="--team-color: var(--team-{$win->color});">
                 {_'Vítězství', domain: 'results'}: {$win?->name}
 			</div>
-		{elseif $win instanceof App\GameModels\Game\Player}
+		{elseif $win instanceof App\GameModels\Game\Player || $win instanceof App\Game\Application\View\PlayerView}
 			<div style="--team-color: var({if $game->mode?->isSolo()}--print-primary{else}--team{$win->team->color}{/if});">
                 {_'Vítězství', domain: 'results'}: {$win?->name}
 			</div>

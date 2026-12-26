@@ -6,6 +6,10 @@ namespace App\Http\Controllers;
 
 use App\Core\App;
 use App\Core\Info;
+use App\Game\Application\Query\GameFilter;
+use App\Game\Application\UnifiedGamesSwitch;
+use App\Game\Application\View\GameView;
+use App\Game\Application\View\GameViews;
 use App\GameModels\Factory\GameFactory;
 use App\GameModels\Game\Game;
 use App\GameModels\Game\PrintStyle;
@@ -32,6 +36,8 @@ class Results extends Controller
     public function __construct(
         private readonly ResultPrintService $printService,
         private readonly Metrics            $metrics,
+        private readonly UnifiedGamesSwitch $unified,
+        private readonly GameViews          $views,
     ) {
     }
 
@@ -44,42 +50,90 @@ class Results extends Controller
      * @throws ValidationException
      */
     public function show(Request $request): ResponseInterface {
+        // The controller is one service for every request of a worker: nothing an earlier one chose may stay.
+        $this->params['selected'] = null;
+        $this->params['games'] = [];
+        $code = isset($request->params['code']) ? (string) $request->params['code'] : null;
+        return $this->unified->enabled ? $this->showUnified($request, $code) : $this->showLegacy($request, $code);
+    }
+
+    /**
+     * @throws TemplateDoesNotExistException
+     * @throws Throwable
+     * @throws ValidationException
+     */
+    private function showLegacy(Request $request, ?string $code): ResponseInterface {
         $rows = GameFactory::queryGames(true)->orderBy('start')->desc()->limit(10)->fetchAll(cache: false);
         if (count($rows) === 0) {
             return $this->view('pages/results/noGames');
         }
-        // The controller is one service for every request of a worker: nothing an earlier one chose may stay.
-        $this->params['selected'] = null;
-        $this->params['games'] = [];
-        if (isset($request->params['code'])) {
-            $this->params['selected'] = GameFactory::getByCode($request->params['code']);
-            if ($this->params['selected'] === null) {
+        $selected = null;
+        $games = [];
+        if ($code !== null) {
+            $selected = GameFactory::getByCode($code);
+            if ($selected === null) {
                 return $this->view('errors/E404')->withStatus(404);
             }
             // Check if game already exists
             $found = false;
             foreach ($rows as $row) {
-                if ($row->code === $request->params['code']) {
+                if ($row->code === $code) {
                     $found = true;
                     break;
                 }
             }
             if ( ! $found) {
-                $this->params['games'][] = $this->params['selected'];
+                $games[] = $selected;
             }
         }
         foreach ($rows as $row) {
-            $this->params['games'][] = GameFactory::getByCode($row->code);
+            $games[] = GameFactory::getByCode($row->code);
         }
+        return $this->showGames($request, $games, $selected);
+    }
+
+    /**
+     * @throws TemplateDoesNotExistException
+     * @throws Throwable
+     * @throws ValidationException
+     */
+    private function showUnified(Request $request, ?string $code): ResponseInterface {
+        $games = $this->views->find(new GameFilter(finished: true), limit: 10);
+        if ($games === []) {
+            return $this->view('pages/results/noGames');
+        }
+        $selected = null;
+        if ($code !== null) {
+            $selected = array_find($games, static fn (GameView $game): bool => $game->code === $code);
+            if ($selected === null) {
+                // An older or an unfinished game is listed beside the latest ones
+                $selected = $this->views->byCode($code);
+                if ($selected === null) {
+                    return $this->view('errors/E404')->withStatus(404);
+                }
+                array_unshift($games, $selected);
+            }
+        }
+        return $this->showGames($request, $games, $selected);
+    }
+
+    /**
+     * @param list<Game<*, *>|GameView|null> $games
+     * @param Game<*, *>|GameView|null $selected
+     *
+     * @throws TemplateDoesNotExistException
+     * @throws Throwable
+     * @throws ValidationException
+     */
+    private function showGames(Request $request, array $games, Game|GameView|null $selected): ResponseInterface {
         usort(
-            $this->params['games'],
-            static function (?Game $game1, ?Game $game2) {
+            $games,
+            static function (Game|GameView|null $game1, Game|GameView|null $game2) {
                 return $game2?->start?->getTimestamp() - $game1?->start?->getTimestamp();
             },
         );
-        if ( ! isset($this->params['selected'])) {
-            $this->params['selected'] = $this->params['games'][0] ?? null;
-        }
+        $this->params['games'] = $games;
+        $this->params['selected'] = $selected ?? $games[0] ?? null;
         $this->params['selectedStyle'] = (int) $request->getGet('style', PrintStyle::getActiveStyleId());
         /** @var string $defaultPrintTemplate */
         $defaultPrintTemplate = Info::get('default_print_template', 'default');
@@ -110,7 +164,7 @@ class Results extends Controller
         $cache = ! ($request->getGet('nocache', 0));
         //$colorless = ($request->params['type'] ?? 'color') === 'colorless';
 
-        $game = $code === 'last' ? GameFactory::getLastGame() : GameFactory::getByCode($code);
+        $game = $code === 'last' ? $this->printService->findLastGame() : $this->printService->findGame($code);
 
         if ($game === null) {
             return $this->respond('Game not found', 404);

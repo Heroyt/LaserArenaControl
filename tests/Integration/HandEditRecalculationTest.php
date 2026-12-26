@@ -23,7 +23,7 @@ final class HandEditRecalculationTest extends TestCase
     private const array SKILLS = [200, ['message' => 'Skills recalculated']];
 
     #[Test]
-    public function recalculating_an_untouched_evo6_team_game_lowers_scores_as_deaths_by_team_mates_count_like_hits_on_them_fault(): void {
+    public function recalculating_an_untouched_evo6_team_game_keeps_the_scores_of_the_console(): void {
         $this->arrange(['game' => self::TEAM_EVO6]);
         $before = $this->state('game');
         self::assertSame([0 => 15600, 1 => -1550], self::teamScores($before));
@@ -33,11 +33,8 @@ final class HandEditRecalculationTest extends TestCase
 
         self::assertSame([], $this->runQueuedTasks());
         $after = $this->state('game');
-        self::assertSame(
-            [1 => 1750, 2 => 1825, 3 => -700, 6 => 0, 7 => 3150, 13 => 7075, 14 => -2775, 15 => 3175],
-            self::column($after, 'score'),
-        );
-        self::assertSame([0 => 15150, 1 => -1650], self::teamScores($after));
+        self::assertSame(self::column($before, 'score'), self::column($after, 'score'));
+        self::assertSame([0 => 15600, 1 => -1550], self::teamScores($after));
         self::assertFalse($after['sync']);
         self::assertSame(0, $this->cachedPrints());
         $this->assertNoEvents();
@@ -55,10 +52,10 @@ final class HandEditRecalculationTest extends TestCase
         $after = $this->state('game');
         self::assertSame([1 => 0, 2 => 200, 3 => 0, 7 => 200, 8 => 200, 9 => 0, 11 => 0], self::column($after, 'scorePowers'));
         self::assertSame(
-            [1 => 325, 2 => 1225, 3 => -650, 7 => 1325, 8 => 600, 9 => -550, 11 => 1675],
+            [1 => 300, 2 => 1200, 3 => -650, 7 => 1300, 8 => 600, 9 => -550, 11 => 1675],
             self::column($after, 'score'),
         );
-        self::assertSame([1 => 3150, 2 => 800], self::teamScores($after));
+        self::assertSame([1 => 3100, 2 => 775], self::teamScores($after));
         self::assertFalse($after['sync']);
         $this->assertGolden('evo5-recalculate-scores', ['before' => $before, 'after' => $after]);
     }
@@ -112,7 +109,7 @@ final class HandEditRecalculationTest extends TestCase
         ];
         yield 'between team modes' => [
             self::TMA,
-            [1 => 6, 2 => 8, 3 => 2, 4 => 3, 5 => 10, 6 => 11, 7 => 4, 8 => 7, 9 => 5, 10 => 1, 11 => 9],
+            [1 => 8, 2 => 7, 3 => 2, 4 => 3, 5 => 10, 6 => 11, 7 => 4, 8 => 6, 9 => 5, 10 => 1, 11 => 9],
         ];
     }
 

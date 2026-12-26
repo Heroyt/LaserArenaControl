@@ -114,12 +114,12 @@
         "teams": {
             "1": {
                 "name": "Green Team",
-                "score": 3150,
+                "score": 3100,
                 "position": 1
             },
             "2": {
                 "name": "Blue Team",
-                "score": 800,
+                "score": 775,
                 "position": 2
             }
         },
@@ -128,7 +128,7 @@
                 "name": "Player 01",
                 "user": null,
                 "team": 2,
-                "score": 325,
+                "score": 300,
                 "scoreBonus": 0,
                 "scorePowers": 0,
                 "scoreMines": 0,
@@ -139,7 +139,7 @@
                 "name": "Player 02",
                 "user": null,
                 "team": 1,
-                "score": 1225,
+                "score": 1200,
                 "scoreBonus": 0,
                 "scorePowers": 200,
                 "scoreMines": 0,
@@ -161,7 +161,7 @@
                 "name": "Player 04",
                 "user": null,
                 "team": 1,
-                "score": 1325,
+                "score": 1300,
                 "scoreBonus": 0,
                 "scorePowers": 200,
                 "scoreMines": 0,

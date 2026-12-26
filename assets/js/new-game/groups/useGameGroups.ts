@@ -45,8 +45,7 @@ export function useGameGroups(initial: readonly GroupOption[] | null, eventsUrl:
             console.error(error);
             if (!retry) return;
             // Our own sentence, not the server's text.
-            const content =
-                error instanceof HttpError ? langText('shell.error.server', { status: error.status }) : langText('shell.error.network');
+            const content = error instanceof HttpError ? langText('shell.error.server', { status: error.status }) : langText('shell.error.network');
             useNotifications().notify({ type: 'danger', content });
             again = window.setTimeout(() => void queued(() => read(false)), RETRY_MS);
         }

@@ -14,7 +14,6 @@ use App\Models\Group\Team;
 use DateTimeImmutable;
 use DateTimeInterface;
 use Lsr\Caching\Cache;
-use Lsr\Db\DB;
 use Lsr\Helpers\Tools\Strings;
 use Lsr\Lg\Results\Interface\Models\GameGroupInterface;
 use Lsr\Lg\Results\Interface\Models\GroupPlayerInterface;

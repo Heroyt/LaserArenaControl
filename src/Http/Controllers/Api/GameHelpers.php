@@ -96,8 +96,10 @@ class GameHelpers extends ApiController
         }
 
         if ( ! isset($game)) {
+            // A view of a stored game is the whole graph of the game, which no answer can carry: its code names it
+            $named = array_map(static fn (mixed $state): mixed => $state instanceof GameView ? $state->code : $state, $allGames);
             return $this->respond(
-                new ErrorResponse('No game found', ErrorType::NOT_FOUND, values: ['games' => $allGames]),
+                new ErrorResponse('No game found', ErrorType::NOT_FOUND, values: ['games' => $named]),
                 404,
             );
         }

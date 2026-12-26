@@ -124,3 +124,23 @@ test('AppGameDrawers › the tabs stay in the window from 320 px up', async ({ p
         await expectInWindow(page, '.app-game-drawers__dock', `tabs at ${width} px`);
     }
 });
+
+for (const name of ['Připravené', 'Skupiny'] as const) {
+    test(`AppGameDrawers › Tab and Shift+Tab stay inside the ${name} drawer, past the tabs behind it`, async ({ page, browserName }) => {
+        await openStory(page, STORY);
+        await tab(page, name).click();
+        const panel = drawer(page, name === 'Připravené' ? 'Připravené hry' : name);
+        const close = panel.getByRole('button', { name: 'Zavřít' });
+        await close.focus();
+        // Backwards from the first control: the last one, which is in sight, then forwards again to the first.
+        await page.keyboard.press(browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Shift+Tab' : 'Shift+Tab');
+        await expect(close).not.toBeFocused();
+        expect(
+            await panel.evaluate(
+                (dialog) => dialog.contains(document.activeElement) && document.activeElement!.checkVisibility({ visibilityProperty: true }),
+            ),
+        ).toBe(true);
+        await pressTab(page);
+        await expect(close).toBeFocused();
+    });
+}

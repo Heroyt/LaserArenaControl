@@ -64,6 +64,7 @@ function setOpen(id: DrawerId, value: boolean) {
                         v-for="tab in props.drawers"
                         :key="tab"
                         :class="{ 'app-game-drawers__behind': tab !== id }"
+                        :disabled="tab !== id"
                         :label="texts(tab).label"
                         :icon="tabs[tab].icon"
                         :color="tabs[tab].color"

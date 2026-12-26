@@ -7,6 +7,9 @@
         inset: auto;
         margin: 0;
         border: 0;
+
+        /* Measured by its text alone, not by the room beside where it last stood. */
+        inline-size: max-content;
         overflow: visible;
     }
 

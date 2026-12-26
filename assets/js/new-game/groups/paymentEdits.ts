@@ -31,7 +31,10 @@ export function noteEdits(edits: PaymentEdits, shown: readonly PaymentRow[], aft
         for (const field of FIELDS) {
             if (row[field] === before[field]) continue;
             const edit = next.get(row.key);
-            next.set(row.key, { ...edit, [field]: { from: edit?.[field]?.from ?? before[field], to: row[field] } });
+            const pending = edit?.[field];
+            // One taken back asks for nothing: the next change starts from what is shown now.
+            const from = pending && pending.from !== pending.to ? pending.from : before[field];
+            next.set(row.key, { ...edit, [field]: { from, to: row[field] } });
         }
     });
     return next;

@@ -46,9 +46,18 @@ export function useSavedForm(
     storage: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> = localStorage,
     leaveGame: () => void = leaveServerGame,
 ): SavedForm {
+    /** A full storage fails nothing around it, a load above all: only a reload will not find what was not stored. */
+    function keep(key: string, value: unknown): void {
+        try {
+            storage.setItem(key, JSON.stringify(value));
+        } catch (error) {
+            console.error('The form cannot be stored', error);
+        }
+    }
+
     watch(
         () => form.watched(),
-        () => storage.setItem(KEY, JSON.stringify(form.toExport())),
+        () => keep(KEY, form.toExport()),
         { deep: true },
     );
 
@@ -63,7 +72,7 @@ export function useSavedForm(
 
     function tableLoaded(table: number | null, group: number | null): void {
         if (table === null) storage.removeItem(LOADED);
-        else storage.setItem(LOADED, JSON.stringify({ table, group }));
+        else keep(LOADED, { table, group });
     }
 
     function seen(groupAt: (table: number) => number | null): void {
@@ -116,7 +125,7 @@ export function useSavedForm(
         // Only the group the load was sent with: another game may be in the form by now.
         if (data?.group?.id !== -1 || data.group.name !== sent) return;
         data.group = { id: group.id, name: group.name, active: true };
-        storage.setItem(KEY, JSON.stringify(data));
+        keep(KEY, data);
     }
 
     return { restore, tableLoaded, seen, groupMade };

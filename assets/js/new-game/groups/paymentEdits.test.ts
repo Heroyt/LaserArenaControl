@@ -47,4 +47,11 @@ describe('a change taken back', () => {
         const back = edit([row('ann', 0, 2)], [row('ann', 0, 1)], there);
         expect(shownRows([row('ann', 0, 3)], back)).toEqual([row('ann', 0, 3)]);
     });
+
+    it('is no conflict when changed again over what somebody else stored meanwhile', () => {
+        const paid = edit([row('ann', 0)], [row('ann', 5)]);
+        const back = edit(shownRows([row('ann', 0)], paid), [row('ann', 0)], paid);
+        const again = edit(shownRows([row('ann', 2)], back), [row('ann', 4)], back);
+        expect(mergeEdits([row('ann', 2)], again)).toEqual({ written: [row('ann', 4)], conflicts: [] });
+    });
 });

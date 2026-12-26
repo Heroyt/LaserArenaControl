@@ -39,7 +39,7 @@ installTooltips();
             type="button"
             class="app-vest-number__button"
             :aria-label="name"
-            :data-tooltip="vest.status === 'ok' ? undefined : vest.info || undefined"
+            :data-tooltip="vest.status === 'ok' ? undefined : name"
             @click="$emit('openStatus')"
         >
             <span class="app-vest-number__icon" :data-type="vest.type" aria-hidden="true"></span>

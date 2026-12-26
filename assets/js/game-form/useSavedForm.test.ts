@@ -43,6 +43,16 @@ const serverGame = (): GameImport => ({
 });
 
 describe('the saved form', () => {
+    it('fails no load when the storage is full', () => {
+        const { saved, storage } = open({ 'new-game-data': JSON.stringify({ group: { id: -1, name: 'Testers' } }) });
+        vi.spyOn(storage, 'setItem').mockImplementation(() => {
+            throw new DOMException('full', 'QuotaExceededError');
+        });
+        vi.spyOn(console, 'error').mockImplementation(() => {});
+        expect(() => saved.tableLoaded(3, null)).not.toThrow();
+        expect(() => saved.groupMade('Testers', { id: 7, name: 'Testers' })).not.toThrow();
+    });
+
     it('keeps every change, the variations too, and comes back after a reload (NG-090)', async () => {
         const first = open();
         expect(first.stored()).toBeNull();

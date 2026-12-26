@@ -13,7 +13,8 @@ export { default as AppSkipLink } from './ui/AppSkipLink/AppSkipLink.vue';
 export { default as AppTextField } from './ui/AppTextField/AppTextField.vue';
 
 // LAC's own components.
-export { AppGroupDetail, AppHelpDrawer, AppMusicModes, AppTablePlan, AppUserSearch, prefetchParts } from './lazy';
+export { AppGroupDetail, AppHelpDrawer, AppMusicModes, AppTablePlan, AppUserSearch, failedPart, prefetchParts } from './lazy';
+export type { LazyPart } from './lazy';
 export { default as AppActionMenu } from './ui/AppActionMenu/AppActionMenu.vue';
 export { default as AppBadge } from './ui/AppBadge/AppBadge.vue';
 export { default as AppBattery } from './ui/AppBattery/AppBattery.vue';

@@ -2,18 +2,27 @@ import { expect, test, type Locator } from '@playwright/test';
 
 import { openStory } from './a11y-harness';
 
-/** The height of every fold halfway through its movement; null for one that does not move. */
-const halfway = (folds: Locator) =>
-    folds.evaluateAll((all) =>
-        all.map((fold) => {
-            const moving = fold.getAnimations().find((animation) => (animation as CSSTransition).transitionProperty === 'grid-template-rows');
-            if (!moving) return null;
-            moving.pause();
-            moving.currentTime = 100;
-            const { height } = fold.getBoundingClientRect();
-            moving.play();
-            return height;
-        }),
+/**
+ * Presses the button in the page and, before any frame can be drawn, stops the movement it starts: every fold's height
+ * halfway through it, null for one that does not move.
+ */
+const halfway = async (folds: Locator, button: Locator) =>
+    folds.evaluateAll(
+        async (all, press) => {
+            (press as HTMLElement).click();
+            // Vue has drawn the change by the next microtask.
+            await null;
+            return all.map((fold) => {
+                const moving = fold.getAnimations().find((animation) => (animation as CSSTransition).transitionProperty === 'grid-template-rows');
+                if (!moving) return null;
+                moving.pause();
+                moving.currentTime = 100;
+                const { height } = fold.getBoundingClientRect();
+                moving.play();
+                return height;
+            });
+        },
+        await button.elementHandle(),
     );
 const heights = (folds: Locator) => folds.evaluateAll((all) => all.map((fold) => fold.getBoundingClientRect().height));
 const settled = (folds: Locator) =>
@@ -35,15 +44,13 @@ test('A group’s players unfold, and give way to the teams, by their height', a
         });
     expect(await spare()).toBeCloseTo(0, 0);
 
-    await card.locator('[data-action="players"]').click();
-    const [opening] = await halfway(panel);
+    const [opening] = await halfway(panel, card.locator('[data-action="players"]'));
     await settled(panel);
     const [open] = await heights(panel);
     expect(opening).toBeGreaterThan(0);
     expect(opening).toBeLessThan(open!);
 
-    await card.locator('.app-group-card__switch').click();
-    const [players, teams] = await halfway(views);
+    const [players, teams] = await halfway(views, card.locator('.app-group-card__switch'));
     await settled(views);
     const [gone, shown] = await heights(views);
     expect(players).toBeGreaterThan(0);
@@ -62,8 +69,7 @@ test('The live panel folds by its height and follows its content at once while o
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await openStory(page, 'lac-nová-hra-applivepanel--hra-sbalena');
     const fold = page.locator('.app-live-panel > .app-fold');
-    await page.locator('.app-live-panel__toggle').click();
-    const [opening] = await halfway(fold);
+    const [opening] = await halfway(fold, page.locator('.app-live-panel__toggle'));
     await settled(fold);
     const [open] = await heights(fold);
     expect(opening).toBeGreaterThan(0);
@@ -86,12 +92,11 @@ test.describe('with reduced motion', () => {
         await openStory(page, 'lac-nová-hra-appgroups--udalosti');
         const card = page.locator('.app-group-card').first();
         const panel = card.locator(':scope > .app-fold');
-        // The height in every frame for 400 ms after the click: nothing between none and all.
+        // The height in each of the frames after the click: nothing between none and all.
         const seen = await panel.evaluate(async (element) => {
             element.closest('article')!.querySelector<HTMLElement>('[data-action="players"]')!.click();
             const heights: number[] = [];
-            const start = performance.now();
-            while (performance.now() - start < 400) {
+            for (let frame = 0; frame < 20; frame++) {
                 await new Promise(requestAnimationFrame);
                 heights.push(element.getBoundingClientRect().height);
             }

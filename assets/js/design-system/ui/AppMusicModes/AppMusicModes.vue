@@ -32,8 +32,10 @@ const beside = (event: Event) => !(event.target as Element).closest('.app-music-
 function press(event: Event) {
     pressedBeside = beside(event);
 }
-function release(event: Event) {
-    if (pressedBeside && beside(event)) open.value = false;
+function release(event: MouseEvent) {
+    // A press that moved on to a card clicks their common parent: what counts is what it was let go over.
+    const under = document.elementFromPoint(event.clientX, event.clientY);
+    if (pressedBeside && beside(event) && !under?.closest('.app-music-modes__card')) open.value = false;
 }
 
 function group(name: string) {

@@ -56,6 +56,15 @@ test('Review › a table taken again by the next game is warned about again', as
     await expect(warning).toHaveCount(2);
 });
 
+test('Review › a table freed since the page last read it comes with its game', async ({ page }) => {
+    const server = tables();
+    await open(page, { games: games(3), answers: { '/tables': server.answer } });
+    // The page still has table 3 as another group's; the next read finds it free.
+    await lastGames(page).selectOption('g1');
+    await expect(tableSelect(page)).toHaveValue('3');
+    await expect(page.locator('.app-toast', { hasText: 'teď sedí jiná skupina' })).toHaveCount(0);
+});
+
 test('Review › a group chosen by hand after an occupied table stays', async ({ page }) => {
     const server = tables();
     const gate = Promise.withResolvers<void>();

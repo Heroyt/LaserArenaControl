@@ -17,9 +17,11 @@ import {
     AppPreparedGames,
     AppTablePlan,
     AppUserSearch,
+    failedPart,
     prefetchParts,
     type DrawerId,
     type GroupSelection,
+    type LazyPart,
     type SearchResult,
 } from '@/design-system';
 import type { FormCatalog, GameImport } from '@/game-form/types';
@@ -88,10 +90,14 @@ const loader = useGameLoad({
 watch(loader.failure, (failure) => {
     if (failure === 'mode-without-load-name') notifications.notify({ type: 'danger', content: langText('setup.error.noLoadName') });
 });
+/** The warning of the last import that left its table out. */
+let takenNotice: number | undefined;
 watch(
     // The whole object: two imports in a row may both find their table taken.
     () => form.problems.value,
-    (problems) => problems.table && notifications.notify({ type: 'warning', content: langText('setup.table.taken') }),
+    (problems) => {
+        takenNotice = problems.table ? notifications.notify({ type: 'warning', content: langText('setup.table.taken') }) : undefined;
+    },
     // A `?game=` or saved form may have been put in before this watched.
     { immediate: true },
 );
@@ -127,21 +133,30 @@ const idleCovered = computed(() => status.value === 'STANDBY' || status.value ==
 
 const lastGames = useLastGames(shell.eventsUrl, () => new Map(props.modes.map((mode) => [mode.id, mode.label])));
 const lastGame = ref('');
+let brought = 0;
 /**
  * A game is put into the form at once, so that whatever the operator chooses or types next stays. Who sits at its table
  * is read after that: the game never keeps a table that others have sat down at meanwhile.
  */
 async function bring(game: GameImport, skills: 'stars' | 'rating'): Promise<void> {
+    const latest = ++brought;
     form.import(game, skills);
-    const table = form.tableId.value;
+    // The import refuses a table by the list as it is, which may be old: the game's table gets a second look.
+    const chosen = form.tableId.value;
+    const table = chosen ?? game.table?.id;
     const group = form.group.value;
     const read = await tables.refresh();
-    if (table === null || form.tableId.value !== table || form.group.value !== group) return;
+    if (table === undefined || latest !== brought || form.tableId.value !== chosen || form.group.value !== group) return;
     const sitting = tables.groupAt(table);
-    if (read && (sitting === null || sitting === group)) return;
-    // Without a fresh read nobody can tell who sits there; the failed read has said why.
-    form.tableId.value = null;
-    if (read) notifications.notify({ type: 'warning', content: langText('setup.table.taken') });
+    if (read && (sitting === null || sitting === group)) {
+        if (chosen !== null || !tables.list.value?.some((item) => item.id === table)) return;
+        form.tableId.value = table;
+        if (takenNotice !== undefined) notifications.dismiss(takenNotice);
+    } else if (chosen !== null) {
+        // Without a fresh read nobody can tell who sits there; the failed read has said why.
+        form.tableId.value = null;
+        if (read) notifications.notify({ type: 'warning', content: langText('setup.table.taken') });
+    }
 }
 async function selectLastGame(code: string): Promise<void> {
     const game = lastGames.find(code);
@@ -215,6 +230,7 @@ const drawers = computed<DrawerId[]>(() => {
     return list;
 });
 function clearAll(): void {
+    brought++;
     form.clearAll();
     lastGame.value = '';
 }
@@ -263,6 +279,21 @@ const musicSeen = seenOnce(overview);
 const searchSeen = seenOnce(search.open);
 const detailSeen = seenOnce(detail.open);
 const helpSeen = seenOnce(help);
+const tablesSeen = seenOnce(computed(() => drawer.value === 'tables'));
+// A part whose code did not come (the server away) is closed and forgotten, so that opening it again tries again.
+const lazyParts: Record<LazyPart, { seen: Ref<boolean>; close: () => void }> = {
+    groupDetail: { seen: detailSeen, close: () => (detail.open.value = false) },
+    helpDrawer: { seen: helpSeen, close: () => (help.value = false) },
+    musicModes: { seen: musicSeen, close: () => (overview.value = false) },
+    tablePlan: { seen: tablesSeen, close: () => (drawer.value = null) },
+    userSearch: { seen: searchSeen, close: () => (search.open.value = false) },
+};
+watch(failedPart, (failed) => {
+    const { seen, close } = lazyParts[failed!.part];
+    close();
+    seen.value = false;
+    notifications.notify({ type: 'danger', content: langText('shell.error.network') });
+});
 onMounted(() => {
     const prefetch = () => {
         void prefetchParts();
@@ -375,6 +406,7 @@ function busyState(kind: BusyKind) {
             </template>
             <template #tables>
                 <AppTablePlan
+                    v-if="tablesSeen"
                     :tables="tables.list.value ?? []"
                     :selected="form.tableId.value"
                     @select="chooseTable"

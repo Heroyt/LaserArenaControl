@@ -86,6 +86,22 @@ test('4 › a press beside a dialog closes it, one that began inside does not', 
     await expect(dialog).toBeHidden();
 });
 
+test('4 › a press between the cards let go over one closes nothing', async ({ page }) => {
+    await openStory(page, 'lac-nová-hra-appmusicmodes--karty');
+    await page.getByRole('button', { name: 'Přehled hudby' }).click();
+    const dialog = page.getByRole('dialog');
+    const cards = dialog.locator('.app-music-modes__card');
+    await expect(cards.first()).toBeVisible();
+    const first = (await cards.first().boundingBox())!;
+    const second = (await cards.nth(1).boundingBox())!;
+    await page.mouse.move((first.x + first.width + second.x) / 2, first.y + first.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(second.x + second.width / 2, second.y + second.height - 4, { steps: 3 });
+    await page.mouse.up();
+    await page.waitForTimeout(200);
+    await expect(dialog).toBeVisible();
+});
+
 test('5 › a drawer slides out as it slid in, and the focus is back at once', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await openStory(page, 'lac-nová-hra-appgamedrawers--zalozky');
@@ -141,6 +157,30 @@ test('7 › the menu buttons of the print row have the same bubble', async ({ pa
     await expect(trigger).not.toHaveAttribute('title');
     await trigger.hover();
     await expect(page.locator('[data-bubble]:visible')).toHaveText((await trigger.getAttribute('aria-label')) as string);
+});
+
+test('7 › a vest that does not play normally says so in its bubble, with and without a note', async ({ page }) => {
+    await openStory(page, 'lac-hra-appvestlist--vyplneny');
+    const marked = page.locator('.app-vest-number__button:has(.app-vest-number__marker)');
+    for (const button of await marked.all()) {
+        await button.hover();
+        await expect(page.locator('[data-bubble]:visible')).toHaveText((await button.getAttribute('aria-label'))!);
+    }
+    expect(await marked.count()).toBeGreaterThan(0);
+});
+
+test('7 › a bubble is as wide as its words wherever the one before it stood', async ({ page }) => {
+    await openStory(page, 'lac-hra-appvestlist--vyplneny');
+    const control = page.locator('.app-player-row__skill').first();
+    const bubble = page.locator('[data-bubble]:visible');
+    await control.hover();
+    const width = (await bubble.boundingBox())!.width;
+    await page.mouse.move(0, 0);
+    await page.keyboard.press('Escape');
+    await page.locator('[data-bubble]').evaluate((element) => (element.style.left = `${innerWidth - 40}px`));
+    await control.hover();
+    await expect(bubble).toBeVisible();
+    expect((await bubble.boundingBox())!.width).toBeCloseTo(width, 0);
 });
 
 test.describe('7 by touch', () => {

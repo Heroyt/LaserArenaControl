@@ -12,7 +12,6 @@ use App\DataObjects\Import\ResultFileImportResult;
 use App\Game\Application\DomainImportShadow;
 use App\GameModels\Factory\GameFactory;
 use App\GameModels\Game\Game;
-use App\Models\GameGroup;
 use DateTimeInterface;
 use Dibi\Exception;
 use Lsr\Caching\Cache;
@@ -60,7 +59,7 @@ readonly class ResultFileImporter
         Logger                $logger,
     ): Game {
         $logger->debug('Preparing parser for file', ['file' => $file, 'system' => $system]);
-        $this->forgetLoadedGroups();
+        $this->forgetLoadedModels();
         $parser->setFile($file);
         $logger->debug('Starting parser->parse()', ['file' => $file, 'system' => $system]);
         try {
@@ -99,7 +98,7 @@ readonly class ResultFileImporter
         Logger                $logger,
     ): Game {
         $logger->debug('Preparing parser for inline file content', ['file' => $file, 'system' => $system]);
-        $this->forgetLoadedGroups();
+        $this->forgetLoadedModels();
 
         $parser->setSource($file, $content, $mtime);
         $logger->debug('Starting parser->parse() from inline content', ['file' => $file, 'system' => $system]);
@@ -267,12 +266,13 @@ readonly class ResultFileImporter
     }
 
     /**
-     * The parser looks up the group a file names. The ORM keeps the empty model of a group it did not find and returns
-     * it to the next file of the same process, as it does with a group deleted meanwhile: the game then points at a
-     * group that is not there and cannot be saved. Without the loaded models the lookup asks the database again.
+     * The parser looks up what a file names by its number: the group, the music, the table, the tournament. The ORM keeps
+     * the empty model of one it did not find and returns it to the next file of the same process, as it does with one
+     * deleted meanwhile: the game then points at something that is not there and cannot be saved. Without the loaded
+     * models every lookup asks the database again.
      */
-    private function forgetLoadedGroups(): void {
-        ModelRepository::clearInstances(GameGroup::class);
+    private function forgetLoadedModels(): void {
+        ModelRepository::clearInstances();
     }
 
     private function isOrmModelConfigCacheError(TypeError $e): bool {

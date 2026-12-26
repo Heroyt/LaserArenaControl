@@ -4,17 +4,27 @@ declare(strict_types=1);
 
 namespace Tests\Integration;
 
+use App\Agent\Live\LiveEventIntake;
 use App\Agent\Live\LiveSystemDirectory;
+use App\Agent\Protocol\AgentMessageHandler;
+use App\Agent\Results\AgentResultUploader;
+use App\Agent\Results\CommandBusResultImportDispatcher;
 use App\Agent\Timeline\GameTimelines;
 use App\Agent\Timeline\LiveEventArchive;
 use App\Core\Info;
+use App\CQRS\CommandHandlers\ImportResultFileCommandHandler;
 use App\CQRS\Commands\ImportResultFileCommand;
 use App\Devices\DeviceRegistry;
 use App\Devices\DeviceType;
 use App\Devices\IssuedToken;
+use App\Game\Application\UnifiedGamesSwitch;
 use App\GameModels\Factory\GameFactory;
+use App\Http\Controllers\Api\AgentEndpoint;
 use App\Models\System;
+use App\Services\ResultFileImporter;
+use App\Services\ResultFileImportFinalizer;
 use App\Services\ResultFileImportStateRepository;
+use App\Services\ResultFileRewriteCheck;
 use App\Services\ResultFileVersionFactory;
 use App\Services\ResultPrintService;
 use App\Services\ResultsPrecacheService;
@@ -29,6 +39,7 @@ use Lsr\LgDomain\Timeline\GameEvent;
 use Lsr\LgDomain\Timeline\HitCompleteness;
 use Lsr\Orm\Exceptions\ModelNotFoundException;
 use Lsr\Roadrunner\Tasks\TaskProducer;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ResponseInterface;
@@ -92,6 +103,11 @@ final class GameTimelinesTest extends TestCase
     }
 
     protected function tearDown(): void {
+        // Before the games go: with the switch on they are in the unified tables
+        foreach ($this->codes as $code) {
+            DB::delete('games', ['code = %s', $code]);
+        }
+        $this->unified(false);
         $container = App::getContainer();
         $container->removeService('resultPrecache');
         $container->addService('resultPrecache', $this->precache);
@@ -169,8 +185,18 @@ final class GameTimelinesTest extends TestCase
         self::assertEquals(new HitCompleteness(5, 5, 112), self::completeness($code));
     }
 
+    /**
+     * @return iterable<string, array{bool}>
+     */
+    public static function tables(): iterable {
+        yield 'the legacy tables' => [false];
+        yield 'the unified tables' => [true];
+    }
+
     #[Test]
-    public function events_that_all_arrive_after_the_import_give_the_same_timeline(): void {
+    #[DataProvider('tables')]
+    public function events_that_all_arrive_after_the_import_give_the_same_timeline(bool $unified): void {
+        $this->unified($unified);
         $batches = [
             [$this->phase('playing', '15:41:39'), $this->hit('15:41:50', 2, 3), $this->hit('15:42:00', 3, 2)],
             [$this->power('15:42:05', 3, 'shield', true), $this->hit('15:42:10', 2, 59)],
@@ -179,6 +205,7 @@ final class GameTimelinesTest extends TestCase
         // The agent has no connection during the whole game: the result comes first, then its buffer
         $code = $this->import((string) file_get_contents(self::GAME));
         self::assertSame([], self::stored($code));
+        self::assertSame($unified ? 1 : 0, (int) DB::select('games', 'COUNT(*)')->where('code = %s', $code)->fetchSingle(false));
         foreach ($batches as $batch) {
             self::assertSame(200, $this->send(...$batch)->getStatusCode());
             // LAC restarts between the batches
@@ -271,6 +298,31 @@ final class GameTimelinesTest extends TestCase
         // The events are still there for the next import
         $this->importAgain((string) file_get_contents(self::GAME));
         self::assertCount(1, self::stored($code));
+    }
+
+    /** Turn LAC_UNIFIED_GAMES, and make the services that hold it again. */
+    private function unified(bool $on): void {
+        $container = App::getContainer();
+        $holders = [
+            UnifiedGamesSwitch::class,
+            ImportResultFileCommandHandler::class,
+            ResultFileImporter::class,
+            ResultFileImportFinalizer::class,
+            ResultFileRewriteCheck::class,
+            GameTimelines::class,
+            LiveEventIntake::class,
+            AgentMessageHandler::class,
+            AgentResultUploader::class,
+            CommandBusResultImportDispatcher::class,
+            CommandBus::class,
+            AgentEndpoint::class,
+        ];
+        foreach ($holders as $type) {
+            foreach ($container->findByType($type) as $name) {
+                $container->removeService($name);
+            }
+        }
+        $container->addService('game.unifiedSwitch', new UnifiedGamesSwitch($on));
     }
 
     /** Upload the result file as the agent does and import it. */

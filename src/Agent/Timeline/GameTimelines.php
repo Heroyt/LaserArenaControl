@@ -8,6 +8,8 @@ use App\Agent\Live\LiveEvent;
 use App\Agent\Live\LiveEventIntake;
 use App\Agent\Live\LiveSystemDirectory;
 use App\Core\Telemetry\Telemetry;
+use App\Game\Application\Query\GameReader;
+use App\Game\Application\UnifiedGamesSwitch;
 use App\GameModels\Factory\GameFactory;
 use App\GameModels\Game\Game;
 use App\Services\ResultFileImportStateRepository;
@@ -41,6 +43,8 @@ readonly class GameTimelines
         private LockFactory         $locks,
         private ClockInterface      $clock,
         ?LoggerInterface            $logger = null,
+        private ?UnifiedGamesSwitch $unified = null,
+        private ?GameReader         $games = null,
     ) {
         $this->logger = $logger ?? Telemetry::logger(LOG_DIR, 'timeline');
     }
@@ -73,10 +77,10 @@ readonly class GameTimelines
                     continue;
                 }
                 $game = $feedGame['code'] !== null
-                    ? GameFactory::getByCode($feedGame['code'])
+                    ? $this->byCode($feedGame['code'])
                     : $this->imported($systemId, $run, $feedGame['gameSeq'], $type, $feedGame['file'], $feedGame['since']);
                 if ($game !== null) {
-                    $this->attach($game, $feedGame['file'], $type);
+                    $this->store($game, $feedGame['file'], $type);
                 }
             }
         } catch (Throwable $e) {
@@ -94,10 +98,13 @@ readonly class GameTimelines
      * @param string $systemType `evo5`, `evo6`
      */
     public function attach(Game $game, string $file, string $systemType): void {
-        $code = $game->code ?? '';
-        if ($code === '' || $game->start === null) {
-            return;
+        $played = PlayedGame::of($game);
+        if ($played !== null) {
+            $this->store($played, $file, $systemType);
         }
+    }
+
+    private function store(PlayedGame $game, string $file, string $systemType): void {
         try {
             $systems = array_keys($this->systems->ofTypes([$systemType]));
             $this->locked($systems, function () use ($game, $file, $systems): void {
@@ -105,11 +112,25 @@ readonly class GameTimelines
                 if ($events === null) {
                     return;
                 }
-                $this->store($game, $events);
+                $this->save($game, $events);
             });
         } catch (Throwable $e) {
-            $this->logger->error('Failed to store the timeline of the game.', ['code' => $code, 'file' => $file, 'exception' => $e]);
+            $this->logger->error('Failed to store the timeline of the game.', ['code' => $game->code, 'file' => $file, 'exception' => $e]);
         }
+    }
+
+    /**
+     * The imported game of the code, from the legacy tables or the unified ones (LAC_UNIFIED_GAMES).
+     */
+    private function byCode(string $code): ?PlayedGame {
+        if ($this->unified?->enabled === true) {
+            $stored = $this->games?->byCode($code);
+
+            return $stored === null ? null : PlayedGame::stored($stored->game);
+        }
+        $game = GameFactory::getByCode($code);
+
+        return $game === null ? null : PlayedGame::of($game);
     }
 
     /**
@@ -126,10 +147,8 @@ readonly class GameTimelines
 
     /**
      * The imported game these events of the feed are of, matched as at import: the same file name and the same start.
-     *
-     * @return Game<*, *>|null
      */
-    private function imported(int $systemId, string $run, int $gameSeq, string $type, string $file, string $since): ?Game {
+    private function imported(int $systemId, string $run, int $gameSeq, string $type, string $file, string $since): ?PlayedGame {
         // Imported after the game was played: a day of room for the zones of the two times
         $imports = DB::query(
             'SELECT [path], [last_game_code] FROM %n WHERE [system] = %s AND [last_game_code] IS NOT NULL AND [processed_at] >= %dt',
@@ -142,9 +161,9 @@ readonly class GameTimelines
             if (LiveEventArchive::fileName((string) $import->path) !== $file) {
                 continue;
             }
-            $game = GameFactory::getByCode((string) $import->last_game_code);
+            $game = $this->byCode((string) $import->last_game_code);
             $events ??= $this->archive->feedGame($systemId, $run, $gameSeq);
-            if ($game?->start !== null && TimelineBuilder::isOf($events, $game->start, $game->end)) {
+            if ($game !== null && TimelineBuilder::isOf($events, $game->start, $game->end)) {
                 return $game;
             }
         }
@@ -153,14 +172,11 @@ readonly class GameTimelines
     }
 
     /**
-     * @template T of \App\GameModels\Game\Team
-     * @template P of \App\GameModels\Game\Player
-     * @param Game<T, P> $game
      * @param list<int> $systems
      * @return list<KeptEvent>|null The events of the game, none when the feed has none; null when nothing is to be done
      */
-    private function matching(Game $game, array $systems, string $fileName): ?array {
-        $code = (string) $game->code;
+    private function matching(PlayedGame $game, array $systems, string $fileName): ?array {
+        $code = $game->code;
         $feedGames = [];
         foreach ($systems === [] ? [] : $this->archive->candidates($systems, $fileName, $code) as $event) {
             $feedGames[$event->feedGame()][] = $event;
@@ -172,7 +188,7 @@ readonly class GameTimelines
             foreach ($feedGame as $event) {
                 $bound ??= $event->gameCode;
             }
-            if ($bound === $code || ($bound === null && $game->start !== null && TimelineBuilder::isOf($feedGame, $game->start, $game->end))) {
+            if ($bound === $code || ($bound === null && TimelineBuilder::isOf($feedGame, $game->start, $game->end))) {
                 $matched[$feedGame[0]->systemId] = true;
                 array_push($events, ...$feedGame);
             }
@@ -190,14 +206,11 @@ readonly class GameTimelines
     }
 
     /**
-     * @template T of \App\GameModels\Game\Team
-     * @template P of \App\GameModels\Game\Player
-     * @param Game<T, P> $game
      * @param list<KeptEvent> $events
      */
-    private function store(Game $game, array $events): void {
-        $code = (string) $game->code;
-        $recorded = $game->start === null ? [] : TimelineBuilder::build($events, $game->start);
+    private function save(PlayedGame $game, array $events): void {
+        $code = $game->code;
+        $recorded = TimelineBuilder::build($events, $game->start);
         if ($recorded === []) {
             // The kept events are gone, or there never were any: what is stored stays, checked against the hits of now
             $stored = $this->timelines->find($code);
@@ -207,25 +220,8 @@ readonly class GameTimelines
             }
         }
         $timeline = new Timeline($recorded);
-        $this->timelines->save($code, new Timeline($timeline->events, HitCompleteness::ofMatrix($timeline->events, self::hits($game))));
+        $this->timelines->save($code, new Timeline($timeline->events, HitCompleteness::ofMatrix($timeline->events, ($game->hits)())));
         $this->archive->bind($events, $code);
-    }
-
-    /**
-     * @template T of \App\GameModels\Game\Team
-     * @template P of \App\GameModels\Game\Player
-     * @param Game<T, P> $game
-     * @return array<int, array<int, int>> The hit matrix of the result, by shooter and target vest
-     */
-    private static function hits(Game $game): array {
-        $matrix = [];
-        foreach ($game->players->getAll() as $player) {
-            foreach ($player->getHitsPlayers() as $hit) {
-                $matrix[(int) $player->vest][(int) $hit->playerTarget->vest] = $hit->count;
-            }
-        }
-
-        return $matrix;
     }
 
     /**

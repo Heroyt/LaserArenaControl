@@ -156,6 +156,7 @@ final class ResultsPageTest extends TestCase
         self::assertSame([], $page->warnings);
     }
 
+    #[Group('golden')]
     #[Test]
     public function the_results_page_of_an_unknown_game_is_not_found(): void {
         $page = PageProbe::get('/results/unknown');

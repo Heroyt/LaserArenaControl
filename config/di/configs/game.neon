@@ -7,8 +7,20 @@ parameters:
 	domainImport:
 		# Runs the import on the domain beside the legacy one and logs the differences (LAC-31); env LAC_DOMAIN_IMPORT_SHADOW
 		shadow: false
+	unifiedGames:
+		# Works with the games in the unified tables (after games:migrate) instead of the legacy ones; env LAC_UNIFIED_GAMES
+		enabled: false
 services:
-	# Persistence of the unified game schema (lsr/lg-domain ports, LAC-30). Nothing uses them yet.
+	game.unifiedSwitch: App\Game\Application\UnifiedGamesSwitch(%unifiedGames.enabled%)
+	# What screens and jobs read from the unified tables (src/Game/Application/Query)
+	game.filterSql: App\Game\Infrastructure\GameFilterSql(App\GameModels\Factory\GameFactory::getSupportedSystems())
+	game.reader: App\Game\Infrastructure\DibiGameReader
+	game.index: App\Game\Infrastructure\DibiGameIndex
+	game.statistics: App\Game\Infrastructure\DibiGameStatistics
+	game.regressionData: App\Game\Infrastructure\DibiRegressionData
+	game.modeNumbers: App\Game\Infrastructure\DibiModeNumbers
+
+	# Persistence of the unified game schema (lsr/lg-domain ports, LAC-30)
 	game.repository: Lsr\LgDomain\Db\DibiGameRepository
 	game.timelineRepository: Lsr\LgDomain\Db\DibiTimelineRepository
 	game.modeCatalogue: App\Game\Infrastructure\DibiModeCatalogue

@@ -141,6 +141,18 @@ final readonly class LegacyGamesWithoutSecondCopies implements LegacyGameSource
         return new self(new DibiLegacyGameSource($db), $system, $second, $takeOvers, $takenOver, $conflicts, $tableLinks, $tournamentCodes);
     }
 
+    /** @return array<int,int> The mode numbers kept games without one take over from a second copy, by legacy id */
+    public function modesTakenOver(): array {
+        $modes = [];
+        foreach ($this->takeOvers as $legacyId => $takeOver) {
+            if (isset($takeOver['game']['id_mode'])) {
+                $modes[$legacyId] = (int) $takeOver['game']['id_mode'];
+            }
+        }
+
+        return $modes;
+    }
+
     /**
      * @return array<int,int> The group a kept game takes over from a left-out copy, by its legacy id
      */

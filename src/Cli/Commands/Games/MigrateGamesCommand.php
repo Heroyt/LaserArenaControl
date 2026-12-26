@@ -348,12 +348,12 @@ class MigrateGamesCommand extends Command implements SignalableCommandInterface
         $clean = true;
         foreach ($systems as $system) {
             $source = $migration->source($system);
-            [$report, $snapshots] = $migration->verify($source, $options);
+            [$report, $snapshots, $numbers] = $migration->verify($source, $options);
             // Anomalies are no differences, but they are games that did not move
-            $clean = $clean && $report->isClean() && $report->anomalies === 0 && $snapshots === [];
+            $clean = $clean && $report->isClean() && $report->anomalies === 0 && $snapshots === [] && $numbers === [];
             $output->writeln(
                 sprintf(
-                    '%s: checked %d, match %d, mismatches %d, missing %d, gone %d, snapshots differing %d, anomalies %d, second copies left out %d, deviations %s, NULLs %s',
+                    '%s: checked %d, match %d, mismatches %d, missing %d, gone %d, snapshots differing %d, mode numbers differing %d, anomalies %d, second copies left out %d, deviations %s, NULLs %s',
                     $system->value,
                     $report->checked,
                     $report->matching,
@@ -361,6 +361,7 @@ class MigrateGamesCommand extends Command implements SignalableCommandInterface
                     count($report->missing),
                     count($report->gone),
                     count($snapshots),
+                    count($numbers),
                     $report->anomalies,
                     count($source->secondCopies),
                     json_encode($report->deviations),
@@ -391,6 +392,9 @@ class MigrateGamesCommand extends Command implements SignalableCommandInterface
             }
             if ($snapshots !== []) {
                 $output->writeln('  snapshots differ: ' . implode(', ', $this->shown($snapshots, $output)));
+            }
+            if ($numbers !== []) {
+                $output->writeln('  mode numbers differ: ' . implode(', ', $this->shown($numbers, $output)));
             }
         }
 

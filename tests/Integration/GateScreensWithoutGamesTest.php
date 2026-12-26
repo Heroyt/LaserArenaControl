@@ -13,6 +13,7 @@ use App\Gate\Settings\TimerSettings;
 use Generator;
 use Lsr\Db\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Tests\Support\DisposableDatabase;
@@ -82,29 +83,28 @@ final class GateScreensWithoutGamesTest extends TestCase
         }
     }
 
+    #[Group('golden')]
     #[Test]
     #[DataProvider('screens')]
     public function a_screen_of_an_arena_without_games_shows_what_it_showed(string $screen, int $status, ?int $queries): void {
-        $page = $this->screen($screen);
+        PageGolden::page('gate/empty-' . $screen, function () use ($screen, $status, $queries): ?array {
+            $page = $this->screen($screen);
 
-        self::assertSame($status, $page->status, $page->body);
-        if ($queries === null) {
-            // The screen cannot be shown: the timer of the default gate is.
-            self::assertSame('gate.screens.timer', $page->headers['X-Screen']);
-            return;
-        }
-        if ($status === 200) {
-            self::assertSame('gate.screens.' . $screen, $page->headers['X-Screen']);
-            // The month of the statistics is the current one.
-            PageGolden::assert(
-                'gate/empty-' . $screen,
-                preg_replace('/(měsíce?) \p{Lu}\p{Ll}+ \d{4}/u', '$1 <month>', PageText::lines($page->document->body)),
-            );
-            return;
-        }
-        /** @var array{title: string, exception?: array{message: string}} $error */
-        $error = json_decode($page->body, true, flags: JSON_THROW_ON_ERROR);
-        PageGolden::assert('gate/empty-' . $screen, ['title' => $error['title'], 'message' => $error['exception']['message'] ?? null]);
+            self::assertSame($status, $page->status, $page->body);
+            if ($queries === null) {
+                // The screen cannot be shown: the timer of the default gate is.
+                self::assertSame('gate.screens.timer', $page->headers['X-Screen']);
+                return null;
+            }
+            if ($status === 200) {
+                self::assertSame('gate.screens.' . $screen, $page->headers['X-Screen']);
+                // The month of the statistics is the current one.
+                return preg_replace('/(měsíce?) \p{Lu}\p{Ll}+ \d{4}/u', '$1 <month>', PageText::lines($page->document->body));
+            }
+            /** @var array{title: string, exception?: array{message: string}} $error */
+            $error = json_decode($page->body, true, flags: JSON_THROW_ON_ERROR);
+            return ['title' => $error['title'], 'message' => $error['exception']['message'] ?? null];
+        });
     }
 
     public static function queryCounts(): Generator {

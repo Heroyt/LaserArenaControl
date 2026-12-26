@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Game\Application\Query\GameFilter;
+use App\Game\Application\Query\GameIndex;
+use App\Game\Application\UnifiedGamesSwitch;
 use App\GameModels\Factory\GameFactory;
 use App\GameModels\Game\Game;
 use DateTimeImmutable;
@@ -19,13 +22,30 @@ class GamesList extends Controller
     protected string $title = 'Seznam her';
     protected string $description = '';
 
+    public function __construct(
+        private readonly UnifiedGamesSwitch $unified,
+        private readonly GameIndex          $games,
+    ) {
+    }
+
     public function show(Request $request): ResponseInterface {
         /** @var string $date */
         $date = $request->getGet('date', 'now');
         $this->params['date'] = new DateTimeImmutable($date);
         $this->params['games'] = GameFactory::getByDate($this->params['date'], true);
-        $this->params['gameCountsPerDay'] = GameFactory::getGamesCountPerDay('d.m.Y', true);
+        $this->params['gameCountsPerDay'] = $this->unified->enabled
+            ? $this->countsPerDay()
+            : GameFactory::getGamesCountPerDay('d.m.Y', true);
         return $this->view('pages/games-list/index');
+    }
+
+    /** @return array<string,int> Finished games by their day, as the calendar reads them */
+    private function countsPerDay(): array {
+        $counts = [];
+        foreach ($this->games->countsPerDay(new GameFilter(finished: true)) as $day => $count) {
+            $counts[new DateTimeImmutable($day)->format('d.m.Y')] = $count;
+        }
+        return $counts;
     }
 
     public function game(): ResponseInterface {

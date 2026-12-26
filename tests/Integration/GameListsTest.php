@@ -9,6 +9,7 @@ use Dom\Element;
 use Generator;
 use Lsr\Db\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Tests\Support\Pages\PageGolden;
@@ -58,32 +59,49 @@ final class GameListsTest extends TestCase
         );
     }
 
+    #[Group('golden')]
     #[Test]
     public function the_staff_list_shows_the_finished_games_of_a_day_from_the_latest(): void {
-        $page = PageProbe::get('/list?date=' . self::DAY);
-
-        self::assertSame(200, $page->status, $page->body);
-        PageGolden::assert('lists/staff-day', $this->world()->anonymise($this->staffList($page)));
+        PageGolden::page('lists/staff-day', function (): array {
+            $page = PageProbe::get('/list?date=' . self::DAY);
+            self::assertSame(200, $page->status, $page->body);
+            return $this->world()->anonymise($this->staffList($page));
+        });
     }
 
     #[Test]
-    public function the_public_list_shows_the_finished_games_of_a_day_from_the_latest(): void {
-        $page = PageProbe::get('/public/games?date=' . self::DAY);
+    #[Group('golden')]
+    public function the_calendar_of_the_staff_list_counts_the_finished_games_of_every_day(): void {
+        PageGolden::page('lists/staff-calendar', function (): array {
+            // A day without games: the page asks the database for nothing else that depends on them
+            $page = PageProbe::get('/list?date=2022-09-19');
+            self::assertSame(200, $page->status, $page->body);
+            self::assertCount(5, $page->queries, implode("\n", $page->queries));
+            return $this->calendar($page);
+        });
+    }
 
-        self::assertSame(200, $page->status, $page->body);
-        $rows = [];
-        foreach ($page->document->querySelectorAll('table tbody tr') as $row) {
-            assert($row instanceof Element);
-            $rows[] = [
-                'results' => parse_url((string) $row->querySelector('a.btn-info')?->getAttribute('href'), PHP_URL_PATH),
-                'cells'   => array_map(PageText::inline(...), array_slice(PageText::elements($row), 1)),
-            ];
-        }
-        PageGolden::assert('lists/public-day', $this->world()->anonymise([
-            'heading' => PageText::inline($this->element($page, 'h2.mt-5')),
-            'rows'    => $rows,
-        ]));
-        self::assertStringContainsString(self::PUBLIC_DAY, $page->body);
+    #[Group('golden')]
+    #[Test]
+    public function the_public_list_shows_the_finished_games_of_a_day_from_the_latest(): void {
+        PageGolden::page('lists/public-day', function (): array {
+            $page = PageProbe::get('/public/games?date=' . self::DAY);
+
+            self::assertSame(200, $page->status, $page->body);
+            $rows = [];
+            foreach ($page->document->querySelectorAll('table tbody tr') as $row) {
+                assert($row instanceof Element);
+                $rows[] = [
+                    'results' => parse_url((string) $row->querySelector('a.btn-info')?->getAttribute('href'), PHP_URL_PATH),
+                    'cells'   => array_map(PageText::inline(...), array_slice(PageText::elements($row), 1)),
+                ];
+            }
+            self::assertStringContainsString(self::PUBLIC_DAY, $page->body);
+            return $this->world()->anonymise([
+                'heading' => PageText::inline($this->element($page, 'h2.mt-5')),
+                'rows'    => $rows,
+            ]);
+        });
     }
 
     public static function days(): Generator {
@@ -103,21 +121,22 @@ final class GameListsTest extends TestCase
         self::assertNull($page->document->querySelector('table tbody tr'));
     }
 
+    #[Group('golden')]
     #[Test]
     public function the_public_page_of_a_game_links_its_results_and_an_unknown_code_is_not_found(): void {
-        $code = $this->world()->code('tma');
-        $page = PageProbe::get('/public/games/' . $code);
+        PageGolden::page('lists/public-game', function (): array {
+            $page = PageProbe::get('/public/games/' . $this->world()->code('tma'));
 
-        self::assertSame(200, $page->status, $page->body);
-        self::assertSame(
-            '<liga>/g/<tma>?iframe=1',
-            $this->world()->anonymise([(string) $page->document->querySelector('iframe')?->getAttribute('src')])[0],
-        );
-        $content = $this->element($page, 'iframe')->parentElement;
-        self::assertNotNull($content);
-        PageGolden::assert('lists/public-game', $this->world()->anonymise(PageText::lines($content)));
-
-        self::assertSame(404, PageProbe::get('/public/games/unknown')->status);
+            self::assertSame(200, $page->status, $page->body);
+            self::assertSame(
+                '<liga>/g/<tma>?iframe=1',
+                $this->world()->anonymise([(string) $page->document->querySelector('iframe')?->getAttribute('src')])[0],
+            );
+            $content = $this->element($page, 'iframe')->parentElement;
+            self::assertNotNull($content);
+            self::assertSame(404, PageProbe::get('/public/games/unknown')->status);
+            return $this->world()->anonymise(PageText::lines($content));
+        });
     }
 
     #[Test]
@@ -206,31 +225,37 @@ final class GameListsTest extends TestCase
         self::assertSame($sorted, $values);
     }
 
+    #[Group('golden')]
     #[Test]
     public function the_api_answers_with_the_rows_of_the_games(): void {
-        $rows = $this->json('orderBy=start');
-        foreach ($rows as &$row) {
-            // Ids and codes are not the same from run to run.
-            unset($row['id_game'], $row['id_mode']);
-        }
-        unset($row);
-        PageGolden::assert('lists/api-rows', $this->world()->anonymise($rows));
+        PageGolden::page('lists/api-rows', function (): array {
+            $rows = $this->json('orderBy=start');
+            foreach ($rows as &$row) {
+                // Ids and codes are not the same from run to run.
+                unset($row['id_game'], $row['id_mode']);
+            }
+            unset($row);
+            return $this->world()->anonymise($rows);
+        });
     }
 
+    #[Group('golden')]
     #[Test]
     public function the_api_answers_with_whole_games_when_asked_to_expand(): void {
-        $games = [];
-        foreach ($this->json('expand=1&orderBy=start&limit=2') as $game) {
-            $players = [];
-            foreach ($game['players'] as $player) {
-                $players[] = [$player['name'], $player['vest'], $player['score'], $player['position']];
+        PageGolden::page('lists/api-expanded', function (): array {
+            $games = [];
+            foreach ($this->json('expand=1&orderBy=start&limit=2') as $game) {
+                $players = [];
+                foreach ($game['players'] as $player) {
+                    $players[] = [$player['name'], $player['vest'], $player['score'], $player['position']];
+                }
+                usort($players, static fn (array $a, array $b): int => $a[1] <=> $b[1]);
+                $keys = array_keys($game);
+                sort($keys);
+                $games[] = ['code' => $game['code'], 'keys' => $keys, 'players: name, vest, score, position' => $players];
             }
-            usort($players, static fn (array $a, array $b): int => $a[1] <=> $b[1]);
-            $keys = array_keys($game);
-            sort($keys);
-            $games[] = ['code' => $game['code'], 'keys' => $keys, 'players: name, vest, score, position' => $players];
-        }
-        PageGolden::assert('lists/api-expanded', $this->world()->anonymise($games));
+            return $this->world()->anonymise($games);
+        });
     }
 
     public static function queryCounts(): Generator {
@@ -300,17 +325,22 @@ final class GameListsTest extends TestCase
             assert($action instanceof Element);
             $actions[] = (string) $action->getAttribute('title');
         }
+        return [
+            'date'                 => $this->element($page, '#date')->getAttribute('value'),
+            'games of every day'   => $this->calendar($page),
+            'actions of every row' => $actions,
+            'rows'                 => $rows,
+        ];
+    }
+
+    /** @return array<string, int> The games of every day the calendar of the staff list marks */
+    private function calendar(PageProbe $page): array {
         /** @var array<string, int> $days */
         $days = json_decode(
             (string) $this->element($page, '.date-picker')->getAttribute('data-events'),
             true,
             flags: JSON_THROW_ON_ERROR,
         );
-        return [
-            'date'                 => $this->element($page, '#date')->getAttribute('value'),
-            'games of every day'   => $days,
-            'actions of every row' => $actions,
-            'rows'                 => $rows,
-        ];
+        return $days;
     }
 }

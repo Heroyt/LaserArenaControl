@@ -1,0 +1,60 @@
+# Moving a screen to the unified game tables
+
+The application is switching from the per-system game tables (`evo5_*`, `evo6_*`) to the unified tables of
+`lsr/lg-domain`. One switch chooses for the whole application: `LAC_UNIFIED_GAMES`, off by default. With it on, the
+games must have been migrated (`games:migrate --write`). The old code and the switch go away once every screen and
+writer has moved.
+
+## 1. Switch
+
+Inject `App\Game\Application\UnifiedGamesSwitch` and part the two paths once, at the entry of the action, screen or job.
+Do not read the variable or the parameter anywhere else. With the switch off, the queries, classes used and output stay
+exactly as they were.
+
+## 2. Service
+
+Read through `src/Game/Application/Query/` (inject the interface):
+
+| Interface | For |
+|---|---|
+| `GameReader` | Whole games (`StoredGame`: the domain `Game` and the legacy mode number), one or a filtered page of them |
+| `GameIndex` | Rows of a list, counts, games per day |
+| `GameStatistics` | Totals, best players, places among a day's players, music counts |
+| `RegressionData` | The samples the regression models are fitted on |
+
+`GameFilter` says which games. A call costs a fixed number of queries, however many games it returns. Only
+`GameIndex::countsPerDay()` is cached; a screen caches what it renders, with the tags the writers clean
+(`games`, `games/<code>`, `games/<day>`, `games/<month>`). A writer of games cleans `GameIndex::CACHE_TAGS` and stores
+the game's mode number in `game_legacy_modes` (`DibiModeNumbers::store()`).
+
+Missing something? Add it to one of these interfaces, with a test against the legacy values in
+`tests/Integration/GameQueriesTest.php`.
+
+## 3. Golden test
+
+`composer test:db` renders the recorded pages (`tests/Golden/pages/`, group `golden`) twice: as before, and with the
+switch on, on the same games migrated without recalculation and with the legacy games deleted
+(`tests/Support/Pages/UnifiedPageRun.php`). A page that shows a game cannot take it from the legacy tables then. A page
+that asks about no game (a day without games, an empty state) can pass while it still reads them, so check the queries
+(`PageProbe::$queries`) of a page you move for `evo5_` and `evo6_`.
+
+- Every page that cannot pass yet is listed in `tests/Support/Pages/UnmovedPages.php`. Remove the lines of the pages you
+  move. The second run fails when a listed page passes.
+- A new recorded page goes through `PageGolden::page()` in a test of group `golden`. Record it with
+  `UPDATE_PAGE_GOLDEN=1`, which records from the legacy tables only.
+- A request that only prepares the test's data passes `prepare: true` to `PageProbe::get()`.
+- Gate results screens can pass while unmoved: they render the game stored by "show on the gate", not the tables. Move
+  what stores it too.
+- The migration makes a game that nobody played in a team a solo game, so such a page may differ from its recording.
+  Get the difference approved before recording one for the second run.
+
+## 4. Query count
+
+Assert the number of queries of the moved page in its golden test, or in a query-count test of group `golden`: the
+second run must not cost more than the first. Where the two differ, say both (`PageGolden::unified() ? … : …`).
+
+## Example
+
+The calendar of the staff's game list: `App\Http\Controllers\GamesList::show()` (switch and `GameIndex`) and
+`GameListsTest::the_calendar_of_the_staff_list_counts_the_finished_games_of_every_day` (golden file and query count in
+both runs).

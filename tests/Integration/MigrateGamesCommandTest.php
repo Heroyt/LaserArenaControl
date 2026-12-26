@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration;
 
+use App\Arena\Tables\Services\TableGameLinks;
 use App\Cli\Commands\Games\MigrateGamesCommand;
 use App\Core\Info;
 use App\Game\Application\GameMigration;
@@ -35,6 +36,7 @@ use Lsr\LgDomain\Migration\LegacyEntity;
 use Lsr\LgDomain\Mode\GameMode;
 use Lsr\Orm\ModelRepository;
 use Lsr\Serializer\Mapper;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -123,6 +125,200 @@ final class MigrateGamesCommandTest extends TestCase
     }
 
     #[Test]
+    public function the_mapped_base_mode_decides_about_team_mates_not_the_mode_row_of_the_arena(): void {
+        $this->store('evo5', self::TEAM_GAME);
+        $row = DB::query('SELECT [id_game] FROM [evo5_games] ORDER BY [id_game] DESC LIMIT 1')->fetchSingle();
+        $type = DB::query('SELECT [type] FROM [game_modes] WHERE [id_mode] = 5')->fetchSingle(false);
+        // An arena whose own row of the colour switching mode says team, and a title that does not name it
+        DB::update('game_modes', ['type' => 'TEAM'], ['[id_mode] = 5']);
+        DB::update('evo5_games', ['id_mode' => 5, 'mode_name' => 'SHUFFLE'], ['[id_game] = %i', $row]);
+        DB::update('evo5_players', ['hits_own' => 5], ['[id_game] = %i', $row]);
+
+        try {
+            $skills = function (string $code, array $extra = []): array {
+                file_put_contents($this->mapping, '{"byTitle": {"SHUFFLE": ["' . $code . '", null]}}');
+                $run = $this->run_(['--write' => true, '--mode-mapping' => $this->mapping] + $extra);
+                self::assertSame(Command::SUCCESS, $run->getStatusCode(), $run->getDisplay());
+                return DB::query(
+                    'SELECT [p.vest], [p.skill] FROM [game_players] [p] JOIN [games] [g] ON [g.id] = [p.game_id]
+                     WHERE [g.mode_name] = %s',
+                    'SHUFFLE',
+                )->fetchPairs('vest', 'skill', false);
+            };
+            $teams = $skills('tdm');
+            $switching = $skills('barvicky', ['--refresh' => true]);
+        } finally {
+            DB::update('game_modes', ['type' => $type], ['[id_mode] = 5']);
+        }
+
+        self::assertNotSame([], $teams);
+        foreach ($teams as $vest => $skill) {
+            self::assertGreaterThan($skill, $switching[$vest], 'Vest ' . $vest);
+        }
+    }
+
+    /**
+     * @return iterable<string,array{bool,bool,string}> Whether the older and the newer copy were sent to LaserLiga, and
+     *                                                   which of them is migrated
+     */
+    public static function copiesSent(): iterable {
+        yield 'neither was sent' => [false, false, 'older'];
+        yield 'only the older one was sent' => [true, false, 'older'];
+        yield 'only the newer one was sent' => [false, true, 'newer'];
+        yield 'both were sent' => [true, true, 'older'];
+    }
+
+    #[Test]
+    #[DataProvider('copiesSent')]
+    public function one_copy_of_a_game_stored_twice_is_migrated_and_the_other_left_out(bool $olderSent, bool $newerSent, string $kept): void {
+        // Upgraded arenas keep a start that is not unique, which is how games got stored twice; a new install does not
+        DB::query('ALTER TABLE [evo5_games] DROP INDEX [start], ADD INDEX [start] ([start])');
+        try {
+            $this->store('evo5', self::TEAM_GAME);
+            $older = (int) DB::query('SELECT MAX([id_game]) FROM [evo5_games]')->fetchSingle();
+            DB::update('evo5_games', ['sync' => $olderSent], ['[id_game] = %i', $older]);
+            $newer = $this->storeCopy($older, 'migration-copy', ['sync' => $newerSent]);
+            // Same start, but another result: not a copy
+            $other = $this->storeCopy($older, 'migration-other', scoreAdded: 100);
+            $options = ['--write' => true, '--mode-mapping' => $this->mapping, '--system' => 'evo5'];
+            [$migrated, $left] = $kept === 'older' ? [$older, $newer] : [$newer, $older];
+
+            $run = $this->run_($options);
+            self::assertSame(Command::SUCCESS, $run->getStatusCode(), $run->getDisplay());
+            self::assertStringContainsString('evo5 second copies of games stored twice, left out: 1', $run->getDisplay());
+            self::assertStringContainsString(sprintf('  game %d (', $left), $run->getDisplay());
+            self::assertSame(
+                [true, false, true],
+                array_map($this->isMigrated(...), [$migrated, $left, $other]),
+            );
+            self::assertSame(4, $this->count_('evo5_games'), 'The legacy games stay as they are');
+
+            $verify = $this->run_(['--verify' => true, '--mode-mapping' => $this->mapping, '--system' => 'evo5']);
+            self::assertSame(Command::SUCCESS, $verify->getStatusCode(), $verify->getDisplay());
+            self::assertStringContainsString('second copies left out 1', $verify->getDisplay());
+
+            // The copy sent since does not replace the migrated one
+            DB::update('evo5_games', ['sync' => true], ['[id_game] = %i', $left]);
+            $again = $this->run_($options + ['--delta' => true]);
+            self::assertSame(Command::SUCCESS, $again->getStatusCode(), $again->getDisplay());
+            self::assertFalse($this->isMigrated($left), $again->getDisplay());
+        } finally {
+            DB::delete('evo5_games', ['1 = 1']);
+            DB::query('ALTER TABLE [evo5_games] DROP INDEX [start], ADD UNIQUE INDEX [start] ([start])');
+        }
+    }
+
+    #[Test]
+    public function a_team_score_beyond_mediumint_is_migrated(): void {
+        $this->store('evo5', self::TEAM_GAME);
+        $team = (int) DB::query('SELECT MAX([id_team]) FROM [evo5_teams]')->fetchSingle();
+        DB::update('evo5_teams', ['score' => 10_584_180], ['[id_team] = %i', $team]);
+
+        $run = $this->run_(['--write' => true, '--mode-mapping' => $this->mapping, '--system' => 'evo5']);
+
+        self::assertSame(Command::SUCCESS, $run->getStatusCode(), $run->getDisplay());
+        self::assertSame(10_584_180, (int) DB::query('SELECT MAX([score]) FROM [game_teams]')->fetchSingle());
+    }
+
+    #[Test]
+    public function the_migrated_copy_takes_over_what_only_the_left_out_one_has_and_keeps_its_own_where_they_differ(): void {
+        DB::query('ALTER TABLE [evo5_games] DROP INDEX [start], ADD INDEX [start] ([start])');
+        $added = [];
+        $insert = static function (string $table, array $values) use (&$added): int {
+            DB::insert($table, $values);
+            $id = DB::getInsertId();
+            $added[] = [$table, $id];
+
+            return $id;
+        };
+        try {
+            $user = $insert('players', ['code' => 'migr-1', 'nickname' => 'Migration test', 'email' => 'migration@test.invalid']);
+            $table = $insert('tables', ['name' => 'Migration test']);
+            $music = $insert('music', ['name' => 'Migration test', 'file_name' => 'test.mp3']);
+            [$keptGroup, $otherGroup] = [$insert('game_groups', ['name' => 'Migration test', 'created_at' => '2026-12-01 10:00:00']), $insert('game_groups', ['name' => 'Other', 'created_at' => '2026-12-01 10:00:00'])];
+            $this->store('evo5', self::TEAM_GAME);
+            $older = (int) DB::query('SELECT MAX([id_game]) FROM [evo5_games]')->fetchSingle();
+            DB::update('evo5_games', ['id_group' => $keptGroup, 'id_music' => null, 'id_table' => null], ['[id_game] = %i', $older]);
+            $newer = $this->storeCopy($older, 'migration-copy', ['id_group' => $otherGroup, 'id_music' => $music, 'id_table' => $table]);
+            $vest = (int) DB::query('SELECT MIN([vest]) FROM [evo5_players] WHERE [id_game] = %i', $older)->fetchSingle();
+            DB::update('evo5_players', ['id_user' => $user], ['[id_game] = %i AND [vest] = %i', $newer, $vest]);
+            $tournament = $insert('tournaments', ['name' => 'Migration test', 'format' => 'TEAM', 'start' => '2026-12-01 10:00:00', 'active' => 0, 'points_win' => 3, 'points_loss' => 0, 'points_draw' => 1, 'points_second' => 0, 'points_third' => 0, 'points_other' => '']);
+            $insert('tournament_games', ['id_tournament' => $tournament, 'code' => 'migration-copy']);
+            $code = (string) DB::query('SELECT [code] FROM [evo5_games] WHERE [id_game] = %i', $older)->fetchSingle();
+            $options = ['--mode-mapping' => $this->mapping, '--system' => 'evo5'];
+            $linked = static fn (): mixed => DB::query('SELECT [id_table] FROM [table_games] WHERE [code] = %s', $code)->fetchSingle();
+            $match = static fn (): mixed => DB::query('SELECT [code] FROM [tournament_games]')->fetchSingle();
+
+            $dry = $this->run_($options);
+            self::assertStringContainsString('evo5 values taken over from second copies: 4', $dry->getDisplay());
+            self::assertStringContainsString('evo5 values in which copies differ (kept one wins): 1', $dry->getDisplay());
+            self::assertStringContainsString(sprintf('game %d (%s): group differs in game %d', $older, $code, $newer), $dry->getDisplay());
+            self::assertSame('migration-copy', $match(), 'A dry run changes no link');
+
+            $run = $this->run_($options + ['--write' => true]);
+            self::assertSame(Command::SUCCESS, $run->getStatusCode(), $run->getDisplay());
+            $migrated = DB::query("SELECT [g.music_id], [g.group_id], [p.user_id] FROM [game_legacy_ids] [m] JOIN [games] [g] ON [g.id] = [m.id] JOIN [game_players] [p] ON [p.game_id] = [g.id] AND [p.vest] = %i WHERE [m.entity] = 'game' AND [m.legacy_id] = %i", $vest, $older)->fetch();
+            self::assertNotNull($migrated);
+            self::assertSame([$music, $keptGroup, $user], [(int) $migrated->music_id, (int) $migrated->group_id, (int) $migrated->user_id]);
+            self::assertSame($code, $match());
+            $verify = $this->run_(['--verify' => true] + $options);
+            self::assertSame(Command::SUCCESS, $verify->getStatusCode(), $verify->getDisplay());
+
+            // A game of the same start with another result is no copy: a stale link of it to the same table goes
+            $this->storeCopy($older, 'migration-different', scoreAdded: 100);
+            DB::insert('table_games', ['code' => 'migration-different', 'id_table' => $table]);
+            (new TableGameLinks())->reconcile();
+            self::assertSame($table, (int) $linked(), 'The installer keeps the link taken over');
+            self::assertNull(DB::query('SELECT [id_table] FROM [table_games] WHERE [code] = %s', 'migration-different')->fetchSingle());
+        } finally {
+            DB::delete('evo5_games', ['1 = 1']);
+            DB::query('ALTER TABLE [evo5_games] DROP INDEX [start], ADD UNIQUE INDEX [start] ([start])');
+            DB::delete('tournament_games', ['1 = 1']);
+            DB::delete('table_games', ['1 = 1']);
+            foreach (array_reverse($added) as [$name, $id]) {
+                if ($name !== 'tournament_games') {
+                    $key = ['players' => 'id_user', 'tables' => 'id_table', 'music' => 'id_music', 'game_groups' => 'id_group', 'tournaments' => 'id_tournament'][$name];
+                    DB::delete($name, ['%n = %i', $key, $id]);
+                }
+            }
+        }
+    }
+
+    #[Test]
+    public function a_delta_run_leaves_a_game_with_a_group_taken_over_alone_until_its_group_changes(): void {
+        DB::query('ALTER TABLE [evo5_games] DROP INDEX [start], ADD INDEX [start] ([start])');
+        $groups = [];
+        try {
+            foreach (['Migration test', 'Other'] as $name) {
+                DB::insert('game_groups', ['name' => $name, 'created_at' => '2026-12-01 10:00:00']);
+                $groups[] = DB::getInsertId();
+            }
+            $this->store('evo5', self::TEAM_GAME);
+            $older = (int) DB::query('SELECT MAX([id_game]) FROM [evo5_games]')->fetchSingle();
+            DB::update('evo5_games', ['id_group' => null], ['[id_game] = %i', $older]);
+            $this->storeCopy($older, 'migration-copy', ['id_group' => $groups[0]]);
+            $options = ['--write' => true, '--mode-mapping' => $this->mapping, '--system' => 'evo5'];
+            $group = static fn (): int => (int) DB::query("SELECT [g.group_id] FROM [game_legacy_ids] [m] JOIN [games] [g] ON [g.id] = [m.id] WHERE [m.entity] = 'game' AND [m.legacy_id] = %i", $older)->fetchSingle();
+            $this->run_($options);
+            self::assertSame($groups[0], $group());
+
+            foreach (['first', 'second'] as $run) {
+                $delta = $this->run_($options + ['--delta' => true]);
+                self::assertStringContainsString('evo5 changed games: read 0', $delta->getDisplay(), $run);
+            }
+
+            DB::update('evo5_games', ['id_group' => $groups[1]], ['[id_game] = %i', $older]);
+            $changed = $this->run_($options + ['--delta' => true]);
+            self::assertStringContainsString('evo5 changed games: read 1, inserted 0, updated 1', $changed->getDisplay());
+            self::assertSame($groups[1], $group());
+        } finally {
+            DB::delete('evo5_games', ['1 = 1']);
+            DB::query('ALTER TABLE [evo5_games] DROP INDEX [start], ADD UNIQUE INDEX [start] ([start])');
+            DB::delete('game_groups', ['[id_group] IN %in', $groups]);
+        }
+    }
+
+    #[Test]
     public function a_delta_run_takes_over_a_game_imported_again_and_keeps_its_roster_link(): void {
         $options = ['--write' => true, '--mode-mapping' => $this->mapping];
         $this->run_($options);
@@ -190,7 +386,7 @@ final class MigrateGamesCommandTest extends TestCase
             },
         );
         try {
-            $migration->backfill(System::Evo5, $lost);
+            $migration->backfill($migration->source(System::Evo5), $lost);
             self::fail('The batch was committed.');
         } catch (MigrationLockLost) {
         }
@@ -244,7 +440,7 @@ final class MigrateGamesCommandTest extends TestCase
         self::assertNotNull($mapper);
         $readOnly = new Connection($cache, $mapper, $config, 'select-only', new NullLogger());
         $command = new MigrateGamesCommand(
-            new GameMigration($readOnly, new DibiGameRepository($readOnly), new DibiGameSnapshots($readOnly), $regression),
+            new GameMigration($readOnly, new DibiGameRepository($readOnly), new DibiGameSnapshots($readOnly), $regression, new TableGameLinks()),
             new MigrationLock($this->redis()),
             new ReadOnlyRun($mapper, $config),
         );
@@ -341,7 +537,7 @@ final class MigrateGamesCommandTest extends TestCase
             },
         );
         try {
-            $migration->backfill(System::Evo5, $failing);
+            $migration->backfill($migration->source(System::Evo5), $failing);
             self::fail('The run did not fail.');
         } catch (RuntimeException $e) {
             self::assertSame('The process died.', $e->getMessage());
@@ -526,7 +722,7 @@ final class MigrateGamesCommandTest extends TestCase
             },
         );
 
-        $migration->backfill(System::Evo5, $options);
+        $migration->backfill($migration->source(System::Evo5), $options);
 
         // Mapped without it, written and checked before the commit with it
         self::assertSame([false, true, true], $held);
@@ -556,6 +752,47 @@ final class MigrateGamesCommandTest extends TestCase
         self::assertInstanceOf(Redis::class, $redis);
 
         return $redis;
+    }
+
+    private function isMigrated(int $legacyId): bool {
+        return (int) DB::query("SELECT COUNT(*) FROM [game_legacy_ids] WHERE [entity] = 'game' AND [system] = 'evo5' AND [legacy_id] = %i", $legacyId)->fetchSingle() === 1;
+    }
+
+    /**
+     * Store a game again with the same start, teams, players and hits, as arenas did.
+     *
+     * @param array<string,mixed> $game Columns of the game that differ
+     */
+    private function storeCopy(int $original, string $code, array $game = [], int $scoreAdded = 0): int {
+        $rows = static fn (string $table, string $where, mixed ...$args): array => array_map(
+            static fn ($row): array => $row->toArray(),
+            DB::query('SELECT * FROM %n WHERE ' . $where, $table, ...$args)->fetchAll(),
+        );
+        [$row] = $rows('evo5_games', '[id_game] = %i', $original);
+        DB::insert('evo5_games', ['id_game' => null, 'code' => $code] + $game + $row);
+        $id = DB::getInsertId();
+        $teams = [];
+        foreach ($rows('evo5_teams', '[id_game] = %i', $original) as $team) {
+            DB::insert('evo5_teams', ['id_team' => null, 'id_game' => $id] + $team);
+            $teams[$team['id_team']] = DB::getInsertId();
+        }
+        $players = [];
+        foreach ($rows('evo5_players', '[id_game] = %i', $original) as $player) {
+            // Without the column the database computes
+            $columns = array_diff_key($player, ['kd' => true]);
+            DB::insert('evo5_players', [
+                'id_player' => null,
+                'id_game'   => $id,
+                'id_team'   => $teams[$player['id_team']],
+                'score'     => $player['score'] + $scoreAdded,
+            ] + $columns);
+            $players[$player['id_player']] = DB::getInsertId();
+        }
+        foreach ($rows('evo5_hits', '[id_player] IN %in', array_keys($players)) as $hit) {
+            DB::insert('evo5_hits', ['id_player' => $players[$hit['id_player']], 'id_target' => $players[$hit['id_target']]] + $hit);
+        }
+
+        return $id;
     }
 
     /**

@@ -87,7 +87,7 @@
                     "14": 1,
                     "16": 4,
                     "17": 6,
-                    "19": 1
+                    "20": 1
                 },
                 "hits": 62,
                 "hitsOther": 56,
@@ -143,7 +143,7 @@
                     "16": 6,
                     "17": 5,
                     "18": 8,
-                    "19": 7
+                    "20": 7
                 },
                 "hits": 69,
                 "hitsOther": 62,
@@ -196,7 +196,7 @@
                     "16": 3,
                     "17": 7,
                     "18": 3,
-                    "19": 4
+                    "20": 4
                 },
                 "hits": 39,
                 "hitsOther": 38,
@@ -301,7 +301,7 @@
                     "16": 6,
                     "17": 1,
                     "18": 6,
-                    "19": 6
+                    "20": 6
                 },
                 "hits": 62,
                 "hitsOther": 60,
@@ -354,7 +354,7 @@
                     "16": 7,
                     "17": 2,
                     "18": 2,
-                    "19": 6
+                    "20": 6
                 },
                 "hits": 43,
                 "hitsOther": 30,
@@ -408,7 +408,7 @@
                     "16": 8,
                     "17": 2,
                     "18": 8,
-                    "19": 3
+                    "20": 3
                 },
                 "hits": 52,
                 "hitsOther": 47,
@@ -460,7 +460,7 @@
                     "14": 3,
                     "16": 2,
                     "17": 3,
-                    "19": 1
+                    "20": 1
                 },
                 "hits": 24,
                 "hitsOther": 16,
@@ -515,7 +515,7 @@
                     "14": 3,
                     "16": 5,
                     "17": 6,
-                    "19": 4
+                    "20": 4
                 },
                 "hits": 48,
                 "hitsOther": 40,
@@ -569,7 +569,7 @@
                     "14": 1,
                     "16": 3,
                     "18": 2,
-                    "19": 3
+                    "20": 3
                 },
                 "hits": 22,
                 "hitsOther": 16,
@@ -622,7 +622,7 @@
                     "16": 3,
                     "17": 1,
                     "18": 2,
-                    "19": 7
+                    "20": 7
                 },
                 "hits": 39,
                 "hitsOther": 37,
@@ -676,7 +676,7 @@
                     "16": 1,
                     "17": 1,
                     "18": 1,
-                    "19": 1
+                    "20": 1
                 },
                 "hits": 26,
                 "hitsOther": 22,
@@ -730,7 +730,7 @@
                     "13": 7,
                     "17": 5,
                     "18": 1,
-                    "19": 1
+                    "20": 1
                 },
                 "hits": 81,
                 "hitsOther": 77,
@@ -782,7 +782,7 @@
                     "11": 8,
                     "17": 2,
                     "18": 1,
-                    "19": 2
+                    "20": 2
                 },
                 "hits": 32,
                 "hitsOther": 28,
@@ -835,7 +835,7 @@
                     "14": 3,
                     "16": 9,
                     "18": 7,
-                    "19": 8
+                    "20": 8
                 },
                 "hits": 68,
                 "hitsOther": 66,
@@ -890,7 +890,7 @@
                     "13": 4,
                     "16": 1,
                     "17": 4,
-                    "19": 1
+                    "20": 1
                 },
                 "hits": 45,
                 "hitsOther": 41,
@@ -1147,14 +1147,16 @@
             },
             {
                 "all": [
-                    "team-50"
+                    "team-50",
+                    "fair"
                 ],
                 "main": "team-50",
                 "vest": 2
             },
             {
                 "all": [
-                    "kd-0-5"
+                    "kd-0-5",
+                    "fair"
                 ],
                 "main": "kd-0-5",
                 "vest": 3
@@ -1201,7 +1203,8 @@
             {
                 "all": [
                     "deathsOwn",
-                    "team-50"
+                    "team-50",
+                    "fair"
                 ],
                 "main": "team-50",
                 "vest": 9
@@ -1791,14 +1794,14 @@
                                 "targetVest": 18
                             },
                             "19": {
-                                "count": 1,
+                                "count": 0,
                                 "shot": 1,
                                 "shotVest": 1,
                                 "target": 17,
                                 "targetVest": 19
                             },
                             "20": {
-                                "count": 0,
+                                "count": 1,
                                 "shot": 1,
                                 "shotVest": 1,
                                 "target": 18,
@@ -1976,14 +1979,14 @@
                                 "targetVest": 18
                             },
                             "19": {
-                                "count": 7,
+                                "count": 0,
                                 "shot": 2,
                                 "shotVest": 2,
                                 "target": 17,
                                 "targetVest": 19
                             },
                             "20": {
-                                "count": 0,
+                                "count": 7,
                                 "shot": 2,
                                 "shotVest": 2,
                                 "target": 18,
@@ -2161,14 +2164,14 @@
                                 "targetVest": 18
                             },
                             "19": {
-                                "count": 4,
+                                "count": 0,
                                 "shot": 3,
                                 "shotVest": 3,
                                 "target": 17,
                                 "targetVest": 19
                             },
                             "20": {
-                                "count": 0,
+                                "count": 4,
                                 "shot": 3,
                                 "shotVest": 3,
                                 "target": 18,
@@ -2531,14 +2534,14 @@
                                 "targetVest": 18
                             },
                             "19": {
-                                "count": 6,
+                                "count": 0,
                                 "shot": 5,
                                 "shotVest": 5,
                                 "target": 17,
                                 "targetVest": 19
                             },
                             "20": {
-                                "count": 0,
+                                "count": 6,
                                 "shot": 5,
                                 "shotVest": 5,
                                 "target": 18,
@@ -2716,14 +2719,14 @@
                                 "targetVest": 18
                             },
                             "19": {
-                                "count": 6,
+                                "count": 0,
                                 "shot": 6,
                                 "shotVest": 6,
                                 "target": 17,
                                 "targetVest": 19
                             },
                             "20": {
-                                "count": 0,
+                                "count": 6,
                                 "shot": 6,
                                 "shotVest": 6,
                                 "target": 18,
@@ -2901,14 +2904,14 @@
                                 "targetVest": 18
                             },
                             "19": {
-                                "count": 3,
+                                "count": 0,
                                 "shot": 7,
                                 "shotVest": 7,
                                 "target": 17,
                                 "targetVest": 19
                             },
                             "20": {
-                                "count": 0,
+                                "count": 3,
                                 "shot": 7,
                                 "shotVest": 7,
                                 "target": 18,
@@ -3086,14 +3089,14 @@
                                 "targetVest": 18
                             },
                             "19": {
-                                "count": 1,
+                                "count": 0,
                                 "shot": 8,
                                 "shotVest": 8,
                                 "target": 17,
                                 "targetVest": 19
                             },
                             "20": {
-                                "count": 0,
+                                "count": 1,
                                 "shot": 8,
                                 "shotVest": 8,
                                 "target": 18,
@@ -3271,14 +3274,14 @@
                                 "targetVest": 18
                             },
                             "19": {
-                                "count": 4,
+                                "count": 0,
                                 "shot": 9,
                                 "shotVest": 9,
                                 "target": 17,
                                 "targetVest": 19
                             },
                             "20": {
-                                "count": 0,
+                                "count": 4,
                                 "shot": 9,
                                 "shotVest": 9,
                                 "target": 18,
@@ -3456,14 +3459,14 @@
                                 "targetVest": 18
                             },
                             "19": {
-                                "count": 3,
+                                "count": 0,
                                 "shot": 10,
                                 "shotVest": 10,
                                 "target": 17,
                                 "targetVest": 19
                             },
                             "20": {
-                                "count": 0,
+                                "count": 3,
                                 "shot": 10,
                                 "shotVest": 10,
                                 "target": 18,
@@ -3641,14 +3644,14 @@
                                 "targetVest": 18
                             },
                             "19": {
-                                "count": 7,
+                                "count": 0,
                                 "shot": 11,
                                 "shotVest": 11,
                                 "target": 17,
                                 "targetVest": 19
                             },
                             "20": {
-                                "count": 0,
+                                "count": 7,
                                 "shot": 11,
                                 "shotVest": 11,
                                 "target": 18,
@@ -3826,14 +3829,14 @@
                                 "targetVest": 18
                             },
                             "19": {
-                                "count": 1,
+                                "count": 0,
                                 "shot": 12,
                                 "shotVest": 13,
                                 "target": 17,
                                 "targetVest": 19
                             },
                             "20": {
-                                "count": 0,
+                                "count": 1,
                                 "shot": 12,
                                 "shotVest": 13,
                                 "target": 18,
@@ -4011,14 +4014,14 @@
                                 "targetVest": 18
                             },
                             "19": {
-                                "count": 1,
+                                "count": 0,
                                 "shot": 13,
                                 "shotVest": 14,
                                 "target": 17,
                                 "targetVest": 19
                             },
                             "20": {
-                                "count": 0,
+                                "count": 1,
                                 "shot": 13,
                                 "shotVest": 14,
                                 "target": 18,
@@ -4196,14 +4199,14 @@
                                 "targetVest": 18
                             },
                             "19": {
-                                "count": 2,
+                                "count": 0,
                                 "shot": 14,
                                 "shotVest": 16,
                                 "target": 17,
                                 "targetVest": 19
                             },
                             "20": {
-                                "count": 0,
+                                "count": 2,
                                 "shot": 14,
                                 "shotVest": 16,
                                 "target": 18,
@@ -4381,14 +4384,14 @@
                                 "targetVest": 18
                             },
                             "19": {
-                                "count": 8,
+                                "count": 0,
                                 "shot": 15,
                                 "shotVest": 17,
                                 "target": 17,
                                 "targetVest": 19
                             },
                             "20": {
-                                "count": 0,
+                                "count": 8,
                                 "shot": 15,
                                 "shotVest": 17,
                                 "target": 18,
@@ -4566,14 +4569,14 @@
                                 "targetVest": 18
                             },
                             "19": {
-                                "count": 1,
+                                "count": 0,
                                 "shot": 16,
                                 "shotVest": 18,
                                 "target": 17,
                                 "targetVest": 19
                             },
                             "20": {
-                                "count": 0,
+                                "count": 1,
                                 "shot": 16,
                                 "shotVest": 18,
                                 "target": 18,

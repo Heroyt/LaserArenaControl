@@ -184,7 +184,7 @@
                 "deathsOther": 0,
                 "deathsOwn": 1,
                 "hitPlayers": {
-                    "3": 1
+                    "7": 1
                 },
                 "hits": 1,
                 "hitsOther": 0,
@@ -256,8 +256,8 @@
                 "deathsOther": 0,
                 "deathsOwn": 1,
                 "hitPlayers": {
-                    "1": 1,
-                    "2": 1
+                    "2": 1,
+                    "5": 1
                 },
                 "hits": 2,
                 "hitsOther": 0,
@@ -410,6 +410,7 @@
                     "zero-deaths",
                     "kd-1",
                     "favouriteTarget",
+                    "favouriteTargetOf",
                     "fair"
                 ],
                 "main": "zero-deaths",
@@ -433,6 +434,7 @@
                     "zero-deaths",
                     "kd-2",
                     "favouriteTarget",
+                    "favouriteTargetOf",
                     "fair"
                 ],
                 "main": "zero-deaths",
@@ -957,7 +959,7 @@
                                 "targetVest": 2
                             },
                             "3": {
-                                "count": 1,
+                                "count": 0,
                                 "shot": 5,
                                 "shotVest": 5,
                                 "target": 3,
@@ -985,7 +987,7 @@
                                 "targetVest": 6
                             },
                             "7": {
-                                "count": 0,
+                                "count": 1,
                                 "shot": 5,
                                 "shotVest": 5,
                                 "target": 7,
@@ -1113,7 +1115,7 @@
                         "game": "gb5ce68e0569c9",
                         "hitPlayers": {
                             "1": {
-                                "count": 1,
+                                "count": 0,
                                 "shot": 7,
                                 "shotVest": 7,
                                 "target": 1,
@@ -1141,7 +1143,7 @@
                                 "targetVest": 4
                             },
                             "5": {
-                                "count": 0,
+                                "count": 1,
                                 "shot": 7,
                                 "shotVest": 7,
                                 "target": 5,

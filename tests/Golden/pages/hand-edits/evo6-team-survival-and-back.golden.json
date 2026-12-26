@@ -12,12 +12,12 @@
         "teams": [
             {
                 "name": "Červený tým",
-                "score": 19150,
+                "score": 19600,
                 "position": 1
             },
             {
                 "name": "Zelený tým",
-                "score": 2350,
+                "score": 2450,
                 "position": 2
             }
         ],
@@ -26,22 +26,22 @@
                 "name": "Player 01",
                 "user": null,
                 "team": 0,
-                "score": 2750,
+                "score": 2875,
                 "scoreBonus": 1000,
                 "scorePowers": 0,
                 "scoreMines": 0,
-                "skill": 69,
+                "skill": 54,
                 "position": 4
             },
             "2": {
                 "name": "Player 02",
                 "user": null,
                 "team": 1,
-                "score": 2825,
+                "score": 2850,
                 "scoreBonus": 1000,
                 "scorePowers": 0,
                 "scoreMines": 0,
-                "skill": 19,
+                "skill": 42,
                 "position": 5
             },
             "3": {
@@ -59,7 +59,7 @@
                 "name": "Player 04",
                 "user": null,
                 "team": 1,
-                "score": 1000,
+                "score": 1025,
                 "scoreBonus": 1000,
                 "scorePowers": 0,
                 "scoreMines": 0,
@@ -70,7 +70,7 @@
                 "name": "Player 05",
                 "user": null,
                 "team": 0,
-                "score": 4150,
+                "score": 4275,
                 "scoreBonus": 1000,
                 "scorePowers": 0,
                 "scoreMines": 0,
@@ -81,7 +81,7 @@
                 "name": "Player 06",
                 "user": null,
                 "team": 0,
-                "score": 8075,
+                "score": 8150,
                 "scoreBonus": 1000,
                 "scorePowers": 0,
                 "scoreMines": 0,
@@ -92,7 +92,7 @@
                 "name": "Player 07",
                 "user": null,
                 "team": 1,
-                "score": -1775,
+                "score": -1725,
                 "scoreBonus": 1000,
                 "scorePowers": 0,
                 "scoreMines": 0,
@@ -103,7 +103,7 @@
                 "name": "Player 08",
                 "user": null,
                 "team": 0,
-                "score": 4175,
+                "score": 4300,
                 "scoreBonus": 1000,
                 "scorePowers": 0,
                 "scoreMines": 0,
@@ -125,12 +125,12 @@
         "teams": [
             {
                 "name": "Červený tým",
-                "score": 15150,
+                "score": 15600,
                 "position": 1
             },
             {
                 "name": "Zelený tým",
-                "score": -1650,
+                "score": -1550,
                 "position": 2
             }
         ],
@@ -139,22 +139,22 @@
                 "name": "Player 01",
                 "user": null,
                 "team": 0,
-                "score": 1750,
+                "score": 1875,
                 "scoreBonus": 0,
                 "scorePowers": 0,
                 "scoreMines": 0,
-                "skill": 69,
+                "skill": 54,
                 "position": 4
             },
             "2": {
                 "name": "Player 02",
                 "user": null,
                 "team": 1,
-                "score": 1825,
+                "score": 1850,
                 "scoreBonus": 0,
                 "scorePowers": 0,
                 "scoreMines": 0,
-                "skill": 19,
+                "skill": 42,
                 "position": 5
             },
             "3": {
@@ -172,7 +172,7 @@
                 "name": "Player 04",
                 "user": null,
                 "team": 1,
-                "score": 0,
+                "score": 25,
                 "scoreBonus": 0,
                 "scorePowers": 0,
                 "scoreMines": 0,
@@ -183,7 +183,7 @@
                 "name": "Player 05",
                 "user": null,
                 "team": 0,
-                "score": 3150,
+                "score": 3275,
                 "scoreBonus": 0,
                 "scorePowers": 0,
                 "scoreMines": 0,
@@ -194,7 +194,7 @@
                 "name": "Player 06",
                 "user": null,
                 "team": 0,
-                "score": 7075,
+                "score": 7150,
                 "scoreBonus": 0,
                 "scorePowers": 0,
                 "scoreMines": 0,
@@ -205,7 +205,7 @@
                 "name": "Player 07",
                 "user": null,
                 "team": 1,
-                "score": -2775,
+                "score": -2725,
                 "scoreBonus": 0,
                 "scorePowers": 0,
                 "scoreMines": 0,
@@ -216,7 +216,7 @@
                 "name": "Player 08",
                 "user": null,
                 "team": 0,
-                "score": 3175,
+                "score": 3300,
                 "scoreBonus": 0,
                 "scorePowers": 0,
                 "scoreMines": 0,

@@ -155,9 +155,9 @@ final class HandEditModeChangeTest extends TestCase
         $after = $this->state('game');
         self::assertFalse($after['sync']);
         self::assertSame(0, $this->cachedPrints());
-        self::assertSame([1 => 3150, 2 => 800], self::teamScores($after));
+        self::assertSame([1 => 3100, 2 => 775], self::teamScores($after));
         self::assertSame(
-            [1 => 325, 2 => 1225, 3 => -650, 7 => 1325, 8 => 600, 9 => -550, 11 => 1675],
+            [1 => 300, 2 => 1200, 3 => -650, 7 => 1300, 8 => 600, 9 => -550, 11 => 1675],
             self::column($after, 'score'),
         );
         self::assertSame(self::column($before, 'team'), self::column($after, 'team'));
@@ -167,15 +167,17 @@ final class HandEditModeChangeTest extends TestCase
 
     #[Test]
     public function between_team_modes_the_queued_recalculation_keeps_the_old_positions_fault(): void {
+        $this->addMode(9101, 'Hand edit custom', 'evo5,evo6');
         $this->arrange(['game' => self::TEAM_EVO5]);
         $before = $this->state('game');
 
-        $this->post('game', 'changeMode', ['mode' => self::TMA]);
+        // A mode that scores team mates as enemies, so that the new scores rank the players differently
+        $this->post('game', 'changeMode', ['mode' => 9101]);
         $this->runQueuedTasks();
 
         $after = $this->state('game');
         self::assertSame(
-            [1 => 375, 2 => 300, 3 => 14900, 4 => 5150, 5 => 125, 6 => -250, 7 => 2125, 8 => 350, 9 => 1650, 10 => 14950, 11 => 225],
+            [1 => 700, 2 => 300, 3 => 15750, 4 => 6650, 5 => 300, 6 => 0, 7 => 1650, 8 => 350, 9 => 3300, 10 => 14950, 11 => 250],
             self::column($after, 'score'),
         );
         self::assertSame(self::column($before, 'position'), self::column($after, 'position'));
@@ -184,8 +186,8 @@ final class HandEditModeChangeTest extends TestCase
 
     /** @return Generator<string, array{string, string, array<int, int>, array<int, int>}> */
     public static function teamSurvival(): Generator {
-        yield 'EVO-5' => ['evo5', self::TEAM_EVO5, [1 => 36350, 2 => 14550], [1 => 32350, 2 => 7550]];
-        yield 'EVO-6' => ['evo6', self::TEAM_EVO6, [0 => 19150, 1 => 2350], [0 => 15150, 1 => -1650]];
+        yield 'EVO-5' => ['evo5', self::TEAM_EVO5, [1 => 35350, 2 => 13250], [1 => 31350, 2 => 6250]];
+        yield 'EVO-6' => ['evo6', self::TEAM_EVO6, [0 => 19600, 1 => 2450], [0 => 15600, 1 => -1550]];
     }
 
     /**

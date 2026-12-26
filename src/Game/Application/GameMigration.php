@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace App\Game\Application;
 
+use App\Arena\Tables\Services\TableGameLinks;
+use App\Competition\Models\Game as TournamentGame;
 use App\Game\Infrastructure\EachMappedGame;
 use App\Game\Infrastructure\LacGuns;
 use App\Game\Infrastructure\LacLegacyMetaDecoder;
+use App\Game\Infrastructure\LegacyGamesWithoutSecondCopies;
 use App\Game\Infrastructure\LegacyRegressionModels;
 use App\Game\Infrastructure\SnapshotComparison;
 use App\GameModels\Tools\Lasermaxx\RegressionStatCalculator;
@@ -16,7 +19,6 @@ use Lsr\Db\Connection;
 use Lsr\LgDomain\Db\DibiGameRepository;
 use Lsr\LgDomain\Db\DibiGameSnapshots;
 use Lsr\LgDomain\Db\Migration\DibiGameWriter;
-use Lsr\LgDomain\Db\Migration\DibiLegacyGameSource;
 use Lsr\LgDomain\Db\Migration\DibiLegacyIdMap;
 use Lsr\LgDomain\Db\Migration\DibiLegacyModeCatalogue;
 use Lsr\LgDomain\Db\Migration\DryRunGameWriter;
@@ -49,12 +51,22 @@ final readonly class GameMigration
         private DibiGameRepository       $games,
         private DibiGameSnapshots        $snapshots,
         private RegressionStatCalculator $regression,
+        private TableGameLinks           $tables,
     ) {
     }
 
     /** The same migration over another connection, for the runs that must only read. */
     public function on(Connection $db): self {
-        return new self($db, new DibiGameRepository($db), new DibiGameSnapshots($db), $this->regression);
+        return new self($db, new DibiGameRepository($db), new DibiGameSnapshots($db), $this->regression, $this->tables);
+    }
+
+    /**
+     * The legacy games a run works with: second copies of games stored twice are left out. Read once for a run.
+     *
+     * @throws Exception
+     */
+    public function source(System $system): LegacyGamesWithoutSecondCopies {
+        return LegacyGamesWithoutSecondCopies::of($this->db, $system);
     }
 
     /**
@@ -62,8 +74,8 @@ final readonly class GameMigration
      *
      * @param int|null $limit Stop after this many games
      */
-    public function backfill(System $system, GameMigrationOptions $options, ?int $limit = null): GameMigrationResult {
-        return $this->run($options, static fn (LegacyMigrator $migrator): MigrationReport => $migrator->migrateNew($system, $limit));
+    public function backfill(LegacyGamesWithoutSecondCopies $source, GameMigrationOptions $options, ?int $limit = null): GameMigrationResult {
+        return $this->run($source, $options, static fn (LegacyMigrator $migrator): MigrationReport => $migrator->migrateNew($source->system, $limit));
     }
 
     /**
@@ -71,33 +83,44 @@ final readonly class GameMigration
      *
      * @param list<int> $legacyIds
      */
-    public function refresh(System $system, GameMigrationOptions $options, array $legacyIds): GameMigrationResult {
-        return $this->run($options, static fn (LegacyMigrator $migrator): MigrationReport => $migrator->refresh($system, $legacyIds));
+    public function refresh(LegacyGamesWithoutSecondCopies $source, GameMigrationOptions $options, array $legacyIds): GameMigrationResult {
+        return $this->run($source, $options, static fn (LegacyMigrator $migrator): MigrationReport => $migrator->refresh($source->system, $legacyIds));
     }
 
     /**
      * Migrated games whose legacy row changed since: imported again (the time of the result file or the end of the game
      * in its header changed), another group, or sent to LaserLiga. A change of the scores or players alone, made without
-     * an import, is not seen; a refresh takes it over.
+     * an import, is not seen; a refresh takes it over. The group is compared with the one the game is migrated with,
+     * also when it is taken over from a left-out copy.
      *
      * @return list<int> Legacy ids
      * @throws Exception
      */
-    public function changedGames(System $system): array {
+    public function changedGames(LegacyGamesWithoutSecondCopies $source): array {
+        $taken = $source->takenGroups();
         $rows = QueryRows::fetch(
             $this->db,
-            "SELECT [g.id_game] FROM %n [g]
+            "SELECT [g.id_game], [g.id_group], [u.group_id],
+                    NOT ([g.import_time] <=> [u.import_time]) OR NOT ([g.file_time] <=> [u.file_time])
+                    OR ([g.sync] = 1 AND [g.import_time] IS NOT NULL) <> ([u.synced_at] IS NOT NULL) AS [changed]
+             FROM %n [g]
              JOIN [game_legacy_ids] [m] ON [m.entity] = 'game' AND [m.system] = %s AND [m.legacy_id] = [g.id_game]
              JOIN [games] [u] ON [u.id] = [m.id]
              WHERE NOT ([g.import_time] <=> [u.import_time]) OR NOT ([g.file_time] <=> [u.file_time])
-                OR NOT ([g.id_group] <=> [u.group_id])
+                OR NOT ([g.id_group] <=> [u.group_id]) OR [g.id_game] IN %in
                 OR ([g.sync] = 1 AND [g.import_time] IS NOT NULL) <> ([u.synced_at] IS NOT NULL)
              ORDER BY [g.id_game]",
-            $system->value . '_games',
-            $system->value,
+            $source->system->value . '_games',
+            $source->system->value,
+            // No game has the id 0: an empty list is not valid SQL
+            $taken === [] ? [0] : array_keys($taken),
+        );
+        $changed = array_filter(
+            $rows,
+            static fn ($row): bool => $row->bool('changed') || ($taken[$row->int('id_game')] ?? $row->intOrNull('id_group')) !== $row->intOrNull('group_id'),
         );
 
-        return array_map(static fn ($row): int => $row->int('id_game'), $rows);
+        return array_values(array_map(static fn ($row): int => $row->int('id_game'), $changed));
     }
 
     /**
@@ -115,9 +138,9 @@ final readonly class GameMigration
      *
      * @throws Exception
      */
-    public function unmigrated(System $system, int $moreThan = 0): bool {
+    public function unmigrated(LegacyGamesWithoutSecondCopies $source, int $moreThan = 0): bool {
         $count = 0;
-        foreach (LegacyIds::unmapped(new DibiLegacyGameSource($this->db), new DibiLegacyIdMap($this->db), $system) as $ignored) {
+        foreach (LegacyIds::unmapped($source, new DibiLegacyIdMap($this->db), $source->system) as $ignored) {
             if (++$count > $moreThan) {
                 return true;
             }
@@ -131,11 +154,11 @@ final readonly class GameMigration
      *
      * @return array{VerificationReport, list<string>} The games, and the ones whose snapshot differs
      */
-    public function verify(System $system, GameMigrationOptions $options): array {
+    public function verify(LegacyGamesWithoutSecondCopies $source, GameMigrationOptions $options): array {
         $ids = new DibiLegacyIdMap($this->db);
         $snapshots = new SnapshotComparison($this->snapshots);
         $verifier = new MigrationVerifier(
-            new DibiLegacyGameSource($this->db),
+            $source,
             LegacyGameMapper::lasermaxx(),
             $ids,
             $this->games,
@@ -143,7 +166,7 @@ final readonly class GameMigration
             SchemaNotNullColumns::fromNeon(ROOT . 'vendor/lsr/lg-domain/migrations.neon'),
             [...$this->heartbeat($options), $this->modeStage($options), $snapshots],
         );
-        $report = $verifier->verify($system, batchSize: $options->batch);
+        $report = $verifier->verify($source->system, batchSize: $options->batch);
 
         return [$report, $snapshots->differing];
     }
@@ -151,12 +174,12 @@ final readonly class GameMigration
     /**
      * @param Closure(LegacyMigrator): MigrationReport $migrate
      */
-    private function run(GameMigrationOptions $options, Closure $migrate): GameMigrationResult {
+    private function run(LegacyGamesWithoutSecondCopies $source, GameMigrationOptions $options, Closure $migrate): GameMigrationResult {
         $ids = new DibiLegacyIdMap($this->db);
         $models = new LegacyRegressionModels($this->regression);
         $unstorable = new UnstorableGames(UnifiedColumnLimits::fromNeon(ROOT . 'vendor/lsr/lg-domain/migrations.neon'));
         $migrator = new LegacyMigrator(
-            new DibiLegacyGameSource($this->db),
+            $source,
             LegacyGameMapper::lasermaxx(),
             $ids,
             $options->write
@@ -171,7 +194,8 @@ final readonly class GameMigration
                 )
                 : new DryRunGameWriter($this->db, $unstorable, $options->uniqueKeys),
             $this->context($ids, $options),
-            [...$this->heartbeat($options), $models, new RecalculationStage(new SkillCalculator($models, new LacGuns())), $this->modeStage($options)],
+            // The mode stage before the recalculation: the base mode decides whether a game has team mates
+            [...$this->heartbeat($options), $this->modeStage($options), $models, new RecalculationStage(new SkillCalculator($models, new LacGuns()))],
             $options->batch,
         );
 
@@ -179,8 +203,26 @@ final readonly class GameMigration
         // The library counts what it gave the writer as written
         $report->updated -= $unstorable->updates;
         $report->inserted -= count($unstorable->messages) - $unstorable->updates;
+        if ($options->write) {
+            $this->linkSecondCopies($source);
+        }
 
         return new GameMigrationResult($report, $unstorable->messages);
+    }
+
+    /**
+     * Links by code, which the unified tables do not store: the table of a left-out copy goes to the kept code, and a
+     * tournament match of a left-out copy points to the kept one.
+     *
+     * @throws Exception
+     */
+    private function linkSecondCopies(LegacyGamesWithoutSecondCopies $source): void {
+        foreach ($source->tableLinks as $code => $table) {
+            $this->tables->link((string) $code, $table);
+        }
+        foreach ($source->tournamentCodes as $left => $kept) {
+            $this->db->query('UPDATE %n SET [code] = %s WHERE [code] = %s', TournamentGame::TABLE, $kept, (string) $left);
+        }
     }
 
     /** @return list<EachMappedGame> */

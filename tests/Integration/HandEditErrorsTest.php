@@ -139,7 +139,7 @@ final class HandEditErrorsTest extends TestCase
         self::assertSame([], $after['teams']);
         self::assertSame(self::TMA, $after['mode']['id']);
         self::assertSame(
-            [1 => 375, 2 => 300, 3 => 14900, 4 => 5150, 5 => 125, 6 => -250, 7 => 2125, 8 => 350, 9 => 1650, 10 => 14950, 11 => 225],
+            [1 => 0, 2 => 75, 3 => 14675, 4 => 5150, 5 => -75, 6 => -525, 7 => 1825, 8 => 100, 9 => 1525, 10 => 14850, 11 => 0],
             self::column($after, 'score'),
         );
         self::assertNotSame(self::column($before, 'skill'), self::column($after, 'skill'));

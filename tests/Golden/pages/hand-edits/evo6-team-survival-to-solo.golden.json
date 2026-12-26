@@ -12,7 +12,7 @@
         "teams": {
             "1": {
                 "name": "Zelený tým",
-                "score": 950,
+                "score": 975,
                 "position": 4
             },
             "3": {
@@ -22,7 +22,7 @@
             },
             "4": {
                 "name": "Žlutý tým",
-                "score": 3750,
+                "score": 3800,
                 "position": 2
             },
             "5": {
@@ -36,7 +36,7 @@
                 "name": "Player 01",
                 "user": null,
                 "team": 4,
-                "score": 2000,
+                "score": 2050,
                 "scoreBonus": 1000,
                 "scorePowers": 0,
                 "scoreMines": 0,
@@ -80,7 +80,7 @@
                 "name": "Player 05",
                 "user": null,
                 "team": 1,
-                "score": 925,
+                "score": 950,
                 "scoreBonus": 1000,
                 "scorePowers": 0,
                 "scoreMines": 0,

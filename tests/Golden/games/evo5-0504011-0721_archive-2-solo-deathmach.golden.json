@@ -46,7 +46,7 @@
                 "hitPlayers": {
                     "3": 2,
                     "5": 1,
-                    "10": 2
+                    "11": 2
                 },
                 "hits": 5,
                 "hitsOther": 0,
@@ -122,7 +122,7 @@
                 "hitPlayers": {
                     "1": 1,
                     "8": 1,
-                    "9": 3
+                    "10": 3
                 },
                 "hits": 5,
                 "hitsOther": 0,
@@ -305,7 +305,7 @@
                 "hitPlayers": {
                     "3": 10,
                     "8": 1,
-                    "10": 3
+                    "11": 3
                 },
                 "hits": 14,
                 "hitsOther": 0,
@@ -345,7 +345,7 @@
                     "1": 2,
                     "3": 1,
                     "8": 3,
-                    "9": 4
+                    "10": 4
                 },
                 "hits": 10,
                 "hitsOther": 0,
@@ -533,7 +533,8 @@
                     "hitsOwn",
                     "zero-deaths",
                     "kd-2",
-                    "favouriteTarget"
+                    "favouriteTarget",
+                    "favouriteTargetOf"
                 ],
                 "main": "zero-deaths",
                 "vest": 10
@@ -543,6 +544,7 @@
                     "accuracy",
                     "zero-deaths",
                     "kd-2",
+                    "favouriteTargetOf",
                     "fair"
                 ],
                 "main": "zero-deaths",
@@ -840,14 +842,14 @@
                                 "targetVest": 9
                             },
                             "10": {
-                                "count": 2,
+                                "count": 0,
                                 "shot": 1,
                                 "shotVest": 1,
                                 "target": 8,
                                 "targetVest": 10
                             },
                             "11": {
-                                "count": 0,
+                                "count": 2,
                                 "shot": 1,
                                 "shotVest": 1,
                                 "target": 9,
@@ -1081,14 +1083,14 @@
                                 "targetVest": 8
                             },
                             "9": {
-                                "count": 3,
+                                "count": 0,
                                 "shot": 3,
                                 "shotVest": 3,
                                 "target": 7,
                                 "targetVest": 9
                             },
                             "10": {
-                                "count": 0,
+                                "count": 3,
                                 "shot": 3,
                                 "shotVest": 3,
                                 "target": 8,
@@ -1644,14 +1646,14 @@
                                 "targetVest": 9
                             },
                             "10": {
-                                "count": 3,
+                                "count": 0,
                                 "shot": 8,
                                 "shotVest": 10,
                                 "target": 8,
                                 "targetVest": 10
                             },
                             "11": {
-                                "count": 0,
+                                "count": 3,
                                 "shot": 8,
                                 "shotVest": 10,
                                 "target": 9,
@@ -1761,14 +1763,14 @@
                                 "targetVest": 8
                             },
                             "9": {
-                                "count": 4,
+                                "count": 0,
                                 "shot": 9,
                                 "shotVest": 11,
                                 "target": 7,
                                 "targetVest": 9
                             },
                             "10": {
-                                "count": 0,
+                                "count": 4,
                                 "shot": 9,
                                 "shotVest": 11,
                                 "target": 8,

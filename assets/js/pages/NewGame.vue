@@ -21,7 +21,7 @@ import {
     type GroupSelection,
     type SearchResult,
 } from '@/design-system';
-import type { FormCatalog } from '@/game-form/types';
+import type { FormCatalog, GameImport } from '@/game-form/types';
 import { useGameForm } from '@/game-form/useGameForm';
 import { useGameLoad } from '@/game-form/useGameLoad';
 import { useRandomTeams } from '@/game-form/useRandomTeams';
@@ -87,8 +87,9 @@ watch(loader.failure, (failure) => {
     if (failure === 'mode-without-load-name') notifications.notify({ type: 'danger', content: langText('setup.error.noLoadName') });
 });
 watch(
-    () => form.problems.value.table,
-    (table) => table && notifications.notify({ type: 'warning', content: langText('setup.table.taken') }),
+    // The whole object: two imports in a row may both find their table taken.
+    () => form.problems.value,
+    (problems) => problems.table && notifications.notify({ type: 'warning', content: langText('setup.table.taken') }),
     // A `?game=` or saved form may have been put in before this watched.
     { immediate: true },
 );
@@ -124,32 +125,48 @@ const idleCovered = computed(() => status.value === 'STANDBY' || status.value ==
 
 const lastGames = useLastGames(shell.eventsUrl, () => new Map(props.modes.map((mode) => [mode.id, mode.label])));
 const lastGame = ref('');
-// A game brings its table: who sits there is read first, so it never goes under a group that merely sits at it.
+/**
+ * A game is put into the form at once, so that whatever the operator chooses or types next stays. Who sits at its table
+ * is read after that: the game never keeps a table that others have sat down at meanwhile.
+ */
+async function bring(game: GameImport, skills: 'stars' | 'rating'): Promise<void> {
+    form.import(game, skills);
+    const table = form.tableId.value;
+    const group = form.group.value;
+    await tables.refresh();
+    if (table === null || form.tableId.value !== table || form.group.value !== group) return;
+    const sitting = tables.groupAt(table);
+    if (sitting === null || sitting === group) return;
+    form.tableId.value = null;
+    notifications.notify({ type: 'warning', content: langText('setup.table.taken') });
+}
 async function selectLastGame(code: string): Promise<void> {
     const game = lastGames.find(code);
     if (!game) return;
     lastGame.value = code;
-    await tables.refresh();
-    form.import(game, 'rating');
+    await bring(game, 'rating');
 }
 async function loadPrepared(id: number): Promise<void> {
     const game = prepared.data(id);
     if (!game) return;
     drawer.value = null;
-    await tables.refresh();
-    form.import(game, 'stars');
     lastGame.value = '';
+    await bring(game, 'stars');
 }
 
 /** A table chosen by hand chooses its group: by what is known at once, and again by what the server says. */
 async function chooseTable(id: number | null): Promise<void> {
     const before = tables.groupAt(id);
     form.tableId.value = id;
+    const picked = form.group.value;
     await tables.refresh();
-    if (form.tableId.value !== id) return;
     const now = tables.groupAt(id);
-    if (now !== null && !groups.options.value?.some((group) => group.id === now)) await groups.refresh();
-    if (now !== before && form.group.value === before) form.group.value = null;
+    const unlisted = now !== null && !groups.options.value?.some((group) => group.id === now);
+    if (now === before && !unlisted) return;
+    if (unlisted) await groups.refresh();
+    // A table or a group chosen by hand meanwhile stays.
+    if (form.tableId.value !== id || form.group.value !== picked) return;
+    if (now !== before && picked === before) form.group.value = null;
     form.tableId.value = id;
 }
 const groupCards = useTemplateRef<InstanceType<typeof AppGroups>>('groupCards');
@@ -254,7 +271,7 @@ function busyState(kind: BusyKind) {
 </script>
 
 <template>
-    <Head :title="shell.appName" />
+    <Head :title="langText('setup.title')" />
     <StaffLayout :idle-covered="idleCovered">
         <h1 class="visually-hidden">{{ langText('setup.title') }}</h1>
         <AppPackNotice v-if="packs?.notice.value" :items="packs.notice.value.items" :overview-url="packsUrl" @dismiss="packs.dismiss()" />

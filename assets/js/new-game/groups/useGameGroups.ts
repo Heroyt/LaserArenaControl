@@ -4,12 +4,15 @@
 import { useBusy } from '@/composables/useBusy';
 import { useLacEvents } from '@/composables/useLacEvents';
 import { useNotifications } from '@/composables/useNotifications';
+import { langText } from '@/copy';
 import type { GroupSummary } from '@/design-system';
 import type { GroupOption } from '@/game-form/types';
-import { request } from '@/utils/http';
-import { computed, shallowRef } from 'vue';
+import { HttpError, request } from '@/utils/http';
+import { computed, getCurrentScope, onScopeDispose, shallowRef } from 'vue';
 import { inTurn } from './inTurn';
 import { groupSummary, type ServerGroup } from './serverGroup';
+
+const RETRY_MS = 3000;
 
 /**
  * @param initial The page's `groups` prop: the list until the first read; null without the feature.
@@ -30,11 +33,22 @@ export function useGameGroups(initial: readonly GroupOption[] | null, eventsUrl:
     /** Reads and writes go one after another: a list read before a rename arrived would give the old name back. */
     const queued = inTurn();
 
-    async function read(): Promise<void> {
+    /** A failed read is tried once more by itself: a server that answered badly once is usually fine a moment later. */
+    let again: number | undefined;
+    if (getCurrentScope()) onScopeDispose(() => clearTimeout(again));
+
+    async function read(retry = true): Promise<void> {
+        clearTimeout(again);
         try {
             listed.value = (await request<ServerGroup[]>('/gameGroups')).map(groupSummary);
         } catch (error) {
-            useNotifications().notifyError(error);
+            console.error(error);
+            if (!retry) return;
+            // Our own sentence, not the server's text.
+            const content =
+                error instanceof HttpError ? langText('shell.error.server', { status: error.status }) : langText('shell.error.network');
+            useNotifications().notify({ type: 'danger', content });
+            again = window.setTimeout(() => void queued(() => read(false)), RETRY_MS);
         }
     }
     const refresh = () => (initial === null ? Promise.resolve() : queued(read));

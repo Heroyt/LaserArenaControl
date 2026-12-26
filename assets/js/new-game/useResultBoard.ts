@@ -1,11 +1,14 @@
 /** Printing the last game, the result board's screens and the arena's gates. */
 import { useBusy, type BusyKind } from '@/composables/useBusy';
 import { useNotifications } from '@/composables/useNotifications';
+import { langText } from '@/copy';
 import { request } from '@/utils/http';
 import { onBeforeUnmount } from 'vue';
 
 /** How long an event of a result board's screen lasts, in seconds (today's buttons). */
 const EVENT_SECONDS = 60;
+/** A print view that has not loaded by now is given up: the server renders it in a moment. */
+const PRINT_TIMEOUT_MS = 20_000;
 
 export function useResultBoard() {
     const busy = useBusy();
@@ -36,9 +39,25 @@ export function useResultBoard() {
                     document.body.append(frame);
                 }
                 const { promise, resolve } = Promise.withResolvers<boolean>();
+                const fail = () => {
+                    useNotifications().notify({ type: 'danger', content: langText('shell.error.network') });
+                    resolve(false);
+                };
+                // A browser that cannot load the view may fire no load at all, and the indicator would stay for ever.
+                const late = window.setTimeout(() => {
+                    if (frame) frame.onload = null;
+                    fail();
+                }, PRINT_TIMEOUT_MS);
                 frame.onload = () => {
-                    frame?.contentWindow?.print();
-                    resolve(true);
+                    clearTimeout(late);
+                    try {
+                        frame?.contentWindow?.print();
+                        resolve(true);
+                    } catch (error) {
+                        // The frame holds the browser's own error page (the server is away), which cannot be printed.
+                        console.error(error);
+                        fail();
+                    }
                 };
                 frame.src = url;
                 return promise;

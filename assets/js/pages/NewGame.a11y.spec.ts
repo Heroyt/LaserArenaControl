@@ -74,7 +74,8 @@ test('New game › Enter and Space send the game from the page only, never from 
     const variations = page.getByRole('button', { name: 'Variace' });
     await variations.press('Enter');
     await expect(variations).toHaveAttribute('aria-expanded', 'true');
-    await page.getByRole('combobox', { name: 'Stůl' }).press('Enter');
+    await page.getByRole('combobox', { name: 'Stůl' }).press('Space');
+    await page.keyboard.press('Escape');
     await page.getByRole('textbox', { name: 'Název týmu 1' }).press('Enter');
     await name(page, 1).press('Enter');
     // A button that closes what it is on: the key is released on the page, but went down on the button.

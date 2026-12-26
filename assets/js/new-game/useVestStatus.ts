@@ -1,7 +1,7 @@
 /** The staff's mark of the vests (works, playable, broken, and a note), saved as it is changed. */
 import { useNotifications } from '@/composables/useNotifications';
 import type { Vest } from '@/design-system';
-import { request } from '@/utils/http';
+import { HttpError, request } from '@/utils/http';
 import { getCurrentScope, onScopeDispose, shallowRef, toValue, watch, type MaybeRefOrGetter } from 'vue';
 import type { ArenaVest } from './types';
 
@@ -9,9 +9,15 @@ type Mark = { status: Vest['status']; info: string };
 
 export function useVestStatus(vests: MaybeRefOrGetter<ArenaVest[]>) {
     const shown = shallowRef<ArenaVest[]>(toValue(vests));
+    /** What the server holds: a refused save goes back to it, not to a choice the server never took. */
+    const stored = new Map<number, Mark>();
     watch(
         () => toValue(vests),
-        (list) => (shown.value = list),
+        (list) => {
+            shown.value = list;
+            for (const { id, status, info } of list) stored.set(id, { status, info });
+        },
+        { immediate: true },
     );
     const change = (id: number, mark: Mark) => (shown.value = shown.value.map((vest) => (vest.id === id ? { ...vest, ...mark } : vest)));
 
@@ -34,32 +40,31 @@ export function useVestStatus(vests: MaybeRefOrGetter<ArenaVest[]>) {
         });
     }
 
-    async function send(id: number, mark: Mark, before: Mark): Promise<void> {
+    async function send(id: number, mark: Mark): Promise<void> {
         try {
-            const answer = await request<{ errors?: string[] }>('/settings/vests', {
-                method: 'POST',
-                body: { vest: { [id]: mark } },
-                keepalive: true,
-            });
-            if (answer.errors?.length) throw new Error(answer.errors.join(' '));
+            await request('/settings/vests', { method: 'POST', body: { vest: { [id]: mark } }, keepalive: true });
+            stored.set(id, mark);
         } catch (error) {
-            useNotifications().notifyError(error);
-            if (asked.get(id) === mark) change(id, before);
+            // A refusal (400) carries its reasons in `errors`.
+            const reasons = error instanceof HttpError ? (error.body as { errors?: string[] } | null)?.errors : undefined;
+            if (reasons?.length) useNotifications().notify({ type: 'danger', content: reasons.join(' ') });
+            else useNotifications().notifyError(error);
+            const held = stored.get(id);
+            if (held && asked.get(id) === mark) change(id, held);
         } finally {
             waiting--;
         }
     }
 
-    /** The choice shows at once; a refused one goes back to what was there before it. */
+    /** The choice shows at once; a refused one goes back to what the server holds. */
     function save(num: number, mark: Mark): void {
         const vest = shown.value.find((item) => item.num === num);
         if (!vest) return;
-        const before: Mark = { status: vest.status, info: vest.info };
         change(vest.id, mark);
         asked.set(vest.id, mark);
         const now = waiting === 0 || leaving;
         waiting++;
-        queue = now ? send(vest.id, mark, before) : queue.then(() => send(vest.id, mark, before));
+        queue = now ? send(vest.id, mark) : queue.then(() => send(vest.id, mark));
     }
 
     return { vests: shown, save };

@@ -25,31 +25,50 @@ const OVERLAY = 'dialog, .app-popover, [role="dialog"]';
 const MARK = '.app-busy:not([data-state="loading"])';
 /** What takes Enter or Space itself: a press there must not send the game too. */
 const CONTROLS =
-    'button, select, summary, a[href], [role="button"], [role="combobox"], [role="listbox"], [role="option"], [role="menu"], [role="menuitem"], [role="checkbox"], [role="radio"], [role="switch"], [role="slider"], [tabindex]:not(main)';
+    'button, summary, a[href], [role="button"], [role="combobox"], [role="listbox"], [role="option"], [role="menu"], [role="menuitem"], [role="checkbox"], [role="radio"], [role="switch"], [role="slider"], [tabindex]:not(main)';
 
 const element = (target: EventTarget | null): Element | null => (target instanceof Element ? target : null);
 const covered = (): boolean => [...document.querySelectorAll('dialog[open], .app-popover')].some((overlay) => !overlay.matches(MARK));
 const SEND = new Set(['Enter', 'NumpadEnter', 'Space']);
 
+/** A browser that cannot tell whether a list is open draws the list itself and keeps the keys pressed in it. */
+function isOpen(list: Element): boolean {
+    try {
+        return list.matches(':open');
+    } catch {
+        return false;
+    }
+}
+
+/**
+ * Enter on a selection list sends the game (choose a last game, Enter, it loads). Space opens the list, and an Enter
+ * in an open list only takes the choice.
+ */
+function takenByList(target: Element | null, code: string): boolean {
+    const list = target?.closest('select');
+    return !!list && (code === 'Space' || isOpen(list));
+}
+
 export function useKeyboard(shortcuts: Shortcuts): void {
     /** The Enter or Space that went down on the page itself: its release sends. */
     let armed: string | null = null;
 
-    function free(target: Element | null): boolean {
+    function free(target: Element | null, code: string): boolean {
         const overlay = target?.closest(OVERLAY);
+        if (takenByList(target, code)) return false;
         return !covered() && (!overlay || overlay.matches(MARK)) && !target?.closest(`${FIELDS}, ${OWN}, ${CONTROLS}`);
     }
 
     function down(event: KeyboardEvent): void {
         // A press on a button that moves the focus (a dialog's close, a removed row) is released on the page: it must
         // not send the game.
-        if (SEND.has(event.code) && !event.repeat) armed = free(element(event.target)) ? event.code : null;
+        if (SEND.has(event.code) && !event.repeat) armed = free(element(event.target), event.code) ? event.code : null;
     }
 
     function up(event: KeyboardEvent): void {
         const target = element(event.target);
         if (SEND.has(event.code)) {
-            const sends = armed === event.code && free(target) && !event.ctrlKey && !event.altKey && !event.metaKey;
+            const sends = armed === event.code && free(target, event.code) && !event.ctrlKey && !event.altKey && !event.metaKey;
             armed = null;
             if (sends) shortcuts.send();
             return;

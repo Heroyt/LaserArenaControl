@@ -91,8 +91,9 @@ cp tests/private/config.ini private/config.ini
 export DB_HOST=127.0.0.1 DB_PORT="$db_port" DB_NAME=lac_test DB_USER=root DB_PASSWORD=root
 export REDIS_HOST=127.0.0.1 REDIS_PORT="$redis_port"
 export LAC_TEST_DB=1 LIGA_API_URL=http://127.0.0.1:9/
-# Game settings of the shell would change the game codes and times the tests expect
-unset GAME_PREFIX GAME_LOADED_TIME GAME_RESULTS_TIME GAME_STARTED_TIME
+# Game settings of the shell would change the game codes and times the tests expect, and the switch of the shell the
+# run that is to be without it
+unset GAME_PREFIX GAME_LOADED_TIME GAME_RESULTS_TIME GAME_STARTED_TIME LAC_UNIFIED_GAMES LAC_TEST_UNIFIED
 
 install() {
 	if ! "$php" bin/console install >logs/test-db-install.log 2>&1; then

@@ -6,8 +6,10 @@ namespace Tests\Support\Pages;
 
 use Closure;
 use PHPUnit\Framework\Assert;
+use PHPUnit\Framework\AssertionFailedError;
+use PHPUnit\Framework\IncompleteTest;
+use PHPUnit\Framework\SkippedTest;
 use RuntimeException;
-use Throwable;
 
 /**
  * What the pages show today, committed in `tests/Golden/pages/`. `UPDATE_PAGE_GOLDEN=1` records it again; the diff of
@@ -42,8 +44,12 @@ final class PageGolden
         }
         try {
             $check();
-        } catch (Throwable $e) {
-            Assert::markTestIncomplete('Not moved to the unified tables yet: ' . $name);
+        } catch (SkippedTest | IncompleteTest $e) {
+            throw $e;
+        } catch (AssertionFailedError $e) {
+            // Only what the page shows may fail: an error of the run itself, such as a page's process that died, is not
+            // the expected one and fails the test
+            Assert::markTestIncomplete('Not moved to the unified tables yet: ' . $name . "\n" . $e->getMessage());
         }
         Assert::fail($name . ' passes with the switch on: remove it from ' . UnmovedPages::class);
     }
@@ -62,7 +68,10 @@ final class PageGolden
             }
             file_put_contents($file, $json);
         }
-        Assert::assertFileExists($file, 'Record it with UPDATE_PAGE_GOLDEN=1');
+        // Not an assertion: a page that is expected to fail must not pass for lack of its recording
+        if ( ! is_file($file)) {
+            throw new RuntimeException('Not recorded, record it with UPDATE_PAGE_GOLDEN=1: ' . $file);
+        }
         Assert::assertSame((string) file_get_contents($file), $json);
     }
 }

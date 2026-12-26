@@ -14,13 +14,15 @@ use Lsr\Db\DB;
 use Lsr\LgDomain\Game\System;
 use Lsr\LgDomain\Migration\NoLegacyModeMapping;
 use Nette\Caching\Cache as NetteCache;
+use Nette\Caching\Storage;
 use RuntimeException;
 
 /**
  * The database and the application of one page of the second run, in the page's own process: the games the test
  * prepared in the legacy tables are migrated as `games:migrate` does it, without recalculating, the legacy games are
  * deleted and the switch is turned on. All in a transaction that is rolled back, so the test keeps its legacy games.
- * A page that still reads the legacy tables finds nothing there.
+ * A page that still reads the legacy tables finds nothing there: it can pass only if what it shows comes from elsewhere,
+ * or asks about no game at all.
  */
 final readonly class UnifiedPageRun
 {
@@ -66,5 +68,9 @@ final readonly class UnifiedPageRun
         $cache = App::getService('cache');
         assert($cache instanceof Cache);
         $cache->clean([NetteCache::All => true]);
+        // The tests' `cache` stores nothing; the fragments the templates cache are in the storage itself
+        $storage = App::getService('cache.storage');
+        assert($storage instanceof Storage);
+        $storage->clean([NetteCache::All => true]);
     }
 }

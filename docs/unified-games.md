@@ -25,7 +25,7 @@ Read through `src/Game/Application/Query/` (inject the interface):
 `GameFilter` says which games. A call costs a fixed number of queries, however many games it returns. Only
 `GameIndex::countsPerDay()` is cached; a screen caches what it renders, with the tags the writers clean
 (`games`, `games/<code>`, `games/<day>`, `games/<month>`). A writer of games cleans `GameIndex::CACHE_TAGS` and stores
-the game's mode number in `game_legacy_modes`.
+the game's mode number in `game_legacy_modes` (`DibiModeNumbers::store()`).
 
 Missing something? Add it to one of these interfaces, with a test against the legacy values in
 `tests/Integration/GameQueriesTest.php`.
@@ -33,8 +33,10 @@ Missing something? Add it to one of these interfaces, with a test against the le
 ## 3. Golden test
 
 `composer test:db` renders the recorded pages (`tests/Golden/pages/`, group `golden`) twice: as before, and with the
-switch on, on the same games migrated without recalculation and with the legacy games deleted, so a page that still
-reads them cannot pass (`tests/Support/Pages/UnifiedPageRun.php`).
+switch on, on the same games migrated without recalculation and with the legacy games deleted
+(`tests/Support/Pages/UnifiedPageRun.php`). A page that shows a game cannot take it from the legacy tables then. A page
+that asks about no game (a day without games, an empty state) can pass while it still reads them, so check the queries
+(`PageProbe::$queries`) of a page you move for `evo5_` and `evo6_`.
 
 - Every page that cannot pass yet is listed in `tests/Support/Pages/UnmovedPages.php`. Remove the lines of the pages you
   move. The second run fails when a listed page passes.

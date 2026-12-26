@@ -4,14 +4,19 @@ declare(strict_types=1);
 
 namespace Tests\Integration;
 
+use App\Services\ResultPrintService;
+use DateTimeImmutable;
 use Dom\Element;
 use Generator;
+use Lsr\Caching\Cache;
+use Lsr\Core\App;
 use Lsr\Db\DB;
+use Nette\Caching\Cache as NetteCache;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
-use Tests\Support\InProcessClient;
+use RuntimeException;
 use Tests\Support\Pages\PageGolden;
 use Tests\Support\Pages\PageProbe;
 use Tests\Support\Pages\PageText;
@@ -74,6 +79,10 @@ final class ResultsPageTest extends TestCase
         PageGolden::page('game-results/print-' . $game . '-' . $template, function () use ($game, $template): array {
             $page = $this->printPage($game, 'cs_CZ', $template);
             self::assertSame(200, $page->status, $page->body);
+            // The recorded text leaves the QR code out: it is the one of the game's public address
+            $print = App::getServiceByType(ResultPrintService::class);
+            self::assertInstanceOf(ResultPrintService::class, $print);
+            self::assertStringContainsString($print->getQR($this->world()->game($game)), $page->body);
             return $this->world()->anonymise($this->printed($page));
         });
     }
@@ -126,32 +135,25 @@ final class ResultsPageTest extends TestCase
         self::assertContains('Herní mód: Team deathmatch', PageText::lines($sheet), 'A game without a mode is shown as a team deathmatch');
     }
 
+    #[Group('golden')]
     #[Test]
     public function a_player_without_a_team_is_printed_without_php_warnings(): void {
         $game = $this->world()->game('evo5-team');
         $teams = DB::select('evo5_players', '[id_player], [id_team]')->where('[id_game] = %i', $game->id)
             ->fetchPairs(cache: false);
         DB::update('evo5_players', ['id_team' => null], ['id_game = %i', $game->id]);
-        $warnings = [];
-        set_error_handler(static function (int $code, string $message) use (&$warnings): bool {
-            $warnings[] = $message;
-            return true;
-        }, E_WARNING);
         try {
-            $response = InProcessClient::send(
-                'GET',
-                '/results/' . $game->code . '/print/cs_CZ/1/1/default?html=1&nocache=1',
-                headers: ['X-Requested-With' => null, 'Accept' => 'text/html'],
-            );
+            self::clearPageCache();
+            $page = $this->printPage('evo5-team', 'cs_CZ', 'default');
         } finally {
-            restore_error_handler();
             foreach ($teams as $player => $team) {
                 DB::update('evo5_players', ['id_team' => $team], ['id_player = %i', $player]);
             }
+            self::clearPageCache();
         }
 
-        self::assertSame(200, $response->getStatusCode());
-        self::assertSame([], array_values(array_unique($warnings)));
+        self::assertSame(200, $page->status, $page->body);
+        self::assertSame([], $page->warnings);
     }
 
     #[Test]
@@ -180,6 +182,7 @@ final class ResultsPageTest extends TestCase
         });
     }
 
+    #[Group('golden')]
     #[Test]
     public function the_print_of_the_last_game_is_the_one_of_the_game_played_latest_and_an_unknown_code_is_not_found(): void {
         $last = PageProbe::get('/results/last/print/cs_CZ/1/1/default?html=1&nocache=1');
@@ -192,6 +195,7 @@ final class ResultsPageTest extends TestCase
         self::assertSame(404, PageProbe::get('/results/unknown/print?html=1')->status);
     }
 
+    #[Group('golden')]
     #[Test]
     public function every_copy_of_the_print_is_a_sheet_of_its_own(): void {
         $path = '/results/' . $this->world()->code('evo5-solo') . '/print/cs_CZ/';
@@ -202,24 +206,167 @@ final class ResultsPageTest extends TestCase
         self::assertSame([$one[0], $one[0], $one[0]], $three);
     }
 
-    public static function queryCounts(): Generator {
-        yield 'results page' => [124, '/results', null];
-        yield 'results page of a game older than the listed ten' => [125, '/results/%s', 'evo5-oldest'];
-        yield 'print evo5 team' => [101, '/results/%s/print/cs_CZ/1/1/default?html=1&nocache=1', 'evo5-team'];
-        yield 'print evo5 solo' => [116, '/results/%s/print/cs_CZ/1/1/default?html=1&nocache=1', 'evo5-solo'];
-        yield 'print evo6 team' => [92, '/results/%s/print/cs_CZ/1/1/default?html=1&nocache=1', 'evo6-team'];
-        yield 'print evo6 solo' => [62, '/results/%s/print/cs_CZ/1/1/default?html=1&nocache=1', 'evo6-solo'];
-        yield 'graphical print evo5 team' => [29, '/results/%s/print/cs_CZ/1/1/graphical?html=1&nocache=1', 'evo5-team'];
-        yield 'graphical print evo6 team' => [28, '/results/%s/print/cs_CZ/1/1/graphical?html=1&nocache=1', 'evo6-team'];
+    /**
+     * An approved difference: arenas have games with a second, empty row of one of their teams. The legacy models keep a
+     * game's teams by colour, so the empty row hides the team: its hits, shots and accuracy print as 0, and it counts
+     * among the teams of the day. The migration drops such a row, and the print of the unified game is as if there were
+     * none.
+     */
+    #[Group('golden')]
+    #[Test]
+    public function an_empty_second_row_of_a_team_hides_the_team_only_on_the_legacy_print(): void {
+        $game = $this->world()->game('evo5-team');
+        $team = DB::select('evo5_teams', '[id_game], [color], [name], [score], [position]')->where('[id_game] = %i', $game->id)
+            ->orderBy('[id_team]')->fetch(cache: false);
+        self::assertNotNull($team);
+        $before = $this->printed($this->printPage('evo5-team', 'cs_CZ', 'default'))['sheets'];
+        DB::insert('evo5_teams', (array) $team->toArray());
+        $duplicate = DB::getInsertId();
+        try {
+            self::clearPageCache();
+            $with = $this->printed($this->printPage('evo5-team', 'cs_CZ', 'default'))['sheets'];
+        } finally {
+            DB::delete('evo5_teams', ['[id_team] = %i', $duplicate]);
+            self::clearPageCache();
+        }
+
+        if (PageGolden::unified()) {
+            self::assertSame($before, $with);
+            return;
+        }
+        $changed = array_values(array_diff($with[0], $before[0]));
+        self::assertCount(2, $changed, implode("\n", $changed));
+        // The teams played today, and the team's row: hits, score, accuracy and shots
+        self::assertStringContainsString('3 týmy', $changed[0]);
+        self::assertMatchesRegularExpression('/\| 0 \| [\d\x{a0} ]+ \| 0,00 % \| 0$/u', $changed[1]);
     }
 
+    /**
+     * An approved difference: arenas hold games stored twice (same start, same players with the same results). The
+     * legacy print counts both copies in the games of the day and in the places; the migration keeps one.
+     */
+    #[Group('golden')]
+    #[Test]
+    public function a_game_stored_twice_counts_once_on_the_unified_print(): void {
+        $game = $this->world()->game('evo5-team');
+        $before = $this->printed($this->printPage('evo5-team', 'cs_CZ', 'default'))['sheets'];
+        // Arenas that were upgraded have no unique key on the start, which a new installation has
+        DB::query('ALTER TABLE [evo5_games] DROP INDEX [start]');
+        try {
+            $copy = $this->storeAgain((int) $game->id);
+            try {
+                self::clearPageCache();
+                $with = $this->printed($this->printPage('evo5-team', 'cs_CZ', 'default'))['sheets'];
+            } finally {
+                DB::delete('evo5_games', ['[id_game] = %i', $copy]);
+                self::clearPageCache();
+            }
+        } finally {
+            DB::query('ALTER TABLE [evo5_games] ADD UNIQUE KEY [start] ([start])');
+        }
+
+        if (PageGolden::unified()) {
+            self::assertSame($before, $with);
+            return;
+        }
+        self::assertStringContainsString('2 hry', implode("\n", $with[0]));
+        self::assertStringNotContainsString('2 hry', implode("\n", $before[0]));
+    }
+
+    /**
+     * @return int The id of a copy of the EVO-5 game: its row with another code, its teams and players
+     */
+    private function storeAgain(int $id): int {
+        $rows = static fn (string $table): array => array_map(
+            static fn ($row): array => (array) $row->toArray(),
+            array_values(DB::select($table, '*')->where('[id_game] = %i', $id)->fetchAll(cache: false)),
+        );
+        [$values] = $rows('evo5_games');
+        unset($values['id_game']);
+        DB::insert('evo5_games', ['code' => 'stored-twice'] + $values);
+        $copy = DB::getInsertId();
+        $teams = [];
+        foreach ($rows('evo5_teams') as $team) {
+            $old = $team['id_team'];
+            unset($team['id_team']);
+            DB::insert('evo5_teams', ['id_game' => $copy] + $team);
+            $teams[$old] = DB::getInsertId();
+        }
+        foreach ($rows('evo5_players') as $player) {
+            // `kd` is generated
+            unset($player['id_player'], $player['kd']);
+            $player['id_team'] = $teams[$player['id_team']] ?? null;
+            DB::insert('evo5_players', ['id_game' => $copy] + $player);
+        }
+        return $copy;
+    }
+
+    public static function gamesTheLegacyPrintFailsOn(): Generator {
+        yield 'a game without players' => ['none'];
+        yield 'linked players who never shot' => ['never-shot'];
+    }
+
+    /** An approved difference: the legacy print answers these games with an error, the unified one prints them */
+    #[Group('golden')]
+    #[Test]
+    #[DataProvider('gamesTheLegacyPrintFailsOn')]
+    public function a_game_the_legacy_print_fails_on_is_printed_from_the_unified_tables(string $case): void {
+        $code = 'broken-' . $case;
+        $game = $this->world()->game('evo5-team');
+        $row = DB::select('evo5_games', '*')->where('[id_game] = %i', $game->id)->fetch(cache: false);
+        self::assertNotNull($row);
+        $values = (array) $row->toArray();
+        unset($values['id_game']);
+        // Another start: a second game of the same start would not be migrated
+        DB::insert('evo5_games', ['code' => $code, 'start' => new DateTimeImmutable('2001-02-03 04:05:06')] + $values);
+        $id = DB::getInsertId();
+        if ($case === 'never-shot') {
+            foreach ([1, 2] as $vest) {
+                DB::insert('evo5_players', ['id_game' => $id, 'name' => 'Twice', 'vest' => $vest, 'shots' => 0]);
+            }
+        }
+        if ( ! PageGolden::unified()) {
+            // The error ends the page's process before it can answer
+            $this->expectException(RuntimeException::class);
+            $this->expectExceptionMessage('The page probe failed');
+        }
+        try {
+            self::clearPageCache();
+            $page = PageProbe::get('/results/' . $code . '/print/cs_CZ/1/1/default?html=1&nocache=1');
+        } finally {
+            DB::delete('evo5_games', ['[id_game] = %i', $id]);
+            self::clearPageCache();
+        }
+
+        self::assertSame(200, $page->status, $page->body);
+    }
+
+    /** The queries of a page from the legacy tables and from the unified ones */
+    public static function queryCounts(): Generator {
+        yield 'results page' => [124, 29, '/results', null];
+        yield 'results page of a game older than the listed ten' => [125, 29, '/results/%s', 'evo5-oldest'];
+        yield 'print evo5 team' => [101, 16, '/results/%s/print/cs_CZ/1/1/default?html=1&nocache=1', 'evo5-team'];
+        yield 'print evo5 solo' => [116, 17, '/results/%s/print/cs_CZ/1/1/default?html=1&nocache=1', 'evo5-solo'];
+        yield 'print evo6 team' => [92, 16, '/results/%s/print/cs_CZ/1/1/default?html=1&nocache=1', 'evo6-team'];
+        yield 'print evo6 solo' => [62, 16, '/results/%s/print/cs_CZ/1/1/default?html=1&nocache=1', 'evo6-solo'];
+        yield 'graphical print evo5 team' => [29, 14, '/results/%s/print/cs_CZ/1/1/graphical?html=1&nocache=1', 'evo5-team'];
+        yield 'graphical print evo6 team' => [28, 14, '/results/%s/print/cs_CZ/1/1/graphical?html=1&nocache=1', 'evo6-team'];
+    }
+
+    #[Group('golden')]
     #[Test]
     #[DataProvider('queryCounts')]
-    public function a_page_of_the_results_runs_no_more_queries_than_today(int $queries, string $path, ?string $game): void {
+    public function a_page_of_the_results_runs_no_more_queries_than_today(int $legacy, int $unified, string $path, ?string $game): void {
         $page = PageProbe::get($game === null ? $path : sprintf($path, $this->world()->code($game)));
 
         self::assertSame(200, $page->status, $page->body);
-        self::assertCount($queries, $page->queries, implode("\n", $page->queries));
+        self::assertCount(PageGolden::unified() ? $unified : $legacy, $page->queries, implode("\n", $page->queries));
+    }
+
+    private static function clearPageCache(): void {
+        $cache = App::getService('cache');
+        self::assertInstanceOf(Cache::class, $cache);
+        $cache->clean([NetteCache::All => true]);
     }
 
     private function printPage(string $game, string $language, string $template): PageProbe {

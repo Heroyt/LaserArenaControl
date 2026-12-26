@@ -17,12 +17,14 @@ final readonly class PageProbe
     /**
      * @param array<string, string> $headers
      * @param list<string> $queries The SQL the request ran
+     * @param list<string> $warnings The PHP warnings the request raised, each once
      */
     private function __construct(
         public int    $status,
         public array  $headers,
         public string $body,
         public array  $queries,
+        public array  $warnings,
     ) {
         $this->document = HTMLDocument::createFromString($body === '' ? '<!DOCTYPE html>' : $body, LIBXML_NOERROR);
     }
@@ -54,8 +56,8 @@ final readonly class PageProbe
         if ($exit !== 0 || $json === '') {
             throw new RuntimeException('The page probe failed for ' . $path . ' (exit ' . $exit . '): ' . $log);
         }
-        /** @var array{status:int,headers:array<string,string>,body:string,queries:list<string>} $data */
+        /** @var array{status:int,headers:array<string,string>,body:string,queries:list<string>,warnings:list<string>} $data */
         $data = json_decode($json, true, flags: JSON_THROW_ON_ERROR);
-        return new self($data['status'], $data['headers'], $data['body'], $data['queries']);
+        return new self($data['status'], $data['headers'], $data['body'], $data['queries'], $data['warnings']);
     }
 }

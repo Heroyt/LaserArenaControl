@@ -22,6 +22,8 @@ services:
 	game.legacyLookup: App\Game\Infrastructure\DibiLegacyLookup
 	# Stored games in the JSON of the legacy models, for LaserLiga's v1 API and LAC's own
 	game.legacyData: App\Game\Application\LegacyFormat\LegacyGameData
+	# The same games as templates and screens read them (src/Game/Application/View)
+	game.views: App\Game\Application\View\GameViews
 
 	# Persistence of the unified game schema (lsr/lg-domain ports, LAC-30)
 	game.repository: Lsr\LgDomain\Db\DibiGameRepository

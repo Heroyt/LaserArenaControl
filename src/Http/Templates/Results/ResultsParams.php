@@ -4,22 +4,21 @@ declare(strict_types=1);
 
 namespace App\Http\Templates\Results;
 
+use App\Game\Application\View\GameView;
+use App\Game\Application\View\TodayView;
 use App\GameModels\Game\Game;
 use App\GameModels\Game\PrintStyle;
 use App\GameModels\Game\PrintTemplate;
 use App\GameModels\Game\Today;
 use Lsr\Core\Controllers\TemplateParameters;
 
-/**
- * @template G of Game
- */
 class ResultsParams extends TemplateParameters
 {
     /**
-     * @param G $game
+     * @param  Game<*, *>|GameView  $game A legacy model or a view of a unified game
      * @param  PrintStyle  $style
      * @param  PrintTemplate  $template
-     * @param  Today  $today
+     * @param  Today|TodayView  $today
      * @param  non-empty-string  $publicUrl
      * @param  non-empty-string  $qr
      * @param  non-empty-string  $lang
@@ -27,10 +26,10 @@ class ResultsParams extends TemplateParameters
      * @param  bool  $colorless
      */
     public function __construct(
-        public Game          $game,
+        public Game|GameView   $game,
         public PrintStyle    $style,
         public PrintTemplate $template,
-        public Today         $today,
+        public Today|TodayView $today,
         public string        $publicUrl,
         public string        $qr,
         public string        $lang,

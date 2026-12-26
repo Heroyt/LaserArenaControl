@@ -37,6 +37,12 @@ DB::getConnection()->connection->onEvent[] = static function (Event $event) use 
     }
 };
 
+$warnings = [];
+set_error_handler(static function (int $level, string $message) use (&$warnings): bool {
+    $warnings[] = $message;
+    return false;
+}, E_WARNING);
+
 ob_start();
 $response = InProcessClient::send(
     'GET',
@@ -52,4 +58,5 @@ file_put_contents($output, json_encode([
     'headers' => array_map(static fn (array $values): string => implode(', ', $values), $response->getHeaders()),
     'body'    => (string) $response->getBody(),
     'queries' => $ran,
+    'warnings' => array_values(array_unique($warnings)),
 ], JSON_THROW_ON_ERROR | JSON_INVALID_UTF8_SUBSTITUTE));

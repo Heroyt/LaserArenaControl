@@ -6,6 +6,9 @@ namespace App\Services;
 
 use App\Core\App;
 use App\Core\Info;
+use App\Game\Application\UnifiedGamesSwitch;
+use App\Game\Application\View\GameView;
+use App\Game\Application\View\GameViews;
 use App\GameModels\Factory\GameFactory;
 use App\GameModels\Game\Enums\PrintOrientation;
 use App\GameModels\Game\Game;
@@ -30,16 +33,35 @@ use Lsr\Orm\Exceptions\ModelNotFoundException;
 readonly class ResultPrintService
 {
     public function __construct(
-        private GotenbergService $gotenberg,
-        private Latte            $latte,
+        private GotenbergService   $gotenberg,
+        private Latte              $latte,
+        private UnifiedGamesSwitch $unified,
+        private GameViews          $views,
     ) {
+    }
+
+    /**
+     * The game to print, from the tables {@see UnifiedGamesSwitch} chooses.
+     *
+     * @return Game<*, *>|GameView|null
+     */
+    public function findGame(string $code): Game|GameView|null {
+        return $this->unified->enabled ? $this->views->byCode($code) : GameFactory::getByCode($code);
+    }
+
+    /**
+     * The finished game that ended last.
+     *
+     * @return Game<*, *>|GameView|null
+     */
+    public function findLastGame(): Game|GameView|null {
+        return $this->unified->enabled ? $this->views->latest() : GameFactory::getLastGame();
     }
 
     /**
      * Generate PDF results for a game
      *
-     * @template G of Game
-     * @param  G  $game
+     * @param  Game<*, *>|GameView  $game A legacy model or a view of a unified game
      * @param  int  $style
      * @param  string  $template
      * @param  int<1,max>  $copies
@@ -51,8 +73,8 @@ readonly class ResultPrintService
      * @throws \Endroid\QrCode\Exception\ValidationException
      */
     public function getResultsPdf(
-        Game   $game,
-        int    $style,
+        Game|GameView $game,
+        int           $style,
         string $template,
         int    $copies = 1,
         bool   $cache = true,
@@ -146,8 +168,7 @@ readonly class ResultPrintService
     }
 
     /**
-     * @template G of Game
-     * @param  G  $game
+     * @param  Game<*, *>|GameView  $game A legacy model or a view of a unified game
      * @param  int  $style
      * @param  string  $template
      * @param  int<1,max>  $copies
@@ -155,25 +176,27 @@ readonly class ResultPrintService
      * @return non-empty-string
      */
     public function getResultsFileName(
-        Game   $game,
-        int    $style,
+        Game|GameView $game,
+        int           $style,
         string $template,
         int    $copies,
         bool   $view = false,
     ): string {
+        // A print of a unified game must not be served one cached from the legacy tables before the switch. The code
+        // stays first: the writers delete a game's cached prints by it.
         return $game->code . '-' .
             $template . '-' .
             $style . 'x' .
             $copies . '.' .
             App::getShortLanguageCode() .
+          ($game instanceof GameView ? '.unified' : '') .
           ($view ? '.view' : '');
     }
 
     /**
      * Generate html results for a game
      *
-     * @template G of Game
-     * @param  G  $game
+     * @param  Game<*, *>|GameView  $game A legacy model or a view of a unified game
      * @param  int  $style
      * @param  string  $template
      * @param  int<1,max>  $copies
@@ -185,8 +208,8 @@ readonly class ResultPrintService
      * @throws \Endroid\QrCode\Exception\ValidationException
      */
     public function getResultsHtml(
-        Game   $game,
-        int    $style,
+        Game|GameView $game,
+        int           $style,
         string $template,
         int    $copies = 1,
         bool   $cache = true,
@@ -204,38 +227,25 @@ readonly class ResultPrintService
     }
 
     /**
-     * @template G of Game
-     * @param  G  $game
+     * @param  Game<*, *>|GameView  $game A legacy model or a view of a unified game
      * @param  int  $style
      * @param  string  $template
      * @param  int<1,max>  $copies
      * @return non-empty-string
      */
-    public function getHtmlFilePath(Game $game, int $style, string $template, int $copies = 1): string {
+    public function getHtmlFilePath(Game|GameView $game, int $style, string $template, int $copies = 1): string {
         return $this->getTmpDir() . $this->getResultsFileName($game, $style, $template, $copies) . '.html';
     }
 
     /**
-     * @template T of Team
-     * @template P of Player
-     * @template G of Game<T,P>
-     * @param  G  $game
+     * @param  Game<*, *>|GameView  $game A legacy model or a view of a unified game
      * @param  int  $style
      * @param  string  $template
      * @param  int<1,max>  $copies
      * @return non-empty-string
      * @throws TemplateDoesNotExistException|Exception|\Endroid\QrCode\Exception\ValidationException
      */
-    public function generateResultsHtml(Game $game, int $style, string $template, int $copies): string {
-        assert( ! empty($game::SYSTEM));
-        $namespace = '\\App\\GameModels\\Game\\' . GameFactory::systemToNamespace($game::SYSTEM) . '\\';
-        $teamClass = $namespace . 'Team';
-        $playerClass = $namespace . 'Player';
-        /** @var P $player */
-        $player = new $playerClass();
-        /** @var T $team */
-        $team = new $teamClass();
-
+    public function generateResultsHtml(Game|GameView $game, int $style, string $template, int $copies): string {
         try {
             $printStyle = PrintStyle::exists($style) ? PrintStyle::get($style) : PrintStyle::getActiveStyle();
         } catch (ModelNotFoundException | ValidationException) {
@@ -254,7 +264,7 @@ readonly class ResultPrintService
             $game,
             $printStyle,
             $printTemplate,
-            new Today($game, $player, $team),
+            $game instanceof GameView ? $this->views->today($game) : $this->legacyToday($game),
             $this->getPublicUrl($game, false),
             $this->getQR($game),
             App::getShortLanguageCode(),
@@ -290,9 +300,25 @@ readonly class ResultPrintService
     /**
      * @template G of Game
      * @param  G  $game
+     */
+    private function legacyToday(Game $game): Today {
+        assert( ! empty($game::SYSTEM));
+        $namespace = '\\App\\GameModels\\Game\\' . GameFactory::systemToNamespace($game::SYSTEM) . '\\';
+        $teamClass = $namespace . 'Team';
+        $playerClass = $namespace . 'Player';
+        /** @var Player<*, *> $player */
+        $player = new $playerClass();
+        /** @var Team<*, *> $team */
+        $team = new $teamClass();
+
+        return new Today($game, $player, $team);
+    }
+
+    /**
+     * @param  Game<*, *>|GameView  $game A legacy model or a view of a unified game
      * @return non-empty-string
      */
-    public function getPublicUrl(Game $game, bool $tracking = true): string {
+    public function getPublicUrl(Game|GameView $game, bool $tracking = true): string {
         /** @var string $url */
         $url = Info::get('liga_api_url');
         return trailingSlashIt($url) . 'g/' . $game->code . ($tracking ? '?mtm_campaign=QR&mtm_kwd=print' : '');
@@ -301,13 +327,12 @@ readonly class ResultPrintService
     /**
      * Get SVG QR code for game
      *
-     * @template G of Game
-     * @param  G  $game
+     * @param  Game<*, *>|GameView  $game A legacy model or a view of a unified game
      *
      * @return non-empty-string
      * @throws \Endroid\QrCode\Exception\ValidationException
      */
-    public function getQR(Game $game): string {
+    public function getQR(Game|GameView $game): string {
         $result = new Builder(
             writer: new SvgWriter(),
             data: $this->getPublicUrl($game),

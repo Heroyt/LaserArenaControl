@@ -27,6 +27,12 @@ Read through `src/Game/Application/Query/` (inject the interface):
 (`games`, `games/<code>`, `games/<day>`, `games/<month>`). A writer of games cleans `GameIndex::CACHE_TAGS` and stores
 the game's mode number in `game_legacy_modes` (`DibiModeNumbers::store()`).
 
+A screen whose templates read the legacy game models gets the same games from `App\Game\Application\View\GameViews`:
+a `GameView` has the member names of the legacy models (`$game->players`, `$player->favouriteTarget`,
+`$game->mode->getWin($game)`, `$game::SYSTEM`), so one template shows either. A template that asks for a class
+(`instanceof`) names the view beside the model. Missing a member? Add it to the view, with its value compared to the
+legacy model in `tests/Integration/GameViewsTest.php`.
+
 Missing something? Add it to one of these interfaces, with a test against the legacy values in
 `tests/Integration/GameQueriesTest.php`.
 

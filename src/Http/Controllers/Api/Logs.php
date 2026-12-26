@@ -90,7 +90,8 @@ class Logs extends ApiController
         }
 
         $archive = new ZipArchive();
-        $test = $archive->open(LOG_DIR . 'logs.zip', ZipArchive::CREATE); // Create or open a zip file
+        // Built anew for every download: what was deleted from the log directory since must not stay in it
+        $test = $archive->open(LOG_DIR . 'logs.zip', ZipArchive::CREATE | ZipArchive::OVERWRITE);
         if ($test !== true) {
             throw new ArchiveCreationException($test);
         }

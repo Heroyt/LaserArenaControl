@@ -31,6 +31,22 @@ for (const locale of ['uk_UA', 'fr_FR'] as const) {
         }
     });
 
+    test(`Layout › ${locale} › on an upright tablet no word of the joined buttons is cut or leaves its column`, async ({ page }) => {
+        await filled(page, 834, locale);
+        for (const [area, pair] of [
+            ['variations', '.app-gates-buttons__group'],
+            ['random', '.app-random-teams__buttons'],
+        ]) {
+            const column = await box(page.locator(`[data-area="${area}"]`));
+            for (const button of await page.locator(`${pair} .app-button`).all()) {
+                const outer = await box(button);
+                expect(outer.x, pair).toBeGreaterThanOrEqual(column.x - 1);
+                expect(outer.x + outer.width, pair).toBeLessThanOrEqual(column.x + column.width + 1);
+                expect(await button.evaluate((element) => element.scrollWidth - element.clientWidth), pair).toBeLessThanOrEqual(1);
+            }
+        }
+    });
+
     test(`Layout › ${locale} › at 1366 clear all stays on the line of the table and the group`, async ({ page }) => {
         await filled(page, 1366, locale);
         const bar = page.locator('[data-area="vestsBar"]');

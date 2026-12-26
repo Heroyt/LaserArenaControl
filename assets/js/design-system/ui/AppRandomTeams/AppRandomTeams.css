@@ -75,8 +75,9 @@
         justify-content: center;
     }
 
+    /* Never narrower than its longest word: the icon goes above the words when both do not fit. */
     .app-random-teams__buttons .app-button {
-        min-inline-size: 0;
+        flex-wrap: wrap;
         border-radius: 0;
     }
 

@@ -89,6 +89,7 @@
 
     .app-drawer.app-dialog[data-leaving]:not([open]) {
         display: flex;
+        flex-direction: column;
         position: fixed;
         z-index: var(--z-overlay);
         pointer-events: none;

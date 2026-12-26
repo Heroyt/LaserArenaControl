@@ -94,8 +94,12 @@ test('5 › a drawer slides out as it slid in, and the focus is back at once', a
     await tab.press('Enter');
     const dialog = page.locator('dialog.app-drawer').first();
     await page.waitForTimeout(400);
+    const layout = () => dialog.locator('.app-dialog__header').evaluate((header) => header.getBoundingClientRect().top);
+    const opened = await layout();
     await page.keyboard.press('Escape');
     await page.waitForTimeout(60);
+    // It leaves as it was: nothing in it moves but the whole panel.
+    expect(await layout()).toBeCloseTo(opened, 0);
     const leaving = await dialog.evaluate((element) => ({ display: getComputedStyle(element).display, left: element.getBoundingClientRect().left }));
     expect(leaving.display).not.toBe('none');
     await expect(tab).toBeFocused();

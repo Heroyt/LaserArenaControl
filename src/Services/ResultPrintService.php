@@ -182,11 +182,14 @@ readonly class ResultPrintService
         int    $copies,
         bool   $view = false,
     ): string {
+        // A print of a unified game must not be served one cached from the legacy tables before the switch. The code
+        // stays first: the writers delete a game's cached prints by it.
         return $game->code . '-' .
             $template . '-' .
             $style . 'x' .
             $copies . '.' .
             App::getShortLanguageCode() .
+          ($game instanceof GameView ? '.unified' : '') .
           ($view ? '.view' : '');
     }
 

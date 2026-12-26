@@ -25,6 +25,8 @@ use App\Game\Infrastructure\DibiModeNumbers;
 use App\GameModels\Factory\GameFactory;
 use App\GameModels\Factory\GameModeFactory;
 use App\GameModels\Game\Game;
+use App\GameModels\Game\PrintStyle;
+use App\Services\GotenbergService;
 use App\Services\ImportService;
 use App\Services\LaserLiga\Outbox\OutboxRepository;
 use App\Services\LaserLiga\StoredGameSender;
@@ -37,6 +39,7 @@ use App\Services\ResultPrintService;
 use App\Services\ResultsPrecacheService;
 use DateTimeImmutable;
 use Dibi\Connection;
+use GuzzleHttp\Psr7\Response;
 use Lsr\Caching\Cache;
 use Lsr\Core\Config;
 use Lsr\Core\Requests\Dto\SuccessResponse;
@@ -53,6 +56,7 @@ use Nette\Caching\Cache as NetteCache;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use Psr\Http\Message\ResponseInterface;
 use Redis;
 use ReflectionProperty;
 use RuntimeException;
@@ -72,6 +76,7 @@ final class UnifiedImportTest extends TestCase
     private const string GOLDEN = __DIR__ . '/../Golden/games';
     /** Five players of two teams. */
     private const string TEAM = self::GOLDEN . '/evo5-0504006-0616_archive-3-team-tma.game';
+    private const string SURVIVAL = self::GOLDEN . '/evo5-0504013-0954_archive-3-solo-survival.game';
     private const string TEAM_EVO6 = 'evo6-0602022-0009-new-team-play.game';
     /** The services that hold the switch, made again when it is turned. */
     private const array SWITCHED = [
@@ -823,14 +828,97 @@ final class UnifiedImportTest extends TestCase
         self::assertNotNull($print);
         self::assertNotNull($print->findGame($code));
 
-        if ( ! is_dir(TMP_DIR . 'results')) {
-            mkdir(TMP_DIR . 'results');
-        }
-        $cached = TMP_DIR . 'results/' . $code . '-1-default-1.html';
+        $cached = $print->getHtmlFilePath($print->findGame($code), PrintStyle::getActiveStyleId(), 'default');
         file_put_contents($cached, 'the print before');
         $this->import($this->file((string) file_get_contents(self::TEAM) . "\n"));
 
         self::assertFileDoesNotExist($cached);
+    }
+
+    /** A game in a mode with its own template too: its stylesheet goes to the PDF service with the template's */
+    public static function printedGames(): array {
+        return [
+            'team game, default template'     => [self::TEAM, 'default', 'default.css'],
+            'survival game, graphical template' => [self::SURVIVAL, 'graphical', 'graphical_survival.css'],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('printedGames')]
+    public function the_precache_job_prints_an_imported_game_to_a_pdf(string $file, string $template, string $stylesheet): void {
+        $gotenberg = new class ('http://gotenberg.invalid', 3000) extends GotenbergService {
+            /** @var list<array<string,string>> The files of each request, by their names */
+            public array $requests = [];
+
+            public function post(string $path, array $formData = [], array $headers = []): ResponseInterface {
+                $files = [];
+                foreach ($formData as $part) {
+                    if (is_resource($part['contents'])) {
+                        $files[basename(stream_get_meta_data($part['contents'])['uri'])] = (string) stream_get_contents($part['contents']);
+                    }
+                }
+                $this->requests[] = $files;
+                return new Response(200, ['Content-Type' => 'application/pdf'], '%PDF-printed');
+            }
+        };
+        $container = App::getContainer();
+        $name = $container->findByType(GotenbergService::class)[0];
+        $real = $container->getService($name);
+        $container->removeService($name);
+        $container->addService($name, $gotenberg);
+        $code = null;
+        try {
+            $this->unified(true);
+            $this->import($this->file((string) file_get_contents($file)));
+            $code = (string) DB::query('SELECT [code] FROM [games]')->fetchSingle();
+            // A new installation has no background images
+            DB::update('print_styles', ['bg' => 'assets/favicon/favicon-32x32.png', 'bg_landscape' => 'assets/favicon/favicon-32x32.png'], ['1 = 1']);
+            Info::set('default_print_template', $template);
+            self::clearCaches();
+            $print = App::getServiceByType(ResultPrintService::class);
+            $redis = App::getServiceByType(Redis::class);
+            $taskProducer = App::getServiceByType(TaskProducer::class);
+            self::assertInstanceOf(ResultPrintService::class, $print);
+            self::assertInstanceOf(Redis::class, $redis);
+            self::assertInstanceOf(TaskProducer::class, $taskProducer);
+            $style = PrintStyle::getActiveStyleId();
+            // The PDF printed from the legacy tables, before the switch was turned on
+            $before = $print->getTmpDir() . $code . '-' . $template . '-' . $style . 'x1.' . App::getShortLanguageCode() . '.pdf';
+            file_put_contents($before, 'printed before the switch');
+
+            // Today's fault, the same with the legacy tables: the HTML of a mode's own template is cached into a
+            // directory that does not exist
+            $warnings = [];
+            set_error_handler(static function (int $level, string $message) use (&$warnings): bool {
+                $warnings[] = strstr($message, '(', true);
+                return true;
+            }, E_WARNING);
+            try {
+                self::assertTrue(new ResultsPrecacheService($redis, $print, $taskProducer, 'cron')->precacheGameByCode($code));
+            } finally {
+                restore_error_handler();
+            }
+            self::assertSame($stylesheet === 'default.css' ? [] : ['file_put_contents'], $warnings);
+
+            self::assertCount(1, $gotenberg->requests);
+            $parts = $gotenberg->requests[0];
+            self::assertArrayHasKey($stylesheet, $parts);
+            $player = (string) DB::query('SELECT [name] FROM [game_players] ORDER BY [score] DESC LIMIT 1')->fetchSingle();
+            self::assertStringContainsString(htmlspecialchars($player), $parts['index.html']);
+
+            $game = $print->findGame($code);
+            self::assertNotNull($game);
+            $pdf = $print->getResultsPdf($game, $style, $template);
+            self::assertNotSame($before, $pdf);
+            self::assertStringEqualsFile($pdf, '%PDF-printed');
+            self::assertCount(1, $gotenberg->requests, 'The precached file is served');
+        } finally {
+            $container->removeService($name);
+            $container->addService($name, $real);
+            foreach ($code === null ? [] : (glob(TMP_DIR . 'results/' . $code . '*') ?: []) as $printed) {
+                unlink($printed);
+            }
+        }
     }
 
     private function migrate(): void {

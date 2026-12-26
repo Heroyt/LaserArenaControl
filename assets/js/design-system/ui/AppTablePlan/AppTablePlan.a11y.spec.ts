@@ -35,3 +35,12 @@ test.describe('by touch', () => {
         }
     });
 });
+
+test('AppTablePlan › the focus stays with each table freed, one after another', async ({ page }) => {
+    await openStory(page, STORY);
+    for (const table of [2, 11]) {
+        const tile = page.locator(`[data-table="${table}"]`);
+        await tile.getByRole('button', { name: /^Uvolnit/ }).press('Enter');
+        await expect(tile.locator('.app-table-plan__select')).toBeFocused();
+    }
+});

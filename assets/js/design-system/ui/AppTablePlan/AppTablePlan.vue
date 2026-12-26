@@ -24,9 +24,9 @@ function clean(id: number) {
 }
 // A freed table loses its buttons with the focus on one: it goes to the table itself.
 watch(
-    () => props.tables.find((table) => table.id === cleaned)?.groupId,
-    async (group) => {
-        if (cleaned === null || group !== null) return;
+    () => props.tables,
+    async (tables) => {
+        if (cleaned === null || tables.find((table) => table.id === cleaned)?.groupId !== null) return;
         const id = cleaned;
         cleaned = null;
         await nextTick();

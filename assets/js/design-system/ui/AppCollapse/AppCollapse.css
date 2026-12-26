@@ -16,23 +16,6 @@
         border-end-end-radius: 0;
     }
 
-    /* The row goes from 0 to its content's height: nothing is measured, and the closed content is hidden from all. */
-    .app-collapse__panel {
-        display: grid;
-        grid-template-rows: 0fr;
-        visibility: hidden;
-    }
-
-    .app-collapse[data-open] > .app-collapse__panel {
-        grid-template-rows: 1fr;
-        visibility: visible;
-    }
-
-    .app-collapse__clip {
-        min-block-size: 0;
-        overflow: hidden;
-    }
-
     .app-collapse__body {
         padding: var(--space-m) var(--space-xl);
         border-radius: 0 0 var(--radius-control) var(--radius-control);
@@ -47,16 +30,6 @@
 
         .app-collapse[data-open] .app-collapse__toggle.app-button {
             transition-delay: 0s;
-        }
-
-        .app-collapse__panel {
-            transition:
-                grid-template-rows 200ms ease,
-                visibility 0s 200ms;
-        }
-
-        .app-collapse[data-open] > .app-collapse__panel {
-            transition: grid-template-rows 200ms ease;
         }
     }
 }

@@ -1,14 +1,15 @@
 <script setup lang="ts">
-import { ref, useId, watch } from 'vue';
+import { useId } from 'vue';
 import AppColorButton from '../AppColorButton/AppColorButton.vue';
 import './AppCollapse.css';
+import AppFold from './AppFold.vue';
 
 /**
  * A setting that folds: a full-width button as its header and the panel under it, one shape when open. Opening and closing
  * are animated (not with reduced motion). A closed panel is out of the tab order and of the accessibility tree; with `lazy`
  * its content is rendered on the first opening. The focus stays where it was.
  */
-const props = withDefaults(
+withDefaults(
     defineProps<{
         label: string;
         color?: 'primary' | 'secondary' | 'success' | 'danger' | 'warning' | 'info' | 'purple';
@@ -23,10 +24,6 @@ const props = withDefaults(
 const open = defineModel<boolean>('open', { default: false });
 
 const id = useId();
-const rendered = ref(!props.lazy || open.value);
-watch(open, (value) => {
-    if (value) rendered.value = true;
-});
 </script>
 
 <template>
@@ -42,12 +39,10 @@ watch(open, (value) => {
         >
             {{ label }}
         </AppColorButton>
-        <div :id="`${id}-panel`" class="app-collapse__panel">
-            <div class="app-collapse__clip">
-                <div class="app-collapse__body">
-                    <slot v-if="rendered" />
-                </div>
+        <AppFold :id="`${id}-panel`" :open="open" :lazy="lazy">
+            <div class="app-collapse__body">
+                <slot />
             </div>
-        </div>
+        </AppFold>
     </div>
 </template>

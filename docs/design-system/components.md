@@ -54,7 +54,7 @@ A component's code is one folder, `ui/<Name>/`: `<Name>.vue` and/or `<Name>.astr
 | MaxSkillToggle, ClearAllButton, HelpButton   | `AppMaxSkill`, `AppClearAll`, `AppHelpButton`         |                                                                              | own      |
 | ModeSelect                                   | `AppModeSelect`                                       | `modes`                                                                      | own      |
 | Variations                                   | `AppVariations` (content of an `AppCollapse`)         | `variations`, `chosen`                                                       | own      |
-| a setting that folds                         | `AppCollapse`                                         | `label`, `color`, `openIcon`, `closedIcon`, `disabled`, `lazy`, model `open` | own      |
+| a setting that folds                         | `AppCollapse` (folding alone: `AppFold`)              | `label`, `color`, `openIcon`, `closedIcon`, `disabled`, `lazy`, model `open` | own      |
 | HiddenTeamsToggle, GatesButtons              | `AppHiddenTeams`, `AppGatesButtons`                   |                                                                              | own      |
 | MusicSelect                                  | `AppMusicSelect`                                      | `options`, `playlists`                                                       | own      |
 | RandomTeamsPicker                            | `AppRandomTeams`                                      | `teams`, `allowed`, `selected`                                               | own      |

@@ -13,6 +13,7 @@ import {
 } from '../../../includes/liveData';
 import { clockSeconds, formatClock, type LivePlayer, type LiveSnapshot } from '../../../includes/liveFeed';
 import { announce } from '../announce';
+import AppFold from '../AppCollapse/AppFold.vue';
 import type { TeamDef } from '../gameTypes';
 import './AppLivePanel.css';
 
@@ -123,74 +124,78 @@ const count = (value: number | null | undefined) => value ?? '–';
                 <i class="fa-solid" :class="folded ? 'fa-angle-up' : 'fa-angle-down'" aria-hidden="true"></i>
             </button>
         </h2>
-        <div v-show="!folded" :id="`${id}-body`" class="app-live-panel__body">
-            <p v-if="agentName" class="app-live-panel__agent-name">{{ agentName }}</p>
-            <div class="app-live-panel__now">
-                <span class="app-live-panel__phase" :data-phase="view?.phase ?? 'none'">{{ phaseText() }}</span>
-                <p v-if="clock" class="app-live-panel__clock">
-                    <span>{{ clock.kind === 'remaining' ? langText('live.remaining') : langText('live.startsIn') }}</span>
-                    <time>{{ formatClock(clock.seconds) }}</time>
-                </p>
+        <AppFold :open="!folded">
+            <div :id="`${id}-body`" class="app-live-panel__body">
+                <p v-if="agentName" class="app-live-panel__agent-name">{{ agentName }}</p>
+                <div class="app-live-panel__now">
+                    <span class="app-live-panel__phase" :data-phase="view?.phase ?? 'none'">{{ phaseText() }}</span>
+                    <p v-if="clock" class="app-live-panel__clock">
+                        <span>{{ clock.kind === 'remaining' ? langText('live.remaining') : langText('live.startsIn') }}</span>
+                        <time>{{ formatClock(clock.seconds) }}</time>
+                    </p>
+                </div>
+                <ul v-if="warnings.length" class="app-live-panel__warnings">
+                    <li v-for="warning in warnings" :key="warning.kind" :data-kind="warning.kind">
+                        <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+                        <template v-if="warning.kind === 'incomplete'">{{ langText('live.incomplete', { since: warning.since }) }}</template>
+                        <template v-else-if="warning.kind === 'interrupted'">{{ langText('live.interrupted') }}</template>
+                        <template v-else>{{ langText('live.unscored') }}</template>
+                    </li>
+                </ul>
+                <ul v-if="standings.length" class="app-live-panel__teams">
+                    <li v-for="team in standings" :key="team.team" class="app-live-panel__team" :style="teamStyle(team.team)">
+                        <span class="app-live-panel__team-name">{{ team.name }}</span>
+                        <template v-if="!numbersHidden">
+                            <span class="app-live-panel__team-score">{{
+                                team.score !== null ? scoreText(team.score) : langText('live.teamHits', { count: String(team.hits) })
+                            }}</span>
+                            <span class="app-live-panel__team-bar" :style="{ '--share': team.share }" aria-hidden="true"></span>
+                        </template>
+                    </li>
+                </ul>
+                <div class="app-live-panel__columns" aria-hidden="true">
+                    <span>{{ langText('live.hitsColumn') }}</span>
+                    <span>{{ langText('live.deathsColumn') }}</span>
+                    <span>{{ langText('live.scoreColumn') }}</span>
+                </div>
+                <p v-if="!players.length" class="app-live-panel__empty">{{ langText('live.noRanking') }}</p>
+                <!-- A scrollable list is reachable by the keyboard. -->
+                <TransitionGroup
+                    v-else
+                    tag="ol"
+                    move-class="app-live-panel__moving"
+                    class="app-live-panel__ranking"
+                    tabindex="0"
+                    :aria-label="langText('live.ranking')"
+                >
+                    <li v-for="(player, at) in players" :key="player.vest" class="app-live-panel__row" :data-lit="lit.get(player.vest)">
+                        <span class="app-live-panel__position" :style="teamStyle(player.team)">{{ player.position ?? at + 1 }}</span>
+                        <span class="app-live-panel__name">{{ playerName(player) }}</span>
+                        <span
+                            ><span class="visually-hidden">{{ langText('live.hitsColumn') }} </span>{{ player.hits }}</span
+                        >
+                        <span
+                            ><span class="visually-hidden">{{ langText('live.deathsColumn') }} </span>{{ player.deaths }}</span
+                        >
+                        <span :data-negative="(player.score ?? 0) < 0 || undefined">
+                            <span class="visually-hidden">{{ langText('live.scoreColumn') }} </span>{{ scoreText(player.score) || '–' }}
+                        </span>
+                    </li>
+                </TransitionGroup>
+                <p class="app-live-panel__approx">{{ langText('live.approx') }}</p>
+                <dl class="app-live-panel__counts">
+                    <dt>{{ langText('live.hitCount') }}</dt>
+                    <dd data-count="hits">{{ count(view?.hits) }}</dd>
+                    <dt :title="langText('live.lostHint')" :data-bad="(snapshot?.lostEvents ?? 0) > 0 || undefined">{{ langText('live.lost') }}</dt>
+                    <dd data-count="lost" :data-bad="(snapshot?.lostEvents ?? 0) > 0 || undefined">{{ count(snapshot?.lostEvents) }}</dd>
+                    <dt :title="langText('live.droppedHint')" :data-bad="(snapshot?.dropped ?? 0) > 0 || undefined">
+                        {{ langText('live.dropped') }}
+                    </dt>
+                    <dd data-count="dropped" :data-bad="(snapshot?.dropped ?? 0) > 0 || undefined">{{ count(snapshot?.dropped) }}</dd>
+                    <dt :title="langText('live.mergedHint')">{{ langText('live.merged') }}</dt>
+                    <dd data-count="merged">{{ count(snapshot?.merged) }}</dd>
+                </dl>
             </div>
-            <ul v-if="warnings.length" class="app-live-panel__warnings">
-                <li v-for="warning in warnings" :key="warning.kind" :data-kind="warning.kind">
-                    <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
-                    <template v-if="warning.kind === 'incomplete'">{{ langText('live.incomplete', { since: warning.since }) }}</template>
-                    <template v-else-if="warning.kind === 'interrupted'">{{ langText('live.interrupted') }}</template>
-                    <template v-else>{{ langText('live.unscored') }}</template>
-                </li>
-            </ul>
-            <ul v-if="standings.length" class="app-live-panel__teams">
-                <li v-for="team in standings" :key="team.team" class="app-live-panel__team" :style="teamStyle(team.team)">
-                    <span class="app-live-panel__team-name">{{ team.name }}</span>
-                    <template v-if="!numbersHidden">
-                        <span class="app-live-panel__team-score">{{
-                            team.score !== null ? scoreText(team.score) : langText('live.teamHits', { count: String(team.hits) })
-                        }}</span>
-                        <span class="app-live-panel__team-bar" :style="{ '--share': team.share }" aria-hidden="true"></span>
-                    </template>
-                </li>
-            </ul>
-            <div class="app-live-panel__columns" aria-hidden="true">
-                <span>{{ langText('live.hitsColumn') }}</span>
-                <span>{{ langText('live.deathsColumn') }}</span>
-                <span>{{ langText('live.scoreColumn') }}</span>
-            </div>
-            <p v-if="!players.length" class="app-live-panel__empty">{{ langText('live.noRanking') }}</p>
-            <!-- A scrollable list is reachable by the keyboard. -->
-            <TransitionGroup
-                v-else
-                tag="ol"
-                move-class="app-live-panel__moving"
-                class="app-live-panel__ranking"
-                tabindex="0"
-                :aria-label="langText('live.ranking')"
-            >
-                <li v-for="(player, at) in players" :key="player.vest" class="app-live-panel__row" :data-lit="lit.get(player.vest)">
-                    <span class="app-live-panel__position" :style="teamStyle(player.team)">{{ player.position ?? at + 1 }}</span>
-                    <span class="app-live-panel__name">{{ playerName(player) }}</span>
-                    <span
-                        ><span class="visually-hidden">{{ langText('live.hitsColumn') }} </span>{{ player.hits }}</span
-                    >
-                    <span
-                        ><span class="visually-hidden">{{ langText('live.deathsColumn') }} </span>{{ player.deaths }}</span
-                    >
-                    <span :data-negative="(player.score ?? 0) < 0 || undefined">
-                        <span class="visually-hidden">{{ langText('live.scoreColumn') }} </span>{{ scoreText(player.score) || '–' }}
-                    </span>
-                </li>
-            </TransitionGroup>
-            <p class="app-live-panel__approx">{{ langText('live.approx') }}</p>
-            <dl class="app-live-panel__counts">
-                <dt>{{ langText('live.hitCount') }}</dt>
-                <dd data-count="hits">{{ count(view?.hits) }}</dd>
-                <dt :title="langText('live.lostHint')" :data-bad="(snapshot?.lostEvents ?? 0) > 0 || undefined">{{ langText('live.lost') }}</dt>
-                <dd data-count="lost" :data-bad="(snapshot?.lostEvents ?? 0) > 0 || undefined">{{ count(snapshot?.lostEvents) }}</dd>
-                <dt :title="langText('live.droppedHint')" :data-bad="(snapshot?.dropped ?? 0) > 0 || undefined">{{ langText('live.dropped') }}</dt>
-                <dd data-count="dropped" :data-bad="(snapshot?.dropped ?? 0) > 0 || undefined">{{ count(snapshot?.dropped) }}</dd>
-                <dt :title="langText('live.mergedHint')">{{ langText('live.merged') }}</dt>
-                <dd data-count="merged">{{ count(snapshot?.merged) }}</dd>
-            </dl>
-        </div>
+        </AppFold>
     </aside>
 </template>

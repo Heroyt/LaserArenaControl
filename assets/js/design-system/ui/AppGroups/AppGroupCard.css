@@ -3,7 +3,8 @@
 
 @layer components {
     .app-group-card {
-        display: grid;
+        display: flex;
+        flex-direction: column;
         gap: var(--space-xs);
         padding: var(--space-m);
         border: thin solid var(--border);
@@ -77,9 +78,34 @@
         font-size: var(--step--1);
     }
 
+    /* Room for the focus rings inside what clips the folding; a closed panel takes no gap of the card. */
+    .app-group-card__fold {
+        margin: -0.25rem;
+    }
+
+    .app-group-card__fold:not([data-open]) {
+        margin-block: calc(-1 * var(--space-xs)) 0;
+    }
+
     .app-group-card__panel {
         display: grid;
         gap: var(--space-2xs);
+        padding: 0.25rem;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .app-group-card__fold {
+            transition:
+                grid-template-rows 200ms ease,
+                margin 200ms ease;
+        }
+
+        .app-group-card__fold:not([data-open]) {
+            transition:
+                grid-template-rows 200ms ease,
+                margin 200ms ease,
+                visibility 0s 200ms;
+        }
     }
 
     .app-group-card__switch {

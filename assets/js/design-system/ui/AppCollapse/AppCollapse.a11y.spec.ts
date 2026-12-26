@@ -25,7 +25,7 @@ test('AppCollapse › the header opens and closes; closed content is out of the 
 test('AppCollapse › the panel grows and shrinks; with reduced motion it is there at once', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await openStory(page, STORY);
-    const panel = page.locator('.app-collapse__panel');
+    const panel = page.locator('.app-collapse > .app-fold');
     // The height in every frame for 400 ms after a click: steps between nothing and all mean it moves.
     const frames = () =>
         panel.evaluate(async (element) => {

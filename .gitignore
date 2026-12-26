@@ -43,6 +43,7 @@ docker-compose-staging.yml
 !/docs/project_guidelines/
 !/docs/adr/
 !/docs/design-system/
+!/docs/unified-games.md
 !assets/icon/
 !assets/scss/results
 !templates/gate/screens/results

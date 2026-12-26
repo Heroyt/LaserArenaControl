@@ -45,6 +45,8 @@ Before changing behavior, inspect the relevant nearby files and config:
 - Services and DI: `config/services.php` (load order), `config/di/` (`extensions/<package>.neon` one per package extension, `configs/*.neon` one per concern, `services*.neon`, `environment.php`, `constants.php`; see the README section Configuration).
 - Console commands: `src/Cli/Commands/` and `bin/console`.
 - Async/background work: `src/Cron/`, `src/Tasks/`, `src/CQRS/`.
+- Reading or writing games: the switch to the unified game tables is in progress, see
+  [docs/unified-games.md](docs/unified-games.md).
 - Game model behavior: `src/GameModels/` is a nested Git checkout/submodule-like tree; treat it as a separate ownership
   area and avoid broad edits there unless required.
 - Frontend entry/build: `assets/js/`, `assets/scss/`, `esbuild.mjs`, `package.json`.

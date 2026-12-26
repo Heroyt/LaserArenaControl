@@ -104,9 +104,10 @@ services:
         get / 200 text/html
         grep -qF '</html>' /tmp/body || fail "the start page ends before its end"
         mv /tmp/body /tmp/page
-        # The files the start page names, asked from this web server whatever host the page wrote.
-        scripts="$$(grep -o '<script [^>]*>' /tmp/page | sed -n 's/.* src="\([^"]*\)".*/\1/p' | sed 's#^[a-z]*://[^/]*##')"
-        styles="$$(grep -o '<link rel="stylesheet" [^>]*>' /tmp/page | sed -n 's/.* href="\([^"]*\)".*/\1/p' | sed 's#^[a-z]*://[^/]*##')"
+        # The files of this server that the start page names (a path, or with the host it was asked by); not another's.
+        own() { sed 's#^http://web/#/#' | grep '^/' || true; }
+        scripts="$$(grep -o '<script [^>]*>' /tmp/page | sed -n 's/.* src="\([^"]*\)".*/\1/p' | own)"
+        styles="$$(grep -o '<link rel="stylesheet" [^>]*>' /tmp/page | sed -n 's/.* href="\([^"]*\)".*/\1/p' | own)"
         [ -n "$$scripts" ] || fail "the start page names no script"
         [ -n "$$styles" ] || fail "the start page names no style"
         for path in $$scripts; do get "$$path" 200 javascript; done

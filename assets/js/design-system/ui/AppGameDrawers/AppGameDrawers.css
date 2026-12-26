@@ -24,4 +24,9 @@
     .app-game-drawers__behind {
         visibility: hidden;
     }
+
+    /* On the open drawer's edge nothing covers the one tab in sight. */
+    .app-game-drawers__edge .app-drawer-tab {
+        padding-block-end: var(--space-xs);
+    }
 }

@@ -6,8 +6,11 @@ namespace Tests\Integration;
 
 use App\Arena\Tables\Models\Table;
 use App\Arena\Tables\Services\TableGameLinks;
+use App\Arena\Tables\Services\TableGameLinkSync;
+use App\Game\Application\UnifiedGamesSwitch;
 use App\GameModels\Game\Lasermaxx\Evo6\Game as Evo6Game;
 use App\Tools\ResultParsing\Evo6\ResultsParser as Evo6ResultsParser;
+use Lsr\Core\App;
 use Lsr\Db\DB;
 use Lsr\Orm\ModelRepository;
 use PHPUnit\Framework\Attributes\Test;
@@ -73,6 +76,25 @@ final class TableGameLinksTest extends TestCase
 
         DB::delete(Table::TABLE, ['[id_table] = %i', $table->id]);
         self::assertNull($this->linkedTable($game->code), 'a deleted table keeps no links');
+    }
+
+    #[Test]
+    public function with_the_unified_tables_the_installer_keeps_the_link_of_a_game_the_legacy_tables_do_not_have(): void {
+        $table = $this->table('First');
+        DB::insert(TableGameLinks::TABLE, ['code' => 'g-unified-game', 'id_table' => $table->id]);
+
+        $container = App::getContainer();
+        $switch = $container->getService('game.unifiedSwitch');
+        $container->removeService('game.unifiedSwitch');
+        $container->addService('game.unifiedSwitch', new UnifiedGamesSwitch(true));
+        try {
+            self::assertTrue(TableGameLinkSync::install());
+        } finally {
+            $container->removeService('game.unifiedSwitch');
+            $container->addService('game.unifiedSwitch', $switch);
+        }
+
+        self::assertSame($table->id, $this->linkedTable('g-unified-game'));
     }
 
     private function table(string $name): Table {

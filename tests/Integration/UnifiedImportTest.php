@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration;
 
+use App\Arena\Tables\Services\TableGameLinkSync;
 use App\Core\App;
 use App\Core\Extensions\GameDataExtensionInterface;
 use App\Core\Info;
@@ -17,8 +18,11 @@ use App\Game\Application\UnifiedGamesSwitch;
 use App\Game\Application\UnifiedImport;
 use App\Game\Infrastructure\DibiLoadSnapshots;
 use App\Game\Infrastructure\DibiModeNumbers;
+use App\GameModels\Factory\GameModeFactory;
 use App\GameModels\Game\Game;
+use App\GameModels\Game\Lasermaxx\Game as LaserMaxxGame;
 use App\Services\ImportService;
+use App\Services\LaserLiga\Outbox\OutboxDelivery;
 use App\Services\LaserLiga\Outbox\OutboxRepository;
 use App\Services\ResultFileImporter;
 use App\Services\ResultFileImportFinalizer;
@@ -27,13 +31,15 @@ use App\Services\ResultFileRewriteCheck;
 use App\Services\ResultFileVersionFactory;
 use App\Services\ResultPrintService;
 use App\Services\ResultsPrecacheService;
-use Closure;
 use DateTimeImmutable;
+use Dibi\Connection;
 use Lsr\Caching\Cache;
 use Lsr\Core\Config;
 use Lsr\Core\Requests\Dto\SuccessResponse;
 use Lsr\CQRS\CommandBus;
 use Lsr\Db\DB;
+use Lsr\Lg\Results\AbstractResultsParser;
+use Lsr\Lg\Results\Enums\GameModeType;
 use Lsr\LgDomain\Db\DibiGameSnapshots;
 use Lsr\LgDomain\Game\System;
 use Lsr\LgDomain\Migration\NoLegacyModeMapping;
@@ -41,15 +47,12 @@ use Lsr\LgDomain\Mode\SettingsSnapshot;
 use Lsr\Orm\ModelRepository;
 use Lsr\Roadrunner\Tasks\TaskProducer;
 use Nette\Caching\Cache as NetteCache;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Redis;
 use ReflectionProperty;
 use RuntimeException;
-use Symfony\Component\Lock\Exception\LockConflictedException;
-use Symfony\Component\Lock\Key;
-use Symfony\Component\Lock\LockFactory;
-use Symfony\Component\Lock\PersistingStoreInterface;
 use Tests\Support\Unified\StoredGames;
 
 /**
@@ -64,6 +67,7 @@ final class UnifiedImportTest extends TestCase
     private const string GOLDEN = __DIR__ . '/../Golden/games';
     /** Five players of two teams. */
     private const string TEAM = self::GOLDEN . '/evo5-0504006-0616_archive-3-team-tma.game';
+    private const string TEAM_EVO6 = 'evo6-0602022-0009-new-team-play.game';
     /** The services that hold the switch, made again when it is turned. */
     private const array SWITCHED = [
         UnifiedGamesSwitch::class,
@@ -322,7 +326,7 @@ final class UnifiedImportTest extends TestCase
         $lost = (string) preg_replace('/^(HITS\{\d+,\d+),\d+,/m', '$1,', $lost);
         // And then the console forgets the pack altogether
         $gone = (string) preg_replace('/^PACKZ?\{3,[^\r\n]*\R/m', '', $lost);
-        $sequence = [[$complete, false], [$lost, false], [$lost . "\n", true], [$gone, true]];
+        $sequence = [[$complete, false], [$lost, false], [$lost . "\n", true], [$lost . "\n\n", false], [$gone, true]];
 
         // Both runs write their own files: with one time of writing for their `file_time` to agree
         $written = time() - 60;
@@ -350,59 +354,154 @@ final class UnifiedImportTest extends TestCase
             $unified[] = [$event, StoredGames::all()];
         }
 
-        self::assertSame(['imported', 'players-missing', 'imported', 'imported'], array_column($unified, 0));
+        self::assertSame(['imported', 'players-missing', 'imported', 'imported', 'imported'], array_column($unified, 0));
         foreach ($unified as $step => [$event, $games]) {
             self::assertSame($legacy[$step][0], $event);
             self::assertSame([], StoredGames::differences(self::approved($legacy[$step][1], $games), $games), 'Step ' . $step);
         }
-        $player = array_values($unified[3][1])[0]['players'][3];
+        $player = array_values($unified[4][1])[0]['players'][3];
         self::assertSame(0, $player['score']);
     }
 
     #[Test]
-    public function an_import_that_waited_for_another_one_finds_the_game_that_one_stored(): void {
+    public function an_import_gives_up_without_writing_while_another_one_holds_the_games(): void {
+        $file = $this->file((string) file_get_contents(self::TEAM));
+        // Another worker, on its own connection, is storing a game
+        $other = new Connection(DB::getConnection()->connection->getConfig());
+        $lock = 'CONCAT(DATABASE(), %s)';
+        self::assertSame(1, (int) $other->query('SELECT GET_LOCK(' . $lock . ', 0)', ':unified-game-import')->fetchSingle());
+        try {
+            $container = App::getContainer();
+            $import = $container->createInstance(UnifiedImport::class, [
+                'logger'          => App::getService('domainImport.logger'),
+                'mappingFile'     => '',
+                'lockWaitSeconds' => 1,
+            ]);
+            $importer = $container->createInstance(ResultFileImporter::class, ['unifiedImport' => $import]);
+
+            $this->import($file, ResultFileImportStatus::FAILED, importer: $importer);
+            self::assertSame([], StoredGames::all());
+
+            // A worker that dies frees the games with its connection
+            $other->disconnect();
+            $this->import($this->file((string) file_get_contents(self::TEAM) . "\n"), importer: $importer);
+            self::assertCount(1, StoredGames::all());
+        } finally {
+            $other->disconnect();
+        }
+    }
+
+    #[Test]
+    public function a_file_that_gives_another_start_finds_its_game(): void {
         $content = (string) file_get_contents(self::TEAM);
-        $file = $this->file($content);
-        // Another worker holds the games: it stores the same game from its own copy of the file, then lets go.
-        $other = $this->dir . '/0002.game';
-        file_put_contents($other, $content);
-        $store = new class (function () use ($other): void {
-            $this->import($other);
-        }) implements PersistingStoreInterface {
-            private bool $held = true;
+        $at = static fn (int $seconds): string => (string) preg_replace_callback(
+            '/^(TIMING\{(\d+),[^,]+,[^,]+,\s*)(\d+)/m',
+            static fn (array $match): string => $match[1] . date('YmdHis', (int) strtotime($match[3]) + $seconds * (int) $match[2]),
+            $content,
+        );
+        self::assertNotSame($content, $at(1));
+        // Stored with the start of play, the file then gives the time the start was pressed, `timing.before` earlier
+        $this->import($this->file($content));
+        $first = $this->stored();
+        $this->import($this->file($at(-1)));
+        self::assertEquals($first, $this->stored());
 
-            public function __construct(private readonly Closure $other) {
-            }
+        // Read again for the game, a file whose start the lookup by start cannot know is still that game
+        $service = App::getContainer()->getByType(ImportService::class);
+        $game = $service->findGame($first['code']);
+        self::assertNotNull($game);
+        $this->file($at(-200));
+        self::assertInstanceOf(SuccessResponse::class, $service->importGame($game, $this->dir));
+        self::assertEquals($first, $this->stored());
+    }
 
-            public function save(Key $key): void {
-                if ($this->held) {
-                    $this->held = false;
-                    ($this->other)();
-                    throw new LockConflictedException();
-                }
-            }
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function teamGames(): iterable {
+        yield 'EVO-5' => [self::GOLDEN . '/evo5-0504011-0031_archive-1-team-deathmachbm.game'];
+        yield 'EVO-6' => [self::GOLDEN . '/' . self::TEAM_EVO6];
+    }
 
-            public function delete(Key $key): void {
-            }
+    #[Test]
+    #[DataProvider('teamGames')]
+    public function a_file_written_again_takes_its_scores_as_the_mode_set_by_hand_counts_them(string $fixture): void {
+        $content = (string) file_get_contents($fixture);
+        $system = str_contains($content, 'EVO-6 MAXX') ? 'evo6' : 'evo5';
+        $file = $this->dir . '/' . ($system === 'evo6' ? 'evo6-0001.game' : '0001.game');
+        file_put_contents($file, $content);
+        $this->import($file);
+        $id = $this->stored()['id'];
+        $imported = array_values(StoredGames::all())[0];
+        $solo = (int) DB::select('game_modes', 'id_mode')->where('name = %s', 'Deathmatch')->where('type = %s', 'SOLO')->fetchSingle(false);
 
-            public function exists(Key $key): bool {
-                return false;
-            }
+        // What the legacy change to that mode gives the game of this file
+        $this->unified(false);
+        $legacy = App::getService('result.parser.' . $system);
+        self::assertInstanceOf(AbstractResultsParser::class, $legacy);
+        $legacy->setFile($file);
+        $game = $legacy->parse();
+        self::assertInstanceOf(LaserMaxxGame::class, $game);
+        $game->mode = GameModeFactory::getById($solo, ['system' => $system]);
+        $game->gameType = GameModeType::SOLO;
+        $game->dropScoreBonus();
+        $game->recalculateScores();
+        $expected = [];
+        foreach ($game->players->getAll() as $player) {
+            $expected[(int) $player->vest] = $player->score;
+        }
+        ksort($expected);
+        $this->unified(true);
+        self::assertNotSame(array_column($imported['players'], 'score'), array_values($expected), 'The mode changes the scores');
 
-            public function putOffExpiration(Key $key, float $ttl): void {
-            }
-        };
-        $container = App::getContainer();
-        $import = $container->createInstance(UnifiedImport::class, [
-            'locks'       => new LockFactory($store),
-            'logger'      => App::getService('domainImport.logger'),
-            'mappingFile' => '',
-        ]);
-        $importer = $container->createInstance(ResultFileImporter::class, ['unifiedImport' => $import]);
+        // The change by hand, then the console writes the file again
+        DB::update('games', ['game_type' => 'SOLO'], ['id = %i', $id]);
+        App::getServiceByType(DibiModeNumbers::class)?->store([$id => $solo]);
+        self::clearCaches();
+        file_put_contents($file, $content . "\n");
+        $this->import($file);
 
-        $this->import($file, importer: $importer);
+        $again = array_values(StoredGames::all())[0];
+        self::assertSame(['SOLO', $solo], [$again['game_type'], $again['mode_number']]);
+        $scores = array_map(static fn (array $player): int => $player['score'], $again['players']);
+        self::assertSame($expected, $scores);
+        self::assertSame(array_column($imported['players'], 'hitsOn'), array_column($again['players'], 'hitsOn'));
+    }
 
-        self::assertCount(1, StoredGames::all());
+    #[Test]
+    public function a_table_keeps_its_game_when_the_application_starts_again(): void {
+        DB::insert('tables', ['name' => 'Unified', 'grid_col' => 1, 'grid_row' => 1]);
+        $table = DB::getInsertId();
+        $this->import($this->file($this->loaded(['table' => $table])));
+
+        self::assertTrue(TableGameLinkSync::install());
+
+        self::assertSame($table, array_values(StoredGames::all())[0]['table']);
+    }
+
+    #[Test]
+    public function a_stored_game_waits_in_the_outbox_until_something_can_send_it(): void {
+        $config = App::getServiceByType(Config::class);
+        self::assertInstanceOf(Config::class, $config);
+        $property = new ReflectionProperty(Config::class, 'config');
+        $values = $property->getValue($config);
+        $on = $values;
+        $on['ENV']['LIGA_OUTBOX'] = 'true';
+        $property->setValue($config, $on);
+        DB::delete(OutboxRepository::TABLE, ['1 = 1']);
+        try {
+            $this->import($this->file((string) file_get_contents(self::TEAM)));
+            $delivery = App::getContainer()->createInstance(OutboxDelivery::class);
+
+            self::assertSame(0, $delivery->deliver(10));
+
+            self::assertSame(
+                [$this->stored()['code']],
+                array_values(DB::select(OutboxRepository::TABLE, '[entity]')->fetchPairs(cache: false)),
+            );
+        } finally {
+            $property->setValue($config, $values);
+        }
     }
 
     #[Test]
@@ -453,7 +552,22 @@ final class UnifiedImportTest extends TestCase
         self::assertEquals($snapshot, $record->snapshot);
         self::assertSame('lives', $record->differences[0]->key ?? null);
         self::assertSame('tma-team', array_values(StoredGames::all())[0]['mode_code']);
-        self::assertNull(App::getServiceByType(DibiLoadSnapshots::class)?->find('x-' . $loadTime));
+
+        // A second game of the same load, a minute later
+        $second = (string) preg_replace_callback(
+            '/^(TIMING\{[^,]+,[^,]+,[^,]+,\s*)(\d+)/m',
+            static fn (array $match): string => $match[1] . date('YmdHis', (int) strtotime($match[2]) + 60),
+            $this->loaded([]),
+        );
+        $this->import($this->file($second));
+
+        self::assertSame(
+            [['tma-team', false], ['tma-team', false]],
+            array_map(
+                static fn (array $stored): array => [$stored['mode_code'], $stored['snapshot']['manual']],
+                array_values(StoredGames::all()),
+            ),
+        );
     }
 
     /**

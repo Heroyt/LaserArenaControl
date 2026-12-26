@@ -126,7 +126,9 @@ final class GameTimelinesTest extends TestCase
     }
 
     #[Test]
-    public function the_events_of_a_game_are_its_timeline_however_often_it_is_imported(): void {
+    #[DataProvider('tables')]
+    public function the_events_of_a_game_are_its_timeline_however_often_it_is_imported(bool $unified): void {
+        $this->unified($unified);
         $first = [
             $this->phase('playing', '15:41:39'),
             $this->pods('15:41:40'),

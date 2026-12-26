@@ -71,7 +71,7 @@ const command = {
             setTimeout(() => {
                 status.value = 'PLAYING';
                 busy.value = undefined;
-            }, 150);
+            }, 1000);
         };
         return () =>
             h('div', { style: { inlineSize: '40rem', maxInlineSize: '100%' } }, [

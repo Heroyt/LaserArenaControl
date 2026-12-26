@@ -300,6 +300,11 @@ msgid "Senzory"
 msgstr "Датчики"
 
 #: texts/catalog/packs.neon
+msgctxt "packs.playableReason"
+msgid "Ručně označená jako hratelná."
+msgstr "Позначено вручну як придатний для гри."
+
+#: texts/catalog/packs.neon
 msgctxt "packs.repair.at"
 msgid "Kdy"
 msgstr "Коли"
@@ -335,6 +340,21 @@ msgid "Opraveno"
 msgstr "Відремонтовано"
 
 #: texts/catalog/packs.neon
+msgctxt "packs.saved.message"
+msgid "%{name}: nový stav je uložený."
+msgstr "%{name}: новий стан збережено."
+
+#: texts/catalog/packs.neon
+msgctxt "packs.saved.title"
+msgid "Stav uložen"
+msgstr "Стан збережено"
+
+#: texts/catalog/packs.neon
+msgctxt "packs.systems"
+msgid "Systém"
+msgstr "Система"
+
+#: texts/catalog/packs.neon
 msgctxt "packs.thresholds.charge"
 msgid "Nabít před hrou při úrovni nejvýše"
 msgstr "Заряджати перед грою при рівні не вище"
@@ -363,6 +383,11 @@ msgstr "Зберегти"
 msgctxt "packs.title"
 msgid "Stav vest"
 msgstr "Стан жилетів"
+
+#: texts/catalog/packs.neon
+msgctxt "packs.undo"
+msgid "Vrátit"
+msgstr "Скасувати"
 
 #: texts/catalog/packs.neon
 msgctxt "packs.vest"
@@ -423,6 +448,11 @@ msgstr "Перезапуск може зайняти деякий час."
 msgctxt "shell.restart.title"
 msgid "Systém se restartuje"
 msgstr "Перезавантаження системи"
+
+#: texts/catalog/shell.neon
+msgctxt "shell.skip"
+msgid "Přejít na obsah"
+msgstr "Перейти до вмісту"
 
 #: texts/catalog/shell.neon
 msgctxt "shell.theme.toDark"

@@ -51,3 +51,9 @@ packs:
 		sensors: 'Senzory'
 		gun: 'Zbraň / optika'
 		other: 'Jiné'
+	systems: 'Systém'
+	undo: 'Vrátit'
+	saved:
+		title: 'Stav uložen'
+		message: '%{name}: nový stav je uložený.'
+	playableReason: 'Ručně označená jako hratelná.'

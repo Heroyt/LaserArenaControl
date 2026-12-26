@@ -505,6 +505,8 @@ readonly class ImportResultFileCommandHandler implements CommandHandlerInterface
             $this->finalizer->finalize([$result->game], $logger);
             // Last: the screens and the results do not wait for the events, and a game without them is a normal game
             $this->timelines?->attach($result->game, $command->path, $command->system);
+            // The pack overviews read the lost results and the drop-outs: both are stored now.
+            $this->packs?->announce();
 
             return new ImportResultFileCommandResult(
                 $command->path,

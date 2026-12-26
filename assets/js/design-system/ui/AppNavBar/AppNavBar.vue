@@ -19,7 +19,7 @@ const sync = () => {
     expanded.value = null;
 };
 onMounted(() => {
-    media = window.matchMedia('(width >= 62rem)');
+    media = window.matchMedia('(width >= 75rem)');
     sync();
     media.addEventListener('change', sync);
 });

@@ -17,3 +17,4 @@ shell:
 		server: 'Server nahlásil chybu (%{status}). Zkuste to znovu, a pokud potíže trvají, obnovte stránku.'
 		network: 'Server neodpovídá. Zkontrolujte připojení a zkuste to znovu.'
 		reload: 'Obnovit stránku'
+	skip: 'Přejít na obsah'

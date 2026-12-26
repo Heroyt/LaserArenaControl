@@ -3296,6 +3296,11 @@
                 "inertia.viteBuild"
             ]
         ],
+        "App\\Http\\Inertia\\VuePageController": [
+            [
+                "#App\\Http\\Controllers\\Settings\\Packs"
+            ]
+        ],
         "App\\Http\\Inertia\\VuePageMiddleware": [
             [
                 "inertia.middleware"

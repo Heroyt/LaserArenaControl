@@ -1,4 +1,4 @@
-/* AppBadge: a filled pill. data-tone ok | check | bad | out. */
+/* AppBadge: a filled pill. data-tone ok | check | bad | out | playable. */
 @layer reset, tokens, base, layout, components, utilities;
 
 @layer components {
@@ -14,7 +14,8 @@
         white-space: nowrap;
     }
 
-    .app-badge[data-tone='check'] {
+    .app-badge[data-tone='check'],
+    .app-badge[data-tone='playable'] {
         background: var(--warning);
         color: var(--color-black);
     }

@@ -16,6 +16,7 @@ use App\Models\GameGroup;
 use App\Models\PriceGroup;
 use App\Models\System;
 use App\Packs\PackBoard;
+use App\Services\EventService;
 use App\Services\FeatureConfig;
 use App\Services\LaserLiga\Outbox\LaserLigaOutbox;
 use Dibi\Exception;
@@ -39,6 +40,7 @@ class Settings extends Controller
         private readonly FeatureConfig   $featureConfig,
         private readonly LaserLigaOutbox $outbox,
         private readonly PackBoard       $packs,
+        private readonly EventService    $events,
     ) {
     }
 
@@ -119,6 +121,7 @@ class Settings extends Controller
      * @throws ValidationException
      */
     public function saveVests(Request $request): ResponseInterface {
+        $changed = false;
         try {
             $systems = System::getAll();
             /** @var array<numeric,numeric> $post */
@@ -151,10 +154,16 @@ class Settings extends Controller
                 $vest->gridRow = (int) ($info['row'] ?? $vest->gridRow);
                 $vest->save();
                 $vest->clearCache();
+                $changed = true;
             }
-        } catch (Exception $e) {
+            // Also what a missing vest or system throws, not only the database's errors (`Exception` here is Dibi's).
+        } catch (\Exception $e) {
             $request->passErrors[] = lang('Failed to save settings.', context: 'errors');
             $request->passErrors[] = $e->getMessage();
+        }
+        // The overviews of the other screens follow a vest's state, also of the ones saved before a later one failed.
+        if ($changed) {
+            $this->events->trigger('packs-changed', '');
         }
         if ($request->isAjax()) {
             return $this->respond(

@@ -15,10 +15,10 @@
         text-align: start;
     }
 
-    /* The column names stay in view while the list scrolls. */
+    /* The column names stay in view while the list scrolls: under the page's pinned header, where a page has one. */
     .app-pack-table thead th {
         position: sticky;
-        inset-block-start: 0;
+        inset-block-start: var(--pinned-header-size, 0);
         z-index: 1;
         background: var(--surface);
         padding-block: var(--space-xs);
@@ -35,11 +35,17 @@
         text-align: start;
     }
 
+    /* A control that gets the focus scrolls to below the column names, not under them. */
+    .app-pack-table tbody :is(a, button, input, select, textarea) {
+        scroll-margin-block-start: var(--_head-size, 0);
+    }
+
     .app-pack-table tbody tr {
         --_severity: var(--success);
     }
 
-    .app-pack-table tbody tr[data-severity='check'] {
+    .app-pack-table tbody tr[data-severity='check'],
+    .app-pack-table tbody tr[data-severity='playable'] {
         --_severity: var(--warning);
     }
 
@@ -114,7 +120,6 @@
         justify-content: flex-end;
         align-items: center;
         gap: var(--space-xs);
-        min-inline-size: 12.5rem;
     }
 
     /* The manual state on a line of its own, the buttons under it. */
@@ -163,6 +168,11 @@
 
         .app-pack-table .app-pack-table__actions {
             grid-column: 1 / -1;
+        }
+
+        /* A card has the width: the state and the button side by side, as today. */
+        .app-pack-table .app-pack-table__actions .app-select {
+            flex-basis: auto;
         }
 
         .app-pack-table__label {

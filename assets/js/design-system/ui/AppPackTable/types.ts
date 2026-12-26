@@ -3,7 +3,8 @@ export interface PackRow {
     id: number;
     num: number;
     type: 'vest' | 'gun';
-    severity: 'ok' | 'check' | 'bad' | 'out';
+    /** `playable`: the staff's word on a pack with nothing else to say. */
+    severity: 'ok' | 'check' | 'bad' | 'out' | 'playable';
     severityLabel: string;
     reasons: { text: string; hint: string }[];
     /** The staff's note of the vest's manual state. */

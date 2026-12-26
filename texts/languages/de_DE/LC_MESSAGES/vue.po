@@ -300,6 +300,11 @@ msgid "Senzory"
 msgstr "Sensoren"
 
 #: texts/catalog/packs.neon
+msgctxt "packs.playableReason"
+msgid "Ručně označená jako hratelná."
+msgstr "Manuell als spielbar markiert."
+
+#: texts/catalog/packs.neon
 msgctxt "packs.repair.at"
 msgid "Kdy"
 msgstr "Wann"
@@ -335,6 +340,21 @@ msgid "Opraveno"
 msgstr "Repariert"
 
 #: texts/catalog/packs.neon
+msgctxt "packs.saved.message"
+msgid "%{name}: nový stav je uložený."
+msgstr "%{name}: Der neue Status ist gespeichert."
+
+#: texts/catalog/packs.neon
+msgctxt "packs.saved.title"
+msgid "Stav uložen"
+msgstr "Status gespeichert"
+
+#: texts/catalog/packs.neon
+msgctxt "packs.systems"
+msgid "Systém"
+msgstr "System"
+
+#: texts/catalog/packs.neon
 msgctxt "packs.thresholds.charge"
 msgid "Nabít před hrou při úrovni nejvýše"
 msgstr "Vor dem Spiel laden bei Stand bis"
@@ -363,6 +383,11 @@ msgstr "Speichern"
 msgctxt "packs.title"
 msgid "Stav vest"
 msgstr "Westenstatus"
+
+#: texts/catalog/packs.neon
+msgctxt "packs.undo"
+msgid "Vrátit"
+msgstr "Rückgängig"
 
 #: texts/catalog/packs.neon
 msgctxt "packs.vest"
@@ -423,6 +448,11 @@ msgstr "Der Neustart kann einige Zeit dauern."
 msgctxt "shell.restart.title"
 msgid "Systém se restartuje"
 msgstr "System wird neu gestartet"
+
+#: texts/catalog/shell.neon
+msgctxt "shell.skip"
+msgid "Přejít na obsah"
+msgstr "Zum Inhalt springen"
 
 #: texts/catalog/shell.neon
 msgctxt "shell.theme.toDark"

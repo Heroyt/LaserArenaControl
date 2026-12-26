@@ -19,11 +19,15 @@
     <meta name="theme-color" content="#192029">
     <meta name="mobile-web-app-capable" content="yes">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet"
+    {* Not in the way: the app's script would wait for this stylesheet, and the page is blank until the script has run. *}
+    <link rel="stylesheet" media="print" onload="this.media='all'"
           href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap">
     <link rel="stylesheet" href="/dist/fontawesome.css?v={\App\Core\App::getInstance()->getCacheVersion()}">
     <link rel="stylesheet" href="/dist/theme.css?v={\App\DataObjects\Theme::getCssVersion()}">
     {asset viteAsset('assets/css/app.css')}
+    {var $preloads = vitePreloads($inertiaPage['component'], $shell['locale'])}
+    <link n:foreach="$preloads['styles'] as $href" rel="stylesheet" href="{$href}">
+    <link n:foreach="$preloads['modules'] as $href" rel="modulepreload" href="{$href}">
     <title data-inertia="">{$shell['appName']}</title>
     {$inertiaHead|noescape}
 </head>

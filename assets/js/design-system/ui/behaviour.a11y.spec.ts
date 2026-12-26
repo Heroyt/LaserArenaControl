@@ -438,3 +438,109 @@ test.describe('a picker alone by touch', () => {
         expect(segment.width).toBeGreaterThanOrEqual(44);
     });
 });
+
+// The row's edge shifts the open overlay, so part of another team lies on the collapsed place. Moving there and pressing is a
+// choice, at once; only a press without moving is not.
+test.describe('AppPlayerRow › a shifted team picker', () => {
+    const cases = ['459-0', '459-5', '459-none'];
+
+    /** Where each other team can be pressed: the middle of its segment, and its part of the collapsed place where it has one. */
+    const choose = async (page: Page, press: (at: { x: number; y: number }, to: { x: number; y: number }) => Promise<void>) => {
+        await openStory(page, 'lac-chování--vyber-tymu');
+        const frame = () => page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+        let strips = 0;
+        for (const id of cases) {
+            const picker = page.locator(`[data-row="${id}"] .app-team-picker`);
+            const chosen = () => picker.evaluate((element) => element.querySelector<HTMLInputElement>('input:checked')?.value ?? 'none');
+            const before = await chosen();
+            for (const team of ['0', '1', '2', '3', '4', '5'].filter((one) => one !== before)) {
+                for (const where of ['middle', 'place'] as const) {
+                    await page.getByRole('button', { name: 'Znovu' }).click();
+                    await frame();
+                    await picker.scrollIntoViewIfNeeded();
+                    const spot = (await picker.boundingBox())!;
+                    const at = { x: spot.x + spot.width / 2, y: spot.y + spot.height / 2 };
+                    // The open place of the segment is known only when open: measured by the press itself.
+                    await press(at, at);
+                    await frame();
+                    const segment = (await picker.locator(`label:has(input[value="${team}"])`).boundingBox())!;
+                    const left = Math.max(segment.x, spot.x);
+                    const right = Math.min(segment.x + segment.width, spot.x + spot.width);
+                    const to = { x: segment.x + segment.width / 2, y: at.y };
+                    // The segment already under the pointer when it opened is not one it moved to.
+                    if (at.x >= segment.x && at.x <= segment.x + segment.width) continue;
+                    if (where === 'place') {
+                        if (right - left < 3) continue;
+                        to.x = (left + right) / 2;
+                        strips++;
+                    }
+                    await press(at, to);
+                    await expect.poll(chosen, { message: `${id} → ${team} on the ${where}` }).toBe(team);
+                }
+            }
+        }
+        // The cases are about shifted overlays: without a part on the collapsed place this would test nothing.
+        expect(strips).toBeGreaterThan(0);
+    };
+
+    test('by mouse, moving onto another team and clicking chooses it', async ({ page }) => {
+        await choose(page, async (at, to) => {
+            if (at === to) {
+                await page.mouse.move(0, 0);
+                await page.mouse.move(at.x, at.y);
+            } else {
+                await page.mouse.move(to.x, to.y, { steps: 4 });
+                await page.mouse.down();
+                await page.mouse.up();
+            }
+        });
+    });
+
+    test.describe('by touch', () => {
+        test.use({ viewport: { width: 810, height: 1080 }, hasTouch: true, isMobile: true });
+
+        test('a tap on another team chooses it at once', async ({ page }) => {
+            await choose(page, async (at, to) => {
+                if (at === to) await page.touchscreen.tap(0, 0);
+                await page.touchscreen.tap(to.x, to.y);
+            });
+        });
+    });
+});
+
+test('NotificationStack › an error of a console command is shown and read out', async ({ page }) => {
+    await page.route('**/control/**', (route) =>
+        route.request().url().includes('/loadSafe/')
+            ? route.fulfill({ status: 500, json: { title: 'Konzole neodpovídá' } })
+            : route.fulfill({ json: { values: { status: 'STANDBY' } } }),
+    );
+    await openStory(page, 'lac-chování--chyba-konzole');
+    await page.getByRole('button', { name: 'Nahrát' }).click();
+    await expect(page.locator('.app-toast')).toContainText('Konzole neodpovídá');
+    await expect(page.locator('#app-announcer-alert')).toContainText('Konzole neodpovídá');
+});
+
+test('AppTeamPicker › after the keyboard opened it, a first click anywhere on the collapsed place leaves the team', async ({ page }) => {
+    await openStory(page, 'lac-chování--vyber-tymu');
+    const frame = () => page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+    for (const id of ['459-0', '459-none', '459-5', '550-0']) {
+        const picker = page.locator(`[data-row="${id}"] .app-team-picker`);
+        const chosen = () => picker.evaluate((element) => element.querySelector<HTMLInputElement>('input:checked')?.value ?? 'none');
+        const before = await chosen();
+        // The place from one edge to the other: where the row's edge shifted the overlay, another team lies on part of it.
+        for (const part of [0.05, 0.5, 0.95]) {
+            await page.getByRole('button', { name: 'Znovu' }).click();
+            await page.mouse.move(0, 0);
+            await picker.scrollIntoViewIfNeeded();
+            const spot = (await picker.boundingBox())!;
+            await page.locator(`[data-row="${id}"] .app-player-row__search`).focus();
+            await pressTab(page);
+            await expect(picker).toHaveAttribute('data-open', 'true');
+            await frame();
+            await page.mouse.click(spot.x + spot.width * part, spot.y + spot.height / 2);
+            await frame();
+            expect(await chosen(), `${id} at ${part}`).toBe(before);
+            await page.locator('body').click({ position: { x: 1, y: 1 } });
+        }
+    }
+});

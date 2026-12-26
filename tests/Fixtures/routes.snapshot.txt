@@ -71,7 +71,7 @@ GET     /settings/modes/{id}/settings -> App\Http\Controllers\Settings\Modes::mo
 GET     /settings/modes/{id}/variations -> App\Http\Controllers\Settings\Modes::modeVariations [] name=
 GET     /settings/modes/{system} -> App\Http\Controllers\Settings\Modes::modes [] name=settings-modes-system
 GET     /settings/music -> App\Http\Controllers\Settings\Music::show [] name=settings-music
-GET     /settings/packs -> App\Http\Controllers\Settings\Packs::show [] name=settings-packs
+GET     /settings/packs -> App\Http\Controllers\Settings\Packs::show [App\Http\Inertia\VuePageMiddleware] name=settings-packs
 GET     /settings/print -> App\Http\Controllers\Settings\PrintSettings::show [] name=settings-print
 GET     /settings/systems -> App\Http\Controllers\Settings\SystemsSettings::show [] name=settings-systems
 GET     /settings/tables -> App\Arena\Tables\Controllers\SettingsController::tables [] name=settings-tables

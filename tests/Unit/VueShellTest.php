@@ -63,6 +63,20 @@ final class VueShellTest extends TestCase
     }
 
     #[Test]
+    public function the_page_and_its_texts_are_fetched_with_the_shell_not_after_the_app_ran(): void {
+        $html = $this->page(['shell' => ['locale' => 'de_DE'] + self::SHELL]);
+
+        foreach (['games-OLD.js', 'shared-OLD.js', 'texts-de-OLD.js'] as $module) {
+            self::assertStringContainsString('<link rel="modulepreload" href="/dist/vite/' . $module . '">', $html);
+        }
+        foreach (['games.css', 'shared.css'] as $style) {
+            self::assertStringContainsString('<link rel="stylesheet" href="/dist/vite/' . $style . '">', $html);
+        }
+        self::assertStringNotContainsString('texts-fr', $html);
+        self::assertStringNotContainsString('other.js', $html);
+    }
+
+    #[Test]
     public function a_rebuild_in_progress_leaves_the_last_build_served(): void {
         $before = self::data($this->page())['version'];
 
@@ -128,8 +142,13 @@ final class VueShellTest extends TestCase
         FileSystem::write(
             $this->build . '/.vite/manifest.json',
             json_encode([
-                'assets/js/app.ts'   => ['file' => $file, 'isEntry' => true],
-                'assets/css/app.css' => ['file' => 'app.css', 'isEntry' => true],
+                'assets/js/app.ts'            => ['file' => $file, 'isEntry' => true],
+                'assets/css/app.css'          => ['file' => 'app.css', 'isEntry' => true],
+                'assets/js/pages/Games.vue'   => ['file' => 'games-OLD.js', 'imports' => ['_shared.js'], 'css' => ['games.css']],
+                'assets/js/pages/Other.vue'   => ['file' => 'other.js'],
+                '_shared.js'                  => ['file' => 'shared-OLD.js', 'css' => ['shared.css']],
+                'temp/texts/texts/a.de_DE.ts' => ['file' => 'texts-de-OLD.js'],
+                'temp/texts/texts/a.fr_FR.ts' => ['file' => 'texts-fr.js'],
             ], JSON_THROW_ON_ERROR),
         );
     }

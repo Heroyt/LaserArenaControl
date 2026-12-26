@@ -180,7 +180,7 @@ transport) reads `GET /api/live/{system id}`, at once when the hub pushes an upd
   result file without results (nobody shot) (`LiveEventIntake::resultsImported()`, by the file name and the start of the game). On a gate of more than one system, another game
   loaded or running goes before an ended one that still waits. The intake triggers `gate-reload` when a game
   starts to be played. The imported result of the game is recognised by the file name the events carry.
-- **Operator panel** on the control page (`templates/pages/new-game/helpers/livePanel.latte`, `assets/js/pages/newGame/livePanel.ts`): the
+- **Operator panel** on the control page (`assets/js/design-system/ui/AppLivePanel/`, `assets/js/new-game/useLivePanel.ts`): the
   connection state of the system's agent (`GET /api/agents`), phase, clock, ranking and the lost, dropped and merged event counters. It
   starts polling only for a system that has an agent and folds its body away while no game is in the arena.
 

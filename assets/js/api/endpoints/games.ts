@@ -16,20 +16,11 @@ export type LoadedGameResponse = {
     game: GameData
 }
 
-export type LastGamesResponse = GameData[];
 
 export type LoadGameResponse = { message: string, detail: string|null, values: {mode: string, music: number|null, group: number|'new'|null, groupName: string|null} };
 
-export async function sendLoadGame(system: string | number, data: FormData): Promise<LoadGameResponse> {
-	return fetchPost(`/api/game/load/${system}`, data, {'Accept': 'application/json'});
-}
-
 export async function getLoadedGame(): Promise<LoadedGameResponse> {
 	return fetchGet('/api/game/loaded', null, {'Accept': 'application/json'});
-}
-
-export async function getLastGames(limit: number = 10, orderBy: string = 'start', desc: boolean = true, excludeFinished: boolean = true, expand: boolean = true): Promise<LastGamesResponse> {
-	return fetchGet('/api/games', {limit, orderBy, desc, excludeFinished, expand}, {'Accept': 'application/json'});
 }
 
 export async function getGameHighlights(code: string): Promise<Highlight[]> {

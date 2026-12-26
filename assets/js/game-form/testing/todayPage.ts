@@ -1,6 +1,6 @@
 /**
- * Today's new game page for the parity tests: the DOM of `templates/pages/new-game` and `components/new-game` for a
- * catalog, run by today's own classes (`game/game.ts`, `pages/newGame/validate.ts`).
+ * The old Latte new game page for the parity tests: its DOM (written from its templates, removed with the Vue page) for
+ * a catalog, run by the old page's own classes (`game/game.ts`, `pages/newGame/validate.ts`, still `/public`'s).
  *
  * They are loaded with `import.meta.glob`, so the strict type check of the Vue code does not follow them.
  */

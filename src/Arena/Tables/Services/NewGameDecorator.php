@@ -30,31 +30,14 @@ class NewGameDecorator implements ControllerDecoratorInterface
         };
     }
 
+    /** The tables of the page's plan and select, by number then name. */
     public function decorateShow(): void {
         $this->controller->params->tables = Table::getAll();
-        $this->controller->params->tablesCols = 1;
-        $this->controller->params->tablesRows = 1;
-        foreach ($this->controller->params->tables as $table) {
-            $endCol = $table->grid->col + $table->grid->width - 1;
-            if ($this->controller->params->tablesCols < $endCol) {
-                $this->controller->params->tablesCols = $endCol;
-            }
-            $endRow = $table->grid->row + $table->grid->height - 1;
-            if ($this->controller->params->tablesRows < $endRow) {
-                $this->controller->params->tablesRows = $endRow;
-            }
-        }
         usort($this->controller->params->tables, static function (Table $tableA, Table $tableB) {
             if (is_numeric($tableA->name) && is_numeric($tableB->name)) {
                 return (int)$tableA->name - (int)$tableB->name;
             }
             return strcmp($tableA->name, $tableB->name);
         });
-        $this->controller->params->addJs[] = 'modules/tables/newGame.js';
-        $this->controller->params->addCss[] = 'modules/tables/newGame.css';
-
-        $this->controller->hookedTemplates->import[] = TEMPLATE_DIR . 'arena/tables/newGame.latte';
-        $this->controller->hookedTemplates->offcanvas[] = 'tablesOffcanvas';
-        $this->controller->hookedTemplates->vestsControl[] = 'tablesVests';
     }
 }

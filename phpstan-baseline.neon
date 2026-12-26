@@ -115,18 +115,6 @@ parameters:
 			path: src/Arena/Tables/Services/NewGameDecorator.php
 
 		-
-			rawMessage: Access to an undefined property App\Http\Templates\NewGame\NewGameParams::$tablesCols.
-			identifier: property.notFound
-			count: 1
-			path: src/Arena/Tables/Services/NewGameDecorator.php
-
-		-
-			rawMessage: Access to an undefined property App\Http\Templates\NewGame\NewGameParams::$tablesRows.
-			identifier: property.notFound
-			count: 1
-			path: src/Arena/Tables/Services/NewGameDecorator.php
-
-		-
 			rawMessage: 'Property App\Arena\Tables\Services\NewGameDecorator::$controller (App\Http\Controllers\NewGame) does not accept Lsr\Interfaces\ControllerInterface.'
 			identifier: assign.propertyType
 			count: 1

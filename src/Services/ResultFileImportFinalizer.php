@@ -70,15 +70,18 @@ readonly class ResultFileImportFinalizer
 
         $key = $game::SYSTEM . '-' . $event;
         $storedGame = $this->gameStateStorage->get($key);
-        if (
-            $storedGame instanceof Game
-            && $this->getUnfinishedGameTimestamp($storedGame, $event) > $this->getUnfinishedGameTimestamp($game, $event)
-        ) {
+        // A game of the unified tables the gate loaded again is stored by its code and load time (GateGames::reference())
+        $storedAt = match (true) {
+            $storedGame instanceof Game => $this->getUnfinishedGameTimestamp($storedGame, $event),
+            is_array($storedGame) && is_int($storedGame['loaded'] ?? null) => $storedGame['loaded'],
+            default => null,
+        };
+        if ($storedAt !== null && $storedAt > $this->getUnfinishedGameTimestamp($game, $event)) {
             $logger->debug(
                 'Keeping newer unfinished game state.',
                 [
                     'key' => $key,
-                    'storedGame' => $storedGame->resultsFile,
+                    'storedGame' => $storedGame instanceof Game ? $storedGame->resultsFile : $storedGame,
                     'game' => $game->resultsFile,
                 ],
             );

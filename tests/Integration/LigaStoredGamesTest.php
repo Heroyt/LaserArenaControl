@@ -142,6 +142,30 @@ final class LigaStoredGamesTest extends TestCase
     }
 
     #[Test]
+    public function a_game_waiting_in_the_outbox_since_before_the_migration_is_sent(): void {
+        $this->switchOutboxOn();
+        $code = $this->world()->code('evo5');
+        // Before the migration again: the row is queued while the game is in the legacy tables only
+        DB::getConnection()->rollback();
+        DB::getConnection()->begin();
+        LigaPayloadWorld::forget();
+        DB::delete(OutboxRepository::TABLE, ['1 = 1']);
+        $outbox = App::getServiceByType(LaserLigaOutbox::class);
+        self::assertNotNull($outbox);
+        DB::getConnection()->transaction(static fn (): bool => $outbox->enqueueGame($code) === null);
+        DB::update(OutboxRepository::TABLE, ['next_attempt_at' => '2026-01-01 00:00:00'], ['1 = 1']);
+        LigaPayloadWorld::migrate();
+        $delivery = App::getServiceByType(OutboxDelivery::class);
+        self::assertNotNull($delivery);
+
+        self::assertSame(1, $delivery->deliver());
+
+        self::assertSame(['evo5'], $this->sent());
+        self::assertNotNull($this->syncedAt('evo5'));
+        self::assertSame([], $this->attempts());
+    }
+
+    #[Test]
     public function a_game_sent_again_counts_as_unsent_until_liga_took_it(): void {
         self::assertSame(2, SyncService::syncGames(5));
         $this->stub->requests();

@@ -231,14 +231,16 @@ final class UnifiedImportTest extends TestCase
 
     #[Test]
     public function a_file_written_again_updates_its_game_and_keeps_the_mode_and_group_the_staff_set(): void {
-        $file = $this->file((string) file_get_contents(self::TEAM));
+        // One time of writing: a second passing between the writes would change the stored file time
+        $written = time() - 60;
+        $file = $this->file((string) file_get_contents(self::TEAM), $written);
         $this->import($file);
         $first = $this->stored();
         $all = StoredGames::all();
         $imported = array_values($all)[0];
         self::assertSame('TEAM', $imported['game_type']);
 
-        $this->import($this->file((string) file_get_contents(self::TEAM) . "\n"));
+        $this->import($this->file((string) file_get_contents(self::TEAM) . "\n", $written));
         self::assertEquals($first, $this->stored());
         self::assertSame($all, StoredGames::all());
 
@@ -252,7 +254,7 @@ final class UnifiedImportTest extends TestCase
         App::getServiceByType(DibiModeNumbers::class)?->store([(int) $first['id'] => $solo]);
         self::clearCaches();
 
-        $this->import($this->file((string) file_get_contents(self::TEAM) . "\n\n"));
+        $this->import($this->file((string) file_get_contents(self::TEAM) . "\n\n", $written));
 
         self::assertEquals($first, $this->stored());
         $again = array_values(StoredGames::all())[0];
@@ -267,19 +269,20 @@ final class UnifiedImportTest extends TestCase
 
         DB::update('games', ['group_id' => null], ['id = %i', $first['id']]);
         self::clearCaches();
-        $this->import($this->file((string) file_get_contents(self::TEAM) . "\n\n\n"));
+        $this->import($this->file((string) file_get_contents(self::TEAM) . "\n\n\n", $written));
         self::assertNull(array_values(StoredGames::all())[0]['group_id']);
     }
 
     #[Test]
     public function the_file_of_a_stored_game_is_read_again_by_its_code(): void {
-        $this->import($this->file((string) file_get_contents(self::TEAM)));
+        $written = time() - 60;
+        $this->import($this->file((string) file_get_contents(self::TEAM), $written));
         $code = $this->stored()['code'];
         $all = StoredGames::all();
         $service = App::getContainer()->getByType(ImportService::class);
         $game = $service->findGame($code);
         self::assertNotNull($game);
-        $this->file((string) file_get_contents(self::TEAM) . "\n");
+        $this->file((string) file_get_contents(self::TEAM) . "\n", $written);
 
         $response = $service->importGame($game, $this->dir);
 
@@ -669,6 +672,8 @@ final class UnifiedImportTest extends TestCase
         assert($cache instanceof Cache);
         $cache->clean([NetteCache::All => true]);
         ModelRepository::clearInstances();
+        // Holds the regression coefficients a test writes
+        Info::clearStaticCache();
     }
 
     /**

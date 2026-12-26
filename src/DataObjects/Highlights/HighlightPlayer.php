@@ -33,19 +33,28 @@ final readonly class HighlightPlayer
     }
 
     /**
-     * Of a highlight stored with a legacy player model whose class is gone: what can be read of the object.
+     * Of a highlight stored with a legacy player model whose class is gone: what can be read of the object. As in
+     * {@see self::of()}, the players it names are read without the ones they name: two who are each other's favourite
+     * point at each other.
      */
     public static function fromStored(object $player): ?self {
         $values = (array) $player;
-        if ( ! is_int($values['vest'] ?? null) || ! is_string($values['name'] ?? null)) {
-            return null;
-        }
-        $other = static fn (mixed $value): ?self => is_object($value) ? self::fromStored($value) : null;
-        return new self(
-            $values['vest'],
-            $values['name'],
-            $other($values['favouriteTarget'] ?? null),
-            $other($values['favouriteTargetOf'] ?? null),
+        $named = static function (mixed $value): ?self {
+            if ( ! is_object($value)) {
+                return null;
+            }
+            $values = (array) $value;
+            return self::fromValues($values['vest'] ?? null, $values['name'] ?? null);
+        };
+        return self::fromValues(
+            $values['vest'] ?? null,
+            $values['name'] ?? null,
+            $named($values['favouriteTarget'] ?? null),
+            $named($values['favouriteTargetOf'] ?? null),
         );
+    }
+
+    private static function fromValues(mixed $vest, mixed $name, ?self $target = null, ?self $targetOf = null): ?self {
+        return is_int($vest) && is_string($name) ? new self($vest, $name, $target, $targetOf) : null;
     }
 }

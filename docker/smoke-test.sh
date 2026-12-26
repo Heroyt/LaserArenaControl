@@ -16,7 +16,7 @@ PROJECT="lac-smoke-$$"
 dc() { docker compose -p "$PROJECT" -f docker-compose.ci.yml "$@"; }
 remove_stack() { dc down --timeout 0 --volumes --remove-orphans >/dev/null 2>&1; }
 
-[ $# -ge 2 ] || { sed -n '2,13p' "$0"; exit 2; }
+[ $# -ge 2 ] || { sed -n '/^set -eu$/q; 2,$p' "$0"; exit 2; }
 APP_IMAGE="$1"
 WEB_IMAGE="$2"
 DUMP="${3:-}"

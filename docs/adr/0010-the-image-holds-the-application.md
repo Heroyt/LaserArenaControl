@@ -44,5 +44,4 @@ to the images as a new stack beside the old one ([docker/README.md](../../docker
 ## Implementation status as of 2026-12-26
 
 `docker/Dockerfile`, `docker/production/`, `docker-compose.arena.yml`, `docker-compose.ci.yml`, `Jenkinsfile`.
-Gaps: publication is switched off (`deploy: []`), and until it is on no build builds the images; no arena runs the images
-yet (No issue).
+Publication is on for `next`. Gaps: no arena runs the images yet (No issue).

@@ -82,9 +82,8 @@ With `fastcgi_pass php:9000;` nginx keeps the address of the replaced container:
 
 ## Checking the images by hand
 
-Run `check-image.py` and `smoke-test.sh` **before the first publication and after every change of `docker/Dockerfile`**:
-Jenkins runs neither. While publishing is off, no build in Jenkins builds the images at all, so a change that breaks them
-shows only here.
+Run `check-image.py` and `smoke-test.sh` **after every change of `docker/Dockerfile`, before it is merged**: Jenkins
+runs neither, a pull request builds no image, and what a build of `next` publishes is public at once.
 
 ```bash
 docker build --target production -t lac:local -f docker/Dockerfile .
@@ -102,17 +101,21 @@ APP_IMAGE=lac:local WEB_IMAGE=lac-web:local docker compose -f docker-compose.ci.
 
 ## Publishing
 
-The `Jenkinsfile` publishes, on eSoul's shared `lsrPipeline`, to the public registry `rg.fr-par.scw.cloud/laser-arena`
-with the credential `laser-arena-registry` of the Jenkins job. It is **switched off**: `deploy: []`, so no build builds or
-pushes an image, and none uses that credential. Switched on it is one line, and versions come from Git tags on the commit:
+The `Jenkinsfile` publishes the images of `next`, on eSoul's shared `lsrPipeline`, to the public registry
+`rg.fr-par.scw.cloud/laser-arena` with the credential `laser-arena-registry` of the Jenkins job. It is one line, and
+versions come from Git tags on the commit:
 
 `deploy: [[branches: ['next'], tags: ['next']]]`
 
-- A build of `next` that changes more than documentation, or whose commit has a Git tag, then builds both images for
+**What was public once stays public:** anyone may have pulled an image, and deleting it does not take it back.
+`deploy: []` switches publishing off.
+
+- A build of `next` that changes more than documentation, or whose commit has a Git tag, builds both images for
   amd64 and arm64, pushes them under a `smoke-…` tag of its own and runs `docker-compose.ci.yml` with the pushed digests
   and its `http-smoke` checks. Pull requests build no image.
 - Only after green checks do `next` and every Git tag on the commit move onto exactly those images (stage `Release tags`).
-  A failed build moves none of them; its `smoke-…` tag stays in the registry.
+  A failed build moves none of them. **Nothing may ever refer to a `smoke-…` tag:** a nightly clean-up deletes them,
+  except the five newest per image, those younger than a day and whatever `next` or a version also carries.
 - Of several Git tags on one commit, the highest version is the one the application shows.
 - A later build of the same commit moves its tags, and the registry cannot forbid that: an arena pins version and digest.
   No build moves a `stable` tag.

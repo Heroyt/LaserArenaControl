@@ -19,6 +19,7 @@ export { default as AppBattery } from './ui/AppBattery/AppBattery.vue';
 export { default as AppBubble } from './ui/AppBubble/AppBubble.vue';
 export { default as AppBusy } from './ui/AppBusy/AppBusy.vue';
 export { default as AppClearAll } from './ui/AppClearAll/AppClearAll.vue';
+export { default as AppCollapse } from './ui/AppCollapse/AppCollapse.vue';
 export { default as AppColorButton } from './ui/AppColorButton/AppColorButton.vue';
 export { default as AppDownloadDialog } from './ui/AppDownloadDialog/AppDownloadDialog.vue';
 export { default as AppDrawer } from './ui/AppDrawer/AppDrawer.vue';

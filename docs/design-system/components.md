@@ -53,7 +53,8 @@ A component's code is one folder, `ui/<Name>/`: `<Name>.vue` and/or `<Name>.astr
 | PrintButtons, GateActionsMenu                | `AppPrintControls`                                    | `actions`                                                                    | own      |
 | MaxSkillToggle, ClearAllButton, HelpButton   | `AppMaxSkill`, `AppClearAll`, `AppHelpButton`         |                                                                              | own      |
 | ModeSelect                                   | `AppModeSelect`                                       | `modes`                                                                      | own      |
-| ModeVariations                               | `AppVariations`                                       | `variations`, `chosen`, `open`                                               | own      |
+| Variations                                   | `AppVariations` (content of an `AppCollapse`)         | `variations`, `chosen`                                                       | own      |
+| a setting that folds                         | `AppCollapse`                                         | `label`, `color`, `openIcon`, `closedIcon`, `disabled`, `lazy`, model `open` | own      |
 | HiddenTeamsToggle, GatesButtons              | `AppHiddenTeams`, `AppGatesButtons`                   |                                                                              | own      |
 | MusicSelect                                  | `AppMusicSelect`                                      | `options`, `playlists`                                                       | own      |
 | RandomTeamsPicker                            | `AppRandomTeams`                                      | `teams`, `allowed`, `selected`                                               | own      |
@@ -68,6 +69,8 @@ A component's code is one folder, `ui/<Name>/`: `<Name>.vue` and/or `<Name>.astr
 | UserSearch                                   | `AppUserSearch`                                       | `results`, `loading`, models `open`, `query`                                 | own      |
 | MusicModes                                   | `AppMusicModes`                                       | `cards`, model `open`                                                        | own      |
 | LivePanel                                    | `AppLivePanel`                                        | `agentState`, `agentName`, `snapshot`, `teams`, model `folded`               | own      |
+
+Controls with `data-tooltip` get one shared hint in AppTooltip's look (`ui/tooltips.ts`); `AppColorButton` sets it from the label of an icon button.
 
 ## Stories of own components
 

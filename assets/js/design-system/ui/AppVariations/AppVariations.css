@@ -4,22 +4,10 @@
 @layer components {
     .app-variations {
         display: flex;
-        flex-direction: column;
-    }
-
-    .app-variations .app-variations__toggle.app-button {
-        inline-size: 100%;
-    }
-
-    .app-variations__panel {
-        display: flex;
         flex-wrap: wrap;
         align-items: end;
         justify-content: space-between;
         gap: var(--space-m) var(--space-xl);
-        padding: var(--space-m) var(--space-xl);
-        border-radius: 0 0 var(--radius-control) var(--radius-control);
-        background: var(--lac-panel);
     }
 
     .app-variations__group {

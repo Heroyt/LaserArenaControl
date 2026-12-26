@@ -1,7 +1,9 @@
 <script setup lang="ts">
+import { langText } from '@/copy';
 import type { ConsoleStatus, LastGame, PackSign, PlayerRecord, TableOption, TeamKey, Vest } from '@/design-system';
 import {
     AppClearAll,
+    AppCollapse,
     AppGameControls,
     AppGatesButtons,
     AppGroupSelect,
@@ -125,12 +127,15 @@ const system = useSystemChoice(props.page.system);
             />
         </template>
         <template v-if="form.mode.value.variations.length || form.mode.value.script === 'barvicky' || page.features.gates" #variations>
-            <AppVariations
+            <AppCollapse
+                v-if="form.mode.value.variations.length"
                 v-model:open="variationsOpen"
-                :variations="form.mode.value.variations"
-                :chosen="form.variations.value"
-                @set-variation="form.setVariation"
-            />
+                :label="langText('setup.variations')"
+                open-icon="eye"
+                closed-icon="eye-slash"
+            >
+                <AppVariations :variations="form.mode.value.variations" :chosen="form.variations.value" @set-variation="form.setVariation" />
+            </AppCollapse>
             <AppHiddenTeams v-if="form.mode.value.script === 'barvicky'" v-model="form.hiddenTeams.value" />
             <AppGatesButtons v-if="page.features.gates" @start="emit('startGates')" @stop="emit('stopGates')" />
         </template>

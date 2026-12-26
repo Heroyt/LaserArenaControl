@@ -96,13 +96,19 @@ export function useGameLoad({ systemId, form, control, saved, keepLoaded = false
         if (loading.value || starting) return false;
         failure.value = null;
         if (!form.validate()) return false;
-        return onItsWay(async () => {
-            const mode = await send('load');
+        // The page is covered only while the game file is written: the console answers in its own time, under the small
+        // indicator, and the staff types the next names meanwhile. A second Load waits for it all the same.
+        loading.value = true;
+        try {
+            const mode = await busy.run(async () => (await send('load')) ?? false, 'full');
+            if (mode === false) return false;
             // Without the console the game file is all there is to do.
-            if (!control) return mode !== null;
+            if (!control) return true;
             const name = style(mode);
-            return name === null ? false : control.load(name);
-        });
+            return name === null ? false : await control.load(name);
+        } finally {
+            loading.value = false;
+        }
     }
 
     async function start(): Promise<boolean> {

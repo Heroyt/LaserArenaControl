@@ -119,3 +119,16 @@ test('Busy › turning the gates on: the ring stands in the middle', async ({ pa
     await inTheMiddle(page);
     gates.release();
 });
+
+test('Busy › a console slow to load does not keep the page covered: the next names can be typed', async ({ page }) => {
+    const console_ = held();
+    const sent = await open(page, { answers: { '/control/loadSafe/2': console_.answer({ message: 'Success' }) } });
+    await fill(page);
+    await page.getByRole('button', { name: 'Nahrát hru' }).click();
+    await expect.poll(() => sent.some((request) => request.url === '/control/loadSafe/2')).toBe(true);
+    await expect(page.locator('dialog.app-busy[open]')).toHaveCount(0);
+    await expect(page.locator('.app-busy[data-variant="corner"][data-state="loading"]')).toBeVisible();
+    await name(page, 1).fill('Next');
+    await expect(name(page, 1)).toHaveValue('Next');
+    console_.release();
+});

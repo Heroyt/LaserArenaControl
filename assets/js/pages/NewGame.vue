@@ -265,8 +265,9 @@ useKeyboard({
 const busy = useBusy();
 function busyState(kind: BusyKind) {
     if (busy.state[kind]) return 'loading';
-    if (busy.state.result?.kind !== kind) return 'idle';
-    return busy.state.result.success ? 'success' : 'error';
+    const success = busy.state.marks[kind];
+    if (success === null) return 'idle';
+    return success ? 'success' : 'error';
 }
 </script>
 

@@ -24,6 +24,10 @@ const model = defineModel<string | number | null>({ default: null });
 
 const id = useId();
 // One group per run of neighbours, as today's templates write them: the choices keep their order.
+// A floating field writes the value itself: the select's own text would stand in the middle, under the label, and moving
+// it with padding moves the arrow with it (WebKit ignores the padding altogether).
+const shownValue = computed(() => props.options.find((option) => String(option.value) === String(model.value))?.label ?? '');
+
 const groups = computed(() => {
     const result: [string, typeof props.options][] = [];
     for (const option of props.options) {
@@ -57,32 +61,35 @@ async function restore(event: Event) {
         <label :for="id" class="app-select__label" :class="{ 'visually-hidden': hideLabel }">{{ label }}</label>
         <div class="app-select__row">
             <slot name="before" />
-            <select
-                :id="id"
-                v-model="chosen"
-                @change="restore"
-                class="app-select__control"
-                :disabled="disabled"
-                :aria-disabled="loading || undefined"
-                @mousedown="loading && $event.preventDefault()"
-                @keydown="loading && $event.key !== 'Tab' && $event.preventDefault()"
-                :aria-busy="loading || undefined"
-                :aria-invalid="error ? 'true' : undefined"
-                :aria-describedby="error ? `${id}-error` : undefined"
-            >
-                <template v-for="([group, items], index) in groups" :key="index">
-                    <optgroup v-if="group" :label="group">
-                        <option v-for="option in items" :key="option.value" :value="option.value" :disabled="option.disabled">
-                            {{ option.label }}
-                        </option>
-                    </optgroup>
-                    <template v-else>
-                        <option v-for="option in items" :key="option.value" :value="option.value" :disabled="option.disabled">
-                            {{ option.label }}
-                        </option>
+            <span class="app-select__field">
+                <select
+                    :id="id"
+                    v-model="chosen"
+                    @change="restore"
+                    class="app-select__control"
+                    :disabled="disabled"
+                    :aria-disabled="loading || undefined"
+                    @mousedown="loading && $event.preventDefault()"
+                    @keydown="loading && $event.key !== 'Tab' && $event.preventDefault()"
+                    :aria-busy="loading || undefined"
+                    :aria-invalid="error ? 'true' : undefined"
+                    :aria-describedby="error ? `${id}-error` : undefined"
+                >
+                    <template v-for="([group, items], index) in groups" :key="index">
+                        <optgroup v-if="group" :label="group">
+                            <option v-for="option in items" :key="option.value" :value="option.value" :disabled="option.disabled">
+                                {{ option.label }}
+                            </option>
+                        </optgroup>
+                        <template v-else>
+                            <option v-for="option in items" :key="option.value" :value="option.value" :disabled="option.disabled">
+                                {{ option.label }}
+                            </option>
+                        </template>
                     </template>
-                </template>
-            </select>
+                </select>
+                <span v-if="floating" class="app-select__value" aria-hidden="true">{{ shownValue }}</span>
+            </span>
             <slot name="after" />
         </div>
         <p v-if="error" :id="`${id}-error`" class="app-select__error">{{ error }}</p>

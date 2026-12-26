@@ -58,8 +58,8 @@ CONFIG_SECRET = re.compile(
 CODE_FILE = re.compile(r'^var/www/(?!vendor/|node_modules/|dist/).*\.(php|json)$')
 CODE_SECRET = re.compile(
     (
-        r'(?i)(?:[\'"][A-Za-z0-9_.\-]*' + SECRET_WORD + r'[\'"][ \t]*(?:=>|:)|\$\w*' + SECRET_WORD + r'[ \t]*=(?!=))'
-        r'[ \t]*([\'"])(?![%$@])(?:(?!\1)[^\n])+\1'
+        r'(?i)(?P<key>[\'"][A-Za-z0-9_.\-]*' + SECRET_WORD + r'[\'"][ \t]*(?:=>|:)|\$\w*' + SECRET_WORD + r'[ \t]*=(?!=))'
+        r'[ \t]*(?P<quote>[\'"])(?![%$@])(?P<value>(?:(?!(?P=quote))[^\n])+)(?P=quote)'
     ).encode()
 )
 
@@ -71,6 +71,15 @@ SECRET_NAME = re.compile(r'(?i)(password|passwd|secret|token|private_?key|api_?k
 # A value given to such a name in a command of the build history.
 HISTORY_SECRET = re.compile(r'(?i)\b\w*' + SECRET_NAME.pattern.removeprefix('(?i)') + r'\w*=(?![\'"]{2}|\$)\S+')
 
+def is_label(key, value):
+    """Whether the value names what the key holds (`'photos_secret' => 'photo code'`) instead of holding it: two or more
+    words in small letters, one of them a word of the key."""
+    if not re.fullmatch(rb'[a-z]+(?: [a-z]+)+', value):
+        return False
+    named = {word.rstrip(b's') for word in re.findall(rb'[a-z]+', key.lower())}
+    return any(word.rstrip(b's') in named for word in value.split())
+
+
 
 def check_file(path, data):
     for rule, pattern in FORBIDDEN_PATHS:
@@ -81,7 +90,7 @@ def check_file(path, data):
             yield rule
     if CONFIG_FILE.search(path) and CONFIG_SECRET.search(data):
         yield 'password or token in a configuration file'
-    if CODE_FILE.search(path) and CODE_SECRET.search(data):
+    if CODE_FILE.search(path) and any(not is_label(found['key'], found['value']) for found in CODE_SECRET.finditer(data)):
         yield 'password or token written in the code'
     if (CONFIG_FILE.search(path) or CODE_FILE.search(path)) and URL_SECRET.search(data):
         yield 'password in an address'
@@ -158,6 +167,11 @@ def self_test(image):
         'config/di/services.local.neon': ('parameters: []\n', ['private or local configuration']),
         'src/planted.php': (f"<?php\nreturn ['password' => '{value}'];\n", [code]),
         'src/planted.json': (f'{{"password": "{value}"}}\n', [code]),
+        # A label says what a column holds and is no secret; it must not hide the secret beside it, and a phrase that does
+        # not name its key is one.
+        'src/label.php': ("<?php\nreturn ['photos_secret' => 'photo code'];\n", []),
+        'src/behind-label.php': (f"<?php\nreturn ['photos_secret' => 'photo code', 'api_secret' => '{value}'];\n", [code]),
+        'src/phrase.php': ("<?php\nreturn ['photos_secret' => 'open sesame please'];\n", [code]),
         '.env-prod': ('APP_NAME=planted\n', ['environment file']),
     }
     # The same file under a forbidden name too: a hard link.
@@ -193,9 +207,13 @@ def self_test(image):
     missed = [line for line in expected if not any(finding.endswith(line) for finding in findings)]
     for line in missed:
         print(f'self-test: NOT FOUND: {line}')
-    if not missed:
-        print(f'self-test: all {len(expected)} planted findings reported, although a later layer deletes the files')
-    return 1 if missed else 0
+    silent = [f': /var/www/{name}: ' for name, (_, rules) in planted.items() if not rules]
+    false_alarms = [finding for finding in findings if any(part in finding for part in silent)]
+    for finding in false_alarms:
+        print(f'self-test: FALSE ALARM: {finding}')
+    if not missed and not false_alarms:
+        print(f'self-test: all {len(expected)} planted findings reported, although a later layer deletes the files; no label is')
+    return 1 if missed or false_alarms else 0
 
 
 def terminated(number, frame):

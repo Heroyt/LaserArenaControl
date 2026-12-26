@@ -14,6 +14,21 @@ tables:
 				refTable: App\Models\MusicMode
 				refColumn: id_music
 				onDelete: 'SET NULL'
+	# A deleted tournament team or player is taken off the games, as on the legacy tables
+	game_teams:
+		foreignKeys:
+			-
+				column: tournament_team_id
+				refTable: App\Competition\Models\Team
+				refColumn: id_team
+				onDelete: 'SET NULL'
+	game_players:
+		foreignKeys:
+			-
+				column: tournament_player_id
+				refTable: App\Competition\Models\Player
+				refColumn: id_player
+				onDelete: 'SET NULL'
 	# LAC's own: the settings of a load until its result file is imported (game_snapshots hangs on a stored game).
 	mode_load_snapshots:
 		order: 74

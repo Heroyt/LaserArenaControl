@@ -85,6 +85,9 @@ final class DibiGameRepositoryTest extends GameRepositoryTestCase
         $this->db->insert('music', ['id_music' => 900, 'name' => 'Repository test']);
         $this->db->insert('game_groups', ['id_group' => 901, 'name' => 'Repository test']);
         $this->db->insert('players', ['id_user' => 902, 'code' => 'T-902', 'nickname' => 'Test', 'email' => 't@example.com']);
+        // The entrant the first player is linked to
+        $this->db->insert('tournaments', ['id_tournament' => 903, 'name' => 'Repository test', 'start' => new DateTimeImmutable('2026-12-01')]);
+        $this->db->insert('tournament_players', ['id_player' => 77, 'id_tournament' => 903, 'nickname' => 'Test']);
         $game = new Game(
             system: $system,
             code: 'full',

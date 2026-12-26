@@ -347,6 +347,19 @@ final class GameQueriesTest extends TestCase
     }
 
     #[Test]
+    public function a_deleted_entrant_is_taken_off_the_migrated_games(): void {
+        [$both, $one] = self::$arranged['entrants'] ?? [0, 0];
+
+        DB::delete(TournamentPlayer::TABLE, ['[id_player] = %i', $both]);
+
+        $totals = $this->statistics()->tournamentPlayers(new GameFilter(), [$both, $one]);
+        self::assertSame([$one], array_column($totals, 'tournamentPlayerId'));
+        foreach ($this->reader()->byCode($this->world()->code('tma'))?->game->players() ?? [] as $player) {
+            self::assertNull($player->tournamentPlayerId);
+        }
+    }
+
+    #[Test]
     public function regression_samples_are_those_of_the_legacy_view(): void {
         $data = App::getServiceByType(RegressionData::class);
         self::assertNotNull($data);

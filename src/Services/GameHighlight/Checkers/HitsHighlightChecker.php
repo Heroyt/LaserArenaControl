@@ -7,6 +7,8 @@ namespace App\Services\GameHighlight\Checkers;
 use App\DataObjects\Highlights\GameHighlight;
 use App\DataObjects\Highlights\GameHighlightType;
 use App\DataObjects\Highlights\HighlightCollection;
+use App\Game\Application\View\GameView;
+use App\Game\Application\View\PlayerView;
 use App\GameModels\Game\Game;
 use App\GameModels\Game\Player;
 use App\GameModels\Game\Team;
@@ -28,7 +30,7 @@ class HitsHighlightChecker implements GameHighlightChecker, PlayerHighlightCheck
      * @template G of Game<T,P>
      * @param  G  $game
      */
-    public function checkGame(Game $game, HighlightCollection $highlights): void {
+    public function checkGame(Game|GameView $game, HighlightCollection $highlights): void {
         $pairs = [];
         $maxHitsOwn = 0;
         /** @var P[] $maxHitsOwnPlayers */
@@ -125,7 +127,7 @@ class HitsHighlightChecker implements GameHighlightChecker, PlayerHighlightCheck
                     break;
                 default:
                     $playerNames = array_map(
-                        static fn (Player $player) => '@' . $player->name . '@',
+                        static fn (Player|PlayerView $player) => '@' . $player->name . '@',
                         $maxHitsOwnPlayers,
                     );
                     $firstNames = implode(', ', array_slice($playerNames, 0, -1));
@@ -171,7 +173,7 @@ class HitsHighlightChecker implements GameHighlightChecker, PlayerHighlightCheck
                     break;
                 default:
                     $playerNames = array_map(
-                        static fn (Player $player) => '@' . $player->name . '@',
+                        static fn (Player|PlayerView $player) => '@' . $player->name . '@',
                         $maxDeathsOwnPlayers,
                     );
                     $firstNames = implode(', ', array_slice($playerNames, 0, -1));
@@ -199,7 +201,7 @@ class HitsHighlightChecker implements GameHighlightChecker, PlayerHighlightCheck
      *
      * @param  P  $player
      */
-    public function checkPlayer(Player $player, HighlightCollection $highlights): void {
+    public function checkPlayer(Player|PlayerView $player, HighlightCollection $highlights): void {
         $name1 = $player->name;
         $gender1 = GenderService::rankWord($name1);
 

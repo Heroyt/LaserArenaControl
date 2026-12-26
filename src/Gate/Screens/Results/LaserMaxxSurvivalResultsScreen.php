@@ -38,7 +38,7 @@ class LaserMaxxSurvivalResultsScreen extends AbstractResultsScreen
 
     public function isActive(): bool {
         try {
-            return parent::isActive() && $this->game?->mode instanceof Survival;
+            return parent::isActive() && $this->legacyMode() instanceof Survival;
         } catch (GameModeNotFoundException) {
             return false;
         }

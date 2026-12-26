@@ -13,25 +13,6 @@ final class UnmovedPages
 {
     /** @var list<string> Names as under `tests/Golden/pages/` */
     public const array NAMES = [
-        // Gate screens
-        'gate/timer',
-        'gate/live_game',
-        'gate/idle.stats',
-        'gate/idle.stats_cameras',
-        'gate/idle.highlights',
-        'gate/idle.highlights_cameras',
-        'gate/idle.month.stats',
-        'gate/idle.month.top_players',
-        'gate/results.hidden',
-        'gate/results.lasermaxx.rankable',
-        'gate/results.lasermaxx.100naboju',
-        'gate/results.lasermaxx.survival',
-        'gate/results-evo6',
-        'gate/results-tma',
-        'gate/results-survival',
-        'gate/state-just-finished',
-        'gate/state-finished',
-        'gate/state-manual',
         // Tournament screens
         'tournament-gate/full-tournament.games',
         'tournament-gate/full-tournament.standings',

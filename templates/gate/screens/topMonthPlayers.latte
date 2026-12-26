@@ -129,7 +129,7 @@
     {/cache}
 {/define}
 
-{define topPlayer, App\GameModels\Game\Player $player}
+{define topPlayer, App\GameModels\Game\Player|App\Game\Application\View\PlayerView $player}
     {ifset $player->user}
         <img src="https://laserliga.cz/user/{$player->user->getCode()}/avatar" alt="Avatar" class="player-avatar"
              loading="lazy"/>

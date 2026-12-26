@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace App\Game\Application\View;
 
 use App\GameModels\Game\PlayerTrophy;
+use App\Models\Auth\Player as User;
 use Lsr\Lg\Results\LaserMaxx\Evo5\BonusCounts;
 use Lsr\LgDomain\Game\Player;
 use Lsr\LgDomain\Game\Stats\Evo5PlayerStats;
 use Lsr\LgDomain\Game\Stats\LaserMaxxPlayerStats;
 use Lsr\LgDomain\Trophy\Trophy;
+use Lsr\Orm\Exceptions\ModelNotFoundException;
 
 /**
  * A player of a {@see GameView}, with the member names of the legacy player models. Several stored players who are one
@@ -25,6 +27,16 @@ class PlayerView
     }
     public int $vest {
         get => $this->domain->vest;
+    }
+    /** The linked LaserLiga player */
+    public ?User $user {
+        get {
+            try {
+                return $this->domain->userId === null ? null : User::get($this->domain->userId);
+            } catch (ModelNotFoundException) {
+                return null;
+            }
+        }
     }
     public int $score {
         get => $this->domain->score;
@@ -182,6 +194,21 @@ class PlayerView
             }
         }
         return PlayerTrophy::getFields()[Trophy::Average->value];
+    }
+
+    /**
+     * Every trophy the player obtained.
+     *
+     * @return array<string,array{name:string,description:string,icon:string}> By its name
+     */
+    public function getAllBestAt(): array {
+        return array_filter(
+            PlayerTrophy::getFields(),
+            fn (string $name): bool => ($trophy = Trophy::tryFrom($name)) !== null
+                && $trophy !== Trophy::Average
+                && $this->hasTrophy($trophy),
+            ARRAY_FILTER_USE_KEY,
+        );
     }
 
     /**

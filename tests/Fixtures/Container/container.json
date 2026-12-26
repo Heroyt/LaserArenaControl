@@ -1141,6 +1141,14 @@
             "type": "App\\Gate\\Gate",
             "tags": []
         },
+        "gate.games": {
+            "type": "App\\Gate\\GateGames",
+            "tags": []
+        },
+        "gate.players": {
+            "type": "App\\Gate\\Widgets\\StandingPlayers",
+            "tags": []
+        },
         "gate.screens.game_status": {
             "type": "App\\Gate\\Screens\\GameStatusScreen",
             "tags": []
@@ -2960,6 +2968,11 @@
                 "gate"
             ]
         ],
+        "App\\Gate\\GateGames": [
+            [
+                "gate.games"
+            ]
+        ],
         "App\\Gate\\Screens\\DayStats\\GeneralStatsScreen": [
             [
                 "gate.screens.idle.stats"
@@ -3175,6 +3188,11 @@
         "App\\Gate\\Widgets\\MusicCount": [
             [
                 "gate.widgets.music_count"
+            ]
+        ],
+        "App\\Gate\\Widgets\\StandingPlayers": [
+            [
+                "gate.players"
             ]
         ],
         "App\\Gate\\Widgets\\TopPlayerSkills": [

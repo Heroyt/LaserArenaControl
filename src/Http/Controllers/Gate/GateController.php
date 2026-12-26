@@ -9,9 +9,13 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Gate;
 
 use App\Core\Info;
+use App\Game\Application\UnifiedGamesSwitch;
+use App\Game\Application\View\GameView;
+use App\Game\Application\View\GameViews;
 use App\GameModels\Factory\GameFactory;
 use App\GameModels\Game\Game;
 use App\Gate\Gate;
+use App\Gate\GateGames;
 use App\Gate\Logic\CustomEventDto;
 use App\Gate\Models\GateType;
 use App\Services\EventService;
@@ -33,8 +37,11 @@ use Throwable;
 class GateController extends Controller
 {
     public function __construct(
-        private readonly EventService $eventService,
-        private readonly Gate         $gate,
+        private readonly EventService       $eventService,
+        private readonly Gate               $gate,
+        private readonly UnifiedGamesSwitch $unified,
+        private readonly GateGames          $games,
+        private readonly GameViews          $views,
     ) {
     }
 
@@ -190,8 +197,12 @@ class GateController extends Controller
         }
         try {
             $gateTime = time();
-            $game->end = new DateTimeImmutable();
-            Info::set('gate-game', $game);
+            if ($game instanceof GameView) {
+                Info::set('gate-game', GateGames::reference($game->code));
+            } else {
+                $game->end = new DateTimeImmutable();
+                Info::set('gate-game', $game);
+            }
             Info::set('gate-time', $gateTime);
             $this->clearEvent();
             $this->eventService->trigger(
@@ -211,11 +222,11 @@ class GateController extends Controller
     /**
      * @param  Request  $request
      *
-     * @return Game|ErrorResponse
+     * @return Game|GameView|ErrorResponse A view with the switch to the unified tables on
      * @throws Throwable
      * @phpstan-ignore missingType.generics
      */
-    private function getGame(Request $request): Game|ErrorResponse {
+    private function getGame(Request $request): Game|GameView|ErrorResponse {
         /** @var 'last'|numeric $gamePost */
         $gamePost = $request->getPost('game', '0');
         $system = (string) $request->getParam('system', 'all');
@@ -224,7 +235,9 @@ class GateController extends Controller
         }
 
         if ($gamePost === 'last') {
-            $game = GameFactory::getLastGame($system);
+            $game = $this->unified->enabled
+                ? $this->games->lastFinished($system === 'all' ? [] : [$system])
+                : GameFactory::getLastGame($system);
             if (isset($game)) {
                 return $game;
             }
@@ -234,7 +247,14 @@ class GateController extends Controller
         if (empty($gameId)) {
             return new ErrorResponse('Missing / Incorrect game', type: ErrorType::VALIDATION);
         }
-        $game = GameFactory::getById($gameId, ['system' => $system]);
+        if ($this->unified->enabled) {
+            $game = $this->views->byId($gameId);
+            if ($game !== null && $system !== 'all' && $game->system->value !== $system) {
+                $game = null;
+            }
+        } else {
+            $game = GameFactory::getById($gameId, ['system' => $system]);
+        }
         return $game ?? new ErrorResponse('Cannot find game', type: ErrorType::NOT_FOUND);
     }
 
@@ -312,10 +332,14 @@ class GateController extends Controller
         }
         try {
             Info::set('gate-game', null);
-            $game->fileTime = new DateTime(); // Set time to NOW
-            $game->start = null;
-            $game->end = null;
-            Info::set($system . '-game-loaded', $game);
+            if ($game instanceof GameView) {
+                Info::set($system . '-game-loaded', GateGames::reference($game->code, new DateTimeImmutable()));
+            } else {
+                $game->fileTime = new DateTime(); // Set time to NOW
+                $game->start = null;
+                $game->end = null;
+                Info::set($system . '-game-loaded', $game);
+            }
             $this->clearEvent();
             $this->eventService->trigger(
                 'gate-reload',

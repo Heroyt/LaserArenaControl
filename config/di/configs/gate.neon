@@ -1,6 +1,8 @@
 services:
 	# Gate
 	gate: App\Gate\Gate
+	gate.games: App\Gate\GateGames
+	gate.players: App\Gate\Widgets\StandingPlayers
 	gate.screens.vests: App\Gate\Screens\VestsScreen
 	gate.screens.timer: App\Gate\Screens\TimerScreen
 	gate.screens.image: App\Gate\Screens\ImageScreen

@@ -94,38 +94,39 @@ final class GateScreensTest extends TestCase
     }
 
     public static function screens(): Generator {
-        // Screen => game it is asked to show, queries today
+        // Screen => game it is asked to show, queries today without a cache (as the tests run), queries of a poll today
+        // with the application's cache, which the unified tables must not exceed
         $cases = [
-            'vests'                       => ['tma', 12],
-            'timer'                       => [null, 36],
-            'image'                       => [null, 22],
-            'youtube'                     => [null, 22],
-            'music'                       => [null, 23],
-            'vest_gun_after_game'         => [null, 22],
-            'game_status'                 => ['tma', 11],
-            'live_game'                   => [null, 24],
-            'idle.stats'                  => [null, 36],
-            'idle.stats_cameras'          => [null, 36],
-            'idle.highlights'             => [null, 36],
-            'idle.highlights_cameras'     => [null, 36],
-            'idle.month.stats'            => [null, 35],
-            'idle.month.top_players'      => [null, 36],
-            'results.hidden'              => ['tma', 48],
-            'results.lasermaxx.rankable'  => ['tma', 49],
-            'results.lasermaxx.csgo'      => ['csgo', 11],
-            'results.lasermaxx.zakladny'  => ['bases', 11],
-            'results.lasermaxx.100naboju' => ['tma', 49],
-            'results.lasermaxx.survival'  => ['survival', 34],
+            'vests'                       => ['tma', 12, 8],
+            'timer'                       => [null, 36, 12],
+            'image'                       => [null, 22, 12],
+            'youtube'                     => [null, 22, 12],
+            'music'                       => [null, 23, 12],
+            'vest_gun_after_game'         => [null, 22, 12],
+            'game_status'                 => ['tma', 11, 8],
+            'live_game'                   => [null, 24, 12],
+            'idle.stats'                  => [null, 36, 12],
+            'idle.stats_cameras'          => [null, 36, 12],
+            'idle.highlights'             => [null, 36, 12],
+            'idle.highlights_cameras'     => [null, 36, 12],
+            'idle.month.stats'            => [null, 35, 18],
+            'idle.month.top_players'      => [null, 36, 12],
+            'results.hidden'              => ['tma', 48, 9],
+            'results.lasermaxx.rankable'  => ['tma', 49, 9],
+            'results.lasermaxx.csgo'      => ['csgo', 11, 8],
+            'results.lasermaxx.zakladny'  => ['bases', 11, 8],
+            'results.lasermaxx.100naboju' => ['tma', 49, 9],
+            'results.lasermaxx.survival'  => ['survival', 34, 8],
         ];
-        foreach ($cases as $screen => [$game, $queries]) {
-            yield $screen => [$screen, $game, $queries];
+        foreach ($cases as $screen => [$game, $queries, $polled]) {
+            yield $screen => [$screen, $game, $queries, $polled];
         }
     }
 
     #[Group('golden')]
     #[Test]
     #[DataProvider('screens')]
-    public function a_screen_with_data_shows_what_it_showed(string $screen, ?string $game, int $queries): void {
+    public function a_screen_with_data_shows_what_it_showed(string $screen, ?string $game, int $queries, int $polled): void {
         PageGolden::page('gate/' . $screen, function () use ($screen, $game): array {
             $page = $this->screen($screen, $game);
 
@@ -138,11 +139,21 @@ final class GateScreensTest extends TestCase
 
     #[Test]
     #[DataProvider('screens')]
-    public function a_screen_with_data_runs_no_more_queries_than_today(string $screen, ?string $game, int $queries): void {
+    public function a_screen_with_data_runs_no_more_queries_than_today(string $screen, ?string $game, int $queries, int $polled): void {
         $page = $this->screen($screen, $game);
 
         self::assertSame(200, $page->status, $page->body);
         self::assertCount($queries, $page->queries, implode("\n", $page->queries));
+    }
+
+    #[Group('golden')]
+    #[Test]
+    #[DataProvider('screens')]
+    public function a_polled_screen_costs_no_more_queries_than_today(string $screen, ?string $game, int $queries, int $polled): void {
+        $page = $this->screen($screen, $game, warm: true);
+
+        self::assertSame(200, $page->status, $page->body);
+        self::assertPoll($polled, $page);
     }
 
     public static function resultsByMode(): Generator {
@@ -218,38 +229,82 @@ final class GateScreensTest extends TestCase
         });
     }
 
+    #[Group('golden')]
+    #[Test]
+    public function a_game_loaded_too_long_ago_is_a_404_that_stays_small(): void {
+        $game = $this->world()->game('tma');
+        // Read the players before the game loses the times it was stored with.
+        $game->players->getAll();
+        $game->teams->getAll();
+        $game->start = $game->end = null;
+        $game->fileTime = new DateTimeImmutable('-400 seconds');
+        Info::set('evo5-game-loaded', $game);
+        Info::set('evo5-game-started', $game);
+
+        // Writing a whole view of the game out would not end within the probe's memory
+        $page = PageProbe::get('/api/game/loaded?system=evo5');
+
+        self::assertSame(404, $page->status, substr($page->body, 0, 2000));
+        self::assertLessThan(100_000, strlen($page->body));
+        $games = json_decode($page->body, true, flags: JSON_THROW_ON_ERROR)['values']['games'];
+        foreach (['started', 'loaded'] as $state) {
+            // A view of a stored game is named by its code; a legacy object is answered as it always was
+            self::assertSame($this->world()->code('tma'), PageGolden::unified() ? $games[$state] : $games[$state]['code'], $state);
+        }
+    }
+
     public static function stateQueries(): Generator {
         // Only the states that show the game: what the idle screens run depends on which one the clock picked.
         // The default gate has a live screen, so it asks for the active systems once (cached outside the tests).
-        yield 'a game loaded' => ['loaded', 17];
-        yield 'a game just finished' => ['just-finished', 30];
-        yield 'a game finished a minute ago' => ['finished', 42];
-        yield 'results asked for by the staff' => ['manual', 49];
+        // Queries today without a cache, queries of a poll today with one
+        yield 'a game loaded' => ['loaded', 17, 12];
+        yield 'a game just finished' => ['just-finished', 30, 11];
+        yield 'a game finished a minute ago' => ['finished', 42, 11];
+        yield 'results asked for by the staff' => ['manual', 49, 9];
     }
 
     #[Test]
     #[DataProvider('stateQueries')]
-    public function the_default_gate_of_a_game_runs_no_more_queries_than_today(string $state, int $queries): void {
+    public function the_default_gate_of_a_game_runs_no_more_queries_than_today(string $state, int $queries, int $polled): void {
         $page = $this->defaultGate($state);
 
         self::assertSame(200, $page->status, $page->body);
         self::assertCount($queries, $page->queries, implode("\n", $page->queries));
     }
 
-    private function defaultGate(string $state): PageProbe {
+    #[Group('golden')]
+    #[Test]
+    #[DataProvider('stateQueries')]
+    public function a_polled_default_gate_of_a_game_costs_no_more_queries_than_today(string $state, int $queries, int $polled): void {
+        $page = $this->defaultGate($state, warm: true);
+
+        self::assertSame(200, $page->status, $page->body);
+        self::assertPoll($polled, $page);
+    }
+
+    /** The legacy run costs exactly what it did, the unified one no more. */
+    private static function assertPoll(int $queries, PageProbe $page): void {
+        if (PageGolden::unified()) {
+            self::assertLessThanOrEqual($queries, count($page->queries), implode("\n", $page->queries));
+        } else {
+            self::assertCount($queries, $page->queries, implode("\n", $page->queries));
+        }
+    }
+
+    private function defaultGate(string $state, bool $warm = false): PageProbe {
         $restore = $this->enter($state);
         try {
-            return PageProbe::get('/gate', ajax: true);
+            return PageProbe::get('/gate', ajax: true, warm: $warm);
         } finally {
             $restore();
         }
     }
 
-    private function screen(string $screen, ?string $game): PageProbe {
+    private function screen(string $screen, ?string $game, bool $warm = false): PageProbe {
         if ($game !== null) {
             $this->showManually($game);
         }
-        return PageProbe::get('/gate/' . GateTypes::slug($screen) . '?date=' . self::DAY, ajax: true);
+        return PageProbe::get('/gate/' . GateTypes::slug($screen) . '?date=' . self::DAY, ajax: true, warm: $warm);
     }
 
     /** The screen that answered: a results screen names itself and the screen of the mode. */

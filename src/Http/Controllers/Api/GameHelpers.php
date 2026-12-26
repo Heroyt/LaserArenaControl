@@ -9,10 +9,15 @@ use App\CQRS\Commands\AssignGameModeCommand;
 use App\CQRS\Commands\RecalculateScoresCommand;
 use App\CQRS\Commands\RecalculateSkillsCommand;
 use App\Exceptions\GameModeNotFoundException;
+use App\Game\Application\LegacyFormat\LegacyGameData;
+use App\Game\Application\UnifiedGamesSwitch;
+use App\Game\Application\View\GameView;
 use App\GameModels\Factory\GameFactory;
 use App\GameModels\Factory\GameModeFactory;
 use App\GameModels\Game\Game;
+use App\Gate\GateGames;
 use App\Http\Controllers\WithGameCodeParam;
+use DateTimeImmutable;
 use JsonException;
 use Lsr\Core\Config;
 use Lsr\Core\Controllers\ApiController;
@@ -32,8 +37,11 @@ class GameHelpers extends ApiController
     use WithGameCodeParam;
 
     public function __construct(
-        private readonly Config     $config,
-        private readonly CommandBus $commandBus,
+        private readonly Config             $config,
+        private readonly CommandBus         $commandBus,
+        private readonly UnifiedGamesSwitch $unified,
+        private readonly GateGames          $games,
+        private readonly LegacyGameData     $legacyData,
     ) {
     }
 
@@ -53,26 +61,33 @@ class GameHelpers extends ApiController
 
         $game = null;
         $allGames = [];
+        $unified = $this->unified->enabled;
 
         $gameLoadedTime = (int) ($this->config->getConfig('ENV')['GAME_LOADED_TIME'] ?? 300);
         $gameStartedTime = (int) ($this->config->getConfig('ENV')['GAME_STARTED_TIME'] ?? 1800);
 
         // Try to find the last loaded or started games in selected systems
         foreach ($systems as $system) {
-            $started = Info::get($system . '-game-started');
+            $started = $unified
+                ? $this->games->fromState($this->games->read($system . '-game-started', useCache: true))
+                : Info::get($system . '-game-started');
             $allGames['started'] = $started;
-            if ($started instanceof Game && ($now - $started->start?->getTimestamp()) <= $gameStartedTime) {
+            if (($started instanceof Game || $started instanceof GameView) && ($now - $started->start?->getTimestamp()) <= $gameStartedTime) {
                 if (isset($this->game) && $this->game->fileTime > $started->fileTime) {
                     continue;
                 }
-                $started->end = null;
+                if ($started instanceof Game) {
+                    $started->end = null;
+                }
                 $game = $started;
                 continue;
             }
 
-            $loaded = Info::get($system . '-game-loaded');
+            $loaded = $unified
+                ? $this->games->fromState($this->games->read($system . '-game-loaded', useCache: true))
+                : Info::get($system . '-game-loaded');
             $allGames['loaded'] = $loaded;
-            if ($loaded instanceof Game && ($now - $loaded->fileTime?->getTimestamp()) <= $gameLoadedTime) {
+            if (($loaded instanceof Game || $loaded instanceof GameView) && ($now - $loaded->fileTime?->getTimestamp()) <= $gameLoadedTime) {
                 if (isset($this->game) && $this->game->fileTime > $loaded->fileTime) {
                     continue;
                 }
@@ -81,8 +96,10 @@ class GameHelpers extends ApiController
         }
 
         if ( ! isset($game)) {
+            // A view of a stored game is the whole graph of the game, which no answer can carry: its code names it
+            $named = array_map(static fn (mixed $state): mixed => $state instanceof GameView ? $state->code : $state, $allGames);
             return $this->respond(
-                new ErrorResponse('No game found', ErrorType::NOT_FOUND, values: ['games' => $allGames]),
+                new ErrorResponse('No game found', ErrorType::NOT_FOUND, values: ['games' => $named]),
                 404,
             );
         }
@@ -91,7 +108,7 @@ class GameHelpers extends ApiController
             'currentServerTime' => time(),
             'started'           => $game->isStarted(),
             'finished'          => $game->isFinished(),
-            'ended' => $game->isEnded(),
+            'ended' => $game instanceof GameView ? $game->isFinished() : $game->isEnded(),
             'loadTime'          => $game->fileTime?->getTimestamp(),
             'startTime'         => $game->start?->getTimestamp(),
             'endTime'           => $game->end?->getTimestamp(),
@@ -99,14 +116,19 @@ class GameHelpers extends ApiController
             'gameLength'        => ! isset($game->timing) ? 0 : ($game->timing->gameLength * 60),
             'playerCount'       => $game->playerCount,
             'teamCount'         => count($game->teams),
-            'mode'              => $game->mode,
-            'game'              => $game,
+            'mode'              => $game instanceof GameView ? $game->mode?->mode : $game->mode,
+            'game'              => $game instanceof GameView ? $this->legacyJson($game) : $game,
         ];
 
         if ($game instanceof \App\GameModels\Game\Lasermaxx\Game) {
             $data['fileNum'] = $game->resultsFile;
             $data['playEndTime'] = $game->playEnd?->getTimestamp();
             $data['realEndTime'] = $game->realEnd?->getTimestamp();
+        } elseif ($game instanceof GameView) {
+            // Stored games have neither time
+            $data['fileNum'] = $game->resultsFile;
+            $data['playEndTime'] = null;
+            $data['realEndTime'] = null;
         }
 
         return $this->respond($data);
@@ -116,9 +138,17 @@ class GameHelpers extends ApiController
      * @return ResponseInterface
      */
     public function getGateGameInfo(): ResponseInterface {
-        $game = Info::get('gate-game');
+        $game = $this->unified->enabled
+            ? $this->games->fromState($this->games->read('gate-game', useCache: true))
+            : Info::get('gate-game');
 
-        if ( ! ($game instanceof Game)) {
+        if ($game instanceof GameView) {
+            // Shown on the gate as ended when the staff set it
+            $gateTime = Info::get('gate-time');
+            if (is_int($gateTime)) {
+                $game->domain->end = new DateTimeImmutable()->setTimestamp($gateTime);
+            }
+        } elseif ( ! ($game instanceof Game)) {
             return $this->respond(new ErrorResponse('No game found', ErrorType::NOT_FOUND), 404);
         }
 
@@ -133,8 +163,23 @@ class GameHelpers extends ApiController
                 'gameLength'        => ! isset($game->timing) ? 0 : ($game->timing->gameLength * 60),
                 'playerCount' => count($game->players),
                 'teamCount'   => count($game->teams),
-                'mode'        => $game->mode,
+                'mode'        => $game instanceof GameView ? $game->mode?->mode : $game->mode,
             ],
+        );
+    }
+
+    /**
+     * A game of the unified tables shown as loaded, in the JSON of the legacy models.
+     *
+     * @return array<string,mixed>
+     * @throws Throwable
+     */
+    private function legacyJson(GameView $game): array {
+        $stored = $this->games->stored($game->code);
+        assert($stored !== null);
+        return array_merge(
+            $this->legacyData->of($stored),
+            ['fileTime' => $game->fileTime, 'start' => $game->start, 'end' => $game->end],
         );
     }
 

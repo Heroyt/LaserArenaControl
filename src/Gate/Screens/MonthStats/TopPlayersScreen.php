@@ -5,10 +5,17 @@ declare(strict_types=1);
 namespace App\Gate\Screens\MonthStats;
 
 use App\Core\App;
+use App\Game\Application\Query\GameFilter;
+use App\Game\Application\Query\GameStatistics;
+use App\Game\Application\Query\PlayerValue;
+use App\Game\Application\UnifiedGamesSwitch;
+use App\Game\Application\View\PlayerView;
 use App\GameModels\Factory\GameFactory;
 use App\GameModels\Factory\PlayerFactory;
 use App\GameModels\Game\Player;
+use App\Gate\GateGames;
 use App\Gate\Screens\GateScreen;
+use App\Gate\Widgets\StandingPlayers;
 use DateTimeImmutable;
 use DateTimeInterface;
 use Dibi\Row;
@@ -20,6 +27,7 @@ use Lsr\Core\Templating\Latte;
 use Lsr\Db\DB;
 use Lsr\Interfaces\RequestInterface;
 use Lsr\Lg\Results\Enums\GameModeType;
+use Lsr\LgDomain\Game\GameType;
 use Psr\Http\Message\ResponseInterface;
 use Throwable;
 
@@ -40,8 +48,11 @@ class TopPlayersScreen extends GateScreen
     private ?DateTimeInterface $today = null;
 
     public function __construct(
-        Latte                  $latte,
-        private readonly Cache $cache,
+        Latte                               $latte,
+        private readonly Cache              $cache,
+        private readonly UnifiedGamesSwitch $unified,
+        private readonly GameStatistics     $statistics,
+        private readonly StandingPlayers    $players,
     ) {
         parent::__construct($latte);
     }
@@ -102,42 +113,48 @@ class TopPlayersScreen extends GateScreen
             function () {
                 // Get today's best players
                 /**
-                 * @var Player|null $topScore
+                 * @var Player|PlayerView|null $topScore
                  * @phpstan-ignore missingType.generics
                  */
                 $topScore = null;
                 /**
-                 * @var Player|null $topSkill
+                 * @var Player|PlayerView|null $topSkill
                  * @phpstan-ignore missingType.generics
                  */
                 $topSkill = null;
                 /**
-                 * @var Player|null $topHits
+                 * @var Player|PlayerView|null $topHits
                  * @phpstan-ignore missingType.generics
                  */
                 $topHits = null;
                 /**
-                 * @var Player|null $topDeaths
+                 * @var Player|PlayerView|null $topDeaths
                  * @phpstan-ignore missingType.generics
                  */
                 $topDeaths = null;
                 /**
-                 * @var Player|null $topAccuracy
+                 * @var Player|PlayerView|null $topAccuracy
                  * @phpstan-ignore missingType.generics
                  */
                 $topAccuracy = null;
                 /**
-                 * @var Player|null $topShots
+                 * @var Player|PlayerView|null $topShots
                  * @phpstan-ignore missingType.generics
                  */
                 $topShots = null;
                 /**
-                 * @var Player|null $topHitsOwn
+                 * @var Player|PlayerView|null $topHitsOwn
                  * @phpstan-ignore missingType.generics
                  */
                 $topHitsOwn = null;
 
-                if ($this->getGameCount() > 0) {
+                if ($this->unified->enabled) {
+                    [$gameCount, $best] = $this->unifiedBest();
+                    [
+                        'score' => $topScore, 'skill' => $topSkill, 'hits' => $topHits, 'deaths' => $topDeaths,
+                        'accuracy' => $topAccuracy, 'shots' => $topShots, 'hitsOwn' => $topHitsOwn,
+                    ] = $best;
+                } elseif (($gameCount = $this->getGameCount()) > 0) {
                     $topScore = $this->getTopPlayer('score');
                     $topSkill = $this->getTopPlayer('skill');
                     $topHits = $this->getTopPlayer('hits');
@@ -149,7 +166,7 @@ class TopPlayersScreen extends GateScreen
 
                 // Calculate current screen hash (for caching)
                 $data = [
-                    'gameCount' => $this->getGameCount(),
+                    'gameCount' => $gameCount,
                     'score'     => [$topScore?->name, $topScore?->user?->getCode(), $topScore?->score],
                     'skill'     => [$topSkill?->name, $topSkill?->user?->getCode(), $topSkill?->skill],
                     'hits'      => [$topHits?->name, $topHits?->user?->getCode(), $topHits?->hits],
@@ -161,7 +178,11 @@ class TopPlayersScreen extends GateScreen
                     // Each box also says when the game of its player was: the player's record tells the game, without
                     // the queries that loading it would take.
                     'played'    => array_map(
-                        static fn (?Player $player): ?array => $player === null ? null : [$player::SYSTEM, $player->id],
+                        static fn (Player|PlayerView|null $player): ?array => match (true) {
+                            $player === null              => null,
+                            $player instanceof PlayerView => [$player->game->system->value, $player->id],
+                            default                       => [$player::SYSTEM, $player->id],
+                        },
                         [$topScore, $topSkill, $topHits, $topDeaths, $topAccuracy, $topShots, $topHitsOwn],
                     ),
                 ];
@@ -177,7 +198,7 @@ class TopPlayersScreen extends GateScreen
                         'topShots'    => $topShots,
                         'topHitsOwn'  => $topHitsOwn,
                     ],
-                    $this->getGameCount(),
+                    $gameCount,
                     md5($this->today->format('Ym') . json_encode($data, JSON_THROW_ON_ERROR)),
                 ];
             },
@@ -206,6 +227,59 @@ class TopPlayersScreen extends GateScreen
                 $data,
             ),
         );
+    }
+
+    /**
+     * The month's rankable games and games without a mode, counted, and their best players, from the unified tables.
+     *
+     * @return array{int,array<string,PlayerView|null>} By the players' boxes
+     * @throws Throwable
+     */
+    private function unifiedBest(): array {
+        assert($this->today !== null);
+        $from = new DateTimeImmutable($this->today->format('Y-m-01'));
+        $to = new DateTimeImmutable($this->today->format('Y-m-t'));
+        $month = fn (?bool $rankable, ?GameType $type = null, bool $orWithoutMode = false): GameFilter => new GameFilter(
+            systems      : GateGames::systems(array_values($this->systems)),
+            from         : $from,
+            to           : $to,
+            finished     : true,
+            type         : $type,
+            rankable     : $rankable,
+            orWithoutMode: $orWithoutMode,
+        );
+        $filter = $month(true, orWithoutMode: true);
+        $gameCount = $this->statistics->totals($filter)->games;
+        $boxes = ['score', 'skill', 'hits', 'deaths', 'accuracy', 'shots', 'hitsOwn'];
+        if ($gameCount === 0) {
+            return [0, array_fill_keys($boxes, null)];
+        }
+
+        $standings = [];
+        foreach (
+            [
+                'score'    => PlayerValue::Score,
+                'skill'    => PlayerValue::Skill,
+                'hits'     => PlayerValue::Hits,
+                'deaths'   => PlayerValue::Deaths,
+                'accuracy' => PlayerValue::Accuracy,
+                'shots'    => PlayerValue::Shots,
+            ] as $box => $value
+        ) {
+            $standings[$box] = $this->statistics->top($filter, $value, minShots: $value === PlayerValue::Accuracy ? 50 : 0)[0] ?? null;
+        }
+        // As on the legacy tables: a month without a rankable team game shows the one of all the games there are
+        $standings['hitsOwn'] = $this->statistics->top($month(true, GameType::Team), PlayerValue::HitsOwn)[0]
+            ?? $this->statistics->top(new GameFilter(), PlayerValue::HitsOwn)[0]
+            ?? null;
+        $found = $this->players->of(array_filter($standings));
+
+        $best = [];
+        foreach ($boxes as $box) {
+            $best[$box] = $found[$box] ?? null;
+        }
+
+        return [$gameCount, $best];
     }
 
     /**

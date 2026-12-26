@@ -6,6 +6,8 @@ namespace App\Gate\Screens\Results;
 
 use App\Core\App;
 use App\Exceptions\GameModeNotFoundException;
+use App\Game\Application\View\GameView;
+use App\Game\Application\View\ModeView;
 use App\GameModels\Game\Game;
 use App\GameModels\Game\GameModes\CustomResultsMode;
 use App\Gate\Screens\GateScreen;
@@ -54,8 +56,10 @@ class ResultsScreen extends GateScreen implements ResultsScreenInterface
 
     /**
      * The results screen of the game's mode is chosen for the game being set.
+     *
+     * @phpstan-ignore missingType.generics
      */
-    public function setGame(?Game $game): GateScreen {
+    public function setGame(Game|GameView|null $game): GateScreen {
         $this->childScreen = null;
         return parent::setGame($game);
     }
@@ -159,12 +163,14 @@ class ResultsScreen extends GateScreen implements ResultsScreenInterface
             return $this->respond(new ErrorResponse('An error occured', exception: $e), 500);
         }
 
+        // The header names the legacy class of the mode, also for a view of the game
+        $legacyMode = $game->mode instanceof ModeView ? $game->mode->mode : $game->mode;
         return $screen->run()
             ->withAddedHeader('X-Screen', $screen::getDiKey() . ' - ' . $screen::class)
             ->withAddedHeader(
                 'X-GameMode',
-                $game->mode === null ? 'Unknown' :
-                    $game->mode->getName() . ' - ' . $game->mode::class,
+                $legacyMode === null ? 'Unknown' :
+                    $legacyMode->getName() . ' - ' . $legacyMode::class,
             )
             ->withAddedHeader(
                 'X-GameMode-CustomResults',

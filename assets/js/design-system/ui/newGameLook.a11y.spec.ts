@@ -102,6 +102,8 @@ test('5 › a drawer slides out as it slid in, and the focus is back at once', a
     expect(await layout()).toBeCloseTo(opened, 0);
     const leaving = await dialog.evaluate((element) => ({ display: getComputedStyle(element).display, left: element.getBoundingClientRect().left }));
     expect(leaving.display).not.toBe('none');
+    // The dimming goes with it, not at once.
+    expect(await dialog.evaluate((element) => getComputedStyle(element).boxShadow)).toMatch(/0px 0px 0px \d{3,}px/);
     await expect(tab).toBeFocused();
     await expect(dialog).toBeHidden();
     // Reopened while it was still leaving, it stays open.

@@ -97,6 +97,9 @@
         --lac-panel: light-dark(#e7edf7, #161f2f);
         --lac-panel-strong: light-dark(#b8c6db, #323c4e);
         --lac-backdrop: rgb(0 0 0 / 40%);
+
+        /* The kit's dialog backdrop, for a dialog on its way out (useLeave.ts), which has no ::backdrop any more. */
+        --lac-dialog-backdrop: color-mix(in oklab, var(--surface) 20%, oklch(0 0 0 / 0.6));
         --lac-tooltip: light-dark(var(--color-black), var(--color-white));
         --lac-tooltip-text: light-dark(var(--color-white), var(--color-black));
         --lac-tint: var(--color-white);

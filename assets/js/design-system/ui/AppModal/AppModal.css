@@ -77,6 +77,9 @@
         inset: 0;
         z-index: var(--z-overlay);
         pointer-events: none;
+        box-shadow:
+            var(--shadow-overlay),
+            0 0 0 100vmax var(--lac-dialog-backdrop);
         animation: app-modal-out 150ms ease-in forwards;
     }
 

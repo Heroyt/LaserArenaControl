@@ -93,11 +93,23 @@
         position: fixed;
         z-index: var(--z-overlay);
         pointer-events: none;
-        animation: app-drawer-out-end 200ms ease-in forwards;
+        animation:
+            app-drawer-out-end 200ms ease-in forwards,
+            app-drawer-dim-out 200ms ease-in forwards;
     }
 
     .app-drawer.app-dialog[data-leaving][data-side='start']:not([open]) {
-        animation-name: app-drawer-out-start;
+        animation-name: app-drawer-out-start, app-drawer-dim-out;
+    }
+
+    @keyframes app-drawer-dim-out {
+        from {
+            box-shadow: 0 0 0 100vmax var(--lac-dialog-backdrop);
+        }
+
+        to {
+            box-shadow: 0 0 0 100vmax transparent;
+        }
     }
 
     @keyframes app-drawer-in-end {

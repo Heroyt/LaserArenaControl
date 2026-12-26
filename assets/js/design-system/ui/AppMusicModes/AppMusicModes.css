@@ -22,6 +22,12 @@
         box-shadow: none;
     }
 
+    /* On its way out the window itself holds the dimming, to fade with the cards. */
+    .app-music-modes.app-modal.app-dialog[data-leaving]:not([open]) {
+        background: var(--lac-dialog-backdrop);
+        box-shadow: 0 0 0 100vmax var(--lac-dialog-backdrop);
+    }
+
     /* The name stays for screen readers; the × floats in the corner. */
     .app-music-modes .app-dialog__header {
         position: fixed;

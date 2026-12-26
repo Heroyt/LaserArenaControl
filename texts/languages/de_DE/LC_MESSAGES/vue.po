@@ -491,6 +491,11 @@ msgid "Herní schopnost hráče: %{level}"
 msgstr "Spielstärke des Spielers: %{level}"
 
 #: texts/catalog/game.neon
+msgctxt "game.row.skillHint"
+msgid "Herní schopnost hráče"
+msgstr "Spielfähigkeit des Spielers"
+
+#: texts/catalog/game.neon
 msgctxt "game.row.team"
 msgid "Tým hráče"
 msgstr "Team des Spielers"

@@ -494,6 +494,11 @@ msgid "Herní schopnost hráče: %{level}"
 msgstr "Nivel del jugador: %{level}"
 
 #: texts/catalog/game.neon
+msgctxt "game.row.skillHint"
+msgid "Herní schopnost hráče"
+msgstr "Nivel de juego del jugador"
+
+#: texts/catalog/game.neon
 msgctxt "game.row.team"
 msgid "Tým hráče"
 msgstr "Equipo del jugador"

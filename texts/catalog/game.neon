@@ -22,6 +22,7 @@ game:
 		birthday: 'Narozeniny'
 		vip: 'VIP'
 		skill: 'Herní schopnost hráče: %{level}'
+		skillHint: 'Herní schopnost hráče'
 		team: 'Tým hráče'
 		teamClear: 'Opětovným výběrem se tým zruší.'
 		linked: 'Propojený hráč'

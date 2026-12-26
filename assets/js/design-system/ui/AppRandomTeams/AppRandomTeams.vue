@@ -4,6 +4,7 @@ import { langText } from '../../../copy';
 import AppBubble from '../AppBubble/AppBubble.vue';
 import AppColorButton from '../AppColorButton/AppColorButton.vue';
 import type { TeamDef, TeamKey } from '../gameTypes';
+import { installTooltips } from '../tooltips';
 import './AppRandomTeams.css';
 
 /** Random split into teams: the colours to use (a multiple choice) and the two ways of splitting. Only emits. */
@@ -24,6 +25,8 @@ const shown = computed(() => (props.allowed ? props.teams.filter((team) => props
 function toggle(key: TeamKey, on: boolean) {
     selected.value = on ? [...selected.value, key].sort((a, b) => a - b) : selected.value.filter((team) => team !== key);
 }
+
+installTooltips();
 </script>
 
 <template>
@@ -37,7 +40,7 @@ function toggle(key: TeamKey, on: boolean) {
                     :key="team.key"
                     class="app-random-teams__color"
                     :style="{ '--team-color': team.color, '--team-text': team.textColor }"
-                    :title="team.defaultName"
+                    :data-tooltip="team.defaultName"
                 >
                     <input
                         type="checkbox"

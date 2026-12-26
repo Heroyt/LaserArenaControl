@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import { langText } from '../../../copy';
 import type { PackSign, TeamDef, Vest } from '../gameTypes';
+import { installTooltips } from '../tooltips';
 import './AppVestNumber.css';
 
 /**
@@ -22,6 +23,8 @@ const name = computed(() => {
     const status = props.vest.status === 'broken' ? langText('game.row.broken') : langText('game.row.playable');
     return [`${base}: ${status}`, props.vest.info].filter(Boolean).join(', ');
 });
+
+installTooltips();
 </script>
 
 <template>
@@ -32,7 +35,13 @@ const name = computed(() => {
         :data-both="(pack && vest.status !== 'ok') || undefined"
         :style="team ? { '--team-color': team.color, '--team-text': team.textColor } : undefined"
     >
-        <button type="button" class="app-vest-number__button" :aria-label="name" :title="name" @click="$emit('openStatus')">
+        <button
+            type="button"
+            class="app-vest-number__button"
+            :aria-label="name"
+            :data-tooltip="vest.status === 'ok' ? undefined : vest.info || undefined"
+            @click="$emit('openStatus')"
+        >
             <span class="app-vest-number__icon" :data-type="vest.type" aria-hidden="true"></span>
             <span class="app-vest-number__num">{{ vest.num }}</span>
             <span v-if="vest.status !== 'ok'" class="app-vest-number__marker" :data-status="vest.status" aria-hidden="true">
@@ -44,7 +53,7 @@ const name = computed(() => {
             type="button"
             class="app-vest-number__sign"
             :aria-label="`${langText('game.row.pack', { vest: String(vest.num) })}: ${pack.label}`"
-            :title="pack.label"
+            :data-tooltip="pack.label"
             @click="$emit('openPack')"
         >
             <i

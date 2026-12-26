@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, ref, useId, watch } from 'vue';
 import { langText } from '../../../copy';
 import type { TeamDef, TeamKey } from '../gameTypes';
+import { installTooltips } from '../tooltips';
 import './AppTeamPicker.css';
 
 /**
@@ -130,6 +131,8 @@ function onClear(event: KeyboardEvent, key: TeamKey) {
 function toggle(key: TeamKey) {
     if (model.value === key) model.value = null;
 }
+
+installTooltips();
 </script>
 
 <template>
@@ -156,7 +159,7 @@ function toggle(key: TeamKey) {
                 :key="team.key"
                 class="app-team-picker__team"
                 :style="{ '--team-color': team.color, '--team-text': team.textColor }"
-                :title="team.defaultName"
+                :data-tooltip="team.defaultName"
             >
                 <input
                     type="radio"

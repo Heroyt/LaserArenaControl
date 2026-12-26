@@ -19,6 +19,8 @@ final readonly class GameMigrationOptions
      * @param int $batch Games read, mapped and written at once
      * @param Closure(): void|null $heartbeat Called before each game is mapped and before it is written; it may end
      *                                        the run, which rolls the batch in progress back
+     * @param bool $recalculate Recalculate the skill; false keeps the legacy values, for comparing what reads the
+     *                          migrated games with what read the legacy ones
      */
     public function __construct(
         public LegacyModeMapping $mapping,
@@ -27,6 +29,7 @@ final readonly class GameMigrationOptions
         public int               $batch = 500,
         public ?Closure          $heartbeat = null,
         public UniqueKeys       $uniqueKeys = new UniqueKeys(),
+        public bool             $recalculate = true,
     ) {
     }
 }

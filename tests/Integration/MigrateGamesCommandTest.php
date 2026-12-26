@@ -10,6 +10,7 @@ use App\Core\Info;
 use App\Game\Application\GameMigration;
 use App\Game\Application\GameMigrationOptions;
 use App\Game\Infrastructure\DibiModeCatalogue;
+use App\Game\Infrastructure\DibiModeNumbers;
 use App\Game\Infrastructure\LegacyModeMappingFile;
 use App\Game\Infrastructure\MigrationLock;
 use App\Game\Infrastructure\MigrationLockLost;
@@ -122,6 +123,49 @@ final class MigrateGamesCommandTest extends TestCase
         $refresh = $this->run_($options + ['--refresh' => true]);
         self::assertStringContainsString('evo6 refresh games: read 1, inserted 0, updated 1', $refresh->getDisplay());
         self::assertSame([2, $hits], [$this->count_('games'), $this->count_('game_hits')]);
+    }
+
+    #[Test]
+    public function the_legacy_mode_number_is_kept_verified_and_read_again_by_a_refresh(): void {
+        $options = ['--write' => true, '--mode-mapping' => $this->mapping, '--system' => 'evo5'];
+        $legacy = DB::query('SELECT [id_game], [id_mode] FROM [evo5_games]')->fetch(false);
+        self::assertNotNull($legacy?->id_mode);
+        $this->run_($options);
+        self::assertSame([(int) $legacy->id_game => (int) $legacy->id_mode], $this->modeNumbers());
+
+        // Another mode in the legacy table: a repeated run leaves the stored number, the verification names it
+        $other = (int) DB::query('SELECT MIN([id_mode]) FROM [game_modes] WHERE [id_mode] <> %i', $legacy->id_mode)->fetchSingle();
+        DB::update('evo5_games', ['id_mode' => $other], ['[id_game] = %i', $legacy->id_game]);
+        $this->run_($options);
+        $verify = $this->run_(['--verify' => true, '--mode-mapping' => $this->mapping, '--system' => 'evo5']);
+        self::assertSame(Command::FAILURE, $verify->getStatusCode(), $verify->getDisplay());
+        self::assertStringContainsString('mode numbers differ: evo5 ' . $legacy->id_game, $verify->getDisplay());
+
+        $this->run_($options + ['--refresh' => true]);
+        self::assertSame([(int) $legacy->id_game => $other], $this->modeNumbers());
+    }
+
+    #[Test]
+    public function a_kept_copy_without_a_mode_takes_the_number_of_the_one_left_out(): void {
+        DB::query('ALTER TABLE [evo5_games] DROP INDEX [start], ADD INDEX [start] ([start])');
+        try {
+            $older = (int) DB::query('SELECT MAX([id_game]) FROM [evo5_games]')->fetchSingle();
+            $mode = (int) DB::query('SELECT [id_mode] FROM [evo5_games] WHERE [id_game] = %i', $older)->fetchSingle();
+            $this->storeCopy($older, 'migration-copy');
+            DB::update('evo5_games', ['id_mode' => null], ['[id_game] = %i', $older]);
+
+            $run = $this->run_(['--write' => true, '--mode-mapping' => $this->mapping, '--system' => 'evo5']);
+            self::assertSame(Command::SUCCESS, $run->getStatusCode(), $run->getDisplay());
+            self::assertSame([$older => $mode], $this->modeNumbers());
+        } finally {
+            DB::delete('evo5_games', ['1 = 1']);
+            DB::query('ALTER TABLE [evo5_games] DROP INDEX [start], ADD UNIQUE INDEX [start] ([start])');
+        }
+    }
+
+    /** @return array<int,int> Stored mode numbers of the evo5 games, by legacy id */
+    private function modeNumbers(): array {
+        return (new DibiModeNumbers(DB::getConnection()))->byLegacyId(System::Evo5);
     }
 
     #[Test]
@@ -440,7 +484,14 @@ final class MigrateGamesCommandTest extends TestCase
         self::assertNotNull($mapper);
         $readOnly = new Connection($cache, $mapper, $config, 'select-only', new NullLogger());
         $command = new MigrateGamesCommand(
-            new GameMigration($readOnly, new DibiGameRepository($readOnly), new DibiGameSnapshots($readOnly), $regression, new TableGameLinks()),
+            new GameMigration(
+                $readOnly,
+                new DibiGameRepository($readOnly),
+                new DibiGameSnapshots($readOnly),
+                $regression,
+                new TableGameLinks(),
+                new DibiModeNumbers($readOnly),
+            ),
             new MigrationLock($this->redis()),
             new ReadOnlyRun($mapper, $config),
         );

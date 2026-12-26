@@ -1029,12 +1029,20 @@
             "type": "App\\Game\\Application\\DomainImportShadow",
             "tags": []
         },
+        "game.filterSql": {
+            "type": "App\\Game\\Infrastructure\\GameFilterSql",
+            "tags": []
+        },
         "game.gameSnapshots": {
             "type": "Lsr\\LgDomain\\Db\\DibiGameSnapshots",
             "tags": []
         },
         "game.guns": {
             "type": "App\\Game\\Infrastructure\\LacGuns",
+            "tags": []
+        },
+        "game.index": {
+            "type": "App\\Game\\Infrastructure\\DibiGameIndex",
             "tags": []
         },
         "game.loadSnapshotRecorder": {
@@ -1057,6 +1065,10 @@
             "type": "App\\Game\\Infrastructure\\DibiModeCatalogue",
             "tags": []
         },
+        "game.modeNumbers": {
+            "type": "App\\Game\\Infrastructure\\DibiModeNumbers",
+            "tags": []
+        },
         "game.parsedMapper": {
             "type": "App\\Game\\Application\\ParsedGameMapper",
             "tags": []
@@ -1065,12 +1077,28 @@
             "type": "App\\Game\\Infrastructure\\ReadOnlyRun",
             "tags": []
         },
+        "game.reader": {
+            "type": "App\\Game\\Infrastructure\\DibiGameReader",
+            "tags": []
+        },
+        "game.regressionData": {
+            "type": "App\\Game\\Infrastructure\\DibiRegressionData",
+            "tags": []
+        },
         "game.repository": {
             "type": "Lsr\\LgDomain\\Db\\DibiGameRepository",
             "tags": []
         },
+        "game.statistics": {
+            "type": "App\\Game\\Infrastructure\\DibiGameStatistics",
+            "tags": []
+        },
         "game.timelineRepository": {
             "type": "Lsr\\LgDomain\\Db\\DibiTimelineRepository",
+            "tags": []
+        },
+        "game.unifiedSwitch": {
+            "type": "App\\Game\\Application\\UnifiedGamesSwitch",
             "tags": []
         },
         "gameHighlight": {
@@ -2779,6 +2807,46 @@
                 "game.parsedMapper"
             ]
         ],
+        "App\\Game\\Application\\Query\\GameIndex": [
+            [
+                "game.index"
+            ]
+        ],
+        "App\\Game\\Application\\Query\\GameReader": [
+            [
+                "game.reader"
+            ]
+        ],
+        "App\\Game\\Application\\Query\\GameStatistics": [
+            [
+                "game.statistics"
+            ]
+        ],
+        "App\\Game\\Application\\Query\\RegressionData": [
+            [
+                "game.regressionData"
+            ]
+        ],
+        "App\\Game\\Application\\UnifiedGamesSwitch": [
+            [
+                "game.unifiedSwitch"
+            ]
+        ],
+        "App\\Game\\Infrastructure\\DibiGameIndex": [
+            [
+                "game.index"
+            ]
+        ],
+        "App\\Game\\Infrastructure\\DibiGameReader": [
+            [
+                "game.reader"
+            ]
+        ],
+        "App\\Game\\Infrastructure\\DibiGameStatistics": [
+            [
+                "game.statistics"
+            ]
+        ],
         "App\\Game\\Infrastructure\\DibiLoadSnapshots": [
             [
                 "game.loadSnapshots"
@@ -2787,6 +2855,21 @@
         "App\\Game\\Infrastructure\\DibiModeCatalogue": [
             [
                 "game.modeCatalogue"
+            ]
+        ],
+        "App\\Game\\Infrastructure\\DibiModeNumbers": [
+            [
+                "game.modeNumbers"
+            ]
+        ],
+        "App\\Game\\Infrastructure\\DibiRegressionData": [
+            [
+                "game.regressionData"
+            ]
+        ],
+        "App\\Game\\Infrastructure\\GameFilterSql": [
+            [
+                "game.filterSql"
             ]
         ],
         "App\\Game\\Infrastructure\\LacGuns": [
@@ -5330,6 +5413,9 @@
         },
         "telemetry": {
             "certificate": "",
+            "enabled": false
+        },
+        "unifiedGames": {
             "enabled": false
         }
     }

@@ -1,0 +1,99 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Game\Infrastructure;
+
+use App\Game\Application\Query\GameFilter;
+use App\Game\Application\Query\GameStatistics;
+use App\Game\Application\Query\GameTotals;
+use App\Game\Application\Query\PlayerPlaces;
+use App\Game\Application\Query\PlayerStanding;
+use App\Game\Application\Query\PlayerValue;
+use DateTimeImmutable;
+use Lsr\Db\Connection;
+use Lsr\LgDomain\Db\QueryRows;
+use Lsr\LgDomain\Game\System;
+use Lsr\LgDomain\Migration\Legacy\LegacyRow;
+
+final readonly class DibiGameStatistics implements GameStatistics
+{
+    public function __construct(
+        private Connection    $db,
+        private GameFilterSql $sql,
+    ) {
+    }
+
+    public function totals(GameFilter $filter): GameTotals {
+        $row = QueryRows::fetch(
+            $this->db,
+            'SELECT COUNT(*) AS [games],
+                    COALESCE(SUM((SELECT COUNT(*) FROM [game_players] [p] WHERE [p.game_id] = [g.id])), 0) AS [players],
+                    COALESCE(SUM((SELECT COUNT(*) FROM [game_teams] [t] WHERE [t.game_id] = [g.id])), 0) AS [teams]
+             FROM [games] [g] WHERE %and',
+            $this->sql->conditions($filter),
+        )[0];
+
+        return new GameTotals($row->int('games'), $row->int('players'), $row->int('teams'));
+    }
+
+    public function top(GameFilter $filter, PlayerValue $value, int $limit = 1, int $minShots = 0): array {
+        $conditions = $this->sql->conditions($filter);
+        if ($minShots > 0) {
+            $conditions[] = ['[p.shots] >= %i', $minShots];
+        }
+        $rows = QueryRows::fetch(
+            $this->db,
+            'SELECT [p.name], [p.vest], [p.user_id], %n AS [value], [g.id], [g.system], [g.code], [g.start]
+             FROM [games] [g] JOIN [game_players] [p] ON [p.game_id] = [g.id]
+             WHERE %and ORDER BY [value] DESC, [g.start], [p.id] %lmt',
+            'p.' . $value->value,
+            $conditions,
+            $limit,
+        );
+
+        return array_map(static fn (LegacyRow $row): PlayerStanding => new PlayerStanding(
+            name  : $row->string('name'),
+            vest  : $row->int('vest'),
+            userId: $row->intOrNull('user_id'),
+            value : $row->int('value'),
+            gameId: $row->int('id'),
+            system: System::from($row->string('system')),
+            code  : $row->string('code'),
+            start : new DateTimeImmutable($row->string('start')),
+        ), $rows);
+    }
+
+    public function places(GameFilter $filter): PlayerPlaces {
+        $rows = QueryRows::fetch(
+            $this->db,
+            'SELECT %n FROM [games] [g] JOIN [game_players] [p] ON [p.game_id] = [g.id] WHERE %and',
+            array_map(static fn (PlayerValue $value): string => 'p.' . $value->value, PlayerValue::cases()),
+            $this->sql->conditions($filter),
+        );
+        $counts = [];
+        foreach ($rows as $row) {
+            foreach (PlayerValue::cases() as $value) {
+                $amount = $row->int($value->value);
+                $counts[$value->value][$amount] = ($counts[$value->value][$amount] ?? 0) + 1;
+            }
+        }
+
+        return new PlayerPlaces($counts);
+    }
+
+    public function musicCounts(GameFilter $filter): array {
+        $rows = QueryRows::fetch(
+            $this->db,
+            'SELECT [g.music_id], COUNT(*) AS [count] FROM [games] [g]
+             WHERE %and AND [g.music_id] IS NOT NULL GROUP BY [g.music_id] ORDER BY [count] DESC, [g.music_id]',
+            $this->sql->conditions($filter),
+        );
+        $counts = [];
+        foreach ($rows as $row) {
+            $counts[$row->int('music_id')] = $row->int('count');
+        }
+
+        return $counts;
+    }
+}

@@ -29,3 +29,31 @@ tables:
 		modifications:
 			0.1:
 				- 'ADD `game_code` varchar(30) NULL AFTER `snapshot`'
+	# LAC's own: the legacy mode number of a game (game_modes.id_mode), until the mode catalogue replaces it. A table and
+	# not a column of `games`: the library versions its tables, and a change of LAC's would share that version.
+	game_legacy_modes:
+		order: 76
+		definition: '''
+		(
+			`game_id` int unsigned NOT NULL,
+			`mode_id` int unsigned NOT NULL,
+			PRIMARY KEY (`game_id`)
+		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+		'''
+		indexes:
+			-
+				name: mode_id
+				columns: [mode_id]
+		foreignKeys:
+			-
+				column: game_id
+				refTable: games
+				refColumn: id
+				onDelete: CASCADE
+				onUpdate: CASCADE
+			-
+				column: mode_id
+				refTable: App\GameModels\Game\GameModes\AbstractMode
+				refColumn: id_mode
+				onDelete: CASCADE
+				onUpdate: CASCADE

@@ -6,11 +6,13 @@ namespace App\Game\Application;
 
 use App\Arena\Tables\Services\TableGameLinks;
 use App\Competition\Models\Game as TournamentGame;
+use App\Game\Infrastructure\DibiModeNumbers;
 use App\Game\Infrastructure\EachMappedGame;
 use App\Game\Infrastructure\LacGuns;
 use App\Game\Infrastructure\LacLegacyMetaDecoder;
 use App\Game\Infrastructure\LegacyGamesWithoutSecondCopies;
 use App\Game\Infrastructure\LegacyRegressionModels;
+use App\Game\Infrastructure\ModeNumberComparison;
 use App\Game\Infrastructure\SnapshotComparison;
 use App\GameModels\Tools\Lasermaxx\RegressionStatCalculator;
 use Closure;
@@ -43,6 +45,7 @@ use Lsr\LgDomain\Skill\SkillCalculator;
 /**
  * The migration of LAC's legacy games into the unified schema (LAC-36), over the pipeline of lsr/lg-domain: the legacy
  * tables are only read. The skill is recalculated with the arena's models (D-128) and the legacy value kept in the meta.
+ * The legacy mode number of each game is kept beside it ({@see DibiModeNumbers}).
  */
 final readonly class GameMigration
 {
@@ -52,12 +55,20 @@ final readonly class GameMigration
         private DibiGameSnapshots        $snapshots,
         private RegressionStatCalculator $regression,
         private TableGameLinks           $tables,
+        private DibiModeNumbers          $modeNumbers,
     ) {
     }
 
     /** The same migration over another connection, for the runs that must only read. */
     public function on(Connection $db): self {
-        return new self($db, new DibiGameRepository($db), new DibiGameSnapshots($db), $this->regression, $this->tables);
+        return new self(
+            $db,
+            new DibiGameRepository($db),
+            new DibiGameSnapshots($db),
+            $this->regression,
+            $this->tables,
+            new DibiModeNumbers($db),
+        );
     }
 
     /**
@@ -84,6 +95,10 @@ final readonly class GameMigration
      * @param list<int> $legacyIds
      */
     public function refresh(LegacyGamesWithoutSecondCopies $source, GameMigrationOptions $options, array $legacyIds): GameMigrationResult {
+        if ($options->write && $legacyIds !== []) {
+            $this->modeNumbers->forget($source->system, $legacyIds);
+        }
+
         return $this->run($source, $options, static fn (LegacyMigrator $migrator): MigrationReport => $migrator->refresh($source->system, $legacyIds));
     }
 
@@ -150,13 +165,15 @@ final readonly class GameMigration
     }
 
     /**
-     * Compare every legacy game and its snapshot with what is stored for it.
+     * Compare every legacy game, its snapshot and its mode number with what is stored for it.
      *
-     * @return array{VerificationReport, list<string>} The games, and the ones whose snapshot differs
+     * @return array{VerificationReport, list<string>, list<string>} The games, the ones whose snapshot differs, and the
+     *                                                               ones whose mode number differs
      */
     public function verify(LegacyGamesWithoutSecondCopies $source, GameMigrationOptions $options): array {
         $ids = new DibiLegacyIdMap($this->db);
         $snapshots = new SnapshotComparison($this->snapshots);
+        $numbers = new ModeNumberComparison($this->modeNumbers->byLegacyId($source->system));
         $verifier = new MigrationVerifier(
             $source,
             LegacyGameMapper::lasermaxx(),
@@ -164,11 +181,11 @@ final readonly class GameMigration
             $this->games,
             $this->context($ids, $options),
             SchemaNotNullColumns::fromNeon(ROOT . 'vendor/lsr/lg-domain/migrations.neon'),
-            [...$this->heartbeat($options), $this->modeStage($options), $snapshots],
+            [...$this->heartbeat($options), $this->modeStage($options), $snapshots, $numbers],
         );
         $report = $verifier->verify($source->system, batchSize: $options->batch);
 
-        return [$report, $snapshots->differing];
+        return [$report, $snapshots->differing, $numbers->differing];
     }
 
     /**
@@ -176,7 +193,12 @@ final readonly class GameMigration
      */
     private function run(LegacyGamesWithoutSecondCopies $source, GameMigrationOptions $options, Closure $migrate): GameMigrationResult {
         $ids = new DibiLegacyIdMap($this->db);
-        $models = new LegacyRegressionModels($this->regression);
+        // The mode stage before the recalculation: the base mode decides whether a game has team mates
+        $stages = [...$this->heartbeat($options), $this->modeStage($options)];
+        if ($options->recalculate) {
+            $models = new LegacyRegressionModels($this->regression);
+            array_push($stages, $models, new RecalculationStage(new SkillCalculator($models, new LacGuns())));
+        }
         $unstorable = new UnstorableGames(UnifiedColumnLimits::fromNeon(ROOT . 'vendor/lsr/lg-domain/migrations.neon'));
         $migrator = new LegacyMigrator(
             $source,
@@ -194,8 +216,7 @@ final readonly class GameMigration
                 )
                 : new DryRunGameWriter($this->db, $unstorable, $options->uniqueKeys),
             $this->context($ids, $options),
-            // The mode stage before the recalculation: the base mode decides whether a game has team mates
-            [...$this->heartbeat($options), $this->modeStage($options), $models, new RecalculationStage(new SkillCalculator($models, new LacGuns()))],
+            $stages,
             $options->batch,
         );
 
@@ -204,6 +225,7 @@ final readonly class GameMigration
         $report->updated -= $unstorable->updates;
         $report->inserted -= count($unstorable->messages) - $unstorable->updates;
         if ($options->write) {
+            $this->modeNumbers->copy($source->system, $source->modesTakenOver());
             $this->linkSecondCopies($source);
         }
 

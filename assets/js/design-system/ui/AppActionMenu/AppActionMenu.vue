@@ -39,7 +39,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onEscape, true));
 <template>
     <DropdownMenuRoot v-model:open="open" :modal="false">
         <DropdownMenuTrigger as-child :disabled="disabled">
-            <AppColorButton class="app-action-menu__trigger" :color="color" size="l" :disabled="disabled" :aria-label="label" :title="label">
+            <AppColorButton class="app-action-menu__trigger" :color="color" size="l" :disabled="disabled" :aria-label="label" :data-tooltip="label">
                 <slot />
                 <span class="app-action-menu__caret" aria-hidden="true"></span>
             </AppColorButton>

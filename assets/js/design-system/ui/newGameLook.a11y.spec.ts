@@ -133,6 +133,14 @@ test('7 › controls say what they do in one dark bubble, by hover and keyboard,
     expect(await page.locator('#storybook-root [title]').evaluateAll((all) => all.map((e) => e.outerHTML.slice(0, 160)))).toEqual([]);
 });
 
+test('7 › the menu buttons of the print row have the same bubble', async ({ page }) => {
+    await openStory(page, 'lac-nová-hra-appprintcontrols--stavy');
+    const trigger = page.locator('.app-action-menu__trigger').first();
+    await expect(trigger).not.toHaveAttribute('title');
+    await trigger.hover();
+    await expect(page.locator('[data-bubble]:visible')).toHaveText((await trigger.getAttribute('aria-label')) as string);
+});
+
 test.describe('7 by touch', () => {
     test.use({ hasTouch: true });
     test('7 › a tap shows no bubble', async ({ page }) => {

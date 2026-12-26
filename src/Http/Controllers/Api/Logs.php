@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api;
 
 use App\Core\Telemetry\Telemetry;
+use FilesystemIterator;
 use JsonException;
 use Lsr\Core\Controllers\ApiController;
 use Lsr\Core\Requests\Request;
@@ -14,6 +15,7 @@ use Psr\Http\Message\ResponseInterface;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use RegexIterator;
+use SplFileInfo;
 use ZipArchive;
 
 class Logs extends ApiController
@@ -29,24 +31,21 @@ class Logs extends ApiController
             $logger = null;
         }
 
-        /** @var string $logFile */
-        $logFile = $request->getGet('log', '');
-        if (empty($logFile)) {
+        $log = $request->getGet('log', '');
+        if (empty($log)) {
             return $this->respond('Missing required argument "log".', 400);
         }
-        if ( ! file_exists(LOG_DIR . $logFile . '.log')) {
-            /** @var string $date */
-            $date = $request->getGet('date', date('Y-m-d'));
-            $logFile .= '-' . $date . '.log';
-            if ( ! file_exists(LOG_DIR . $logFile) || ! is_readable(LOG_DIR . $logFile)) {
-                return $this->respond('Log file "' . $logFile . '" does not exist or is not readable.', 404);
-            }
-        } else {
-            $logFile .= '.log';
+        $date = $request->getGet('date', date('Y-m-d'));
+        if ( ! is_string($log) || ! $this->isDate($date)) {
+            return $this->respond('Invalid argument "log" or "date".', 400);
+        }
+        $path = $this->findLog($log) ?? $this->findLog($log . '-' . $date);
+        if ($path === null || ! is_readable($path)) {
+            return $this->respond('Log file "' . $log . '-' . $date . '.log" does not exist or is not readable.', 404);
         }
 
         /** @var string $contents */
-        $contents = file_get_contents(LOG_DIR . $logFile);
+        $contents = file_get_contents($path);
 
         preg_match_all('/(^\[(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})] ([A-Z]+): ([^\[]+))/m', $contents, $matches);
         $lines = [];
@@ -72,20 +71,22 @@ class Logs extends ApiController
             $logger = null;
         }
 
-        /** @var string $logFile */
-        $logFile = $request->getGet('log', '');
-        /** @var string $date */
+        $log = $request->getGet('log', '');
         $date = $request->getGet('date', date('Y-m-d'));
-        if ( ! empty($logFile)) {
-            $logFile .= '-' . $date . '.log';
-            if ( ! file_exists(LOG_DIR . $logFile) || ! is_readable(LOG_DIR . $logFile)) {
+        if ( ! is_string($log) || ! $this->isDate($date)) {
+            return $this->respond('Invalid argument "log" or "date".', 400);
+        }
+        if ( ! empty($log)) {
+            $logFile = $log . '-' . $date . '.log';
+            $path = $this->findLog($log . '-' . $date);
+            if ($path === null || ! is_readable($path)) {
                 return $this->respond('Log file "' . $logFile . '" does not exist or is not readable.', 404);
             }
             header('Content-Type: text/plain');
             header('Content-Disposition: attachment; filename="' . $logFile . '"');
-            header('Content-Length: ' . filesize(LOG_DIR . $logFile));
+            header('Content-Length: ' . filesize($path));
             http_response_code(200);
-            echo file_get_contents(LOG_DIR . $logFile);
+            echo file_get_contents($path);
             exit;
         }
 
@@ -117,5 +118,30 @@ class Logs extends ApiController
         http_response_code(200);
         readfile(LOG_DIR . 'logs.zip');
         exit;
+    }
+
+    /**
+     * A `date` argument has the shape of the date in the name of a daily log.
+     *
+     * @phpstan-assert-if-true string $date
+     */
+    private function isDate(mixed $date): bool {
+        return is_string($date) && preg_match('/^\d{4}-\d{2}-\d{2}$/D', $date) === 1;
+    }
+
+    /**
+     * The file of one of the application's own logs, by its name in the log directory without `.log` (`cron`,
+     * `results/import-command-2027-01-01`), or null. The name is only compared with the names of the files there: a
+     * path is never built from it.
+     */
+    private function findLog(string $name): ?string {
+        $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(LOG_DIR, FilesystemIterator::SKIP_DOTS));
+        /** @var SplFileInfo $file */
+        foreach ($files as $path => $file) {
+            if (substr((string) $path, strlen(LOG_DIR)) === $name . '.log' && $file->isFile() && ! $file->isLink()) {
+                return (string) $path;
+            }
+        }
+        return null;
     }
 }

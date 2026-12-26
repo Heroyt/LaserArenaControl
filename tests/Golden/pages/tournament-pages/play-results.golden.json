@@ -1,0 +1,80 @@
+{
+    "10:00": {
+        "status": "results",
+        "text": [
+            "Opakovat hru",
+            "Postoupit týmy",
+            "Zobrazit poslední hru",
+            "Další hra",
+            "Vítěz: [team 3] Pink team",
+            "Pink team",
+            "21 075",
+            "Bonus/Penalizace :",
+            "Green team",
+            "16 350",
+            "Bonus/Penalizace :",
+            "Blue team",
+            "4 450",
+            "Bonus/Penalizace :",
+            "Odeslat",
+            "Turnajové výsledky",
+            "Tým | Skóre | Body",
+            "Page test red |  | ",
+            "Page test green |  | ",
+            "Uložit turnajové výsledky",
+            "Odehráno her: 3/4",
+            "11:00",
+            "Page test red",
+            "Page test blue"
+        ],
+        "controls": [
+            "=  of Page test red",
+            "=  of Page test green",
+            "= 1200 of 10:00 slot 0",
+            "= 3 of 10:00 slot 0",
+            "= 800 of 10:00 slot 1",
+            "= 0 of 10:00 slot 1"
+        ]
+    },
+    "10:30": {
+        "status": "results",
+        "text": [
+            "Předchozí hra",
+            "Opakovat hru",
+            "Postoupit týmy",
+            "Zobrazit poslední hru",
+            "Další hra",
+            "Vítěz: [team 2] Fake team 1",
+            "Fake team 2",
+            "1 450",
+            "Bonus/Penalizace :",
+            "Fake team 1",
+            "1 000",
+            "Bonus/Penalizace :",
+            "Odeslat",
+            "Turnajové výsledky",
+            "Tým | Skóre | Body",
+            "Page test green |  | ",
+            "Page test blue |  | ",
+            "Uložit turnajové výsledky",
+            "Odehráno her: 3/4",
+            "11:00",
+            "Page test red",
+            "Page test blue"
+        ],
+        "controls": [
+            "=  of Page test blue",
+            "=  of Page test green",
+            "= 900 of 10:30 slot 0",
+            "= 1 of 10:30 slot 0",
+            "= 900 of 10:30 slot 1",
+            "= 1 of 10:30 slot 1"
+        ]
+    },
+    "11:00": {
+        "status": "not yet finished"
+    },
+    "11:30": {
+        "status": "not yet finished"
+    }
+}

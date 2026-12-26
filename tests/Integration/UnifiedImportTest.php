@@ -78,6 +78,7 @@ final class UnifiedImportTest extends TestCase
         ResultFileRewriteCheck::class,
         ImportService::class,
         CommandBus::class,
+        ResultPrintService::class,
     ];
 
     private string $dir;
@@ -100,6 +101,7 @@ final class UnifiedImportTest extends TestCase
             Info::set('deathsOwnModel' . $mode, [0.5, 0.75, 0.0, 0.1]);
         }
 
+        $this->unified(true);
         // There is no RoadRunner job queue in a test run: precache through the Redis list the cron mode uses.
         $container = App::getContainer();
         $redis = App::getServiceByType(Redis::class);
@@ -111,7 +113,6 @@ final class UnifiedImportTest extends TestCase
         $this->precache = App::getService('resultPrecache');
         $container->removeService('resultPrecache');
         $container->addService('resultPrecache', new ResultsPrecacheService($redis, $printService, $taskProducer, 'cron'));
-        $this->unified(true);
     }
 
     protected function tearDown(): void {
@@ -625,6 +626,30 @@ final class UnifiedImportTest extends TestCase
         } finally {
             $stub->stop();
         }
+    }
+
+    #[Test]
+    public function the_print_of_an_imported_game_is_made_from_the_unified_tables_and_dropped_when_it_is_written_again(): void {
+        $redis = App::getServiceByType(Redis::class);
+        self::assertInstanceOf(Redis::class, $redis);
+        $redis->del(ResultsPrecacheService::KEY);
+        $this->import($this->file((string) file_get_contents(self::TEAM)));
+        $code = (string) DB::query('SELECT [code] FROM [games]')->fetchSingle();
+
+        // What the precache job does with the code the import queued
+        self::assertSame([$code], $redis->lRange(ResultsPrecacheService::KEY, 0, -1));
+        $print = App::getServiceByType(ResultPrintService::class);
+        self::assertNotNull($print);
+        self::assertNotNull($print->findGame($code));
+
+        if ( ! is_dir(TMP_DIR . 'results')) {
+            mkdir(TMP_DIR . 'results');
+        }
+        $cached = TMP_DIR . 'results/' . $code . '-1-default-1.html';
+        file_put_contents($cached, 'the print before');
+        $this->import($this->file((string) file_get_contents(self::TEAM) . "\n"));
+
+        self::assertFileDoesNotExist($cached);
     }
 
     private function migrate(): void {

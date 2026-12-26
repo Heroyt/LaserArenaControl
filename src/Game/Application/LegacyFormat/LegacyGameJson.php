@@ -52,7 +52,7 @@ final class LegacyGameJson
 
     /**
      * @param bool $linkPlayers Whether players of one name and team are one entry, as in a game loaded from the
-     *                          database; false lists every vest, as in a game just imported
+     *                          database; false lists every vest ({@see SentAtImport})
      * @param list<int> $assigned Vests of the entries that got their account for this very message
      *
      * @return array<string,mixed> Ready for the serializer: dates and LAC's models are objects
@@ -97,15 +97,13 @@ final class LegacyGameJson
         } else {
             $data['scoring'] = self::scoring($scoring);
         }
-        // A column that was null left the legacy property out, or on its default
-        if ($game->fileNumber !== null) {
-            $data['fileNumber'] = $game->fileNumber;
-        }
-        $data['lives'] = $game->lives ?? 9999;
-        $data['ammo'] = $game->ammo ?? 9999;
-        $data['respawn'] = $game->respawn ?? 5;
+        // The legacy model read an empty column as 0, false or an empty string
+        $data['fileNumber'] = $game->fileNumber ?? 0;
+        $data['lives'] = $game->lives ?? 0;
+        $data['ammo'] = $game->ammo ?? 0;
+        $data['respawn'] = $game->respawn ?? 0;
         $data['reloadClips'] = $settings instanceof Evo5Settings || $settings instanceof Evo6Settings ? $settings->reloadClips : 0;
-        $data['allowFriendlyFire'] = $game->allowFriendlyFire ?? true;
+        $data['allowFriendlyFire'] = $game->allowFriendlyFire ?? false;
         $data['antiStalking'] = ($settings instanceof Evo5Settings || $settings instanceof Evo6Settings) && $settings->antiStalking;
         if ($system !== System::Evo6) {
             $data['blastShots'] = $blastShots;
@@ -117,9 +115,7 @@ final class LegacyGameJson
         $data['playEnd'] = null;
         $data['realEnd'] = null;
         $data['resultsFile'] = $game->resultsFile;
-        if ($game->modeName !== null) {
-            $data['modeName'] = $game->modeName;
-        }
+        $data['modeName'] = $game->modeName ?? '';
         $data['fileTime'] = $game->fileTime;
         $data['start'] = $game->start;
         $data['importTime'] = $game->importTime;
@@ -165,11 +161,13 @@ final class LegacyGameJson
     /**
      * Which vests each entry of the legacy game's players stands for: players of one name in one team were one.
      *
+     * @param array{game:array<int,int>,team:array<int,int>,player:array<int,int>} $legacyIds
+     *
      * @return array<int,non-empty-list<int>> By the entry's vest (the first of them)
      */
-    public function entries(StoredGame $stored): array {
+    public function entries(StoredGame $stored, array $legacyIds): array {
         $mode = $this->mode($stored);
-        $roster = LegacyRoster::of($stored->game, ['game' => [], 'team' => [], 'player' => []]);
+        $roster = LegacyRoster::of($stored->game, $legacyIds);
         $entries = [];
         foreach (self::link($roster->players, $mode) as $group) {
             $entries[$group[0]->player->vest] = array_map(static fn (LegacyPlayer $player): int => $player->player->vest, $group);
@@ -411,7 +409,7 @@ final class LegacyGameJson
         $data = [];
         if ($game->system === System::Evo6) {
             $stats = $stats instanceof Evo6PlayerStats ? $stats : new Evo6PlayerStats();
-            $lives = $game->lives ?? 9999;
+            $lives = $game->lives ?? 0;
             $respawnLives = $game->settings instanceof Evo6Settings ? $game->settings->respawnLives : 0;
             $data['bonuses'] = $stats->bonuses;
             $data['activity'] = $stats->activity;

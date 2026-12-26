@@ -11,6 +11,7 @@ use App\Game\Application\Query\GameFilter;
 use App\Game\Application\Query\GameReader;
 use App\Game\Application\Query\StoredGame;
 use App\Game\Infrastructure\DibiLigaState;
+use App\GameModels\Game\Lasermaxx\Game as LegacyGame;
 use App\Services\FeatureConfig;
 use App\Services\LaserLiga\Outbox\LaserLigaOutbox;
 use GuzzleHttp\Exception\GuzzleException;
@@ -44,48 +45,55 @@ final readonly class StoredGameSender
      * Send the stored games and mark those LaserLiga accepted. Codes without a game are ignored.
      *
      * @param list<string> $codes
-     * @param bool $linkPlayers False lists every vest, as the send right after an import does; a game sent from the
-     *                          database has one entry for all players of a name in a team
      *
-     * @return bool Whether LaserLiga accepted all of them
+     * @return bool Whether every game is marked: false also for one that is not finished, which is not sent, and for one
+     *              imported again while it was on its way, which stays to be sent
      */
-    public function send(array $codes, ?float $timeout = null, bool $linkPlayers = true): bool {
-        if ($codes === []) {
-            return true;
-        }
-        $games = $this->reader->find(new GameFilter(codes: $codes));
-        $accepted = $this->deliver($games, $timeout, $linkPlayers);
-        $this->state->markSynced($accepted, $this->clock->now());
-
-        return count($accepted) === count($games);
+    public function send(array $codes, ?float $timeout = null): bool {
+        return $codes === [] || $this->sendAndMark($this->reader->find(new GameFilter(codes: $codes)), $timeout);
     }
 
     /**
-     * Send the games, one request per system, without marking them as sent: the outbox marks them together with its row.
-     * A player who registered the game on LaserLiga gets the account first.
+     * Send the games right after their import, as the legacy import sent them, and mark them.
+     * {@see LegacyGameData::ofImported()}
+     *
+     * @param list<LegacyGame<*, *>> $parsed The games as the parser read them, stored already
+     */
+    public function sendImported(array $parsed): bool {
+        $byCode = [];
+        foreach ($parsed as $game) {
+            $byCode[$game->code] = $game;
+        }
+
+        return $byCode === []
+            || $this->sendAndMark($this->reader->find(new GameFilter(codes: array_keys($byCode))), null, $byCode);
+    }
+
+    /**
+     * Send the finished games, one request per system, without marking them as sent: the outbox marks them together with
+     * its row. A player who registered the game on LaserLiga gets the account first.
      *
      * @param list<StoredGame> $games
+     * @param array<string,LegacyGame<*, *>> $parsed The games as the parser read them, by code, for the send right after
+     *                                               their import
      *
      * @return list<Game> Those LaserLiga accepted
      */
-    public function deliver(array $games, ?float $timeout = null, bool $linkPlayers = true): array {
+    public function deliver(array $games, ?float $timeout = null, array $parsed = []): array {
         $bySystem = [];
         foreach ($games as $stored) {
-            $bySystem[$stored->game->system->value][] = $stored;
+            if ($stored->game->isFinished($this->clock->now())) {
+                $bySystem[$stored->game->system->value][] = $stored;
+            }
         }
 
         $accepted = [];
         foreach ($bySystem as $system => $list) {
-            $finished = [];
             $assigned = [];
             foreach ($list as $stored) {
-                // An unfinished game is left out of the request and counts as sent, as in LigaApi::syncGames()
-                if ($stored->game->isFinished($this->clock->now())) {
-                    $finished[] = $stored;
-                    $assigned[(int) $stored->game->id] = $this->assignAccounts($stored);
-                }
+                $assigned[(int) $stored->game->id] = $this->assignAccounts($stored, linked: $parsed === []);
             }
-            $data = $this->data->ofAll($finished, $linkPlayers, $assigned);
+            $data = $parsed === [] ? $this->data->ofAll($list, $assigned) : $this->data->ofImported($list, $parsed);
             if ( ! $this->api->postGames($system, $data, $timeout)) {
                 continue;
             }
@@ -121,30 +129,46 @@ final readonly class StoredGameSender
     }
 
     /**
+     * @param list<StoredGame> $games
+     * @param array<string,LegacyGame<*, *>> $parsed
+     */
+    private function sendAndMark(array $games, ?float $timeout, array $parsed = []): bool {
+        $marked = $this->state->markSynced($this->deliver($games, $timeout, $parsed), $this->clock->now());
+
+        return count($marked) === count($games);
+    }
+
+    /**
      * Give the players of the game the accounts LaserLiga holds for them by vest, unless they have one.
+     *
+     * @param bool $linked Whether the players of one name in a team are one entry: an account then belongs to every
+     *                     vest of the entry, and only its first vest finds it
      *
      * @return list<int> The vests of the player entries that got one now
      */
-    private function assignAccounts(StoredGame $stored): array {
+    private function assignAccounts(StoredGame $stored, bool $linked): array {
         $assigned = [];
         try {
             $users = $this->api->getGameUsers($stored->game->code);
             if ($users === []) {
                 return [];
             }
-            // An account belongs to every vest of a linked player, and only its first vest finds it
-            $entries = $this->data->entries($stored);
+            $entries = $linked ? $this->data->entries($stored) : null;
             foreach ($users as $vest => $userData) {
-                $vests = $entries[(int) $vest] ?? null;
-                if ($vests === null || $stored->game->player($vests[0])?->userId !== null) {
+                $vests = $entries === null ? [(int) $vest] : $entries[(int) $vest] ?? null;
+                if ($vests === null) {
+                    continue;
+                }
+                $first = $stored->game->player($vests[0]);
+                if ($first === null || $first->userId !== null) {
                     continue;
                 }
                 $user = $this->players->getPlayerObjectFromData($userData);
                 if ( ! isset($user->id)) {
                     $user->save();
                 }
-                foreach ($vests as $linked) {
-                    $player = $stored->game->player($linked);
+                foreach ($vests as $member) {
+                    $player = $stored->game->player($member);
                     if ($player !== null && $player->id !== null && $user->id !== null) {
                         $player->userId = $user->id;
                         $this->state->setAccount($stored->game, $player->id, $user->id);

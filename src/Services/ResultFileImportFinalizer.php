@@ -9,6 +9,7 @@ use App\Cli\Enums\ForegroundColors;
 use App\Core\App;
 use App\Game\Application\UnifiedGamesSwitch;
 use App\GameModels\Game\Game;
+use App\GameModels\Game\Lasermaxx\Game as LaserMaxxGame;
 use App\Services\LaserLiga\LigaApi;
 use App\Services\LaserLiga\Outbox\LaserLigaOutbox;
 use App\Services\LaserLiga\StoredGameSender;
@@ -121,7 +122,7 @@ readonly class ResultFileImportFinalizer
         // With the outbox on, saving the games has queued them already.
         $send = $this->featureConfig->isFeatureEnabled('liga') && ! $this->outbox->isEnabled();
         if ($send && $this->unified?->enabled === true) {
-            $this->sendStored(array_map(static fn (Game $game): string => $game->code, $finishedGames), $logger);
+            $this->sendStored($finishedGames, $logger);
         } elseif ($send) {
             $gamesBySystem = [];
             foreach ($finishedGames as $finishedGame) {
@@ -168,16 +169,18 @@ readonly class ResultFileImportFinalizer
     }
 
     /**
-     * Send games stored in the unified tables: LaserLiga's request is built from the stored game, not from the parsed
-     * one. A refused game stays unsent (`games.synced_at` empty) for the next synchronization.
+     * Send games stored in the unified tables, with what the parser read of them, as the legacy import sends them. A
+     * refused game stays unsent (`games.synced_at` empty) for the next synchronization.
      *
-     * @param list<string> $codes
+     * @param list<Game<*, *>> $parsed
      *
      * @throws Throwable
      */
-    private function sendStored(array $codes, Logger $logger): void {
-        // Every vest, as the legacy import sends the games it has just parsed
-        if ($this->sender?->send($codes, linkPlayers: false) === true) {
+    private function sendStored(array $parsed, Logger $logger): void {
+        // The import into the unified tables takes LaserMaxx games only
+        $games = array_values(array_filter($parsed, static fn (Game $game): bool => $game instanceof LaserMaxxGame));
+        $codes = array_map(static fn (Game $game): string => $game->code, $games);
+        if ($this->sender?->sendImported($games) === true) {
             $logger->info('Synchronized games to public.', ['codes' => $codes]);
             return;
         }

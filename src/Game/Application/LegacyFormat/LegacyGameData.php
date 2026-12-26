@@ -12,6 +12,7 @@ use App\Game\Application\Query\GameFilter;
 use App\Game\Application\Query\GameReader;
 use App\Game\Application\Query\LegacyLookup;
 use App\Game\Application\Query\StoredGame;
+use App\GameModels\Game\Lasermaxx\Game as LegacyGame;
 use App\GameModels\Tools\Lasermaxx\RegressionStatCalculator;
 use App\Models\Auth\Player as User;
 use App\Models\BaseModel;
@@ -38,19 +39,47 @@ final readonly class LegacyGameData
     /**
      * @return array<string,mixed>
      */
-    public function of(StoredGame $game, bool $linkPlayers = true): array {
-        return $this->ofAll([$game], $linkPlayers)[0];
+    public function of(StoredGame $game): array {
+        return $this->ofAll([$game])[0];
     }
 
     /**
      * @param list<StoredGame> $games
-     * @param bool $linkPlayers Whether players of one name and team are one entry, as in a game loaded from the database;
-     *                          false lists every vest, as in a game just imported
      * @param array<int,list<int>> $assigned Vests of the entries that got their account for this very message, by game id
+     *
+     * @return list<array<string,mixed>> In the order of the games, as the legacy models loaded from the database: players of
+     *                                   one name in one team are one entry
+     */
+    public function ofAll(array $games, array $assigned = []): array {
+        return $this->build($games, true, $assigned);
+    }
+
+    /**
+     * The games right after their import, as the legacy import sent them: every vest listed, and what the parser read
+     * ({@see SentAtImport}).
+     *
+     * @param list<StoredGame> $games
+     * @param array<string,LegacyGame<*, *>> $parsed The games as the parser read them, by code
      *
      * @return list<array<string,mixed>> In the order of the games
      */
-    public function ofAll(array $games, bool $linkPlayers = true, array $assigned = []): array {
+    public function ofImported(array $games, array $parsed): array {
+        $atImport = new SentAtImport();
+        $data = [];
+        foreach ($this->build($games, false, []) as $index => $game) {
+            $data[] = $atImport->apply($game, $parsed[$games[$index]->game->code]);
+        }
+
+        return $data;
+    }
+
+    /**
+     * @param list<StoredGame> $games
+     * @param array<int,list<int>> $assigned
+     *
+     * @return list<array<string,mixed>>
+     */
+    private function build(array $games, bool $linkPlayers, array $assigned): array {
         if ($games === []) {
             return [];
         }
@@ -70,7 +99,8 @@ final readonly class LegacyGameData
      * @return array<int,non-empty-list<int>> By the entry's vest (the first of them)
      */
     public function entries(StoredGame $game): array {
-        return new LegacyGameJson($this->regression)->entries($game);
+        // The legacy ids put the players and the teams in their legacy order, and give a team back the colour it lost
+        return new LegacyGameJson($this->regression)->entries($game, $this->legacyIds([$game]));
     }
 
     /**

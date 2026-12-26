@@ -149,6 +149,14 @@ class OutboxDelivery
     private function sendStoredGame(OutboxEntry $entry): void {
         $stored = $this->games->byCode($entry->entity);
         if ($stored === null) {
+            // Deleted meanwhile, or a second copy the migration left out: said, so that no game is lost silently
+            $this->logger->warning('LaserLiga outbox: a queued game is not in the unified tables, its row is dropped.', ['code' => $entry->entity]);
+            $this->repository->delivered($entry);
+            return;
+        }
+        if ( ! $stored->game->isFinished($this->clock->now())) {
+            // Nothing of it can be sent (no end or import time): it stays unsent, and its row goes
+            $this->logger->warning('LaserLiga outbox: a queued game is not finished, it is not sent.', ['code' => $entry->entity]);
             $this->repository->delivered($entry);
             return;
         }

@@ -33,12 +33,41 @@ Missing something? Add it to one of these interfaces, with a test against the le
 ### Legacy JSON and LaserLiga
 
 Where the old format is still read (LaserLiga's v1 API, LAC's own API), build it with
-`App\Game\Application\LegacyFormat\LegacyGameData`: `of()`/`ofAll()` give what `Game::jsonSerialize()` gave, byte for
-byte after the application's serializer, including its faults (players of one name in one team are one entry without a
-name or counts). Send stored games to LaserLiga with `App\Services\LaserLiga\StoredGameSender`: `send()` marks what
-LaserLiga accepted, `resend()` takes the mark back and sends or queues the game again. A writer of games calls
-`LaserLigaOutbox::enqueueGame()` in its transaction; the send right after an import passes `linkPlayers: false`, as
-the legacy import sent every vest.
+`App\Game\Application\LegacyFormat\LegacyGameData`: `of()`/`ofAll()` give what `Game::jsonSerialize()` of a game loaded
+from the database gave, byte for byte after the application's serializer, including its faults. Send stored games to
+LaserLiga with `App\Services\LaserLiga\StoredGameSender`: `send()` marks what LaserLiga accepted, `resend()` takes the
+mark back and sends or queues the game again, `sendImported()` sends right after an import. A writer of games calls
+`LaserLigaOutbox::enqueueGame()` in its transaction.
+
+#### Right after an import and later
+
+The old code sends a game in two forms, and both are kept until LaserLiga has its new interface: what it sends right
+after an import (the parser's objects) and what it sends later (the game loaded from the database: outbox, sync job,
+sync button). Everything that tells them apart is in `LegacyFormat\SentAtImport` and `LegacyGameData::ofImported()`.
+
+| Field | Right after an import | Later |
+|---|---|---|
+| players with one name in one team | one entry per vest | one entry without name, team, shots, hits or accuracy, with their hits counted onto each other's vests |
+| an account LaserLiga names for a vest | given to that vest | given to every vest of the entry |
+| `mode` of a game without a stored mode id | found by the game's type | looked up among team modes, also for a solo game |
+| `playEnd`, `realEnd` | times from the result file | `null` |
+| `players[].teamNum` | sent | not sent |
+| `players[].relativeHits`, `relativeDeaths` | as computed | rounded to 4 decimals |
+| `teams[].playerCount`, `players[].team.playerCount` | counted as the parser made the team | counted from the stored players |
+| place of the `playerCount` key | after `group` | after `id` |
+
+What differs from the old code, on both ways, comes from what the unified tables hold: the import stores its own skill
+(`skill`, `avgSkill`), and later also its own relative values; a game loaded from the database also differs in the
+average skill of a group whose second copies the migration left out, in `livesRest` (0 before April 2025) and in the
+order of the players of a few re-imported games. A result file read again sends every vest right after the import, where
+the old code sent one entry for players of one name. A game without an import time is neither sent nor marked (the old
+code marked it without sending it).
+
+#### Way back
+
+No arena switches back and forth on one database: the old version runs on the old database again. Before it does, mark
+there what LaserLiga got since (`UPDATE evo5_games SET sync = 1 WHERE code IN (<codes with games.synced_at in the new
+database>)`, the same for `evo6_games`), or it sends the old rows over newer data.
 
 ## 3. Golden test
 

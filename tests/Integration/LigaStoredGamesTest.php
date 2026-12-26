@@ -8,11 +8,14 @@ use App\Core\App;
 use App\CQRS\CommandHandlers\SyncGameCommandHandler;
 use App\Game\Application\Query\GameReader;
 use App\Game\Application\UnifiedGamesSwitch;
+use App\Game\Infrastructure\DibiLigaState;
+use App\Http\Controllers\Api\Games;
 use App\Services\LaserLiga\Outbox\LaserLigaOutbox;
 use App\Services\LaserLiga\Outbox\OutboxDelivery;
 use App\Services\LaserLiga\Outbox\OutboxRepository;
 use App\Services\LaserLiga\StoredGameSender;
 use App\Services\SyncService;
+use DateTimeImmutable;
 use DateTimeInterface;
 use Lsr\Core\Config;
 use Lsr\Db\DB;
@@ -21,9 +24,11 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 use Spiral\RoadRunner\Metrics\Metrics;
+use Tests\Support\InProcessClient;
 use Tests\Support\LigaPayloadWorld;
 use Tests\Support\LigaStub;
 use Tests\Support\Pages\UsesPageWorld;
+use Tests\Support\RecordingLogger;
 
 use function assert;
 
@@ -38,7 +43,7 @@ final class LigaStoredGamesTest extends TestCase
     use UsesPageWorld;
 
     /** Services that keep the switch they were built with */
-    private const array HOLD_THE_SWITCH = [LaserLigaOutbox::class, OutboxDelivery::class, StoredGameSender::class, SyncGameCommandHandler::class];
+    private const array HOLD_THE_SWITCH = [LaserLigaOutbox::class, OutboxDelivery::class, StoredGameSender::class, SyncGameCommandHandler::class, Games::class];
 
     private LigaStub $stub;
     private UnifiedGamesSwitch $previousSwitch;
@@ -184,18 +189,55 @@ final class LigaStoredGamesTest extends TestCase
     }
 
     #[Test]
-    public function the_send_after_an_import_lists_every_vest_of_players_who_share_a_name(): void {
-        $stored = $this->stored('evo5');
-        $team = $stored->player(1)?->team;
-        DB::update('game_players', ['name' => 'Twin', 'team_id' => $team?->id], ['[game_id] = %i AND [vest] IN (1, 2)', $stored->id]);
+    public function the_sync_button_of_one_game_sends_the_stored_game(): void {
+        $code = $this->world()->code('evo5');
+        // Changed in the unified tables only: what is sent must be the stored game, not the legacy copy
+        DB::update('game_players', ['name' => 'Renamed'], ['[vest] = 1 AND [game_id] = %i', $this->stored('evo5')->id]);
 
-        self::assertTrue($this->sender()->send([$this->world()->code('evo5')], linkPlayers: false));
-        self::assertTrue($this->sender()->send([$this->world()->code('evo5')]));
+        $response = InProcessClient::send('POST', '/api/games/' . $code . '/sync');
 
-        [$imported, $later] = $this->bodies();
-        self::assertSame(count($stored->players()), count($imported['games'][0]['players']));
-        self::assertSame(count($stored->players()) - 1, count($later['games'][0]['players']));
-        self::assertArrayNotHasKey('name', $later['games'][0]['players'][1]);
+        self::assertSame(200, $response->getStatusCode(), (string) $response->getBody());
+        self::assertSame('Renamed', $this->bodies()[0]['games'][0]['players'][1]['name']);
+        self::assertNotNull($this->syncedAt('evo5'));
+        self::assertSame(404, InProcessClient::send('POST', '/api/games/g-unknown/sync')->getStatusCode());
+    }
+
+    #[Test]
+    public function a_game_that_is_not_finished_is_neither_sent_nor_marked(): void {
+        DB::update('games', ['import_time' => null], ['[id] = %i', $this->stored('evo5')->id]);
+
+        self::assertFalse($this->sender()->send([$this->world()->code('evo5')]));
+
+        self::assertNull($this->syncedAt('evo5'));
+        self::assertSame([], $this->stub->requests());
+    }
+
+    #[Test]
+    public function a_game_imported_again_while_it_was_sent_stays_unsent(): void {
+        $state = App::getServiceByType(DibiLigaState::class);
+        self::assertNotNull($state);
+        $sent = $this->stored('evo5');
+        // Stored again meanwhile
+        DB::query('UPDATE [games] SET [import_time] = [import_time] + INTERVAL 1 MINUTE WHERE [id] = %i', $sent->id);
+
+        self::assertSame([], $state->markSynced([$sent], new DateTimeImmutable()));
+        self::assertNull($this->syncedAt('evo5'));
+    }
+
+    #[Test]
+    public function the_outbox_says_which_queued_game_it_drops(): void {
+        $this->switchOutboxOn();
+        $outbox = App::getServiceByType(LaserLigaOutbox::class);
+        self::assertNotNull($outbox);
+        DB::getConnection()->transaction(static fn (): bool => $outbox->enqueueGame('g-unknown') === null);
+        $logger = new RecordingLogger();
+        $delivery = App::getContainer()->createInstance(OutboxDelivery::class, ['logger' => $logger]);
+        self::assertInstanceOf(OutboxDelivery::class, $delivery);
+
+        self::assertSame(1, $delivery->deliver());
+
+        self::assertSame([], $this->attempts());
+        self::assertStringContainsString('not in the unified tables', implode("\n", array_column($logger->records, 'message')));
     }
 
     private function sender(): StoredGameSender {

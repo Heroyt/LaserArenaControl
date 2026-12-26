@@ -50,6 +50,11 @@ final class LigaStub
                 echo json_encode((object) ($state['users'][$match[1]] ?? []));
                 return true;
             }
+            // LaserLiga knows no player here, such as one a result file names by code
+            if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+                http_response_code(404);
+                return true;
+            }
             // Tournament standings are not accepted: the tests record only that they were sent
             http_response_code(str_contains($path, '/api/tournament/') ? 503 : $state['status'] ?? 200);
             echo '{}';

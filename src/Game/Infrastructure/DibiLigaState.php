@@ -8,6 +8,7 @@ use App\Game\Application\Query\GameIndex;
 use DateTimeInterface;
 use Lsr\Caching\Cache;
 use Lsr\Db\Connection;
+use Lsr\LgDomain\Db\QueryRows;
 use Lsr\LgDomain\Game\Game;
 use Nette\Caching\Cache as NetteCache;
 
@@ -24,15 +25,38 @@ final readonly class DibiLigaState
     }
 
     /**
-     * @param list<Game> $games
+     * Mark the games as sent: only those still as they were sent, so that a game imported again meanwhile stays to be
+     * sent.
+     *
+     * @param list<Game> $games As they were sent
      * @param DateTimeInterface|null $at Null takes the mark back: the games are to be sent again
+     *
+     * @return list<Game> Those that have the mark now, or lost it
      */
-    public function markSynced(array $games, ?DateTimeInterface $at): void {
+    public function markSynced(array $games, ?DateTimeInterface $at): array {
         if ($games === []) {
-            return;
+            return [];
         }
-        $this->db->update('games', ['synced_at' => $at], ['[id] IN %in', array_map(static fn (Game $game): int => (int) $game->id, $games)]);
+        foreach ($games as $game) {
+            $conditions = [['[id] = %i', $game->id]];
+            if ($at !== null) {
+                $conditions[] = ['[import_time] <=> %dt', $game->importTime];
+                $conditions[] = ['[file_time] <=> %dt', $game->fileTime];
+            }
+            $this->db->update('games', ['synced_at' => $at], ['%and', $conditions]);
+        }
         $this->forget($games);
+        if ($at === null) {
+            return $games;
+        }
+        $marked = QueryRows::fetch(
+            $this->db,
+            'SELECT [id] FROM [games] WHERE [id] IN %in AND [synced_at] IS NOT NULL',
+            array_map(static fn (Game $game): int => (int) $game->id, $games),
+        );
+        $ids = array_map(static fn ($row): int => $row->int('id'), $marked);
+
+        return array_values(array_filter($games, static fn (Game $game): bool => in_array((int) $game->id, $ids, true)));
     }
 
     public function setAccount(Game $game, int $playerId, int $userId): void {

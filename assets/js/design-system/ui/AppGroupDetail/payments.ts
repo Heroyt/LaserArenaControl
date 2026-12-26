@@ -51,8 +51,9 @@ export interface PaymentSummary {
 }
 
 /**
- * The rows of the detail as today: players by name (the browser's order), a stored payment replaces the count of games
- * with the one saved then, and a player without a category gets the first active one.
+ * The rows of the detail: players by name (the browser's order). Games played are always the group's games, games paid
+ * and the category come from the stored payment; a player without a category gets the first active one. A player without
+ * a stored payment (also a renamed one: payments are kept by name) has paid nothing.
  */
 export function paymentRows(
     players: readonly { asciiName: string; name: string; gameCodes: readonly string[] }[],
@@ -64,8 +65,7 @@ export function paymentRows(
         .sort((a, b) => a.name.localeCompare(b.name))
         .map(({ asciiName, name, gameCodes }) => {
             const saved = Object.hasOwn(stored, asciiName) ? stored[asciiName] : undefined;
-            if (!saved) return { key: asciiName, name, played: gameCodes.length, paid: 0, priceGroupId: first };
-            return { key: asciiName, name, played: saved.gamesPlayed, paid: saved.gamesPaid, priceGroupId: saved.priceGroupId || first };
+            return { key: asciiName, name, played: gameCodes.length, paid: saved?.gamesPaid ?? 0, priceGroupId: saved?.priceGroupId || first };
         });
 }
 
@@ -81,8 +81,15 @@ const change = (rows: readonly PaymentRow[], keys: readonly string[], patch: (ro
     return rows.map((row) => (chosen.has(row.key) ? { ...row, ...patch(row) } : row));
 };
 
-/** "Paid": the chosen players have paid all their games. */
-export const markPaid = (rows: readonly PaymentRow[], keys: readonly string[]) => change(rows, keys, (row) => ({ paid: row.played }));
+/**
+ * Games still to pay. Never below zero: with games removed from the group after paying, more are paid than played; the
+ * surplus stays on the record and does not lower what others owe.
+ */
+export const unpaidGames = ({ played, paid }: PaymentRow): number => Math.max(0, played - paid);
+
+/** "Paid": the chosen players have paid all their games. A surplus already paid stays on the record. */
+export const markPaid = (rows: readonly PaymentRow[], keys: readonly string[]) =>
+    change(rows, keys, (row) => ({ paid: Math.max(row.played, row.paid) }));
 /** "Cancel": the chosen players have paid nothing. */
 export const cancelPaid = (rows: readonly PaymentRow[], keys: readonly string[]) => change(rows, keys, () => ({ paid: 0 }));
 export const setPriceGroup = (rows: readonly PaymentRow[], keys: readonly string[], id: number) => change(rows, keys, () => ({ priceGroupId: id }));
@@ -99,7 +106,7 @@ export function summarize(selected: Iterable<PaymentRow>, categories: readonly P
     let played = 0;
     let unpaid = 0;
     for (const row of selected) {
-        const left = row.played - row.paid;
+        const left = unpaidGames(row);
         played += row.played;
         unpaid += left;
         const group = byId.get(row.priceGroupId);

@@ -7,7 +7,7 @@ import today from '../../stories/today/live-panel.png';
 import AppLivePanel from './AppLivePanel.vue';
 
 type State = 'online' | 'offline' | 'none' | 'failed';
-const panel = (state: State, snap: () => LiveSnapshot | null, folded: boolean | null = null) =>
+const panel = (state: State, snap: () => LiveSnapshot | null, folded = false) =>
     h(
         defineComponent({
             setup() {
@@ -22,7 +22,7 @@ const panel = (state: State, snap: () => LiveSnapshot | null, folded: boolean | 
                             snapshot: current.value,
                             teams,
                             folded: chosen.value,
-                            'onUpdate:folded': (value: boolean | null) => (chosen.value = value),
+                            'onUpdate:folded': (value: boolean) => (chosen.value = value),
                         }),
                     ]);
             },
@@ -48,15 +48,16 @@ const long = () =>
         { lostEvents: 12, dropped: 3 },
     );
 
-const phases: [string, State, () => LiveSnapshot | null, (boolean | null)?][] = [
-    ['Konzole volná, sbalený', 'online', () => snapshot(liveView({ phase: 'idle', shown: false, players: [], teams: [] }))],
-    ['Příprava hry, rozbalený obsluhou', 'online', () => snapshot(liveView({ phase: 'setup', shown: false, players: [], teams: [] })), false],
+const phases: [string, State, () => LiveSnapshot | null, boolean?][] = [
+    ['Sbalený, jak začíná (i během hry)', 'online', () => snapshot(), true],
+    ['Konzole volná', 'online', () => snapshot(liveView({ phase: 'idle', shown: false, players: [], teams: [] }))],
+    ['Příprava hry', 'online', () => snapshot(liveView({ phase: 'setup', shown: false, players: [], teams: [] }))],
     ['Vstup do arény', 'online', () => snapshot(liveView({ phase: 'entry', startsInSeconds: 25 }))],
     ['Hra běží', 'online', () => snapshot()],
     ['Skončila', 'online', () => snapshot(liveView({ phase: 'over' }))],
     ['Výsledky, skrytý konec', 'online', () => snapshot(liveView({ phase: 'results', hidden: true, players: [] }))],
     ['Agent odpojený', 'offline', () => snapshot(liveView({ interrupted: true }))],
-    ['Data nedostupná, bez snímku', 'failed', () => null, false],
+    ['Data nedostupná, bez snímku', 'failed', () => null],
     ['Varování a dlouhé texty', 'online', long],
 ];
 
@@ -68,7 +69,7 @@ export const Stavy: Story = {
     render: () => ({
         setup: () => () =>
             h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '1rem', alignItems: 'start' } }, [
-                ...phases.map(([name, state, snap, folded]) => stack([caption(name), panel(state, snap, folded ?? null)])),
+                ...phases.map(([name, state, snap, folded]) => stack([caption(name), panel(state, snap, folded)])),
                 stack([caption('Německy'), inLanguage('de_DE', () => panel('online', () => snapshot()))]),
                 stack([caption('Bez agenta a bez dat: nic'), panel('none', () => null)]),
             ]),
@@ -76,6 +77,19 @@ export const Stavy: Story = {
 };
 export const Hra: Story = {
     name: 'Během hry',
+    render: () => ({
+        setup: () => () =>
+            h(AppLivePanel, {
+                agentState: 'online',
+                agentName: 'lac-simulator dev (simulated games, no arena)',
+                snapshot: snapshot(),
+                teams,
+                folded: false,
+            }),
+    }),
+};
+export const HraSbalena: Story = {
+    name: 'Během hry, jak začíná',
     render: () => ({
         setup: () => () =>
             h(AppLivePanel, { agentState: 'online', agentName: 'lac-simulator dev (simulated games, no arena)', snapshot: snapshot(), teams }),
@@ -90,6 +104,7 @@ export const HraDlouha: Story = {
                 agentName: 'agent s velmi dlouhým názvem arény a konzole číslo jedna',
                 snapshot: long(),
                 teams,
+                folded: false,
             }),
     }),
 };

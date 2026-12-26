@@ -6,7 +6,7 @@ import AppColorButton from '../AppColorButton/AppColorButton.vue';
 import AppModal from '../AppModal/AppModal.vue';
 import AppSelect from '../AppSelect/AppSelect.vue';
 import './AppGroupDetail.css';
-import { formatCzk, summarize, type PaymentRow, type PriceGroup } from './payments';
+import { formatCzk, summarize, unpaidGames, type PaymentRow, type PriceGroup } from './payments';
 
 /**
  * A group's players with their games and what they pay: choose players, mark them paid or not, set price categories.
@@ -140,7 +140,7 @@ const title = () => langText('payments.title', { name: props.name });
                         v-for="player in players"
                         :key="player.key"
                         class="app-group-detail__row"
-                        :data-settled="player.played === player.paid || undefined"
+                        :data-settled="!unpaidGames(player) || undefined"
                         :data-chosen="chosen.has(player.key) || undefined"
                         @click="rowClick($event, player.key)"
                     >
@@ -165,7 +165,7 @@ const title = () => langText('payments.title', { name: props.name });
                             />
                         </td>
                         <td class="app-group-detail__counts">
-                            <span v-if="player.played === player.paid" class="app-group-detail__settled">
+                            <span v-if="!unpaidGames(player)" class="app-group-detail__settled">
                                 <i class="fa-solid fa-check" aria-hidden="true"></i>
                                 <span class="visually-hidden">{{ langText('payments.settled') }}</span>
                             </span>

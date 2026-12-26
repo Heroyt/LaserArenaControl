@@ -82,7 +82,7 @@ export const detailPlayers = ['Alpha', 'Bravo', 'Charlie', 'Delta', 'Echo', 'Fox
 }));
 const stored: Record<string, StoredPayment> = {
     Bravo: { playerName: 'Bravo', gamesPlayed: 2, gamesPaid: 2, priceGroupId: 2 },
-    Echo: { playerName: 'Echo', gamesPlayed: 3, gamesPaid: 1, priceGroupId: 3 },
+    Echo: { playerName: 'Echo', gamesPlayed: 1, gamesPaid: 1, priceGroupId: 3 },
 };
 export const paymentFixture = (priced = true) => paymentRows(detailPlayers, stored, priced ? priceGroups : []);
 

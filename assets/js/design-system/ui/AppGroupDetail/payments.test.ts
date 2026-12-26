@@ -123,10 +123,36 @@ describe('rows and stored payments', () => {
         ]);
     });
 
-    it('takes a stored payment as today: its count of games too', () => {
+    it("counts the group's games as played and takes what is paid from the stored payment", () => {
+        // Paid for two games; a third was played since.
         const stored = { Zorro: { playerName: 'Zorro', gamesPlayed: 2, gamesPaid: 2, priceGroupId: null } };
-        const zorro = paymentRows(players, stored, categories)[2];
-        expect(zorro).toEqual({ key: 'Zorro', name: 'Zorro', played: 2, paid: 2, priceGroupId: 1 });
+        const zorro = paymentRows(players, stored, categories)[2]!;
+        expect(zorro).toEqual({ key: 'Zorro', name: 'Zorro', played: 3, paid: 2, priceGroupId: 1 });
+        expect(summarize([zorro], categories, true)).toMatchObject({ played: 3, unpaid: 1, totalCents: 9990 });
+    });
+
+    it('owes nothing, not less, for a game removed from the group after paying, and keeps the surplus', () => {
+        const stored = { Alpha: { playerName: 'Alpha', gamesPlayed: 3, gamesPaid: 3, priceGroupId: 1 } };
+        const [alpha, cestmir] = paymentRows(players, stored, categories);
+        expect(alpha).toMatchObject({ played: 2, paid: 3 });
+        // The surplus of one does not pay the other's game.
+        expect(summarize([alpha!, cestmir!], categories, true)).toMatchObject({ played: 3, unpaid: 1, totalCents: 9990 });
+        const paid = markPaid([alpha!, cestmir!], ['Alpha', 'Cestmir']);
+        expect(paid.map((r) => r.paid)).toEqual([3, 1]);
+        expect(storedPayments(paid).Alpha).toMatchObject({ gamesPlayed: 2, gamesPaid: 3 });
+    });
+
+    it('charges a renamed player and one without a record for all their games', () => {
+        const stored = { Zoro: { playerName: 'Zoro', gamesPlayed: 3, gamesPaid: 3, priceGroupId: 2 } };
+        const rows = paymentRows(players, stored, categories);
+        expect(rows.map((r) => [r.key, r.paid, r.priceGroupId])).toEqual([
+            ['Alpha', 0, 1],
+            ['Cestmir', 0, 1],
+            ['Zorro', 0, 1],
+        ]);
+        expect(summarize(rows, categories, true)).toMatchObject({ unpaid: 6, totalCents: 6 * 9990 });
+        // The record under the old name is not overwritten by the merge of the new ones.
+        expect({ ...stored, ...storedPayments(rows) }.Zoro.gamesPaid).toBe(3);
     });
 
     it('writes back what the server keeps', () => {
@@ -197,7 +223,7 @@ function written(summary: PaymentSummary): string {
     return `${lines.join('')}To pay: ${formatCzk(summary.totalCents)}`;
 }
 
-describe('the same sums as today', () => {
+describe('the same sums as today, with no game added or removed since the payment', () => {
     beforeEach(() => {
         vi.spyOn(console, 'log').mockImplementation(() => {});
     });
@@ -223,7 +249,8 @@ describe('the same sums as today', () => {
             const stored: Record<string, StoredPayment> = {};
             for (const player of players) {
                 if (random(3) !== 0) continue;
-                const played = random(30);
+                // Saved since the last game: today keeps the saved count of games, the new rows count the group's.
+                const played = player.gameCodes.length;
                 stored[player.asciiName] = {
                     playerName: player.name,
                     gamesPlayed: played,

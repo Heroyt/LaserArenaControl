@@ -40,6 +40,15 @@ test.describe('by touch', () => {
     });
 });
 
+test('AppLivePanel › starts folded also during a game and opens on a press', async ({ page }) => {
+    await openStory(page, 'lac-nová-hra-applivepanel--hra-sbalena');
+    const toggle = page.locator('.app-live-panel__toggle');
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.locator('.app-live-panel__body')).toBeHidden();
+    await toggle.press('Enter');
+    await expect(page.locator('.app-live-panel__body')).toBeVisible();
+});
+
 for (const story of ['hra', 'hra-dlouha']) {
     test(`AppLivePanel › ${story}: nothing sticks out from 320 px up`, async ({ page }) => {
         await openStory(page, `lac-nová-hra-applivepanel--${story}`);

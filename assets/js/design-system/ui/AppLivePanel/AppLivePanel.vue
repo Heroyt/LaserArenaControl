@@ -18,8 +18,8 @@ import './AppLivePanel.css';
 
 /**
  * The operator's card of the live game, bottom right: the agent's connection, the phase, the clock, the teams, the
- * ranking and how much of the feed was lost. Shown only for a system with an agent or a feed. It unfolds while a game is
- * on the screen and folds without one, until the operator folds or unfolds it (`folded`: null follows the game).
+ * ranking and how much of the feed was lost. Shown only for a system with an agent or a feed. It starts folded on every
+ * screen, also during a game, and stays as the operator left it for as long as the page lives.
  * Keys pressed inside it are not the page's shortcuts.
  */
 const props = defineProps<{
@@ -28,12 +28,11 @@ const props = defineProps<{
     snapshot: LiveSnapshot | null;
     teams: readonly TeamDef[];
 }>();
-const folded = defineModel<boolean | null>('folded', { default: null });
+const folded = defineModel<boolean>('folded', { default: true });
 
 const id = useId();
 const view = computed(() => props.snapshot?.view ?? null);
 const visible = computed(() => !(props.agentState === 'none' && (props.snapshot?.lastSeq ?? null) === null));
-const closed = computed(() => folded.value ?? !view.value?.shown);
 
 // The clock runs on between the snapshots.
 const now = ref(performance.now());
@@ -115,16 +114,16 @@ const count = (value: number | null | undefined) => value ?? '–';
 <template>
     <aside v-if="visible" class="app-live-panel" :aria-labelledby="`${id}-title`">
         <h2 class="app-live-panel__header">
-            <button type="button" class="app-live-panel__toggle" :aria-expanded="!closed" :aria-controls="`${id}-body`" @click="folded = !closed">
+            <button type="button" class="app-live-panel__toggle" :aria-expanded="!folded" :aria-controls="`${id}-body`" @click="folded = !folded">
                 <span :id="`${id}-title`" class="app-live-panel__title">{{ langText('live.title') }}</span>
                 <span class="app-live-panel__agent" :data-state="agentState">
                     <i class="fa-solid" :class="agentIcons[agentState]" aria-hidden="true"></i>
                     {{ agentText() }}
                 </span>
-                <i class="fa-solid" :class="closed ? 'fa-angle-up' : 'fa-angle-down'" aria-hidden="true"></i>
+                <i class="fa-solid" :class="folded ? 'fa-angle-up' : 'fa-angle-down'" aria-hidden="true"></i>
             </button>
         </h2>
-        <div v-show="!closed" :id="`${id}-body`" class="app-live-panel__body">
+        <div v-show="!folded" :id="`${id}-body`" class="app-live-panel__body">
             <p v-if="agentName" class="app-live-panel__agent-name">{{ agentName }}</p>
             <div class="app-live-panel__now">
                 <span class="app-live-panel__phase" :data-phase="view?.phase ?? 'none'">{{ phaseText() }}</span>

@@ -296,5 +296,5 @@ no games in it, and are skipped otherwise. Every page is rendered in a process o
 and each test also holds the number of database queries the page runs.
 
 ```sh
-UPDATE_PAGE_GOLDEN=1 composer test:integration   # record the pages again, then review the diff
+UPDATE_PAGE_GOLDEN=1 composer test:db            # record the pages again, then review the diff
 ```

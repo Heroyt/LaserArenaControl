@@ -61,7 +61,7 @@ Rules of this repository that add to the managed guidelines. Recorded exceptions
 The rule of [testing.md](testing.md#database-in-tests) applies: the default suite runs without a database, and a test that needs one uses a temporary SQLite file.
 
 - **Target.** The code does not do this yet: the database-backed tests in `tests/Integration` need MariaDB and Redis, CI runs only `composer test`, and there is no SQLite support trait (No issue).
-- Until then the integration tests MUST run regularly in CI, on MariaDB and Redis. They do not yet: run `composer test:integration` when a change touches what they cover.
+- Until then the integration tests MUST run regularly in CI, on MariaDB and Redis. They do not yet: run `composer test:db` when a change touches what they cover.
 - The way there, step by step and not in passing:
   1. Run the integration suite in CI as it is.
   2. Rules that are only reached through a full flow (mapping, calculations, decisions of the import) become unit tests.

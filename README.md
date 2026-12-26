@@ -83,6 +83,7 @@ compiling. The values are read when the container is compiled; after changing th
 | `DB_USER` | `db.user` | string | `root` |
 | `DB_PASSWORD` | `db.password` | string | none: an installation must set it |
 | `REDIS_HOST` | `redis.host` | string | `redis` |
+| `REDIS_PORT` | `redis.port` | int | `6379` |
 | `GOTENBERG_HOST` | `gotenberg.host` | string | `gotenberg` |
 | `GOTENBERG_PORT` | `gotenberg.port` | int | `3000` |
 | `GAMES_SYNC_LIMIT` | `gamesSync.limit` | int | `200` |
@@ -175,7 +176,20 @@ Runs `composer build` and installs database - creating DB tables and seeding som
 $ composer test
 ```
 
-Runs unit tests.
+Runs unit tests. They need no database.
+
+```shell
+$ composer test:db
+$ composer test:db -- --filter LigaApiTest
+```
+
+Runs the tests that need a database (`tests/Integration`, or the tests the arguments name) on macOS or Linux:
+`bin/test-db.sh` starts a throwaway MariaDB 10.6 and Redis in Docker on free ports, installs the schema, runs PHPUnit
+and removes the containers again, also after Ctrl+C. It works on a temporary copy of the checkout with its uncommitted
+changes, so it writes nothing into the checkout (your `private/config.neon` is neither read nor changed) and several
+runs can go at once. It needs Docker, PHP with the extensions of `composer.json`, the submodules, `composer install`
+and the built frontend (`pnpm install && pnpm build`). `UPDATE_PAGE_GOLDEN=1 composer test:db` records the pages of
+`tests/Golden/pages/` again. CI does not run these tests: run them before a change is published.
 
 ```shell
 $ composer serve

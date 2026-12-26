@@ -19,6 +19,10 @@
     "test": "phpunit",
     "test:coverage": "env XDEBUG_MODE=coverage phpunit --coverage-html build/coverage --coverage-text",
     "test:integration": "env LAC_TEST_DB=1 phpunit tests/Integration",
+    "test:db": [
+      "Composer\\Config::disableProcessTimeout",
+      "bash bin/test-db.sh"
+    ],
     "golden:update": "@php bin/golden-update.php",
     "golden:add": "@php bin/golden-sanitise.php",
     "docs": "doxygen",

@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace Tests\Integration;
 
 use App\Core\App;
-use App\GameModels\Game\Enums\VestStatus;
 use App\GameModels\Vest;
+use App\Models\System;
 use App\Services\LaserLiga\LigaApi;
+use DateTimeImmutable;
 use Lsr\Db\DB;
+use Lsr\LaserLiga\Enums\VestStatus;
+use Lsr\Orm\ModelRepository;
 use PHPUnit\Framework\TestCase;
 use Spiral\RoadRunner\Metrics\Metrics;
 use Symfony\Component\Serializer\Serializer;
@@ -16,7 +19,8 @@ use Tests\Mocks\ClientMock;
 use Tests\Mocks\GuzzleFactoryMock;
 
 /**
- * Needs a database seeded with the Evo5 vests 1-3 (run with `composer test:integration`).
+ * Needs an installed database (`composer test:db`). The installation seeds no vests: the test creates the three the
+ * mocked LaserLiga knows, inside a transaction that is rolled back.
  */
 class LigaApiTest extends TestCase
 {
@@ -29,24 +33,33 @@ class LigaApiTest extends TestCase
         $connection = DB::getConnection();
         $api = new LigaApi('', '', $metrics, $serializer, $guzzleFactory);
 
-        $vestsAll = Vest::getForSystem('evo5');
-        /** @var array{'1':Vest,'2':Vest,'3':Vest} $vests */
-        $vests = [];
-        foreach ($vestsAll as $vest) {
-            $vests[$vest->vestNum] = $vest;
-        }
-
-        // Set default values to updated vests
-        $vests['1']->status = VestStatus::BROKEN;
-        $vests['1']->info = 'abcd';
-        $vests['2']->status = VestStatus::OK;
-        $vests['2']->info = 'abcd';
-        $vests['3']->status = VestStatus::OK;
-        $vests['3']->info = 'abcd';
-
         $connection->begin();
-        $api->syncVests();
-        $connection->rollback();
+        try {
+            DB::delete(Vest::TABLE, ['1=1']);
+            $system = System::get(1);
+            foreach ([1 => VestStatus::BROKEN, 2 => VestStatus::OK, 3 => VestStatus::OK] as $number => $status) {
+                $vest = new Vest();
+                $vest->vestNum = (string) $number;
+                $vest->system = $system;
+                $vest->status = $status;
+                $vest->info = 'abcd';
+                // Older than what LaserLiga sends, so LaserLiga's state wins
+                $vest->updatedAt = new DateTimeImmutable('2024-01-01');
+                self::assertTrue($vest->save());
+            }
+
+            $api->syncVests();
+
+            // Read again what was saved
+            ModelRepository::clearInstances();
+            $vests = [];
+            foreach (Vest::getForSystem('evo5') as $vest) {
+                $vests[$vest->vestNum] = $vest;
+            }
+        } finally {
+            $connection->rollback();
+            ModelRepository::clearInstances();
+        }
 
         $this->assertCount(2, $client->history);
         $this->assertEquals('GET', $client->history[0]['method']);

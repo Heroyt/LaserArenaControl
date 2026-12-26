@@ -69,12 +69,13 @@ final class TournamentGateScreensTest extends TestCase
     }
 
     public static function screens(): Generator {
-        // Screen => queries of a full and of an empty tournament, with the legacy tables and with the unified ones
+        // Screen => queries of a full and of an empty tournament, with the legacy tables and with the unified ones. Of the
+        // unified ones ten read the game the gate would show, whole, on a cold cache.
         $expected = [
-            'tournament.results'   => [[67, 35], [34, 17]],
-            'tournament.games'     => [[63, 34], [24, 16]],
-            'tournament.standings' => [[62, 38], [27, 20]],
-            'tournament.players'   => [[42, 37], [20, 19]],
+            'tournament.results'   => [[67, 35], [44, 27]],
+            'tournament.games'     => [[63, 34], [34, 26]],
+            'tournament.standings' => [[62, 38], [37, 30]],
+            'tournament.players'   => [[42, 37], [30, 29]],
         ];
         foreach ($expected as $screen => [$legacy, $unified]) {
             [$full, $empty] = PageGolden::unified() ? $unified : $legacy;

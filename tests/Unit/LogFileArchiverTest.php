@@ -123,6 +123,34 @@ final class LogFileArchiverTest extends TestCase
         self::assertSame(['cron-2027-01-10.log' => 'old'], $this->zipContents($this->zip('cron', '2027-01-10')));
     }
 
+    #[Test]
+    public function expired_request_logs_and_their_archives_are_deleted_and_nothing_else(): void {
+        mkdir($this->dir . 'archive');
+        $old = self::NOW - 40 * 86400;
+        $young = self::NOW - 20 * 86400;
+        $files = [
+            'guzzle-2026-12-06.log'      => $old,
+            'archive/guzzle-2026-12-49.zip' => $old,
+            'logs.zip'                   => $old,
+            'guzzle-2026-12-26.log'      => $young,
+            'archive/guzzle-2026-12-52.zip' => $young,
+            'cron-2026-12-06.log'        => $old,
+            'archive/cron-2026-12-49.zip' => $old,
+        ];
+        foreach ($files as $file => $time) {
+            file_put_contents($this->dir . $file, 'x');
+            touch($this->dir . $file, $time);
+        }
+
+        $errors = (new LogFileArchiver(maxRequestLogLife: '-1 month'))->removeExpired($this->dir, self::NOW);
+
+        self::assertSame([], $errors);
+        self::assertSame(
+            ['guzzle-2026-12-26.log', 'archive/guzzle-2026-12-52.zip', 'cron-2026-12-06.log', 'archive/cron-2026-12-49.zip'],
+            array_values(array_filter(array_keys($files), fn (string $file): bool => is_file($this->dir . $file))),
+        );
+    }
+
     /**
      * The archive of a log name and the week of a date.
      */

@@ -14,15 +14,12 @@ use Tests\Support\InProcessClient;
 /**
  * `GET /public` on a database without any laser game system.
  *
- * Needs the database installed (`bin/console install`), Redis and the built frontend (`dist/theme.css`, `pnpm build`);
- * run with `composer test:integration`. The systems are removed inside a transaction that is rolled back.
+ * Needs the database installed (`bin/console install`) and Redis (`composer test:db` provides both).
+ * The systems are removed inside a transaction that is rolled back.
  */
 final class PublicNewGameTest extends TestCase
 {
     protected function setUp(): void {
-        if ( ! is_file(ROOT . 'dist/theme.css')) {
-            self::markTestSkipped('The page needs the built frontend (pnpm build).');
-        }
         self::clearCache();
         DB::getConnection()->begin();
         // Cascades to everything that belongs to a system (vests, game modes, games...).

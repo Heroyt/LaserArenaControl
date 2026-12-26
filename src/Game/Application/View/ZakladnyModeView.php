@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Game\Application\View;
 
 use App\GameModels\Game\Lasermaxx\Evo5\GameModes\Zakladny as Evo5Zakladny;
-use Lsr\LgDomain\Game\Stats\Evo5PlayerStats;
 
 /**
  * The bases mode (Základny): the team that destroyed more wins.
@@ -29,11 +28,8 @@ final class ZakladnyModeView extends CustomResultsModeView
     public function getBasesDestroyed(TeamView $team): int {
         $max = 0;
         foreach ($team->players as $player) {
-            $stats = $player->domain->stats;
             // EVO-5 counts only the shields as destroyed bases
-            $destroyed = $this->mode instanceof Evo5Zakladny && $stats instanceof Evo5PlayerStats
-                ? $stats->bonus->shield
-                : $player->getBonusCount();
+            $destroyed = $this->mode instanceof Evo5Zakladny ? ($player->bonus->shield ?? 0) : $player->getBonusCount();
             $max = max($max, $destroyed);
         }
         return $max;

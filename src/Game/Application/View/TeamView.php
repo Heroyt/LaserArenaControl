@@ -94,6 +94,15 @@ final class TeamView
     }
 
     public function getHitsTeam(TeamView $team): int {
-        return $this->domain->hitsOnTeam($team->domain);
+        // From the views' hits: linking players changes the counts of the legacy models, which their teams add up
+        $sum = 0;
+        foreach ($this->members as $player) {
+            foreach ($player->getHitsPlayers() as $hit) {
+                if ($hit->playerTarget->team?->color === $team->color) {
+                    $sum += $hit->count;
+                }
+            }
+        }
+        return $sum;
     }
 }

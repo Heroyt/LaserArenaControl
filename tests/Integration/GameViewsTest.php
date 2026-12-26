@@ -25,11 +25,13 @@ use App\GameModels\Game\Lasermaxx\Player as LaserMaxxPlayer;
 use App\GameModels\Game\Lasermaxx\Team as LaserMaxxTeam;
 use App\GameModels\Game\Team;
 use App\GameModels\Game\Today;
+use Lsr\Caching\Cache;
 use Lsr\Core\App;
 use Lsr\Db\DB;
 use Lsr\LgDomain\Game\System;
 use Lsr\LgDomain\Migration\NoLegacyModeMapping;
 use Lsr\Orm\ModelRepository;
+use Nette\Caching\Cache as NetteCache;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Tests\Support\Pages\UsesPageWorld;
@@ -42,6 +44,14 @@ use Tests\Support\Pages\UsesPageWorld;
 final class GameViewsTest extends TestCase
 {
     use UsesPageWorld;
+
+    /** Games whose first players the test gives one name, with the system and how many */
+    private const array LINKED = [
+        'evo5-0504013-pardubice-0154-1-dm'          => ['evo5', 2],
+        'evo5-0504013-0957_archive-3-team-zakladny' => ['evo5', 3],
+        'evo6-0602022-fs-0174-02-s-dm-bm'           => ['evo6', 3],
+        'evo6-0602022-fs-0589-01-t-dm-13-bm'        => ['evo6', 2],
+    ];
 
     private static function games(): array {
         $games = [];
@@ -77,6 +87,7 @@ final class GameViewsTest extends TestCase
         parent::setUp();
         $this->world();
         DB::getConnection()->begin();
+        $this->makeLinkedPlayers();
         DB::delete('games', ['1 = 1']);
         $migration = App::getServiceByType(GameMigration::class);
         self::assertNotNull($migration);
@@ -84,6 +95,33 @@ final class GameViewsTest extends TestCase
         foreach ([System::Evo5, System::Evo6] as $system) {
             $migration->backfill($migration->source($system), $options);
         }
+    }
+
+    /**
+     * In a team game and in a game with bases, two players of a team get one name, and three in a solo game: the legacy
+     * models show each such person as one player, with the numbers added up and the hits on them counted again.
+     */
+    private function makeLinkedPlayers(): void {
+        foreach (self::LINKED as $name => [$system, $count]) {
+            $players = DB::getConnection()->connection->query(
+                'SELECT p.id_player, p.name FROM %n p JOIN %n g ON g.id_game = p.id_game
+                 WHERE g.code = %s AND p.id_team <=> (SELECT f.id_team FROM %n f WHERE f.id_game = g.id_game ORDER BY f.id_player LIMIT 1)
+                 ORDER BY p.id_player LIMIT %i',
+                $system . '_players',
+                $system . '_games',
+                $this->world()->code($name),
+                $system . '_players',
+                $count,
+            )->fetchAll();
+            self::assertCount($count, $players, $name);
+            foreach (array_slice($players, 1) as $player) {
+                DB::update($system . '_players', ['name' => $players[0]->name], ['id_player = %i', $player->id_player]);
+            }
+        }
+        $cache = App::getService('cache');
+        self::assertInstanceOf(Cache::class, $cache);
+        $cache->clean([NetteCache::All => true]);
+        ModelRepository::clearInstances();
     }
 
     #[Test]
@@ -96,6 +134,8 @@ final class GameViewsTest extends TestCase
             self::assertInstanceOf(LaserMaxxGame::class, $legacy, $name);
             $view = $views->byCode($code);
             self::assertNotNull($view, $name);
+            $linked = isset(self::LINKED[$name]) ? self::LINKED[$name][1] - 1 : 0;
+            self::assertCount($view->domain->playerCount() - $linked, $view->players, $name);
             self::assertSame($this->values($legacy, $legacy instanceof Evo5Game
                 ? new Today($legacy, new Evo5Player(), new Evo5Team())
                 : new Today($legacy, new Evo6Player(), new Evo6Team())), $this->values($view, $views->today($view)), $name);
@@ -114,6 +154,9 @@ final class GameViewsTest extends TestCase
         $player = static fn (LaserMaxxPlayer|PlayerView $player): array => [
             'vest'              => (int) $player->vest,
             'name'              => $player->name,
+            'position'          => $player->position,
+            'skill'             => $player->skill,
+            'miss'              => $player->miss,
             'score'             => $player->score,
             'shots'             => $player->shots,
             'accuracy'          => $player->accuracy,

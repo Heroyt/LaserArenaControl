@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Tests\Integration;
 
 use App\Core\App;
+use App\Http\Controllers\NewGame;
 use Lsr\Caching\Cache;
 use Lsr\Db\DB;
 use Lsr\Orm\ModelRepository;
+use Nette\Caching\Storages\MemoryStorage;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Tests\Support\InProcessClient;
@@ -137,9 +139,39 @@ final class NewGamePageTest extends TestCase
         self::assertStringContainsString('/results/last/print/cs_CZ/3/', $props['printUrls'][3]);
     }
 
+    /** The list is cached without an expiry, and an update does not empty the cache: its shape is in the key. */
+    #[Test]
+    public function a_mode_list_cached_by_the_version_before_does_not_reach_the_page(): void {
+        $original = App::getService('cache');
+        assert($original instanceof Cache);
+        $cache = new Cache(new MemoryStorage(), null, false);
+        // The key and the shape of the version before: no `loadTeam`.
+        $cache->save('newGame-evo6-cs_CZ-modes', [['id' => 1, 'name' => 'Stale', 'type' => 'SOLO']]);
+        self::useCache($cache);
+        try {
+            $modes = $this->props('/?system=' . $this->system)['modes'];
+        } finally {
+            self::useCache($original);
+        }
+
+        self::assertNotContains('Stale', array_column($modes, 'name'));
+        self::assertArrayHasKey('loadTeam', $modes[0]);
+    }
+
     #[Test]
     public function a_game_code_nobody_has_leaves_the_form_to_the_browser(): void {
         self::assertNull($this->props('/?system=' . $this->system . '&game=nobody')['game']);
+    }
+
+    /** The application's cache from the next request on. */
+    private static function useCache(Cache $cache): void {
+        $container = App::getContainer();
+        $container->removeService('cache');
+        $container->addService('cache', $cache);
+        // A controller made before holds the cache it was given.
+        foreach ($container->findByType(NewGame::class) as $name) {
+            $container->removeService($name);
+        }
     }
 
     /**

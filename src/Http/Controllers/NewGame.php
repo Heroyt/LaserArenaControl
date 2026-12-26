@@ -53,6 +53,12 @@ class NewGame extends VuePageController
         __construct as private constructBase;
     }
 
+    /**
+     * The version of what {@see readModes()} returns, a part of the list's cache key: raise it with every change of that
+     * shape. The list is cached without an expiry, and an update does not empty the cache.
+     */
+    private const int MODES_SHAPE = 2;
+
     public function __construct(
         FeatureConfig              $featureConfig,
         SessionInterface           $session,
@@ -186,7 +192,7 @@ class NewGame extends VuePageController
         $lang = App::getInstance()->translations->getLang();
         $all = array_keys($this->params->colors);
         return $this->cache->load(
-            'newGame-' . $system->type->value . '-' . $lang . '-modes',
+            'newGame-' . $system->type->value . '-' . $lang . '-modes-v' . self::MODES_SHAPE,
             static fn (): array => self::readModes($system, $all),
             [
                 \Nette\Caching\Cache::Tags => ['templates.newGame', 'templates', 'templates.mode', 'templates.' . $lang, AbstractMode::TABLE],

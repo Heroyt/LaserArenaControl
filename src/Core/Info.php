@@ -8,9 +8,12 @@ declare(strict_types=1);
 
 namespace App\Core;
 
+use App\Core\Logging\CredentialMask;
+use Dibi\DriverException;
 use Dibi\Exception;
 use Lsr\Caching\Cache;
 use Lsr\Db\DB;
+use SensitiveParameter;
 use Throwable;
 
 /**
@@ -103,7 +106,7 @@ class Info
             ->fetchSingle(false);
     }
 
-    private static function getUnserialized(?string $value, string $key): mixed {
+    private static function getUnserialized(#[SensitiveParameter] ?string $value, string $key): mixed {
         if ($value === null) {
             return null;
         }
@@ -130,18 +133,28 @@ class Info
      * @return void
      * @throws Exception
      */
-    public static function set(string $key, mixed $value): void {
+    public static function set(string $key, #[SensitiveParameter] mixed $value): void {
         self::$info[$key] = $value; // Cache
         $serialized = igbinary_serialize($value);
-        DB::replace(
-            self::TABLE,
-            [
+        try {
+            DB::replace(
+                self::TABLE,
                 [
-                    'key'   => $key,
-                    'value' => $serialized,
+                    [
+                        'key'   => $key,
+                        'value' => $serialized,
+                    ],
                 ],
-            ],
-        );
+            );
+        } catch (DriverException $e) {
+            // The failed query holds the value, and what nobody catches is written to the container's error output
+            $sql = $e->getSql();
+            throw new ($e::class)(
+                CredentialMask::mask($e->getMessage()),
+                $e->getCode(),
+                $sql === null ? null : CredentialMask::mask($sql),
+            );
+        }
         /** @var Cache $cache */
         $cache = App::getService('cache');
         $cache->save('info.' . $key, $serialized, [$cache::Tags => ['info', 'info/' . $key]]);

@@ -38,8 +38,7 @@ final readonly class PlayedGame
         return new self($game->code, $game->start, $game->end, static function () use ($game): array {
             $matrix = [];
             foreach ($game->players->getAll() as $player) {
-                // A player that is not stored under an id (as parsed) has all the hits there are.
-                foreach ($player->id === null ? $player->hitPlayers ?? [] : $player->getHitsPlayers() as $hit) {
+                foreach ($player->getHitsPlayers() as $hit) {
                     $matrix[(int) $player->vest][(int) $hit->playerTarget->vest] = $hit->count;
                 }
             }

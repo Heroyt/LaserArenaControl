@@ -98,7 +98,14 @@ readonly class GameTimelines
      * @param string $systemType `evo5`, `evo6`
      */
     public function attach(Game $game, string $file, string $systemType): void {
-        $played = PlayedGame::of($game);
+        try {
+            // With the unified tables the stored game: it keeps hits the file that was just imported no longer has
+            $played = $this->unified?->enabled === true ? $this->byCode($game->code ?? '') : PlayedGame::of($game);
+        } catch (Throwable $e) {
+            $this->logger->error('Failed to read the game for its timeline.', ['code' => $game->code ?? '', 'file' => $file, 'exception' => $e]);
+
+            return;
+        }
         if ($played !== null) {
             $this->store($played, $file, $systemType);
         }

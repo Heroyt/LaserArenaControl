@@ -112,7 +112,7 @@ const count = (value: number | null | undefined) => value ?? '–';
 </script>
 
 <template>
-    <aside v-if="visible" class="app-live-panel" :aria-labelledby="`${id}-title`">
+    <aside v-if="visible" class="app-live-panel" :aria-labelledby="`${id}-title`" @keydown.stop @keyup.stop>
         <h2 class="app-live-panel__header">
             <button type="button" class="app-live-panel__toggle" :aria-expanded="!folded" :aria-controls="`${id}-body`" @click="folded = !folded">
                 <span :id="`${id}-title`" class="app-live-panel__title">{{ langText('live.title') }}</span>

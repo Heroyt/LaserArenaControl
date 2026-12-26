@@ -55,3 +55,17 @@ for (const story of ['hra', 'hra-dlouha']) {
         await expectInWindowAtAll(page, '.app-live-panel', story);
     });
 }
+
+test('AppLivePanel › no key pressed inside it reaches the page shortcuts', async ({ page }) => {
+    await openStory(page, 'lac-nová-hra-applivepanel--hra');
+    await page.evaluate(() => {
+        const seen: string[] = [];
+        Object.assign(window, { seen });
+        for (const type of ['keydown', 'keyup'] as const) document.addEventListener(type, (event) => seen.push(`${type} ${event.key}`));
+    });
+    const toggle = page.locator('.app-live-panel__toggle');
+    await toggle.press('Enter');
+    await toggle.press('Space');
+    await page.locator('.app-live-panel ol[tabindex]').press('Space');
+    expect(await page.evaluate(() => (window as unknown as { seen: string[] }).seen)).toEqual([]);
+});

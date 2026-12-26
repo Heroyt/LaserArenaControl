@@ -9,9 +9,12 @@ use App\DataObjects\Highlights\GameHighlight;
 use App\DataObjects\Highlights\GameHighlightType;
 use App\DataObjects\Highlights\HighlightCollection;
 use App\DataObjects\Highlights\HighlightDto;
+use App\DataObjects\Highlights\HighlightPlayer;
+use App\DataObjects\Highlights\TrophyHighlight;
+use App\Game\Application\View\GameView;
+use App\Game\Application\View\PlayerView;
 use App\GameModels\Game\Game;
 use App\GameModels\Game\Player;
-use App\GameModels\Game\Team;
 use App\Services\FeatureConfig;
 use App\Services\LaserLiga\LigaApi;
 use DateTimeInterface;
@@ -30,7 +33,7 @@ class GameHighlightService
     public const string PLAYER_REGEXP = '/@([^@]+)@(?:<([^@]+)>)?/';
 
     /**
-     * @var array<string,array<string,Player|null>>
+     * @var array<string,array<string,Player|PlayerView|null>>
      * @phpstan-ignore missingType.generics
      */
     private array $playerCache = [];
@@ -68,7 +71,6 @@ class GameHighlightService
     /**
      * @param  DateTimeInterface  $date
      * @return HighlightDto[]
-     * @phpstan-ignore missingType.generics
      */
     public function getHighlightsDataForDay(DateTimeInterface $date): array {
         $highlights = [];
@@ -126,17 +128,13 @@ class GameHighlightService
     /**
      * Get all highlight for a game
      *
-     * @template T of Team
-     * @template P of Player
-     * @template G of Game<T,P>
-     *
-     * @param  G  $game
      * @param  bool  $cache
      *
      * @return HighlightCollection
      * @throws Throwable Cache error
+     * @phpstan-ignore missingType.generics
      */
-    public function getHighlightsForGame(Game $game, bool $cache = true): HighlightCollection {
+    public function getHighlightsForGame(Game|GameView $game, bool $cache = true): HighlightCollection {
         $dependencies = [
             'tags' => $this->getCacheTags($game),
         ];
@@ -159,13 +157,10 @@ class GameHighlightService
     }
 
     /**
-     * @template T of Team
-     * @template P of Player
-     * @template G of Game<T,P>
-     * @param  G  $game
      * @return non-empty-string[]
+     * @phpstan-ignore missingType.generics
      */
-    private function getCacheTags(Game $game): array {
+    private function getCacheTags(Game|GameView $game): array {
         return [
             'highlights',
             'highlights/' . $game->start?->format('Y-m-d'),
@@ -179,16 +174,12 @@ class GameHighlightService
     }
 
     /**
-     * @template T of Team
-     * @template P of Player
-     * @template G of Game<T,P>
-     *
-     * @param  G  $game
      * @param  bool  $generate
      * @return HighlightCollection
      * @throws GuzzleException
+     * @phpstan-ignore missingType.generics
      */
-    private function loadHighlightsForGame(Game $game, bool $generate = false): HighlightCollection {
+    private function loadHighlightsForGame(Game|GameView $game, bool $generate = false): HighlightCollection {
         $ligaActive = $this->config->isFeatureEnabled('LIGA') && $game->sync;
         $highlights = null;
         if ($generate) {
@@ -214,15 +205,12 @@ class GameHighlightService
     }
 
     /**
-     * @template T of Team
-     * @template P of Player
-     * @template G of Game<T,P>
-     * @param  G  $game
      * @return HighlightCollection
      * @throws GuzzleException
      * @throws JsonException
+     * @phpstan-ignore missingType.generics
      */
-    private function getHighlightsFromLiga(Game $game): HighlightCollection {
+    private function getHighlightsFromLiga(Game|GameView $game): HighlightCollection {
         $response = $this->api->get('/api/games/' . $game->code . '/highlights');
         $response->getBody()->rewind();
         $contents = $response->getBody()->getContents();
@@ -246,13 +234,10 @@ class GameHighlightService
     }
 
     /**
-     * @template T of Team
-     * @template P of Player
-     * @template G of Game<T,P>
-     * @param  G  $game
      * @return HighlightCollection
+     * @phpstan-ignore missingType.generics
      */
-    private function generateHighlightsForGame(Game $game): HighlightCollection {
+    private function generateHighlightsForGame(Game|GameView $game): HighlightCollection {
         $highlights = new HighlightCollection();
 
         foreach ($game->teams as $team) {
@@ -261,7 +246,10 @@ class GameHighlightService
             }
         }
 
-        foreach ($game->players as $player) {
+        // As on the legacy models, only the first player is checked: their collection has one cursor, which the first
+        // player's trophy checks move to its end. A view would check every player, so the same game would say more.
+        $players = $game instanceof GameView ? array_slice($game->players->getAll(), 0, 1) : $game->players;
+        foreach ($players as $player) {
             foreach ($this->playerCheckers as $checker) {
                 $checker->checkPlayer($player, $highlights);
             }
@@ -275,17 +263,13 @@ class GameHighlightService
     }
 
     /**
-     * @template T of Team
-     * @template P of Player
-     * @template G of Game<T,P>
-     *
      * @param  HighlightCollection  $collection
-     * @param  G  $game
      * @return bool
      * @throws DriverException
      * @throws JsonException
+     * @phpstan-ignore missingType.generics
      */
-    private function saveHighlightCollection(HighlightCollection $collection, Game $game): bool {
+    private function saveHighlightCollection(HighlightCollection $collection, Game|GameView $game): bool {
         assert($game->isFinished());
         try {
             DB::getConnection()->begin();
@@ -327,16 +311,12 @@ class GameHighlightService
     /**
      * Get players from highlight
      *
-     * @template T of Team
-     * @template P of Player
-     * @template G of Game<T,P>
-     *
      * @param  GameHighlight  $highlight
-     * @param  G  $game
      *
      * @return array{name:string,label:string,user:string|null}[]
+     * @phpstan-ignore missingType.generics
      */
-    public function getHighlightPlayers(GameHighlight $highlight, Game $game): array {
+    public function getHighlightPlayers(GameHighlight $highlight, Game|GameView $game): array {
         preg_match_all($this::PLAYER_REGEXP, $highlight->getDescription(), $matches, PREG_SET_ORDER);
         $players = [];
         foreach ($matches as $match) {
@@ -349,35 +329,27 @@ class GameHighlightService
     }
 
     /**
-     * @template T of Team
-     * @template P of Player
-     * @template G of Game<T,P>
-     *
      * @param  string  $name
-     * @param  G  $game
      *
-     * @return P|null
+     * @phpstan-ignore missingType.generics, missingType.generics
      */
-    private function getPlayerByName(string $name, Game $game): ?Player {
+    private function getPlayerByName(string $name, Game|GameView $game): Player|PlayerView|null {
         $this->playerCache[$game->code] ??= [];
         if (array_key_exists($name, $this->playerCache[$game->code])) { // Might be null, which is valid.
-            /** @phpstan-ignore return.type */
             return $this->playerCache[$game->code][$name];
         }
-        $this->playerCache[$game->code][$name] = $game->players->query()->filter('name', $name)->first();
+        $this->playerCache[$game->code][$name] = $game instanceof GameView
+            ? array_find($game->players->getAll(), static fn (PlayerView $player): bool => $player->name === $name)
+            : $game->players->query()->filter('name', $name)->first();
         return $this->playerCache[$game->code][$name];
     }
 
     /**
-     * @template T of Team
-     * @template P of Player
-     * @template G of Game<T,P>
-     *
-     * @param  G  $game
      *
      * @return HighlightCollection
+     * @phpstan-ignore missingType.generics
      */
-    private function loadHighlightsForGameFromDb(Game $game): HighlightCollection {
+    private function loadHighlightsForGameFromDb(Game|GameView $game): HighlightCollection {
         $highlights = new HighlightCollection();
         /** @var string[] $objects */
         $objects = DB::select($this::TABLE, '[object]')
@@ -387,6 +359,11 @@ class GameHighlightService
 
         foreach ($objects as $object) {
             $highlight = $this->unserializeHighlight($object);
+            if ($highlight instanceof TrophyHighlight && ! $highlight->player instanceof HighlightPlayer && $game instanceof GameView) {
+                // Stored with a legacy player model, whose hits are in the legacy tables: the same player of this game
+                $player = $game->getVestPlayer($highlight->player->vest);
+                $highlight = $player === null ? null : new TrophyHighlight($highlight->value, $player, $highlight->rarityScore);
+            }
             if ($highlight instanceof GameHighlight) {
                 $highlights->add($highlight);
             }
@@ -404,16 +381,12 @@ class GameHighlightService
     }
 
     /**
-     * @template T of Team
-     * @template P of Player
-     * @template G of Game<T,P>
-     *
      * @param  string  $highlightDescription
-     * @param  G  $game
      *
      * @return string
+     * @phpstan-ignore missingType.generics
      */
-    public function playerNamesToLinks(string $highlightDescription, Game $game): string {
+    public function playerNamesToLinks(string $highlightDescription, Game|GameView $game): string {
         $replaced = preg_replace_callback(
             $this::PLAYER_REGEXP,
             function (array $matches) use ($game) {

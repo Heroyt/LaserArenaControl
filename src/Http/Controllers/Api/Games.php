@@ -15,6 +15,7 @@ use App\Game\Application\Query\GameReader;
 use App\Game\Application\Query\GameRow;
 use App\Game\Application\Query\GameSort;
 use App\Game\Application\UnifiedGamesSwitch;
+use App\Game\Application\View\GameViews;
 use App\Http\Controllers\WithGameCodeParam;
 use App\Http\Requests\Api\Games\ListRequest;
 use App\Models\GameGroup;
@@ -54,6 +55,7 @@ class Games extends ApiController
         private readonly GameIndex            $games,
         private readonly GameReader           $reader,
         private readonly LegacyGameData       $gameData,
+        private readonly GameViews            $views,
     ) {
     }
 
@@ -291,7 +293,9 @@ class Games extends ApiController
     }
 
     public function getHighlights(string $code, Request $request): ResponseInterface {
-        $game = $this->getGameFromCode($code);
+        $game = $this->unified->enabled
+            ? $this->views->byCode($code) ?? new ErrorResponse('Game not found', ErrorType::NOT_FOUND)
+            : $this->getGameFromCode($code);
         if ($game instanceof ErrorResponse) {
             return $this->respond($game, $game->type->httpCode());
         }

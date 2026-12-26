@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services\GameHighlight;
 
 use App\DataObjects\Highlights\HighlightCollection;
+use App\Game\Application\View\PlayerView;
 use App\GameModels\Game\Game;
 use App\GameModels\Game\Player;
 use App\GameModels\Game\Team;
@@ -23,5 +24,5 @@ interface PlayerHighlightChecker
      *
      * @return void
      */
-    public function checkPlayer(Player $player, HighlightCollection $highlights): void;
+    public function checkPlayer(Player|PlayerView $player, HighlightCollection $highlights): void;
 }

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tasks;
 
+use App\Game\Application\UnifiedGamesSwitch;
+use App\Game\Application\View\GameViews;
 use App\GameModels\Factory\GameFactory;
 use App\Services\GameHighlight\GameHighlightService;
 use App\Tasks\Payloads\GameHighlightsPayload;
@@ -16,6 +18,8 @@ readonly class GameHighlightsTask implements TaskDispatcherInterface
 {
     public function __construct(
         private GameHighlightService $highlightService,
+        private UnifiedGamesSwitch   $unified,
+        private GameViews            $views,
     ) {
     }
 
@@ -40,7 +44,7 @@ readonly class GameHighlightsTask implements TaskDispatcherInterface
             return;
         }
         echo 'Loading game highlights: ' . $payload->code;
-        $game = GameFactory::getByCode($payload->code);
+        $game = $this->unified->enabled ? $this->views->byCode($payload->code) : GameFactory::getByCode($payload->code);
         if ( ! isset($game)) {
             $task->nack('Game not found');
             return;

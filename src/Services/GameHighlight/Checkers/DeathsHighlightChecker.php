@@ -7,6 +7,9 @@ namespace App\Services\GameHighlight\Checkers;
 use App\DataObjects\Highlights\GameHighlight;
 use App\DataObjects\Highlights\GameHighlightType;
 use App\DataObjects\Highlights\HighlightCollection;
+use App\Game\Application\View\Evo5GameView;
+use App\Game\Application\View\Evo6GameView;
+use App\Game\Application\View\PlayerView;
 use App\GameModels\Game\Game;
 use App\GameModels\Game\Lasermaxx\Game as LaserMaxxGame;
 use App\GameModels\Game\Player;
@@ -28,7 +31,7 @@ class DeathsHighlightChecker implements PlayerHighlightChecker
      *
      * @param  P  $player
      */
-    public function checkPlayer(Player $player, HighlightCollection $highlights): void {
+    public function checkPlayer(Player|PlayerView $player, HighlightCollection $highlights): void {
         $name = $player->name;
         $gender = GenderService::rankWord($name);
         try {
@@ -58,7 +61,9 @@ class DeathsHighlightChecker implements PlayerHighlightChecker
         }
 
         try {
-            if (($game = $player->game) instanceof LaserMaxxGame) {
+            $game = $player->game;
+            // The unified tables hold only LaserMaxx games
+            if ($game instanceof LaserMaxxGame || $game instanceof Evo5GameView || $game instanceof Evo6GameView) {
                 $secondsTotal = $player->deaths * $game->respawn;
                 $minutes = $secondsTotal / 60;
                 $seconds = $secondsTotal % 60;

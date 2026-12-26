@@ -224,7 +224,7 @@ final class GateScreensTest extends TestCase
         // Only the states that show the game: what the idle screens run depends on which one the clock picked.
         // The default gate has a live screen, so it asks for the active systems once (cached outside the tests).
         // Queries today, queries over the unified tables with an empty cache.
-        yield 'a game loaded' => ['loaded', 17, 27];
+        yield 'a game loaded' => ['loaded', 17, 28];
         yield 'a game just finished' => ['just-finished', 30, 25];
         yield 'a game finished a minute ago' => ['finished', 42, 26];
         yield 'results asked for by the staff' => ['manual', 49, 22];

@@ -199,6 +199,14 @@ function paintSpy(row: HTMLElement, spy: LivePlayer | null, view: LiveView): voi
 		: `linear-gradient(90deg, ${others.map((colour, i) => `${colour} ${i * width}% ${(i + 1) * width}%`).join(', ')})`);
 }
 
+/** Takes the power off a row: its classes, its icon and the edges of a stealth border. */
+function clearPower(row: HTMLElement, icon: HTMLElement): void {
+	row.classList.remove('live-power', 'live-spy-one', ...POWER_ICONS.map(name => `live-power-${name}`));
+	icon.dataset.kind = '';
+	icon.replaceChildren();
+	row.querySelector('.live-rank-glow')?.replaceChildren();
+}
+
 /** The border and the icon of the power on the pack, until its time is up. */
 function showPower(row: Row, player: LivePlayer, view: LiveView, icons: LiveIcons | undefined, receivedAt: number): void {
 	if (row.powerTimer !== null) {
@@ -211,22 +219,23 @@ function showPower(row: Row, player: LivePlayer, view: LiveView, icons: LiveIcon
 	const kind = power === null || (left !== null && left <= 0) ? null : powerKind(power.type);
 	const icon = row.element.querySelector<HTMLElement>('.live-rank-power')!;
 	if ((icon.dataset.kind ?? '') !== (kind ?? '')) {
-		row.element.classList.remove('live-power', ...POWER_ICONS.map(name => `live-power-${name}`));
-		icon.dataset.kind = kind ?? '';
-		if (kind === null) {
-			icon.replaceChildren();
-		} else {
+		clearPower(row.element, icon);
+		if (kind !== null) {
 			row.element.classList.add('live-power', `live-power-${kind}`);
+			icon.dataset.kind = kind;
 			icon.replaceChildren(...(icons ? [icons[kind].cloneNode(true)] : []));
+			// The moving border of an invisible player: a strip of dashes on each edge. Built only here, when the power
+			// comes, so that later renders leave them and their animation alone.
+			if (kind === 'stealth') {
+				row.element.querySelector('.live-rank-glow')?.append(...Array.from({length: 4}, () => document.createElement('i')));
+			}
 		}
 	}
 	paintSpy(row.element, kind === 'spy' ? player : null, view);
 	if (kind !== null && left !== null) {
 		row.powerTimer = window.setTimeout(() => {
 			row.powerTimer = null;
-			row.element.classList.remove('live-power', `live-power-${kind}`, 'live-spy-one');
-			icon.dataset.kind = '';
-			icon.replaceChildren();
+			clearPower(row.element, icon);
 		}, left);
 	}
 }

@@ -269,8 +269,8 @@
 				display: none;
 			}
 
-			.live-rank-glow {
-				animation: none;
+			.live-rank-glow, .live-rank-glow i::before {
+				animation: none !important;
 			}
 
 			.live-hit-new {
@@ -637,6 +637,100 @@
 
 		.live-rank-glow {
 			border: .18em dashed var(--power-stealth);
+		}
+	}
+
+	// The dashes march round the row clockwise, one dash and gap (9 to 10 px) in .75 s. Only `transform` is animated, so
+	// nothing is repainted: every edge is a strip of dashes (the `<i>` `liveRender.ts` puts there, cut on the diagonal of
+	// the corners) that slides by one period, and a ring mask keeps the border's thickness and rounded corners. `steps`
+	// moves them a pixel at a time: a weak box composites a row 12 times a second, not 60. The period is fitted to the way
+	// round, so that the dashes pass all four corners without a seam. Without motion, or without these CSS functions, the
+	// dashed border above stands still.
+	@supports (width: round(tan(atan2(3px, 1px)) * 1px, 1px)) {
+		@media (prefers-reduced-motion: no-preference) {
+			.live-power-stealth:not(.live-dead) .live-rank-glow {
+				--corner: .5em;
+				--thick: round(down, .18em, 1px);
+				// Where the dashes of two edges meet: the middle of the border on the diagonal of a corner.
+				--meet: calc(var(--corner) * .2929 + var(--thick) * .3536);
+				--w: calc(100cqw + 2 * var(--thick));
+				--h: calc(100cqh + 2 * var(--thick));
+				--way: calc(2 * (var(--w) + var(--h)) - 8 * var(--meet));
+				// `tan(atan2())` divides a length by a length.
+				// Dash and gap as Chrome draws `dashed`: 6 px and 3 px on a border of 3 px, 6 px and 4 px on one of 2 px.
+				--gap: max(var(--thick), 6px - var(--thick));
+				--dash-and-gap: calc(max(2 * var(--thick), 6px) + var(--gap));
+				--period: calc(var(--way) / round(tan(atan2(var(--way), var(--dash-and-gap))), 1));
+				--dashes: var(--power-stealth) calc(var(--period) - var(--gap)), transparent 0;
+
+				border: 0;
+				container-type: size;
+				mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+				mask-composite: exclude;
+				padding: var(--thick);
+
+				i {
+					position: absolute;
+
+					&::before {
+						animation: live-stealth-march .75s steps(9) infinite;
+						content: '';
+						position: absolute;
+					}
+				}
+
+				// Top, to the right.
+				i:nth-child(1) {
+					clip-path: polygon(0 0, 100% 0, calc(100% - var(--corner)) 100%, var(--corner) 100%);
+					height: var(--corner);
+					inset: 0 0 auto;
+
+					&::before {
+						--march: translateX(var(--period));
+						background: linear-gradient(90deg, var(--dashes)) calc(var(--period) + var(--meet)) 0 / var(--period) 100%;
+						inset: 0 0 0 calc(-1 * var(--period));
+					}
+				}
+
+				// Right, down.
+				i:nth-child(2) {
+					clip-path: polygon(100% 0, 100% 100%, 0 calc(100% - var(--corner)), 0 var(--corner));
+					inset: 0 0 0 auto;
+					width: var(--corner);
+
+					&::before {
+						--march: translateY(var(--period));
+						background: linear-gradient(180deg, var(--dashes)) 0 calc(var(--period) + 3 * var(--meet) - var(--w)) / 100% var(--period);
+						inset: calc(-1 * var(--period)) 0 0;
+					}
+				}
+
+				// Bottom, to the left.
+				i:nth-child(3) {
+					clip-path: polygon(var(--corner) 0, calc(100% - var(--corner)) 0, 100% 100%, 0 100%);
+					height: var(--corner);
+					inset: auto 0 0;
+
+					&::before {
+						--march: translateX(calc(-1 * var(--period)));
+						background: linear-gradient(270deg, var(--dashes)) right calc(5 * var(--meet) - var(--w) - var(--h)) top 0 / var(--period) 100%;
+						inset: 0 calc(-1 * var(--period)) 0 0;
+					}
+				}
+
+				// Left, up.
+				i:nth-child(4) {
+					clip-path: polygon(0 0, 100% var(--corner), 100% calc(100% - var(--corner)), 0 100%);
+					inset: 0 auto 0 0;
+					width: var(--corner);
+
+					&::before {
+						--march: translateY(calc(-1 * var(--period)));
+						background: linear-gradient(0deg, var(--dashes)) left 0 bottom calc(7 * var(--meet) - 2 * var(--w) - var(--h)) / 100% var(--period);
+						inset: 0 0 calc(-1 * var(--period));
+					}
+				}
+			}
 		}
 	}
 
@@ -1041,6 +1135,13 @@
 
 	50% {
 		opacity: .45;
+	}
+}
+
+// Each edge of a stealth border says which way one period is.
+@keyframes live-stealth-march {
+	to {
+		transform: var(--march);
 	}
 }
 
